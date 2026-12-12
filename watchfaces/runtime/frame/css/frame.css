@@ -125,9 +125,22 @@ body {
   mask-image: url('../../resources/icons/activity-extensions.png');
 }
 
-/* the status bar reuses the activity bar's branch, since at 8px it blurs into a blob */
 .icon.branch {
   mask-image: url('../../resources/icons/activity-git.png');
+}
+
+/* the problem marks. the watch draws the error one again on its red block, so the two match */
+.icon.error {
+  width: 8px;
+  height: 8px;
+  margin-left: 3px;
+  mask-image: url('../../resources/icons/status-error.png');
+}
+
+.icon.warning {
+  width: 9px;
+  height: 8px;
+  mask-image: url('../../resources/icons/status-warning.png');
 }
 
 /* the accent bar beside the active icon */
@@ -173,7 +186,8 @@ body {
 }
 
 .tab .close {
-  font-size: 10px;
+  fill: currentColor;
+  stroke: none;
   opacity: 0.55;
 }
 
@@ -241,37 +255,6 @@ body {
 
 .term-prompt .cmd {
   color: var(--cmd-fg);
-}
-
-/* readout glyphs: the rendered icon PNG is the mask, so each theme paints it its own colour.
-   each sits in a 12px box beside its value, the same box as the app-drawn weather glyph */
-.glyph {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  mask-size: 12px 12px;
-  mask-repeat: no-repeat;
-}
-
-.glyph.temp {
-  left: 24px;
-  top: 192px;
-  background: var(--val-temp-fg);
-  mask-image: url('../../resources/icons/readout-temp.png');
-}
-
-.glyph.hr {
-  left: 110px;
-  top: 179px;
-  background: var(--val-hr-fg);
-  mask-image: url('../../resources/icons/readout-heart.png');
-}
-
-.glyph.steps {
-  left: 110px;
-  top: 192px;
-  background: var(--val-steps-fg);
-  mask-image: url('../../resources/icons/readout-steps.png');
 }
 
 /* live values (preview only, cleared for the shipped bake) */
@@ -343,8 +326,14 @@ body {
   gap: 6px;
 }
 
-.statusbar .gap {
-  margin-left: 3px;
+/* the room an app-drawn count takes after its mark, and the bell takes at the right end */
+.statusbar .count {
+  position: static;
+  width: 6px;
+}
+
+.statusbar .bell {
+  width: 9px;
 }
 
 /* Frame-render mode (?frame): render full size for the screenshot tool. */

@@ -23,6 +23,8 @@ uint32_t bg_resource_for_theme(uint8_t theme)
             return RESOURCE_ID_IMAGE_BG_SYNTHWAVE;
         case 5:
             return RESOURCE_ID_IMAGE_BG_MONO;
+        case 6:
+            return RESOURCE_ID_IMAGE_BG_AMBER;
         default:
             return RESOURCE_ID_IMAGE_BG_DARK;
     }
@@ -42,6 +44,8 @@ GColor time_color_for_theme(uint8_t theme)
             return GColorShockingPink;
         case 5:  // Mono: white
             return GColorWhite;
+        case 6:  // Amber: phosphor orange
+            return GColorChromeYellow;
         default: // Dark: keyword blue (#569CD6)
             return GColorVividCerulean;
     }
@@ -61,6 +65,8 @@ GColor date_color_for_theme(uint8_t theme)
             return GColorIcterine;
         case 5:  // Mono: gray
             return GColorLightGray;
+        case 6:  // Amber: the brighter yellow
+            return GColorYellow;
         default: // Dark: string orange (#CE9178)
             return GColorRajah;
     }
@@ -80,6 +86,8 @@ GColor stats_color_for_theme(uint8_t theme)
             return GColorElectricBlue;
         case 5:  // Mono: gray
             return GColorLightGray;
+        case 6:  // Amber: phosphor orange
+            return GColorChromeYellow;
         default: // Dark: mint (#4EC9B0)
             return GColorMediumAquamarine;
     }
@@ -99,6 +107,8 @@ GColor steps_color_for_theme(uint8_t theme)
             return GColorRajah;
         case 5:  // Mono: white
             return GColorWhite;
+        case 6:  // Amber: phosphor orange
+            return GColorChromeYellow;
         default: // Dark: light blue (#9CDCFE)
             return GColorCeleste;
     }
@@ -118,7 +128,22 @@ GColor hr_color_for_theme(uint8_t theme)
             return GColorFolly;
         case 5:  // Mono: white
             return GColorWhite;
+        case 6:  // Amber: phosphor orange
+            return GColorChromeYellow;
         default: // Dark: red bpm
             return GColorRed;
+    }
+}
+
+GColor status_color_for_theme(uint8_t theme)
+{
+    switch (theme)
+    {
+        case 2:  // Terminal: phosphor green
+            return GColorGreen;
+        case 6:  // Amber: phosphor orange
+            return GColorChromeYellow;
+        default: // every other theme writes white on its status bar
+            return GColorWhite;
     }
 }

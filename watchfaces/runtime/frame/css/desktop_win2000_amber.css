@@ -1,0 +1,43 @@
+@charset "utf-8";
+
+/*
+  The 2000 desktop's Amber look: amber phosphor on black. It sets the colours
+  desktop_win2000.css uses by job, in the palette's ambers, and theme_amber.css imports it, so a
+  bake of the win2000 frame under the amber theme draws this look. Every name here carries the
+  desktop's own prefix, so the VS Code page that also imports it is left alone.
+*/
+
+:root {
+  --w2k-desk: var(--GColorBlack);
+  --w2k-ink: var(--GColorChromeYellow);
+  --w2k-face: var(--GColorBlack);
+  --w2k-hi: var(--GColorYellow);
+  --w2k-dark: var(--GColorBulgarianRose);
+  --w2k-shadow: var(--GColorWindsorTan);
+  --w2k-field: var(--GColorBlack);
+  --w2k-title-1: var(--GColorBulgarianRose);
+  --w2k-title-2: var(--GColorWindsorTan);
+  --w2k-title-3: var(--GColorYellow);
+  --w2k-title-text: var(--GColorIcterine);
+  --w2k-muted: var(--GColorWindsorTan);
+}
+
+/* the start glyph in ambers: a dark strap, a black face, and its four panes checkered in a bright
+   and a brown so they still read as four at ten pixels */
+.w2k .start .strap {
+  fill: var(--GColorBulgarianRose);
+}
+
+.w2k .start .body {
+  fill: var(--GColorBlack);
+}
+
+.w2k .start .pane-a,
+.w2k .start .pane-d {
+  fill: var(--GColorChromeYellow);
+}
+
+.w2k .start .pane-b,
+.w2k .start .pane-c {
+  fill: var(--GColorWindsorTan);
+}

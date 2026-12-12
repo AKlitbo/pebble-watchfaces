@@ -21,6 +21,13 @@
   --ide-editor: var(--GColorDukeBlue);
   --ide-watch: var(--GColorTiffanyBlue);
   --ide-label: var(--GColorBlack);
+  --ide-scroll: var(--GColorTiffanyBlue);
+}
+
+/* the four letters VT323 has no room for at 15px. tools/dos-wide-font.py draws them */
+@font-face {
+  font-family: 'DOS Wide';
+  src: url('../fonts/dos-wide.ttf');
 }
 
 body {
@@ -69,6 +76,7 @@ body {
   padding: 0 3px;
   background: var(--ide-bar);
   color: var(--ide-bar-text);
+  font-family: 'DOS Wide', 'VT323', monospace;
   font-size: 15px;
   line-height: 13px;
 }
@@ -105,6 +113,7 @@ body {
   transform: translateX(-50%);
   padding: 0 3px;
   color: var(--ide-frame);
+  font-family: 'DOS Wide', 'VT323', monospace;
   font-size: 15px;
   font-weight: 400;
   line-height: 11px;
@@ -128,8 +137,44 @@ body {
   line-height: 20px;
 }
 
+/* the editor's scrollbar, inside the right border: a checkered track, a solid arrow at each end, and
+   a thumb near the top. the clock and the date centre in the room left of it */
+.scroll {
+  left: 190px;
+  top: 22px;
+  width: 6px;
+  height: 115px;
+  background: repeating-conic-gradient(var(--ide-scroll) 0 25%, var(--ide-editor) 0 50%) 0 0 / 2px 2px;
+}
+
+.scroll > * {
+  position: absolute;
+  left: 0;
+}
+
+.scroll svg {
+  display: block;
+  background: var(--ide-scroll);
+  fill: var(--ide-editor);
+}
+
+.scroll .up {
+  top: 0;
+}
+
+.scroll .down {
+  bottom: 0;
+}
+
+.scroll .thumb {
+  top: 22px;
+  width: 6px;
+  height: 8px;
+  background: var(--ide-frame);
+}
+
 /* four rows, 14px apart from y144, laid out as a table. the left labels sit at x6 with their
-   values at x54, and the right labels at x92 with their values at x148 */
+   values at x49, and the right labels at x105 with their values at x147 */
 .win.watchlist {
   top: 144px;
   height: 69px;
@@ -151,7 +196,7 @@ body {
 .time {
   left: 3px;
   top: 31px;
-  width: 194px;
+  width: 187px;
   text-align: center;
   font-size: 84px;
   line-height: 84px;
@@ -160,7 +205,7 @@ body {
 .data.date {
   left: 3px;
   top: 106px;
-  width: 194px;
+  width: 187px;
   text-align: center;
   color: var(--GColorWhite);
   font-size: 20px;

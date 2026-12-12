@@ -1,0 +1,24 @@
+@charset "utf-8";
+
+/*
+  The DOS desktop's Amber look: amber phosphor on black. It sets the colours
+  desktop_dos.css uses by job, in the palette's ambers, and theme_amber.css imports it, so a
+  bake of the dos frame under the amber theme draws this look. Every name here carries the
+  desktop's own prefix, so the VS Code page that also imports it is left alone.
+*/
+
+:root {
+  --dos-screen: var(--GColorBlack);
+  --dos-line: var(--GColorWindsorTan);
+  --dos-title: var(--GColorChromeYellow);
+  --dos-dir: var(--GColorYellow);
+  --dos-pick-bg: var(--GColorWindsorTan);
+  --dos-pick: var(--GColorBlack);
+  --dos-exe: var(--GColorIcterine);
+  --dos-prompt: var(--GColorWindsorTan);
+  --dos-cursor: var(--GColorChromeYellow);
+  --dos-keys-bg: var(--GColorBlack);
+  --dos-keys: var(--GColorChromeYellow);
+  --dos-key-bg: var(--GColorBulgarianRose);
+  --dos-key: var(--GColorYellow);
+}

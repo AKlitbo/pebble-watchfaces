@@ -1,0 +1,51 @@
+@charset "utf-8";
+
+/*
+  The 95 desktop's Amber look: amber phosphor on black. It sets the colours
+  desktop_win95.css uses by job, in the palette's ambers, and theme_amber.css imports it, so a
+  bake of the win95 frame under the amber theme draws this look. Every name here carries the
+  desktop's own prefix, so the VS Code page that also imports it is left alone.
+*/
+
+:root {
+  --w95-desk: var(--GColorBlack);
+  --w95-ink: var(--GColorChromeYellow);
+  --w95-face: var(--GColorBlack);
+  --w95-dark: var(--GColorBulgarianRose);
+  --w95-hi: var(--GColorYellow);
+  --w95-shadow: var(--GColorWindsorTan);
+  --w95-title-off: var(--GColorBulgarianRose);
+  --w95-title-off-text: var(--GColorWindsorTan);
+  --w95-title: var(--GColorWindsorTan);
+  --w95-title-text: var(--GColorBlack);
+  --w95-doc: var(--GColorChromeYellow);
+  --w95-doc-edge: var(--GColorBulgarianRose);
+  --w95-page: var(--GColorBlack);
+  --w95-gutter: var(--GColorBulgarianRose);
+  --w95-gutter-text: var(--GColorYellow);
+  --w95-comment: var(--GColorWindsorTan);
+  --w95-muted: var(--GColorWindsorTan);
+  --w95-console: var(--GColorBlack);
+  --w95-console-text: var(--GColorWindsorTan);
+  --w95-command: var(--GColorChromeYellow);
+}
+
+/* the start glyph in ambers: a dark strap, a black face, and its four panes checkered in a bright
+   and a brown so they still read as four at ten pixels */
+.w95 .start .strap {
+  fill: var(--GColorBulgarianRose);
+}
+
+.w95 .start .body {
+  fill: var(--GColorBlack);
+}
+
+.w95 .start .pane-a,
+.w95 .start .pane-d {
+  fill: var(--GColorChromeYellow);
+}
+
+.w95 .start .pane-b,
+.w95 .start .pane-c {
+  fill: var(--GColorWindsorTan);
+}

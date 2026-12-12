@@ -57,7 +57,7 @@ body {
   overflow: hidden;
   background: var(--w95-desk);
   color: var(--w95-ink);
-  font-family: 'Pixelify Sans', sans-serif;
+  font-family: 'PT Sans', sans-serif;
 }
 
 /* --- Bevels --- */
@@ -96,8 +96,8 @@ body {
   padding: 0 2px;
   background: var(--w95-title-off);
   color: var(--w95-title-off-text);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .title.active {
@@ -124,9 +124,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--w95-ink);
-  font-size: 8px;
-  line-height: 1;
+  fill: var(--w95-ink);
 }
 
 .btn.close {
@@ -151,7 +149,7 @@ body {
   align-items: center;
   gap: 8px;
   padding: 0 2px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* the page runs y34..139, and the app draws the clock (ink y53..101) and the date (y110..120) on it,
@@ -235,21 +233,6 @@ body {
   top: -3px;
 }
 
-.line.wx {
-  left: 4px;
-  top: 11px;
-}
-
-.line.hr {
-  left: 4px;
-  top: 25px;
-}
-
-.line.stp {
-  left: 98px;
-  top: 25px;
-}
-
 /* --- Taskbar --- */
 .taskbar {
   left: 0;
@@ -268,8 +251,8 @@ body {
   align-items: center;
   gap: 3px;
   padding: 0 4px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .task {
@@ -278,7 +261,7 @@ body {
   display: flex;
   align-items: center;
   padding: 0 4px;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 /* the tray runs x110..198 and y210..225, and the app packs the battery, bluetooth, and Quiet Time
@@ -322,24 +305,41 @@ body {
   color: var(--GColorWhite);
 }
 
-.data.temp {
-  left: 42px;
-  top: 174px;
+.data.name {
+  color: var(--w95-console-text);
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  line-height: 20px;
 }
 
+.data.temp,
 .data.cond {
-  left: 104px;
-  top: 174px;
+  top: 172px;
 }
 
-.data.hr {
-  left: 42px;
-  top: 188px;
-}
-
+.data.hr,
 .data.steps {
+  top: 186px;
+}
+
+.name.temp,
+.name.hr {
+  left: 10px;
+}
+
+.name.cond,
+.name.steps {
+  left: 104px;
+}
+
+.val.temp,
+.val.hr {
+  left: 42px;
+}
+
+.val.cond,
+.val.steps {
   left: 136px;
-  top: 188px;
 }
 
 .data.batt {

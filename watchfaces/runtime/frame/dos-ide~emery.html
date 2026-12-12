@@ -21,16 +21,22 @@
                 <!-- the editor window: the app draws the clock and the date as the value of now -->
                 <div class="win editor"><b>[&#9632;] CLOCK.CPP 1=[&#8597;]</b></div>
                 <span class="code">char *now =</span>
+                <div class="scroll">
+                    <svg class="up" width="6" height="6" viewBox="0 0 6 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h2v1h1v1h1v1H0V3h1V2h1z"/></svg>
+                    <span class="thumb"></span>
+                    <svg class="down" width="6" height="6" viewBox="0 0 6 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h6v1H5v1H4v1H2V4H1V3H0z"/></svg>
+                </div>
 
-                <!-- the Watch window: labels baked, values app-drawn -->
+                <!-- the Watch window: the names of the last two rows are baked, the rest app-drawn -->
                 <div class="win watchlist"><b>&#9552; Watch &#9552;</b></div>
-                <span class="label" style="left: 6px; top: 148px">temp:</span>
-                <span class="label" style="left: 92px; top: 148px">sky:</span>
-                <span class="label" style="left: 6px; top: 162px">hr:</span>
-                <span class="label" style="left: 92px; top: 162px">steps:</span>
+                <span class="data label" style="left: 6px; top: 148px">temp:</span>
+                <span class="data label" style="left: 105px; top: 148px">sky:</span>
+                <span class="data label" style="left: 6px; top: 162px">hr:</span>
+                <span class="data label" style="left: 105px; top: 162px">step:</span>
                 <span class="label" style="left: 6px; top: 176px">bt:</span>
-                <span class="label" style="left: 92px; top: 176px">quiet:</span>
+                <span class="label" style="left: 105px; top: 176px">mute:</span>
                 <span class="label" style="left: 6px; top: 190px">batt:</span>
+                <span class="label" style="left: 105px; top: 190px">pwr:</span>
 
                 <div class="status">
                     <span><i>F1</i> Help</span><span><i>F2</i> Save</span><span><i>F9</i> Make</span><span><i>F10</i> Menu</span>
@@ -38,13 +44,14 @@
 
                 <div class="time">10:42</div>
                 <div class="data date">"THU 18 JUN";</div>
-                <span class="data val" style="left: 54px; top: 148px">21C</span>
-                <span class="data val" style="left: 148px; top: 148px">CLDY</span>
-                <span class="data val" style="left: 54px; top: 162px">72</span>
-                <span class="data val" style="left: 148px; top: 162px">6214</span>
-                <span class="data val" style="left: 54px; top: 176px">LINK</span>
-                <span class="data val" style="left: 148px; top: 176px">OFF</span>
-                <span class="data val" style="left: 54px; top: 190px">87%</span>
+                <span class="data val" style="left: 49px; top: 148px">21C</span>
+                <span class="data val" style="left: 147px; top: 148px">CLDY</span>
+                <span class="data val" style="left: 49px; top: 162px">72</span>
+                <span class="data val" style="left: 147px; top: 162px">6214</span>
+                <span class="data val" style="left: 49px; top: 176px">LINK</span>
+                <span class="data val" style="left: 147px; top: 176px">OFF</span>
+                <span class="data val" style="left: 49px; top: 190px">87%</span>
+                <span class="data val" style="left: 147px; top: 190px">BAT</span>
             </div>
         </div>
         <script>

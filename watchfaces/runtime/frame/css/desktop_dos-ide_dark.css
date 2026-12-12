@@ -17,4 +17,5 @@
   --ide-editor: var(--GColorBlack);
   --ide-watch: var(--GColorMidnightGreen);
   --ide-label: var(--GColorLightGray);
+  --ide-scroll: var(--GColorMidnightGreen);
 }

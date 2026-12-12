@@ -1,0 +1,50 @@
+@charset "utf-8";
+
+/* each desktop's own Amber look, so a desktop baked under this theme takes its amber colours */
+@import url('desktop_win95_amber.css');
+@import url('desktop_win2000_amber.css');
+@import url('desktop_dos_amber.css');
+@import url('desktop_dos-ide_amber.css');
+@import url('desktop_netbeans_amber.css');
+/*
+  Amber palette: pure-black field, amber everything, dashed borders. Every value is a Pebble-64 GColor from the frame plugin's pebble-colors.css. The
+  amber is GColorChromeYellow, the same one theme.c draws the readouts in, so chrome and text
+  match.
+*/
+:root {
+  --editor-bg: var(--GColorBlack);
+  --editor-fg: var(--GColorChromeYellow);
+
+  --activity-bg: var(--GColorBlack);
+  --activity-fg: var(--GColorChromeYellow);
+  --activity-active: var(--GColorChromeYellow);
+  --activity-border: 1px dashed var(--GColorChromeYellow);
+  --accent: var(--GColorChromeYellow);
+
+  --tabbar-bg: var(--GColorBlack);
+  --tab-active-bg: var(--GColorBlack);
+  --tab-fg: var(--GColorChromeYellow);
+  --tab-icon: var(--GColorChromeYellow);
+  --tab-accent: 1px dashed var(--GColorChromeYellow);
+
+  --time-fg: var(--GColorChromeYellow);
+  --date-fg: var(--GColorYellow);
+  --stats-fg: var(--GColorChromeYellow);
+
+  /* terminal panel: pure amber on black, dashed separator, dimmer inactive tabs */
+  --panel-bg: var(--GColorBlack);
+  --panel-border: 1px dashed var(--GColorChromeYellow);
+  --panel-tab-fg: var(--GColorWindsorTan);
+  --panel-tab-active-fg: var(--GColorChromeYellow);
+  --prompt-fg: var(--GColorChromeYellow);
+  --cmd-fg: var(--GColorChromeYellow);
+  --val-date-fg: var(--GColorYellow);
+  --val-cond-fg: var(--GColorChromeYellow);
+  --val-temp-fg: var(--GColorChromeYellow);
+  --val-hr-fg: var(--GColorChromeYellow);
+  --val-steps-fg: var(--GColorChromeYellow);
+
+  --status-bg: var(--GColorBlack);
+  --status-fg: var(--GColorChromeYellow);
+  --status-border: 1px dashed var(--GColorChromeYellow);
+}

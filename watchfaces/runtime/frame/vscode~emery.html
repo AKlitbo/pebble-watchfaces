@@ -40,12 +40,12 @@
                 </nav>
 
                 <!-- editor tab strip: baked chrome. its right end is left empty for the app-drawn
-                     Quiet Time and bluetooth glyphs and the battery -->
+                     battery -->
                 <div class="tabs">
                     <div class="tab">
                         <span class="file-icon">TS</span>
                         <span>time.ts</span>
-                        <span class="close">&times;</span>
+                        <svg class="close" width="5" height="5" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h1v1h1V1h1V0h1v1H4v1H3v1h1v1h1v1H4V4H3V3H2v1H1v1H0V4h1V3h1V2H1V1H0z"/></svg>
                     </div>
                 </div>
                 <span class="data batt">87%</span>
@@ -54,7 +54,7 @@
                 <div class="time">10:42</div>
                 <div class="data date">JUN 18</div>
 
-                <!-- integrated terminal: tabs, prompt, and readout glyphs baked, values app-drawn -->
+                <!-- integrated terminal: tabs and prompt baked, the readouts and their glyphs app-drawn -->
                 <div class="panel">
                     <div class="panel-tabs">
                         <span>PROBLEMS</span>
@@ -64,31 +64,25 @@
                     <div class="term-prompt"><span class="ps">PS E:\&gt;</span> <span class="cmd">./status.sh</span></div>
                 </div>
 
-                <!-- readout glyphs, rendered from icons.json and painted the theme's colour through a mask.
-                     the weather glyph is app-drawn, so its spot is left empty -->
-                <i class="glyph temp"></i>
-                <i class="glyph hr"></i>
-                <i class="glyph steps"></i>
-
                 <span class="data cond">CLDY</span>
                 <span class="data temp">21C</span>
                 <span class="data hr">72</span>
                 <span class="data steps">6214</span>
 
-                <!-- status bar: baked chrome -->
+                <!-- status bar: baked chrome, with room left for the app-drawn counts and bell -->
                 <footer class="statusbar">
                     <div class="left">
                         <i class="icon branch"></i>
                         <span>main</span>
-                        <svg class="gap" width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3.4"/><path d="M2.6 2.6L5.4 5.4M5.4 2.6L2.6 5.4"/></svg>
-                        <span>0</span>
-                        <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M4 0.6L7.5 7.4H0.5Z M4 3V5"/></svg>
-                        <span>0</span>
+                        <i class="icon error"></i>
+                        <span class="data count">0</span>
+                        <i class="icon warning"></i>
+                        <span class="data count">0</span>
                     </div>
                     <div class="right">
                         <span>UTF-8</span>
                         <span>{ } TS</span>
-                        <svg width="7" height="8" viewBox="0 0 7 8" aria-hidden="true"><path d="M1 6V3.5A2.5 2.5 0 0 1 6 3.5V6H1Z M2.8 7.2H4.2"/></svg>
+                        <span class="bell"></span>
                     </div>
                 </footer>
             </div>

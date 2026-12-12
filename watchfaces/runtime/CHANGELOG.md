@@ -4,6 +4,21 @@ All notable changes to the Runtime watchface, formerly IDE VSCode, are documente
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added a Readouts section to the settings page, with four slots that can each show something else. Pick from the weather, health, sunrise and sunset, your next alarm, and more. A Wind Speed Unit setting goes with the wind.
+- Added an Amber look to every desktop, in orange on black.
+- Added a scrollbar to DOS Turbo C++ IDE, and a line that reads AC while the watch is on its charger.
+- Added live error and warning counts to VSCode IDE. A dropped phone is an error and a low battery is a warning.
+
+### Changed
+
+- Changed the bluetooth and Quiet Time icons to suit each desktop. VSCode IDE uses its error count and bell, the 95 and 2000 trays have a network and a speaker, and NetBeans IDE fails its build when the phone drops.
+- Changed the 95 and 2000 trays to show the battery percentage at the right end.
+- Changed the small icons and most of the lettering on every desktop to be crisper.
+
 ## [2.0.1] - 2026-11-20
 
 ### Changed

@@ -6,7 +6,7 @@
         <title>NetBeans</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cousine:wght@400;700&family=Noto+Sans:wght@400;600&family=Pixelify+Sans&family=Share+Tech+Mono&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cousine:wght@400;700&family=Noto+Sans:wght@400;600&family=Share+Tech+Mono&display=swap">
         <link rel="stylesheet" type="text/css" href="../paf/plugins/frame/css/pebble-colors.css">
         <!-- the name leaves out theme_, so the theme swap the VS Code bake does leaves it alone -->
         <link rel="stylesheet" type="text/css" href="css/desktop_netbeans.css">
@@ -17,7 +17,7 @@
                 <div class="menu"><span>File</span><span>Edit</span><span>View</span><span>Source</span><span>Run</span></div>
 
                 <!-- the toolbar: open, save, build, run, and debug. its right end is left empty for the
-                     app-drawn Quiet Time, bluetooth, and battery -->
+                     app-drawn battery -->
                 <div class="toolbar">
                     <i class="icon open"></i>
                     <i class="icon save"></i>
@@ -30,7 +30,7 @@
                 <div class="side"><span>Projects</span><span>Files</span></div>
 
                 <div class="tabs">
-                    <span class="tab on">Clock.java<b>&times;</b></span>
+                    <span class="tab on">Clock.java<svg width="5" height="5" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h1v1h1V1h1V0h1v1H4v1H3v1h1v1h1v1H4V4H3V3H2v1H1v1H0V4h1V3h1V2H1V1H0z"/></svg></span>
                     <span class="tab">Weather.java</span>
                     <span class="tab">Health.java</span>
                 </div>
@@ -41,15 +41,11 @@
                     <div class="code"><span class="keyword">String</span> now =</div>
                 </div>
 
-                <!-- the output panel: the readout glyphs are baked, the weather glyph and the values
-                     app-drawn -->
+                <!-- the output panel: the readouts, their glyphs, and the build line are all app-drawn -->
                 <div class="output">
                     <div class="head">Output - Watch (run)</div>
-                    <div class="done">BUILD SUCCESSFUL (total time: 0 seconds)</div>
+                    <div class="data done">BUILD SUCCESSFUL</div>
                 </div>
-                <i class="glyph hr"></i>
-                <i class="glyph temp"></i>
-                <i class="glyph steps"></i>
 
                 <div class="status"><span>2:5</span><span>INS</span></div>
 

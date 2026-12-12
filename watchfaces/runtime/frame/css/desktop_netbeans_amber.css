@@ -1,0 +1,29 @@
+@charset "utf-8";
+
+/*
+  The NetBeans desktop's Amber look: amber phosphor on black. It sets the colours
+  desktop_netbeans.css uses by job, in the palette's ambers, and theme_amber.css imports it, so a
+  bake of the netbeans frame under the amber theme draws this look. Every name here carries the
+  desktop's own prefix, so the VS Code page that also imports it is left alone.
+*/
+
+:root {
+  --nb-face: var(--GColorBlack);
+  --nb-edge: var(--GColorWindsorTan);
+  --nb-ink: var(--GColorChromeYellow);
+  --nb-page: var(--GColorBlack);
+  --nb-rule: var(--GColorBulgarianRose);
+  --nb-muted: var(--GColorWindsorTan);
+  --nb-keyword: var(--GColorYellow);
+  --nb-accent: var(--GColorChromeYellow);
+  --nb-open: var(--GColorChromeYellow);
+  --nb-save: var(--GColorChromeYellow);
+  --nb-build: var(--GColorYellow);
+  --nb-run: var(--GColorChromeYellow);
+  --nb-run-edge: var(--GColorBulgarianRose);
+  --nb-debug: var(--GColorChromeYellow);
+  --nb-weather: var(--GColorChromeYellow);
+  --nb-heart: var(--GColorChromeYellow);
+  --nb-steps: var(--GColorChromeYellow);
+  --nb-success: var(--GColorChromeYellow);
+}

@@ -1,7 +1,7 @@
 /**
  * @file layout.c
  * @brief runtime-emery face: the chosen desktop's layout table bound to shared readouts, its
- * baked frame, and the overlays draw-slot (battery, weather glyph, Quiet Time, and bluetooth).
+ * baked frame, and the overlays draw-slot (the readouts' names, battery, phone link, and Quiet Time).
  * No shell. The face drives the engine directly from main.
  */
 #include "layout.h"
@@ -14,8 +14,6 @@
 #include "theme/theme.h"
 #include "widgets/widgets.h"
 #include "settings_schema.h"
-#include "io/stores/system_store.h"
-#include "io/stores/weather_store.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
 
@@ -26,72 +24,73 @@ static DesktopLayout s_layout;
 // 0xFF = nothing loaded yet, which forces the first load
 static uint8_t s_loaded_desktop = 0xFF;
 
+// the Terminal look's greens. every desktop's Terminal frame is green on black, so one set serves
+// them all: the brightest for the clock and the values, a softer one for the date, and darker ones
+// for the labels and a status that is off
+static const DesktopColors s_terminal = {
+    .time = GColorGreen,
+    .date = GColorScreaminGreen,
+    .values = {GColorGreen, GColorGreen, GColorGreen},
+    .label = GColorIslamicGreen,
+    .batt = GColorGreen,
+    .batt_fill = GColorGreen,
+    .status = GColorGreen,
+    .status_off = GColorIslamicGreen,
+    .quiet = GColorMintGreen,
+    .built = GColorGreen,
+    .outline_only = true,
+};
+
+// the Amber look's ambers, laid out the way the greens above are
+static const DesktopColors s_amber = {
+    .time = GColorChromeYellow,
+    .date = GColorYellow,
+    .values = {GColorChromeYellow, GColorChromeYellow, GColorChromeYellow},
+    .label = GColorWindsorTan,
+    .batt = GColorChromeYellow,
+    .batt_fill = GColorChromeYellow,
+    .status = GColorChromeYellow,
+    .status_off = GColorWindsorTan,
+    .quiet = GColorYellow,
+    .built = GColorChromeYellow,
+    .outline_only = true,
+};
+
 /**
- * @brief Paint a VS Code theme's colours over the Dark+ ones in the table.
+ * @brief The live colours for a VS Code theme.
  *
- * @param layout The active layout to paint.
- * @param theme The theme setting value.
+ * @param theme The Editor Theme setting's value.
+ * @return The colours. The label colour is the status bar's, since nothing else there needs one.
  */
-static void apply_theme_colors(DesktopLayout *layout, uint8_t theme)
+static DesktopColors theme_colors(uint8_t theme)
 {
     GColor stats = stats_color_for_theme(theme);
 
-    layout->zones[ZONE_TIME].color = time_color_for_theme(theme);
-    layout->zones[ZONE_DATE].color = date_color_for_theme(theme);
-    layout->zones[ZONE_COND].color = stats;
-    layout->zones[ZONE_WEATHER].color = stats;
-    layout->zones[ZONE_HR].color = hr_color_for_theme(theme);
-    layout->zones[ZONE_STEPS].color = steps_color_for_theme(theme);
-    layout->wx_color = stats;
-    layout->batt_color = stats;
-    layout->batt_fill = stats;
-    layout->status_color = stats;
+    return (DesktopColors){
+        .time = time_color_for_theme(theme),
+        .date = date_color_for_theme(theme),
+        .values = {
+            [READOUT_KIND_WEATHER] = stats,
+            [READOUT_KIND_HEART] = hr_color_for_theme(theme),
+            [READOUT_KIND_OTHER] = steps_color_for_theme(theme),
+        },
+        .label = status_color_for_theme(theme),
+        .batt = stats,
+        .batt_fill = stats,
+        .status = stats,
+    };
 }
 
-/**
- * @brief Paint a look's own live colours over a desktop's Classic ones.
- *
- * @param layout The active layout to paint.
- * @param colors The look's colours.
- */
-static void apply_desktop_colors(DesktopLayout *layout, const DesktopColors *colors)
+/** @brief Give every zone its colour from the active look, each readout slot by what its readout reads. */
+static void apply_zone_colors(void)
 {
-    for (uint8_t zone = 0; zone < ZONE_COUNT; zone++)
+    s_layout.zones[ZONE_TIME].color = s_layout.colors.time;
+    s_layout.zones[ZONE_DATE].color = s_layout.colors.date;
+
+    for (uint8_t slot = 0; slot < SLOT_COUNT; slot++)
     {
-        layout->zones[zone].color = colors->zones[zone];
+        s_layout.zones[ZONE_SLOTS + slot].color = s_layout.colors.values[readout_kind(vscode_slot(slot))];
     }
-
-    layout->wx_color = colors->wx;
-    layout->batt_color = colors->batt;
-    layout->batt_fill = colors->batt_fill;
-    layout->status_color = colors->status;
-    layout->status_off_color = colors->status_off;
-    layout->quiet_color = colors->quiet;
-}
-
-/**
- * @brief Paint the Terminal look's greens over a desktop's Classic colours.
- *
- * Every desktop's Terminal frame is green on black, so one set of greens serves them all: the
- * brightest for the clock and the values, a softer one for the date, and darker ones for a status
- * that is off.
- *
- * @param layout The active layout to paint.
- */
-static void apply_terminal_colors(DesktopLayout *layout)
-{
-    for (uint8_t zone = 0; zone < ZONE_COUNT; zone++)
-    {
-        layout->zones[zone].color = GColorGreen;
-    }
-
-    layout->zones[ZONE_DATE].color = GColorScreaminGreen;
-    layout->wx_color = GColorGreen;
-    layout->batt_color = GColorGreen;
-    layout->batt_fill = GColorGreen;
-    layout->status_color = GColorGreen;
-    layout->status_off_color = GColorIslamicGreen;
-    layout->quiet_color = GColorMintGreen;
 }
 
 /**
@@ -184,8 +183,8 @@ static void load_frame(uint32_t resource)
 }
 
 /**
- * @brief Overlays draw-slot: a clock drawn a glyph at a time, the battery, the weather condition
- * glyph, and the Quiet Time and bluetooth status.
+ * @brief Overlays draw-slot: a clock drawn a glyph at a time, each readout's glyph or name, the battery,
+ * and the phone link and Quiet Time status.
  *
  * @param ctx The graphics context.
  * @param bounds The slot bounds (the full window).
@@ -194,8 +193,8 @@ static void load_frame(uint32_t resource)
 static void draw_overlays(GContext *ctx, GRect bounds, const void *data)
 {
     widgets_draw_spaced_clock(ctx, &s_layout);
-    widgets_draw_weather(ctx, &s_layout, weather_store_cond());
-    widgets_draw_status(ctx, &s_layout, system_store_battery(), system_store_bluetooth());
+    widgets_draw_labels(ctx, &s_layout);
+    widgets_draw_status(ctx, &s_layout);
 }
 
 void vscode_apply_theme(void)
@@ -209,24 +208,31 @@ void vscode_apply_theme(void)
     uint32_t frame = table->background;
     if (desktop == DESKTOP_VSCODE)
     {
-        apply_theme_colors(&s_layout, theme);
+        s_layout.colors = theme_colors(theme);
         frame = bg_resource_for_theme(theme);
     }
     else if (vscode_desktop_theme() == DESKTOP_THEME_TERMINAL)
     {
-        apply_terminal_colors(&s_layout);
+        s_layout.colors = s_terminal;
         frame = table->background_terminal;
+    }
+    else if (vscode_desktop_theme() == DESKTOP_THEME_AMBER)
+    {
+        s_layout.colors = s_amber;
+        frame = table->background_amber;
     }
     else if (vscode_desktop_theme() == DESKTOP_THEME_DARK)
     {
         // a desktop whose Dark look only darkens the chrome keeps its Classic live colours
         if (table->dark)
         {
-            apply_desktop_colors(&s_layout, table->dark);
+            s_layout.colors = *table->dark;
         }
 
         frame = table->background_dark;
     }
+
+    apply_zone_colors();
 
     // the fonts only change with the desktop, and the engine rebuild that follows makes the
     // text layers again, so none of them is left holding a freed font
@@ -260,23 +266,19 @@ void vscode_setup(Window *window)
 // a slot added below raises this count too
 _Static_assert(ENGINE_SLOTS_MAX >= 7, "vscode_build writes seven slots");
 
-/**
- * @brief The text function for a zone, the desktop's own when it has one.
- *
- * @param zone The zone id.
- * @param plain The framework readout the zone uses otherwise.
- * @return The function to run.
- */
-static ReadoutText text_for(uint8_t zone, ReadoutText plain)
+/** @brief Write what a readout slot shows, in the form the desktop uses. */
+static void write_slot(SlotId slot, char *out, size_t n)
 {
-    // a clock drawn a glyph at a time is painted by the overlays slot, so its text slot stays empty
-    if (zone == ZONE_TIME && s_layout.clock_pitch)
-    {
-        return NULL;
-    }
-
-    return s_layout.text[zone] ? s_layout.text[zone] : plain;
+    readout_write(vscode_slot(slot), s_layout.form, out, n);
 }
+
+// the engine hands a text slot nothing but its buffer, so each readout slot has a function of its own
+static void write_slot_1(char *out, size_t n) { write_slot(SLOT_1, out, n); }
+static void write_slot_2(char *out, size_t n) { write_slot(SLOT_2, out, n); }
+static void write_slot_3(char *out, size_t n) { write_slot(SLOT_3, out, n); }
+static void write_slot_4(char *out, size_t n) { write_slot(SLOT_4, out, n); }
+
+static const ReadoutText s_slot_text[SLOT_COUNT] = {write_slot_1, write_slot_2, write_slot_3, write_slot_4};
 
 uint8_t vscode_build(EngineSlot *out, uint8_t max, GRect bounds)
 {
@@ -285,12 +287,14 @@ uint8_t vscode_build(EngineSlot *out, uint8_t max, GRect bounds)
     // overlays first so they sit under the text readouts
     out[i++] = (EngineSlot){.frame = bounds, .draw = draw_overlays};
 
-    out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_TIME],    .text = text_for(ZONE_TIME, readout_time)};
-    out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_DATE],    .text = text_for(ZONE_DATE, readout_date)};
-    out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_COND],    .text = text_for(ZONE_COND, readout_weather_cond)};
-    out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_WEATHER], .text = text_for(ZONE_WEATHER, readout_weather_temp)};
-    out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_HR],      .text = text_for(ZONE_HR, readout_hr)};
-    out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_STEPS],   .text = text_for(ZONE_STEPS, readout_steps)};
+    // a clock drawn a glyph at a time is painted by the overlays slot, so its text slot stays empty
+    out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_TIME], .text = s_layout.clock_pitch ? NULL : readout_time};
+    out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_DATE], .text = s_layout.date_text ? s_layout.date_text : readout_date};
+
+    for (uint8_t slot = 0; slot < SLOT_COUNT; slot++)
+    {
+        out[i++] = (EngineSlot){.zone = &s_layout.zones[ZONE_SLOTS + slot], .text = s_slot_text[slot]};
+    }
 
     return i;
 }

@@ -13,7 +13,7 @@
  */
 
 /**
- * @brief Maps the Theme setting (0=Dark, 1=Light, 2=Terminal) to its baked background resource.
+ * @brief Maps the Theme setting (0 is Dark) to its baked background resource.
  *
  * @param theme The theme setting value.
  * @return The background resource ID.
@@ -59,5 +59,13 @@ GColor steps_color_for_theme(uint8_t theme);
  * @return The heart-rate text colour.
  */
 GColor hr_color_for_theme(uint8_t theme);
+
+/**
+ * @brief The colour of the text and glyphs on the status bar for a theme, matching its baked ones.
+ *
+ * @param theme The theme setting value.
+ * @return The status bar's text colour.
+ */
+GColor status_color_for_theme(uint8_t theme);
 
 /** @} */

@@ -9,6 +9,7 @@
  */
 #pragma once
 #include "system/settings/settings.h"
+#include "readout/readout.h"
 
 /**
  * @addtogroup watchface-vscode
@@ -35,5 +36,13 @@ uint8_t vscode_desktop(void);
  * @return A DesktopTheme.
  */
 uint8_t vscode_desktop_theme(void);
+
+/**
+ * @brief What a readout slot shows, with a pick of Default already swapped for the desktop's own.
+ *
+ * @param slot The slot.
+ * @return A ReadoutId, never READOUT_DEFAULT.
+ */
+uint8_t vscode_slot(SlotId slot);
 
 /** @} */

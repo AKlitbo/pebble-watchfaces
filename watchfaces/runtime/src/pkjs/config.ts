@@ -6,7 +6,62 @@
  * and the battery section this face's readout needs.
  */
 import buildConfig from '../../paf/ts/pkjs/config-builder';
+import type { ClayOption } from '../../paf/ts/clay/types';
 import previews from './clay/previews.g';
+
+// what a readout slot can show, grouped the way the dropdown lists them. each value is the watch's
+// ReadoutId, so these are never renumbered
+const READOUTS = [
+  { 'label': 'Default', 'value': 0 },
+  {
+    'label': 'Weather',
+    'value': [
+      { 'label': 'Weather', 'value': 1 },
+      { 'label': 'Temperature', 'value': 2 },
+      { 'label': 'High and Low', 'value': 5 },
+      { 'label': 'Feels Like', 'value': 6 },
+      { 'label': 'Humidity', 'value': 7 },
+      { 'label': 'Wind', 'value': 8 },
+      { 'label': 'UV Index', 'value': 9 },
+      { 'label': 'Rain Chance', 'value': 10 },
+      { 'label': 'Pressure', 'value': 11 },
+      { 'label': 'Dew Point', 'value': 12 },
+      { 'label': 'Sunrise', 'value': 13 },
+      { 'label': 'Sunset', 'value': 14 },
+    ],
+  },
+  {
+    'label': 'Health',
+    'value': [
+      { 'label': 'Heart Rate', 'value': 3 },
+      { 'label': 'Steps or Distance', 'value': 4 },
+      { 'label': 'Sleep', 'value': 15 },
+      { 'label': 'Calories', 'value': 16 },
+      { 'label': 'Active Time', 'value': 17 },
+    ],
+  },
+  {
+    'label': 'Clock',
+    'value': [
+      { 'label': 'Next Alarm', 'value': 18 },
+      { 'label': 'Week Number', 'value': 19 },
+      { 'label': 'Day of Year', 'value': 20 },
+    ],
+  },
+  { 'label': 'Nothing', 'value': 21 },
+];
+
+/** One readout slot's dropdown, which starts on what the desktop shows there. */
+function slot(number: number) {
+  return {
+    'type': 'select',
+    'messageKey': `APPEARANCE_SLOT_${number}`,
+    'label': `Slot ${number}`,
+    'defaultValue': 0,
+    // Clay and the framework both read grouped options, which ClayOption has no shape for
+    'options': READOUTS as unknown as ClayOption[],
+  };
+}
 
 export default buildConfig({
   heading: 'Runtime Settings',
@@ -45,35 +100,53 @@ export default buildConfig({
         { 'label': 'Cyberpunk', 'value': 3 },
         { 'label': "Synthwave '84", 'value': 4 },
         { 'label': 'Mono (Black & White)', 'value': 5 },
+        { 'label': 'Amber', 'value': 6 },
       ],
       'previews': previews.theme,
     },
-    // every other desktop has a Classic, a Dark, and a Terminal look, kept apart from the VS Code
-    // theme so each choice survives a switch between desktops. Dark saves 2, since it came after
-    // Terminal, so a saved Classic or Terminal keeps its meaning. the shots under it follow the
-    // Desktop picker
+    // every other desktop has a Classic, a Dark, a Terminal, and an Amber look, kept apart from the VS
+    // Code theme so each choice survives a switch between desktops. each value is the watch's
+    // DesktopTheme, so these are never renumbered. the shots under it follow the Desktop picker
     {
       'type': 'themePreview',
       'messageKey': 'APPEARANCE_DESKTOP_THEME',
       'visibleWhen': { 'key': 'APPEARANCE_DESKTOP', 'notIn': [0] },
       'label': 'Desktop Theme',
-      'description': "Classic keeps the desktop's own colours. Dark darkens its chrome and keeps its accents. Terminal draws it in green on black.",
+      'description': "Classic keeps the desktop's own colours. Dark darkens its chrome and keeps its accents. Terminal draws it in green on black, and Amber in orange on black.",
       'defaultValue': 0,
       'options': [
         { 'label': 'Classic', 'value': 0 },
         { 'label': 'Dark', 'value': 2 },
         { 'label': 'Terminal', 'value': 1 },
+        { 'label': 'Amber', 'value': 3 },
       ],
       'previews': previews.desktopTheme,
       'previewsByKey': 'APPEARANCE_DESKTOP',
     },
   ],
+  layoutSections: [
+    {
+      'type': 'section',
+      'items': [
+        { 'type': 'heading', 'defaultValue': 'Readouts' },
+        {
+          'type': 'text',
+          'defaultValue': 'What the four readouts show. The slots are numbered left to right, then down, and Default keeps what the desktop starts with there.',
+        },
+        slot(1),
+        slot(2),
+        slot(3),
+        slot(4),
+      ],
+    },
+  ],
   bluetooth: {
-    description: 'Show a bluetooth glyph beside the battery. It is lit while the phone is connected and slashed when the link drops.',
+    description: 'Show when the phone is out of reach, the way each desktop would. VSCode IDE counts an error, the 95 and 2000 trays cross out their network, the DOS ones say DOWN, and NetBeans IDE fails its build.',
   },
   location: { gpsDefault: false, placeholder: 'Search a city, e.g. Phoenix' },
   weather: {},
   temperature: {},
+  wind: {},
   hourlyVibe: {},
   date: {
     default: '%b %d',

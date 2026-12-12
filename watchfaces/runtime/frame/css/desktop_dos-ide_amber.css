@@ -1,0 +1,21 @@
+@charset "utf-8";
+
+/*
+  The DOS IDE desktop's Amber look: amber phosphor on black. It sets the colours
+  desktop_dos-ide.css uses by job, in the palette's ambers, and theme_amber.css imports it, so a
+  bake of the dos-ide frame under the amber theme draws this look. Every name here carries the
+  desktop's own prefix, so the VS Code page that also imports it is left alone.
+*/
+
+:root {
+  --ide-screen: var(--GColorBlack);
+  --ide-code: var(--GColorYellow);
+  --ide-hotkey: var(--GColorIcterine);
+  --ide-bar: var(--GColorBulgarianRose);
+  --ide-bar-text: var(--GColorChromeYellow);
+  --ide-frame: var(--GColorChromeYellow);
+  --ide-editor: var(--GColorBlack);
+  --ide-watch: var(--GColorBlack);
+  --ide-label: var(--GColorWindsorTan);
+  --ide-scroll: var(--GColorWindsorTan);
+}

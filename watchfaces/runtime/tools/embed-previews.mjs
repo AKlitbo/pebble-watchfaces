@@ -2,7 +2,7 @@
  * Inlines the theme preview screenshots as base64 for the settings page.
  *
  * The Editor Theme picker shows the VS Code desktop in each theme, and the Desktop Theme picker the
- * chosen desktop in its Classic, Dark, and Terminal looks. The stock theme-previews generator inlines
+ * chosen desktop in its Classic, Dark, Terminal, and Amber looks. The stock theme-previews generator inlines
  * one picker's shots, so this builds both maps, each keyed by the value its picker saves. The Desktop
  * Theme map is keyed by desktop first, since its shots follow the Desktop dropdown.
  *
@@ -12,7 +12,7 @@
  *
  * `--from=<folder>` first copies a tap-walk of the `previews` walk into place. The walk shows the
  * six desktops, then VS Code in each theme after Dark, then each other desktop in Terminal, then
- * each in Dark, so its shots land in that order. The first one is the VS Code desktop in Dark.
+ * each in Dark, then all six in Amber, so its shots land in that order. The first one is the VS Code desktop in Dark.
  *
  * Run it with `npm run gen:previews` after changing the pictures.
  *
@@ -46,6 +46,7 @@ const THEMES = [
   [3, 'vscode_cyberpunk'],
   [4, 'vscode_synthwave'],
   [5, 'vscode_mono'],
+  [6, 'vscode_amber'],
 ];
 
 // the files each tap-walk shot is copied to, in the walk's order
@@ -71,6 +72,12 @@ const WALK_SHOTS = [
   ['desktop_dos_dark.png'],
   ['desktop_dos-ide_dark.png'],
   ['desktop_netbeans_dark.png'],
+  ['desktop_vscode_amber.png'],
+  ['desktop_win95_amber.png'],
+  ['desktop_win2000_amber.png'],
+  ['desktop_dos_amber.png'],
+  ['desktop_dos-ide_amber.png'],
+  ['desktop_netbeans_amber.png'],
 ];
 
 // the Desktop Theme picker's looks, by the value it saves, and the suffix each look's shot carries
@@ -78,6 +85,7 @@ const LOOKS = [
   [0, ''],
   [1, '_terminal'],
   [2, '_dark'],
+  [3, '_amber'],
 ];
 
 /** Copies a tap-walk's shots into the images folder under the names the pickers read. */

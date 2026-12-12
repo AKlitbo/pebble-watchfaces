@@ -6,7 +6,7 @@
         <title>95</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Share+Tech+Mono&family=VT323&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Share+Tech+Mono&family=VT323&display=swap">
         <link rel="stylesheet" type="text/css" href="../paf/plugins/frame/css/pebble-colors.css">
         <!-- the name leaves out theme_, so the theme swap the VS Code bake does leaves it alone -->
         <link rel="stylesheet" type="text/css" href="css/desktop_win95.css">
@@ -19,7 +19,7 @@
                     <div class="title active">
                         <span class="doc"></span>
                         <span class="name">clock.c - Editor</span>
-                        <span class="btn">_</span><span class="btn">&#9633;</span><span class="btn close">x</span>
+                        <span class="btn"><svg width="7" height="6" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 4h5v2H0z"/></svg></span><span class="btn"><svg width="7" height="6" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h7v6H0zM1 2v3h5V2z"/></svg></span><span class="btn close"><svg width="7" height="6" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v2h1v1h1v1H5V5H4V4H3v1H2v1H0V5h1V4h1V2H1V1H0z"/></svg></span>
                     </div>
                     <div class="menu"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>H</u>elp</span></div>
                     <div class="sunk page">
@@ -31,23 +31,20 @@
                 <div class="time">10:42</div>
                 <div class="data date">"THU 18 JUN";</div>
 
-                <!-- the prompt window: labels baked, values app-drawn -->
+                <!-- the prompt window: the names and values under the run line are app-drawn -->
                 <div class="win prompt">
                     <div class="title">
                         <span class="name">Prompt</span>
-                        <span class="btn close">x</span>
+                        <span class="btn close"><svg width="7" height="6" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v2h1v1h1v1H5V5H4V4H3v1H2v1H0V5h1V4h1V2H1V1H0z"/></svg></span>
                     </div>
                     <div class="console">
                         <div class="line run">C:\WATCH&gt;<span class="cmd">status.bat</span></div>
-                        <div class="line wx">WX</div>
-                        <div class="line hr">HR</div>
-                        <div class="line stp">STP</div>
                     </div>
                 </div>
-                <span class="data val temp">21C</span>
-                <span class="data val cond">CLDY</span>
-                <span class="data val hr">72</span>
-                <span class="data val steps">8431</span>
+                <span class="data name temp">TMP</span><span class="data val temp">21C</span>
+                <span class="data name cond">SKY</span><span class="data val cond">CLDY</span>
+                <span class="data name hr">HR</span><span class="data val hr">72</span>
+                <span class="data name steps">STP</span><span class="data val steps">8431</span>
 
                 <!-- the taskbar: the tray's Quiet Time, bluetooth, and battery are app-drawn -->
                 <div class="win taskbar">

@@ -27,6 +27,12 @@
   --dos-key: var(--GColorBlack);
 }
 
+/* the four letters VT323 has no room for at 15px. tools/dos-wide-font.py draws them */
+@font-face {
+  font-family: 'DOS Wide';
+  src: url('../fonts/dos-wide.ttf');
+}
+
 body {
   align-items: center;
   justify-content: center;
@@ -73,7 +79,8 @@ body {
   padding: 0 2px;
   background: var(--dos-screen);
   color: var(--dos-title);
-  font-size: 16px;
+  font-family: 'DOS Wide', 'VT323', monospace;
+  font-size: 15px;
   font-weight: 400;
   line-height: 13px;
 }
@@ -102,6 +109,7 @@ body {
   left: 2px;
   right: 2px;
   top: 8px;
+  font-family: 'DOS Wide', 'VT323', monospace;
   font-size: 15px;
   line-height: 11px;
 }
@@ -110,7 +118,8 @@ body {
   color: var(--dos-dir);
 }
 
-/* the cursor bar sits a pixel below the line box, so the text sits centred in it */
+/* the cursor bar sits a pixel below the line box, so the text sits centred in it, and runs from one
+   border to the other, so it clears the text at both ends */
 .list .pick {
   position: relative;
   z-index: 0;
@@ -120,8 +129,8 @@ body {
 .list .pick:before {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
+  left: -2px;
+  right: -2px;
   top: 1px;
   height: 11px;
   z-index: -1;
@@ -138,6 +147,7 @@ body {
   right: 2px;
   bottom: 1px;
   border-top: 1px solid var(--dos-line);
+  font-family: 'DOS Wide', 'VT323', monospace;
   font-size: 15px;
   line-height: 11px;
 }
@@ -161,7 +171,8 @@ body {
   left: 2px;
   top: 198px;
   color: var(--dos-prompt);
-  font-size: 16px;
+  font-family: 'DOS Wide', 'VT323', monospace;
+  font-size: 15px;
   line-height: 13px;
 }
 
@@ -182,7 +193,8 @@ body {
   padding: 0 2px;
   background: var(--dos-keys-bg);
   color: var(--dos-keys);
-  font-size: 16px;
+  font-family: 'DOS Wide', 'VT323', monospace;
+  font-size: 15px;
   line-height: 14px;
 }
 
