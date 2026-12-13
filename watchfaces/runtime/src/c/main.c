@@ -32,18 +32,15 @@ static bool s_health_live;     ///< false while the dev harness holds the store 
 
 /**
  * @brief The time-store rules from the current settings. The cadence follows the time format.
- * On a .beats clock the hourly buzz also asks for a wake at the top of each hour.
  */
 static TimeConfig time_cfg(void)
 {
     bool beats = settings_u8(SETTING_TIME_FORMAT) == TIME_FORMAT_BEATS;
-    bool hourly = settings_u8(SETTING_HOURLY_VIBE) != VIBE_NONE;
 
     return (TimeConfig){
         .live = true,
         .minute_tick = !beats,  // .beats replaces the clock
         .beats = beats,
-        .hourly = hourly,       // a .beats clock still wakes on the hour for the buzz
     };
 }
 
@@ -64,8 +61,8 @@ static bool slot_shows(ReadoutId readout)
 /**
  * @brief The health-store rules from the current settings.
  *
- * Sleep, active time, and calories each cost a flash read a minute, so each is read only while a
- * slot shows it.
+ * Sleep, active time, calories, and distance each cost a flash read a minute, so each is read only
+ * while a slot shows it.
  */
 static HealthConfig health_cfg(void)
 {
@@ -74,7 +71,7 @@ static HealthConfig health_cfg(void)
         .sleep = slot_shows(READOUT_SLEEP),
         .active = slot_shows(READOUT_ACTIVE),
         .calories = slot_shows(READOUT_CALORIES),
-        .distance = true,
+        .distance = slot_shows(READOUT_DISTANCE_KM) || slot_shows(READOUT_DISTANCE_MI),
         .persist_key = HEALTH_STORE_KEY,
     };
 }
@@ -84,15 +81,14 @@ static HealthConfig health_cfg(void)
  * health readings the slots show.
  *
  * @param time_or_date_changed True if a time or date format changed (unused: a rebuild re-pulls
- * every readout anyway, and the ticker is re-armed on every change, since Hourly Vibration picks it
- * too).
+ * every readout anyway, and the ticker is re-armed on every change).
  */
 static void on_settings_changed(bool time_or_date_changed)
 {
     // before the rebuild, so a slot that has just picked a health reading draws it straight away
     HealthConfig health = health_cfg();
     if (s_health_live && (health.sleep != s_health.sleep || health.active != s_health.active ||
-                          health.calories != s_health.calories))
+                          health.calories != s_health.calories || health.distance != s_health.distance))
     {
         s_health = health;
         health_store_init(s_health, NULL);
@@ -103,22 +99,7 @@ static void on_settings_changed(bool time_or_date_changed)
     vscode_apply_theme();
     engine_rebuild();
 
-    time_store_reconfigure(time_cfg());  // on every change, since the format and the buzz both pick it
-}
-
-/**
- * @brief Tick callback: repaint the slots and fire the hourly vibe.
- *
- * vibe_hourly buzzes once per hour however many tickers land in minute 0, and stays silent during
- * quiet time and for VIBE_NONE. On a .beats clock the hour tick time_cfg asks for is what lands it
- * there. The SDK sends no hour tick for the hour the clocks repeat in autumn, so on a .beats clock
- * that hour buzzes only when a beat lands in its minute 0. Catching the rest would take the minute
- * tick, sixty wakes an hour all year for one buzz a year.
- */
-static void on_time_tick(void)
-{
-    engine_mark_dirty();
-    vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
+    time_store_reconfigure(time_cfg());  // on every change, since the time format picks it
 }
 
 static void init(void)
@@ -144,8 +125,7 @@ static void init(void)
     window_stack_push(s_window, true);
 
     // any store change repaints all slots (no location store: this face shows no coords).
-    // the time tick also drives the hourly vibe
-    time_store_subscribe(on_time_tick);
+    time_store_subscribe(engine_mark_dirty);
     health_store_subscribe(engine_mark_dirty);
     weather_store_subscribe(engine_mark_dirty);
     system_store_subscribe(engine_mark_dirty);

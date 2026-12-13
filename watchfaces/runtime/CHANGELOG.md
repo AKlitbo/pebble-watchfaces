@@ -18,6 +18,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Changed the bluetooth and Quiet Time icons to suit each desktop. VSCode IDE uses its error count and bell, the 95 and 2000 trays have a network and a speaker, and NetBeans IDE fails its build when the phone drops.
 - Changed the 95 and 2000 trays to show the battery percentage at the right end.
 - Changed the small icons and most of the lettering on every desktop to be crisper.
+- Replaced the Stats Readout setting with Steps and Distance choices in the slots. A watchface that showed distance still does.
+- Moved the Battery setting to Appearance.
+- Dropped the Hourly Vibration and Vibrate on Disconnect settings, since the watch's own Settings now has both, under Sounds & Haptics or Vibrations. Vibrate on Connect stays.
+- Dropped OpenWeatherMap and WeatherAPI.com as weather sources. The Weather Enhanced plugin offers both, and the settings page points to it.
+
+### Notes
+
+- If you used Hourly Vibration or Vibrate on Disconnect, turn on Hourly Notice or On Disconnect in the watch's Settings, under Sounds & Haptics or Vibrations, to keep the buzz.
+- If your weather came from OpenWeatherMap or WeatherAPI.com, it comes from Open-Meteo after this update. To keep your source, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source as the Data Source. The key you had saved in the watchface is cleared.
 
 ## [2.0.1] - 2026-11-20
 

@@ -13,6 +13,7 @@
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
 #include "system/settings/settings.h"
+#include "system/units/units.h"
 #include "ui/readouts.h"
 #include "ui/weather/icons.h"
 #include "units/wind.h"
@@ -57,6 +58,8 @@ static const ReadoutInfo s_info[READOUT_COUNT] = {
     [READOUT_WEEK]        = {"WK", "Week", "week", "week:", RESOURCE_ID_ICON_READOUT_CALENDAR, READOUT_KIND_OTHER},
     [READOUT_DAY_OF_YEAR] = {"DAY", "Day of Year", "day", "day:", RESOURCE_ID_ICON_READOUT_CALENDAR, READOUT_KIND_OTHER},
     [READOUT_EMPTY]       = {"", "", "", "", 0, READOUT_KIND_OTHER},
+    [READOUT_DISTANCE_KM] = {"DST", "Distance", "dist", "dist:", RESOURCE_ID_ICON_READOUT_DISTANCE, READOUT_KIND_OTHER},
+    [READOUT_DISTANCE_MI] = {"DST", "Distance", "dist", "dist:", RESOURCE_ID_ICON_READOUT_DISTANCE, READOUT_KIND_OTHER},
 };
 
 /** @brief A readout's row, with anything out of range reading as an empty slot. */
@@ -199,6 +202,18 @@ static void write_alarm(char *out, size_t n)
     write_clock(out, n, minutes);
 }
 
+/** @brief Write the distance walked, or "--" with no reading, which only the step count can tell from none walked. */
+static void write_distance(char *out, size_t n, bool miles)
+{
+    if (health_store_steps() < 0)
+    {
+        snprintf(out, n, "--");
+        return;
+    }
+
+    units_format_distance(out, n, health_store_distance_m(), miles);
+}
+
 /** @brief Take the spaces out of a value in place, so 12.4 KM fits a narrow column as 12.4KM. */
 static void squeeze(char *text)
 {
@@ -289,6 +304,12 @@ void readout_write(uint8_t readout, ReadoutForm form, char *out, size_t n)
             break;
         case READOUT_DAY_OF_YEAR:
             write_count(out, n, date_day_of_year(now->tm_yday), "");
+            break;
+        case READOUT_DISTANCE_KM:
+            write_distance(out, n, false);
+            break;
+        case READOUT_DISTANCE_MI:
+            write_distance(out, n, true);
             break;
         case READOUT_DEFAULT:
         case READOUT_EMPTY:

@@ -2,10 +2,11 @@
  * The Clay settings page for this face.
  *
  * Built from the shared template (see paf/ts/pkjs/config-builder.ts), tuned with the
- * desktop and editor theme pickers, a compact date default that fits the terminal panel,
- * and the battery section this face's readout needs.
+ * desktop and editor theme pickers, the readout slots, and a compact date default that fits the
+ * terminal panel.
  */
 import buildConfig from '../../paf/ts/pkjs/config-builder';
+import { allItems } from '../../paf/ts/clay/rows';
 import type { ClayOption } from '../../paf/ts/clay/types';
 import previews from './clay/previews.g';
 
@@ -34,7 +35,9 @@ const READOUTS = [
     'label': 'Health',
     'value': [
       { 'label': 'Heart Rate', 'value': 3 },
-      { 'label': 'Steps or Distance', 'value': 4 },
+      { 'label': 'Steps', 'value': 4 },
+      { 'label': 'Distance (Kilometres)', 'value': 22 },
+      { 'label': 'Distance (Miles)', 'value': 23 },
       { 'label': 'Sleep', 'value': 15 },
       { 'label': 'Calories', 'value': 16 },
       { 'label': 'Active Time', 'value': 17 },
@@ -63,7 +66,7 @@ function slot(number: number) {
   };
 }
 
-export default buildConfig({
+const config = buildConfig({
   heading: 'Runtime Settings',
   intro: 'Pick a desktop for the watchface, then set up the weather so its readouts have something to show.',
   // the Desktop dropdown leads, then the look for the chosen desktop with a shot of it, the way
@@ -123,6 +126,19 @@ export default buildConfig({
       'previews': previews.desktopTheme,
       'previewsByKey': 'APPEARANCE_DESKTOP',
     },
+    // spelled out here, since the framework's battery row opens a Health section that nothing else is in
+    {
+      'type': 'select',
+      'messageKey': 'BATTERY_DISPLAY',
+      'label': 'Battery',
+      'description': 'How the battery shows. DOS Norton Commander and DOS Turbo C++ IDE give the percentage a line of its own, so it always shows there.',
+      'defaultValue': 0,
+      'options': [
+        { 'label': 'Icon + Percent', 'value': 0 },
+        { 'label': 'Icon Only', 'value': 1 },
+        { 'label': 'Percent Only', 'value': 2 },
+      ],
+    },
   ],
   layoutSections: [
     {
@@ -140,22 +156,30 @@ export default buildConfig({
       ],
     },
   ],
+  // the watch's own vibration settings buzz when the phone drops, so this leaves only Vibrate on Connect
   bluetooth: {
+    disconnectVibe: false,
     description: 'Show when the phone is out of reach, the way each desktop would. VSCode IDE counts an error, the 95 and 2000 trays cross out their network, the DOS ones say DOWN, and NetBeans IDE fails its build.',
   },
   location: { gpsDefault: false, placeholder: 'Search a city, e.g. Phoenix' },
   weather: {},
   temperature: {},
   wind: {},
-  hourlyVibe: {},
   date: {
     default: '%b %d',
   },
-  steps: {
-    label: 'Stats Readout',
-    description: 'What the steps readout shows: step count, or distance walked.',
-  },
-  battery: {
-    description: 'What the battery readout shows: the icon, the percentage, or both. DOS Norton Commander and DOS Turbo C++ IDE give the percentage a line of its own, so it always shows there.',
-  },
 });
+
+// the face offers Open-Meteo and the plugin, so the line above the weather's Data Source says where
+// the other two providers went
+const WEATHER_LEAD = 'Choose where your watch pulls its weather data. Open-Meteo works right out of the box with no setup required. '
+  + 'For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin, which Plugins This Face Supports links, '
+  + 'and pick Pebble App: Preferred Source.';
+
+allItems(config).forEach((item) => {
+  if (item.pluginSourceLead === 'WEATHER_PROVIDER') {
+    item.defaultValue = WEATHER_LEAD;
+  }
+});
+
+export default config;

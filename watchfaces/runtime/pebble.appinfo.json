@@ -11,7 +11,7 @@
     "PLUGIN_WEATHER": 1
   },
   "providers": {
-    "weather": ["plugin", "openmeteo", "owm", "weatherapi"]
+    "weather": ["plugin", "openmeteo"]
   },
   "capabilities": [
     "health"
@@ -29,12 +29,9 @@
     "WEATHER_TEMPERATURE_UNIT",
     "CLOCK_DATE_FORMAT",
     "APPEARANCE_THEME",
-    "HEALTH_STEPS_MODE",
     "CLOCK_TIME_FORMAT",
-    "CLOCK_HOURLY_VIBE",
     "CONNECTION_BLUETOOTH_ICON",
     "CONNECTION_VIBE_CONNECT",
-    "CONNECTION_VIBE_DISCONNECT",
     "BATTERY_DISPLAY",
     "APPEARANCE_DESKTOP",
     "APPEARANCE_DESKTOP_THEME",
@@ -88,6 +85,7 @@
       { "type": "bitmap", "name": "ICON_READOUT_TEMP", "file": "icons/readout-temp.png" },
       { "type": "bitmap", "name": "ICON_READOUT_HEART", "file": "icons/readout-heart.png" },
       { "type": "bitmap", "name": "ICON_READOUT_STEPS", "file": "icons/readout-steps.png" },
+      { "type": "bitmap", "name": "ICON_READOUT_DISTANCE", "file": "icons/readout-distance.png" },
       { "type": "bitmap", "name": "ICON_READOUT_HIGH_LOW", "file": "icons/readout-high-low.png" },
       { "type": "bitmap", "name": "ICON_READOUT_HUMIDITY", "file": "icons/readout-humidity.png" },
       { "type": "bitmap", "name": "ICON_READOUT_WIND", "file": "icons/readout-wind.png" },

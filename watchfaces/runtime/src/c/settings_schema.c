@@ -38,13 +38,13 @@ typedef struct VscodeSettings
     uint8_t temperature_unit;
     char    date_format[16];
     uint8_t theme;
-    uint8_t steps_mode;
+    uint8_t steps_mode;         // a distance picked here before the slots had one, which vscode_slot still honours
     uint8_t time_format;
     bool    bluetooth_icon;
     uint8_t vibe_connect;
-    uint8_t vibe_disconnect;
+    uint8_t vibe_disconnect;    // nothing reads this. fields only ever get added, so it keeps its byte
     uint8_t battery_display;
-    uint8_t hourly_vibe;
+    uint8_t hourly_vibe;        // nothing reads this either
     uint8_t desktop;
     uint8_t desktop_theme;
     uint8_t slots[SLOT_COUNT];  // a ReadoutId for each SlotId
@@ -69,17 +69,16 @@ static VscodeSettings s_settings;
 // every KNOWN_ entry takes its default from the settings page, so the date opens on the compact
 // single line ("JUN 18") the page sets to fit the terminal panel
 // 7 themes: Dark+ / Light / Terminal / Cyberpunk / Synthwave / Mono / Amber
+// the hourly and disconnect buzzes have no entry, since the watch's own vibration settings have both.
+// settings_u8 then reads each as VIBE_NONE, so a value still sitting in the blob never buzzes
 static const SettingField s_fields[] = {
     KNOWN_TEMPERATURE_UNIT(offsetof(VscodeSettings, temperature_unit)),
     KNOWN_DATE_FORMAT(VscodeSettings, date_format),
     KNOWN_THEME(offsetof(VscodeSettings, theme), 7),
-    KNOWN_STEPS_MODE(offsetof(VscodeSettings, steps_mode)),
     KNOWN_TIME_FORMAT(offsetof(VscodeSettings, time_format)),
     KNOWN_BLUETOOTH_ICON(offsetof(VscodeSettings, bluetooth_icon)),
     KNOWN_BLUETOOTH_VIBE_CONNECT(offsetof(VscodeSettings, vibe_connect)),
-    KNOWN_BLUETOOTH_VIBE_DISCONNECT(offsetof(VscodeSettings, vibe_disconnect)),
     KNOWN_BATTERY_DISPLAY(offsetof(VscodeSettings, battery_display)),
-    KNOWN_HOURLY_VIBE(offsetof(VscodeSettings, hourly_vibe)),
 
     // --- the face's own ---
     // VS Code is the default, so a save from before the Desktop setting reads back as today's look
@@ -124,7 +123,26 @@ uint8_t vscode_desktop_theme(void)
 uint8_t vscode_slot(SlotId slot)
 {
     uint8_t pick = s_settings.slots[slot];
-    return pick == READOUT_DEFAULT ? desktop_layout(s_settings.desktop)->defaults[slot] : pick;
+    if (pick != READOUT_DEFAULT)
+    {
+        return pick;
+    }
+
+    // a watch saved with its steps shown as a distance keeps that until the wearer picks for the slot
+    // the old choice lives only here, so a reinstall goes back to steps. sending it through the phone would
+    // take a setting of its own, for a pick the wearer can make again in the slot
+    uint8_t own = desktop_layout(s_settings.desktop)->defaults[slot];
+    if (own == READOUT_STEPS && s_settings.steps_mode == STEPS_MODE_MILES)
+    {
+        return READOUT_DISTANCE_MI;
+    }
+
+    if (own == READOUT_STEPS && s_settings.steps_mode == STEPS_MODE_KM)
+    {
+        return READOUT_DISTANCE_KM;
+    }
+
+    return own;
 }
 
 /** @} */

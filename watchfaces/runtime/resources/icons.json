@@ -2,6 +2,7 @@
   "readout-temp":                    { "svg": "pixel/temp-12",                        "size": [12, 12] },
   "readout-heart":                   { "svg": "pixel/heart-12",                       "size": [12, 12] },
   "readout-steps":                   { "svg": "pixel/steps-12",                       "size": [12, 12] },
+  "readout-distance":                { "svg": "pixel/distance-12",                    "size": [12, 12] },
   "readout-high-low":                { "svg": "pixel/high-low-12",                    "size": [12, 12] },
   "readout-humidity":                { "svg": "pixel/humidity-12",                    "size": [12, 12] },
   "readout-wind":                    { "svg": "pixel/wind-12",                        "size": [12, 12] },
