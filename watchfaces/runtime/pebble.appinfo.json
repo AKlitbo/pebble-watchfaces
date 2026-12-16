@@ -155,11 +155,6 @@
         "name": "FONT_VT_20",
         "file": "fonts/VT323-Regular.ttf",
         "characterRegex": "[ -~]"
-      },
-      {
-        "type": "raw",
-        "name": "NOTICE",
-        "file": "notice.txt"
       }
     ]
   }

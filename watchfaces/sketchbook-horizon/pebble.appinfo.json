@@ -115,11 +115,6 @@
         "name": "FONT_HAND_16",
         "file": "fonts/PatrickHand-Regular.ttf",
         "characterRegex": "[A-Z0-9 ./-]"
-      },
-      {
-        "type": "raw",
-        "name": "NOTICE",
-        "file": "notice.txt"
       }
     ]
   }
