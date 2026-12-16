@@ -33,6 +33,15 @@ typedef struct
     uint8_t size; ///< 0 a faint point, 1 a brighter dot, 2 a twinkling cross
 } SketchbookStar;
 
+#if defined(PBL_ROUND)
+/// How many stars the round field holds
+#define SKETCHBOOK_ROUND_STARS 34
+
+/// The round screen's star field, which every scene shares. A circle cuts the corners, so each star
+/// sits inside the glass
+extern const SketchbookStar sketchbook_round_stars[SKETCHBOOK_ROUND_STARS];
+#endif
+
 /**
  * @brief Whether it is after dark.
  *

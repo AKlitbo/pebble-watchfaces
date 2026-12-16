@@ -51,10 +51,14 @@ static const GPoint s_cliff_right[] = {
     {LM_X(210), LM_Y(108)},
 };
 
-// the trees along the cliff tops, by their centres
+// the trees along the cliff tops, by their centres. the glass curves in over the cliffs on a round
+// screen, so its trees stand closer together to stay in sight
 static const GPoint s_trees[] = {
-    {LM_X(2), LM_Y(67)}, {LM_X(12), LM_Y(66)}, {LM_X(184), LM_Y(67)}, {LM_X(192), LM_Y(65)},
-    {LM_X(201), LM_Y(67)},
+#if defined(PBL_ROUND)
+    {14, 82}, {25, 81}, {227, 82}, {236, 80}, {245, 82},
+#else
+    {2, 67}, {12, 66}, {184, 67}, {192, 65}, {201, 67},
+#endif
 };
 
 // the mist boiling up off the foot of the falls, as soft puffs with no outline, each a centre
@@ -125,8 +129,9 @@ static void draw_rainbow(GContext *ctx, const CommonPalette *pal)
  * @param ctx The graphics context.
  * @param pal The palette in use.
  * @param ground The scene's ground row.
+ * @param anim Where the burst has got to.
  */
-static void draw_barrel(GContext *ctx, const CommonPalette *pal, const SkylineGround *ground)
+static void draw_barrel(GContext *ctx, const CommonPalette *pal, const SkylineGround *ground, AnimPhase anim)
 {
     char temp[16];
     int width;
@@ -135,9 +140,11 @@ static void draw_barrel(GContext *ctx, const CommonPalette *pal, const SkylineGr
         return;  // no reading, no barrel, rather than a label reading "--"
     }
 
+    // it bobs a pixel either way in a burst, the way Fuji's boat does
+    int top = BARREL_TOP + anim_sway(anim, 1, 2, 0);
     int label_w = width + LABEL_PAD * 2;
-    GRect barrel = GRect(BARREL_X - label_w / 2 - 7, BARREL_TOP, label_w + 14, BARREL_H);
-    GRect label = GRect(BARREL_X - label_w / 2, BARREL_TOP + (BARREL_H - LABEL_H) / 2, label_w, LABEL_H);
+    GRect barrel = GRect(BARREL_X - label_w / 2 - 7, top, label_w + 14, BARREL_H);
+    GRect label = GRect(BARREL_X - label_w / 2, top + (BARREL_H - LABEL_H) / 2, label_w, LABEL_H);
 
     graphics_context_set_fill_color(ctx, ground->bridge);
     graphics_context_set_stroke_color(ctx, pal->ink);
@@ -157,7 +164,7 @@ static void draw_barrel(GContext *ctx, const CommonPalette *pal, const SkylineGr
 
     // a wake off either end, so it sits in the river rather than on top of it. it is a mark on the
     // water, so it takes the dim the ripples do
-    int water = BARREL_TOP + BARREL_H - 1;
+    int water = top + BARREL_H - 1;
     graphics_context_set_stroke_color(ctx, pal->dim);
     graphics_draw_line(ctx, GPoint(barrel.origin.x - 8, water), GPoint(barrel.origin.x - 2, water));
     graphics_draw_line(ctx, GPoint(barrel.origin.x + barrel.size.w + 1, water), GPoint(barrel.origin.x + barrel.size.w + 9, water));
@@ -227,7 +234,7 @@ void niagara_draw_ground(GContext *ctx, GRect bounds, const SceneFrame *frame)
 #if defined(PBL_ROUND)
 void niagara_draw_front(GContext *ctx, GRect bounds, const SceneFrame *frame)
 {
-    draw_barrel(ctx, frame->palette, frame->ground);
+    draw_barrel(ctx, frame->palette, frame->ground, frame->anim);
 }
 #endif
 

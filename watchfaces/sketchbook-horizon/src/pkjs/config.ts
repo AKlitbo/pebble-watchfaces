@@ -172,15 +172,15 @@ export default buildConfig({
       'type': 'toggle',
       'messageKey': 'CLOCK_MERIDIEM',
       'label': 'Show AM/PM',
-      'description': 'Show the AM/PM marker above the colon. Only applies to a 12-hour clock, since the other formats have no marker to show.',
+      'description': 'Show the AM/PM marker on a 12-hour clock. It sits beside the digits in the Balanced layout, and above the colon in the others and on the Pebble Round 2.',
       'defaultValue': true,
     },
   ],
   quietTime: {
-    description: 'Show a muted-speaker glyph next to bluetooth while Quiet Time is on.',
+    description: 'Show a speaker next to bluetooth in the top bar, muted during Quiet Time.',
   },
   bluetooth: {
-    description: 'Show a bluetooth glyph in the sky, lit when the phone is connected and slashed when it drops.',
+    description: 'Show a bluetooth glyph in the top bar, slashed when the phone drops.',
   },
   // the date line runs through readout_date, so it can end in a .beats reading. it opens on a
   // readout-style "SAT 19 JUN" rather than the numeric default, which suits the hand-drawn lettering

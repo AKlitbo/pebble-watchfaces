@@ -84,8 +84,10 @@
 #define STACK_TOP (CABIN_RIDGE - 5)
 #define STACK_BOTTOM (CABIN_WALL_TOP - 1)
 
+// the round screen's stars are in sky/sky.c, since its scenes share one field
 // a fixed field rather than a random one, so the sky is the same every time you look up at it,
 // which is what a sky does. it starts below the status bar and thins out towards the trees
+#if !defined(PBL_ROUND)
 static const SketchbookStar s_stars[] = {
     {10, 30, 1}, {24, 42, 0}, {36, 27, 0}, {45, 36, 2}, {58, 29, 0}, {66, 46, 1},
     {78, 34, 0}, {88, 26, 1}, {97, 40, 0}, {108, 31, 2}, {119, 47, 0}, {129, 28, 1},
@@ -94,6 +96,7 @@ static const SketchbookStar s_stars[] = {
     {112, 59, 0}, {127, 70, 1}, {141, 57, 0}, {156, 72, 0}, {176, 61, 1}, {190, 71, 0},
     {6, 38, 0}, {71, 55, 0}, {103, 50, 0}, {167, 54, 0},
 };
+#endif
 
 // --- Where this scene's sky and weather sit ---
 // the baseline sits in the far treeline rather than below it, so the arc's ends tuck into the
@@ -108,7 +111,7 @@ static const BoltSpot s_bolt_spots[] = {{204, 30, -1}, {106, 26, -1}, {30, 20, 1
 const SceneGeometry treeline_geometry = {
     .sky_band_y = 56, .sky_blend_h = 28,
     .arc_base_y = 118, .arc_rx = 112, .arc_ry = 55,
-    .stars = s_stars, .star_count = ARRAY_LENGTH(s_stars),
+    .stars = sketchbook_round_stars, .star_count = SKETCHBOOK_ROUND_STARS,
     .cloud_drop = 22, .cloud_y_min = 62, .cloud_y_max = 86,
     .drift_lobe_a = 10, .drift_lobe_b = 11,
     .overcast = s_overcast, .overcast_count = ARRAY_LENGTH(s_overcast),

@@ -64,8 +64,10 @@
 // while the water comes and goes. it has to clear the curve at its lowest reach on a full tide
 #define DRY_SAND_Y (TIDE_HI_Y + SHORE_SWING + DRY_SAND_MARGIN)
 
+// the round screen's stars are in sky/sky.c, since its scenes share one field
 // a fixed field rather than a random one, so the sky is the same every time you look up at it,
 // which is what a sky does. it starts below the status bar and thins out towards the water
+#if !defined(PBL_ROUND)
 static const SketchbookStar s_stars[] = {
     {10, 28, 1}, {24, 38, 0}, {36, 25, 0}, {45, 33, 2}, {58, 27, 0}, {66, 42, 1},
     {78, 31, 0}, {88, 24, 1}, {97, 37, 0}, {108, 29, 2}, {119, 43, 0}, {129, 26, 1},
@@ -74,6 +76,7 @@ static const SketchbookStar s_stars[] = {
     {112, 54, 0}, {127, 63, 1}, {141, 52, 0}, {156, 66, 0}, {176, 56, 1}, {190, 64, 0},
     {6, 35, 0}, {71, 50, 0}, {103, 46, 0}, {167, 49, 0},
 };
+#endif
 
 // --- Where this scene's sky and weather sit ---
 // the arc's baseline is the horizon, so the sun and moon rise out of the sea and set back into it.
@@ -88,7 +91,7 @@ static const BoltSpot s_bolt_spots[] = {{72, 34, -1}, {168, 30, -1}, {130, 18, 1
 const SceneGeometry shoreline_geometry = {
     .sky_band_y = 49, .sky_blend_h = 27,
     .arc_base_y = 93, .arc_rx = 114, .arc_ry = 51,
-    .stars = s_stars, .star_count = ARRAY_LENGTH(s_stars),
+    .stars = sketchbook_round_stars, .star_count = SKETCHBOOK_ROUND_STARS,
     .cloud_drop = 22, .cloud_y_min = 66, .cloud_y_max = 81,
     .drift_lobe_a = 8, .drift_lobe_b = 9,
     .overcast = s_overcast, .overcast_count = ARRAY_LENGTH(s_overcast),
@@ -97,7 +100,7 @@ const SceneGeometry shoreline_geometry = {
 };
 #else
 static const Puff s_overcast[] = {
-    {14, 56, 26, 9}, {58, 53, 24, 9}, {104, 59, 27, 9}, {150, 54, 25, 9}, {192, 60, 22, 8},
+    {14, 55, 26, 9}, {58, 52, 24, 9}, {104, 56, 27, 9}, {150, 53, 25, 9}, {192, 56, 22, 8},
 };
 static const BoltSpot s_bolt_spots[] = {{60, 30, 1}, {148, 24, 1}, {108, 18, 1}};
 const SceneGeometry shoreline_geometry = {
@@ -117,7 +120,7 @@ SCENE_BOLTS(shoreline_bolts, s_bolt_spots);
 #define SEA_SPLIT_PCT 40  ///< How far down the water the far shade gives way to the near one
 #define WET_FADE_H 10     ///< How many rows the wet sand dries out over
 #define SURF_H 3          ///< How thick the surf band is
-#define BIRD_Y 64         ///< The height the flock crosses at, under the cloud and over the water
+#define BIRD_Y PBL_IF_ROUND_ELSE(84, 68)  ///< The height the flock crosses at, under the cloud and over the water
 #define BIRD_FLOCK_W 64   ///< How wide the flock is, for walking it on and off the screen
 
 /** @brief One gull: where it sits in the flock, and half its wingspan. */

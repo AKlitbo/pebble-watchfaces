@@ -34,21 +34,10 @@
 #define SIGN_PAD 6         ///< Air either side of the reading, inside the board
 #endif
 
+// the round screen's stars are in sky/sky.c, since its scenes share one field
 // a fixed field rather than a random one, so the sky is the same every time you look up at it,
 // which is what a sky does. it starts below the status bar and thins out towards the ridges
-#if defined(PBL_ROUND)
-// the same field spread to the wider sky. a circle cuts the corners hardest where this field is
-// thickest, so the few stars that scaling put outside the glass were moved down and inwards to
-// where there is sky rather than left to clip away
-static const SketchbookStar s_stars[] = {
-    {30, 62, 1}, {31, 54, 0}, {47, 34, 0}, {59, 46, 2}, {75, 36, 0}, {86, 59, 1},
-    {101, 43, 0}, {114, 32, 1}, {126, 51, 0}, {140, 39, 2}, {155, 61, 0}, {168, 35, 1},
-    {182, 49, 0}, {195, 31, 0}, {209, 55, 1}, {224, 41, 0}, {239, 59, 2}, {236, 66, 0},
-    {21, 74, 0}, {40, 89, 1}, {65, 78, 0}, {82, 96, 0}, {108, 81, 1}, {122, 95, 0},
-    {146, 77, 0}, {165, 92, 1}, {183, 74, 0}, {203, 95, 0}, {229, 80, 1}, {247, 93, 0},
-    {24, 57, 0}, {92, 72, 0}, {134, 65, 0}, {217, 70, 0},
-};
-#else
+#if !defined(PBL_ROUND)
 static const SketchbookStar s_stars[] = {
     {10, 28, 1}, {24, 40, 0}, {36, 25, 0}, {45, 34, 2}, {58, 27, 0}, {66, 44, 1},
     {78, 32, 0}, {88, 24, 1}, {97, 38, 0}, {108, 29, 2}, {119, 45, 0}, {129, 26, 1},
@@ -71,7 +60,7 @@ static const BoltSpot s_bolt_spots[] = {{153, 58, 1}, {70, 40, -1}, {215, 30, 1}
 const SceneGeometry ridgeline_geometry = {
     .sky_band_y = 56, .sky_blend_h = 28,
     .arc_base_y = 107, .arc_rx = 112, .arc_ry = 55,
-    .stars = s_stars, .star_count = ARRAY_LENGTH(s_stars),
+    .stars = sketchbook_round_stars, .star_count = SKETCHBOOK_ROUND_STARS,
     .cloud_drop = 22, .cloud_y_min = 62, .cloud_y_max = 86,
     .drift_lobe_a = 10, .drift_lobe_b = 11,
     .overcast = s_overcast, .overcast_count = ARRAY_LENGTH(s_overcast),

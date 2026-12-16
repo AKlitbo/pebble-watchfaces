@@ -4,6 +4,19 @@ All notable changes to the Sketchbook Horizon watchface are documented in this f
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed the right side of the night sky having no stars on Shoreline and Treeline on the Pebble Round 2.
+- Fixed rain and snow falling in clumps, most of all on the Pebble Round 2.
+- Fixed the overcast clouds on Skyline and the landmarks being cut off by the status bar, and touching the summit of Mount Fuji.
+- Fixed the gulls on Shoreline flying through the clouds on an overcast day, most of all on the Pebble Round 2.
+- Fixed the fog stopping partway across the Pebble Round 2, and the trees at the edges of Niagara Falls being cut off there.
+- Fixed Skyline's lamp reflections starting above the water.
+- Fixed Skyline's buoy and Niagara's barrel holding still in an animation on the Pebble Round 2. They now bob.
+- Fixed the settings page's descriptions of the AM/PM, Quiet Time, and connection icons.
+
 ## [1.2.0] - 2026-11-23
 
 ### Added

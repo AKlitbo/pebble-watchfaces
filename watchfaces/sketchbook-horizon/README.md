@@ -83,7 +83,7 @@ The Pebble app asks for each of these when the face first needs it. None is requ
 
 * **The Place.** With Enable Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location. A plugin's weather follows the Pebble app's first weather location and its units, so the face hides its own unit and location settings.
 * **Refreshing.** Every 30 minutes, and straight away after you save a weather setting. The watch keeps the last good weather while a fetch fails.
-* **Day and Night.** The palette swaps between its day and night versions at sunrise and sunset, and the moon takes over after dark. Skyline's windows and lamps come on at dusk, and Treeline's cabin window lights after sunset.
+* **Day and Night.** The palette swaps between its day and night versions at sunrise and sunset, and the moon takes over after dark. Skyline's windows and lamps and Table Mountain's city lights come on at dusk, Treeline's cabin window lights after sunset, and climbers' headlamps show on Half Dome after dark.
 
 ## Known Limitations
 

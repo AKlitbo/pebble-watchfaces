@@ -43,6 +43,12 @@
 /// rectangle's edge, and a round screen keeps it further in, since the glass curves over the corner
 #define ROLL_FLOOR PBL_IF_ROUND_ELSE(40, 16)
 
+// where the wash's two solid wisps start and end
+#define WISP_HI_LEFT PBL_IF_ROUND_ELSE(28, 18)
+#define WISP_HI_RIGHT PBL_IF_ROUND_ELSE(102, 74)
+#define WISP_LO_LEFT PBL_IF_ROUND_ELSE(132, 96)
+#define WISP_LO_RIGHT PBL_IF_ROUND_ELSE(216, 158)
+
 /// How many times rain falls through its band in a burst. Snow and drizzle fall through once
 #define RAIN_PASSES 2
 
@@ -621,9 +627,12 @@ static void draw_precip(GContext *ctx, const SceneFrame *frame)
 
     // each stride shares no factor with the span it wraps over, so the particles spread across
     // every column and row rather than stacking onto a few. the minute slides the whole field along
+    // the two shares were picked by measuring every scene's band on both screens. most pairs line the
+    // particles up in clumps or doubles on at least one of them, so a band that changes size needs them
+    // measured again
     int band = bottom - top;
-    int x_stride = coprime_stride(41, span);
-    int y_stride = coprime_stride(27, band);
+    int x_stride = coprime_stride((span * 252) / 1000, span);
+    int y_stride = coprime_stride((band * 594) / 1000, band);
 
     for (int i = 0; i < drops; i++)
     {
@@ -731,8 +740,8 @@ static void draw_wash(GContext *ctx, const CommonPalette *pal, AnimPhase anim)
     // against and stops it looking like flat noise
     int drift = anim_swell(anim, 6);
     graphics_context_set_stroke_width(ctx, 3);
-    graphics_draw_line(ctx, GPoint(18 - drift, g->wash_wisp_hi_y), GPoint(74 - drift, g->wash_wisp_hi_y));
-    graphics_draw_line(ctx, GPoint(96 + drift, g->wash_wisp_lo_y), GPoint(158 + drift, g->wash_wisp_lo_y));
+    graphics_draw_line(ctx, GPoint(WISP_HI_LEFT - drift, g->wash_wisp_hi_y), GPoint(WISP_HI_RIGHT - drift, g->wash_wisp_hi_y));
+    graphics_draw_line(ctx, GPoint(WISP_LO_LEFT + drift, g->wash_wisp_lo_y), GPoint(WISP_LO_RIGHT + drift, g->wash_wisp_lo_y));
     graphics_context_set_stroke_width(ctx, 1);
 }
 

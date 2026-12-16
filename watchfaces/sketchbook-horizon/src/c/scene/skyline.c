@@ -60,20 +60,9 @@
 // the water once the bank dropped, which put the crossing's mirror image on dry land
 #define MIRROR_TOP (WATER_TOP + 4)
 
+// the round screen's stars are in sky/sky.c, since its scenes share one field
 // a fixed field rather than a random one, so the sky is the same every time you look up at it
-#if defined(PBL_ROUND)
-// the same field spread to the wider sky. a circle cuts the corners hardest where this field is
-// thickest, so the few stars that scaling put outside the glass were moved inwards to where
-// there is sky rather than left to clip away
-static const SketchbookStar s_stars[] = {
-    {30, 62, 1}, {31, 54, 0}, {47, 34, 0}, {59, 46, 2}, {75, 36, 0}, {86, 59, 1},
-    {101, 43, 0}, {114, 32, 1}, {126, 51, 0}, {140, 39, 2}, {155, 61, 0}, {168, 35, 1},
-    {182, 49, 0}, {195, 31, 0}, {209, 55, 1}, {224, 41, 0}, {239, 59, 2}, {236, 66, 0},
-    {21, 74, 0}, {40, 89, 1}, {65, 78, 0}, {82, 96, 0}, {108, 81, 1}, {122, 95, 0},
-    {146, 77, 0}, {165, 92, 1}, {183, 74, 0}, {203, 95, 0}, {229, 80, 1}, {247, 93, 0},
-    {24, 57, 0}, {92, 72, 0}, {134, 65, 0}, {217, 70, 0},
-};
-#else
+#if !defined(PBL_ROUND)
 static const SketchbookStar s_stars[] = {
     {10, 30, 1}, {24, 42, 0}, {36, 27, 0}, {45, 36, 2}, {58, 29, 0}, {66, 46, 1},
     {78, 34, 0}, {88, 26, 1}, {97, 40, 0}, {108, 31, 2}, {119, 43, 0}, {129, 26, 1},
@@ -86,17 +75,18 @@ static const SketchbookStar s_stars[] = {
 
 // --- Where this scene's sky and weather sit ---
 // the sky band and the arc sit above the crossing, the overcast band hangs across the sky, and
-// the storm's bolts strike out of it. the round build drops and spreads these with the rest of the
+// the storm's bolts strike out of it. the landmarks share this geometry, so the band keeps its tops
+// under the status bar and its middle clear of Fuji's summit. the round build drops and spreads these with the rest of the
 // scene
 #if defined(PBL_ROUND)
 static const Puff s_overcast[] = {
-    {18, 56, 33, 11}, {75, 52, 30, 12}, {135, 59, 34, 11}, {195, 53, 31, 12}, {238, 60, 28, 10},
+    {18, 54, 33, 8}, {75, 51, 30, 8}, {135, 53, 34, 8}, {195, 51, 31, 8}, {238, 55, 28, 8},
 };
 static const BoltSpot s_bolt_spots[] = {{150, 50, 1}, {40, 34, -1}, {228, 26, 1}};
 const SceneGeometry skyline_geometry = {
     .sky_band_y = 56, .sky_blend_h = 28,
     .arc_base_y = 100, .arc_rx = 112, .arc_ry = 55,
-    .stars = s_stars, .star_count = ARRAY_LENGTH(s_stars),
+    .stars = sketchbook_round_stars, .star_count = SKETCHBOOK_ROUND_STARS,
     .cloud_drop = 22, .cloud_y_min = 52, .cloud_y_max = 78,
     .drift_lobe_a = 10, .drift_lobe_b = 11,
     .overcast = s_overcast, .overcast_count = ARRAY_LENGTH(s_overcast),
@@ -105,7 +95,7 @@ const SceneGeometry skyline_geometry = {
 };
 #else
 static const Puff s_overcast[] = {
-    {14, 46, 26, 9}, {58, 43, 24, 9}, {104, 49, 27, 9}, {150, 44, 25, 9}, {192, 50, 22, 8},
+    {14, 44, 26, 7}, {58, 42, 24, 7}, {104, 43, 27, 7}, {150, 42, 25, 7}, {192, 45, 22, 7},
 };
 static const BoltSpot s_bolt_spots[] = {{112, 42, 1}, {30, 30, -1}, {178, 22, 1}};
 const SceneGeometry skyline_geometry = {
@@ -479,7 +469,7 @@ static void draw_water(GContext *ctx, GRect bounds, const CommonPalette *pal,
         // the brighter the night, the further down the water carries it
         int reach = MIRROR_TOP + 4 + (lit * (SCENE_BOTTOM - MIRROR_TOP - 4)) / 100;
 
-        for (int y = DECK_Y + 4; y < reach; y++)
+        for (int y = WATER_TOP + 2; y < reach; y++)
         {
             // a broken streak: some rows of the reflection are simply missing, and which ones
             // shift with the minute so the water is never quite still between glances
@@ -507,8 +497,9 @@ static void draw_water(GContext *ctx, GRect bounds, const CommonPalette *pal,
  *
  * @param ctx The graphics context.
  * @param pal The palette in use.
+ * @param anim Where the burst has got to.
  */
-static void draw_buoy(GContext *ctx, const CommonPalette *pal)
+static void draw_buoy(GContext *ctx, const CommonPalette *pal, AnimPhase anim)
 {
     // no location and no reading means no buoy, rather than one lettered "--"
     char temp[16];
@@ -518,16 +509,18 @@ static void draw_buoy(GContext *ctx, const CommonPalette *pal)
         return;
     }
 
+    // it bobs a pixel either way in a burst, the way Fuji's boat does
+    int top = BUOY_TOP + anim_sway(anim, 1, 2, 0);
     int mid = SCREEN_W / 2;
     int width = reading + 12;
-    GRect body = GRect(mid - width / 2, BUOY_TOP, width, BUOY_H);
+    GRect body = GRect(mid - width / 2, top, width, BUOY_H);
 
     // the mast and its topmark first, so the body's outline closes over the foot of the mast
     graphics_context_set_stroke_color(ctx, pal->ink);
     graphics_context_set_stroke_width(ctx, 1);
-    graphics_draw_line(ctx, GPoint(mid, BUOY_TOP - BUOY_MAST), GPoint(mid, BUOY_TOP));
+    graphics_draw_line(ctx, GPoint(mid, top - BUOY_MAST), GPoint(mid, top));
     graphics_context_set_fill_color(ctx, pal->ink);
-    graphics_fill_circle(ctx, GPoint(mid, BUOY_TOP - BUOY_MAST), 2);
+    graphics_fill_circle(ctx, GPoint(mid, top - BUOY_MAST), 2);
 
     // filled with the sky and lettered in ink, the one pairing the palette guarantees. filling it
     // with the water instead would rest on water-against-ink holding up in every theme
@@ -538,7 +531,7 @@ static void draw_buoy(GContext *ctx, const CommonPalette *pal)
 
     // a wake either side of the waterline, so it sits in the river rather than on top of it. it is
     // a mark on the water, so it takes the dim the ripples do
-    int water = BUOY_TOP + BUOY_H - 3;
+    int water = top + BUOY_H - 3;
     graphics_context_set_stroke_color(ctx, pal->dim);
     graphics_draw_line(ctx, GPoint(body.origin.x - 7, water), GPoint(body.origin.x - 2, water));
     graphics_draw_line(ctx, GPoint(body.origin.x + width + 1, water), GPoint(body.origin.x + width + 6, water));
@@ -563,7 +556,7 @@ void skyline_draw_ground(GContext *ctx, GRect bounds, const SceneFrame *frame)
 #if defined(PBL_ROUND)
 void skyline_draw_front(GContext *ctx, GRect bounds, const SceneFrame *frame)
 {
-    draw_buoy(ctx, frame->palette);
+    draw_buoy(ctx, frame->palette, frame->anim);
 }
 #endif
 

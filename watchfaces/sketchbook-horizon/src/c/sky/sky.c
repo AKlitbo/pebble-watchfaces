@@ -24,6 +24,17 @@
 #define FALLBACK_RISE (6 * 60)
 #define FALLBACK_SET (18 * 60)
 
+#if defined(PBL_ROUND)
+const SketchbookStar sketchbook_round_stars[SKETCHBOOK_ROUND_STARS] = {
+    {30, 62, 1}, {31, 54, 0}, {47, 34, 0}, {59, 46, 2}, {75, 36, 0}, {86, 59, 1},
+    {101, 43, 0}, {114, 32, 1}, {126, 51, 0}, {140, 39, 2}, {155, 61, 0}, {168, 35, 1},
+    {182, 49, 0}, {195, 31, 0}, {209, 55, 1}, {224, 41, 0}, {239, 59, 2}, {236, 66, 0},
+    {21, 74, 0}, {40, 89, 1}, {65, 78, 0}, {82, 96, 0}, {108, 81, 1}, {122, 95, 0},
+    {146, 77, 0}, {165, 92, 1}, {183, 74, 0}, {203, 95, 0}, {229, 80, 1}, {247, 93, 0},
+    {24, 57, 0}, {92, 72, 0}, {134, 65, 0}, {217, 70, 0},
+};
+#endif
+
 /**
  * @brief Today's sunrise and sunset in minutes past midnight, falling back to a plain
  * twelve-hour day for whichever the phone has not sent.
