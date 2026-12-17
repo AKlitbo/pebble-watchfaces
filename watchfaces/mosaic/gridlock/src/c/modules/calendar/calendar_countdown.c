@@ -77,6 +77,27 @@ static int text_width(const char *text, FontId font)
 
 static void draw_1x4(GridCtx *gctx, const CalendarEvent *event)
 {
+#if defined(PBL_ROUND)
+    // the ring leaves no room for one line of it at the top or bottom, so when goes over what
+    if (gctx->narrow)
+    {
+        char when[16];
+        char day[4];
+        cal_fmt_day_code(day, sizeof(day), event->start);
+        char time_buf[12] = "";
+        if (!event->all_day)
+        {
+            cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
+        }
+        snprintf(when, sizeof(when), "%s %s", day, time_buf);
+        int near_line = gh_out(gctx, 6, 8);
+        int far_line = gh_out(gctx, 20, 8);
+        gh_centre_line(gctx, when, gctx->color_subtitle, gctx->flat_below ? far_line : near_line);
+        gh_centre_line(gctx, event->title, gctx->color_value, gctx->flat_below ? near_line : far_line);
+        return;
+    }
+#endif
+
     GRect body = gctx->body;
     int y = body.origin.y + (body.size.h - LINE_H) / 2;
     int x = body.origin.x + PANEL_PAD;

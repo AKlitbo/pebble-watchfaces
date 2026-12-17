@@ -39,6 +39,17 @@ static void weather_hilo_body(GridCtx *gctx)
     weather_fmt_temp(hi, sizeof(hi), weather_store_temp_max(), "%d");
     weather_fmt_temp(lo, sizeof(lo), weather_store_temp_min(), "%d");
 
+#if defined(PBL_ROUND)
+    // both numbers and both arrows are wider than a corner, so there the numbers share a slash
+    if (gctx->narrow)
+    {
+        char both[18];
+        snprintf(both, sizeof(both), "%s/%s", hi, lo);
+        gh_stat_1x2(gctx, both, NULL, HILO_FONT, NULL);
+        return;
+    }
+#endif
+
     int up_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_UP);
     int dn_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_DOWN);
     int hi_w = text_width(hi);

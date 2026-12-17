@@ -51,15 +51,27 @@ static const StatPanel1x2 uv_desc = {
 // the 2x2 is the battery panel's shape: big number, a caption, then a segmented low to high bar
 static void weather_uv_2x2(GridCtx *gctx, int uv, const char *val)
 {
-    gh_value_top(gctx, val, FONT_TEKO_34, 38, 0, -7);
-
-    gh_caption(gctx, "OF A MAX OF 11+", 27);
-
     int level = 0;
     if (uv > 0)
     {
         level = clamp_int(uv * 100 / UV_SCALE_MAX, 0, 100);
     }
+
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        // the band goes beside the number as it does in the small panel, over the scale. an empty reading leaves it out
+        gctx->unit_at = UNIT_OUT;
+        const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = val, .unit = uv >= 0 ? uv_risk(uv) : NULL, .under = "OF 11+" } };
+        gh_quarter_gauge(gctx, rows, ARRAY_LENGTH(rows), UV_SCALE_MAX, level, &ICON_UV.res);
+        return;
+    }
+#endif
+
+    gh_value_top(gctx, val, FONT_TEKO_34, 38, 0, -7);
+
+    gh_caption(gctx, "OF A MAX OF 11+", 27);
+
     GRect gauge_rect = grid_anchor(gctx, GSize(gctx->body.size.w - 16, 9), GAlignTop, 0, 44);
     gh_gauge(gctx, gauge_rect, UV_SCALE_MAX, level);
 

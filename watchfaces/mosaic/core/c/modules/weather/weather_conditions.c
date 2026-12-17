@@ -23,6 +23,16 @@ static void weather_conditions_body(GridCtx *gctx)
 
     IconSpec wind = icon_wind_spec(weather_store_wind_dir(), gridlock_wind_show());
 
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        const GhPairRow rows[2] = { { hum_val, NULL, ICON_HUMIDITY.res, NULL },
+                                    { wind_val, gridlock_wind_unit_label(), wind.res, wind.letters } };
+        gh_quarter_pair(gctx, rows);
+        return;
+    }
+#endif
+
     int half_h = gctx->body.size.h / 2;
     gh_mini_row(gctx, "HUMIDITY", hum_val, NULL, &ICON_HUMIDITY, 0);
     gh_mini_row(gctx, "WIND SPEED", wind_val, gridlock_wind_unit_label(), &wind, half_h - 3);
@@ -32,5 +42,5 @@ const ModuleDef mod_weather_conditions_def = {
     .label = "CONDITIONS",
     .sizes = SZ_2x2,
     .features = FEATURE_WEATHER,
-    .body = weather_conditions_body
+    .body = weather_conditions_body,
 };

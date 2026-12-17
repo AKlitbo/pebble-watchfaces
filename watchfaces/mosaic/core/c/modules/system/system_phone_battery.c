@@ -23,7 +23,8 @@ static void system_phone_battery_body(GridCtx *gctx)
         return;
     }
 
-    battery_body(gctx, phone_store_battery());
+    static const IconSpec phone = { .res = RESOURCE_ID_ICON_SYSTEM_PHONE_CHARGE };
+    battery_body(gctx, phone_store_battery(), &phone);
 }
 
 const ModuleDef mod_system_phone_battery_def = {

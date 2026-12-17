@@ -47,6 +47,7 @@
 #define BIG_TITLE_TOP 6
 #define BIG_ARTIST_TOP 30
 #define BIG_STATE_TOP 69
+#define CAP_ARTIST_TOP 27 ///< the artist's line at the top or bottom of a round watch
 
 #define STATE_CAP_H 8 ///< Share Tech Mono 12's capitals, and the height of the mark and the bars
 #define STATE_DROP 4  ///< Share Tech Mono 12 leaves this much empty above its capitals
@@ -297,9 +298,19 @@ static void music_now_playing_body(GridCtx *gctx)
         int width = body.origin.x + body.size.w - EDGE_PAD(gctx) - text_x;
         FontId font = big_title_font(title, width);
 
+        int artist_top = BIG_ARTIST_TOP;
+        int state_top = BIG_STATE_TOP;
+#if defined(PBL_ROUND)
+        // at the top or bottom of a round watch the cover is smaller, so the three lines close up to it
+        if (gctx->narrow)
+        {
+            artist_top = CAP_ARTIST_TOP;
+            state_top = body.size.h - STATE_CAP_H - BIG_TITLE_TOP;
+        }
+#endif
         draw_line(gctx, title, font, gctx->color_value, text_x, body.origin.y + BIG_TITLE_TOP);
-        draw_line(gctx, artist, TINY_FONT, gctx->color_subtitle, text_x, body.origin.y + BIG_ARTIST_TOP);
-        draw_state_row(gctx, text_x, body.origin.y + BIG_STATE_TOP);
+        draw_line(gctx, artist, TINY_FONT, gctx->color_subtitle, text_x, body.origin.y + artist_top);
+        draw_state_row(gctx, text_x, body.origin.y + state_top);
         return;
     }
 

@@ -17,6 +17,11 @@ static void system_connection_body(GridCtx *gctx)
     // slashed one when the phone is away
     const IconSpec *icon = linked ? &ICON_BLUETOOTH : &ICON_BLUETOOTH_SLASH;
 
+#if defined(PBL_ROUND)
+    // the word says it, so a round watch leaves the glyph to the clock
+    icon = NULL;
+#endif
+
     gh_stat_1x2(gctx, linked ? "LINKED" : "OFFLINE", NULL, FONT_TEKO_26, icon);
 }
 

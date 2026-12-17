@@ -7,6 +7,7 @@
 #include "calendar_format.h"
 #include "settings_schema.h"
 #include "clock/weekday.h"
+#include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/metrics.h"
 #include "draw/fonts.h"
 
@@ -119,6 +120,59 @@ void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, 
     cal_draw_text(gctx, event->title, FONT_STM_14, gctx->color_value,
                   GRect(this_title_x, y, title_w, CAL_ROW_H), GTextAlignmentLeft);
 }
+
+#if defined(PBL_ROUND)
+#define CAP_PITCH 16   ///< from one row to the next
+#define CAP_TEXT_H 8   ///< Share Tech Mono 12's capitals
+#define CAP_TEXT_IN 3  ///< the empty lines over them in their text box
+#define CAP_DAY_W 18   ///< the day code's column
+#define CAP_TIME_W 40  ///< the time's column, wide enough for "12:32p"
+
+static void cap_text(GridCtx *gctx, const char *text, GColor color, int x, int right, int top)
+{
+    graphics_context_set_text_color(gctx->ctx, color);
+    graphics_draw_text(gctx->ctx, text, fonts_get(FONT_STM_12), GRect(x, top - CAP_TEXT_IN, right - x, 14),
+                       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+}
+
+void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
+{
+    int block = (rows - 1) * CAP_PITCH + CAP_TEXT_H;
+    int top = gh_out(gctx, out, block);
+    int x = 0;
+    int right = 0;
+    grid_span(gctx, top, top + block, &x, &right);
+    x += EDGE_PAD(gctx);
+
+    for (int row = 0; row < rows; row++)
+    {
+        const CalendarEvent *event = cal_upcoming(row, now);
+        if (!event)
+        {
+            break;
+        }
+
+        int y = top + row * CAP_PITCH;
+        int left = 0;
+        grid_span(gctx, y, y + CAP_TEXT_H, &left, &right);
+        right -= PANEL_PAD;
+
+        char day_code[4];
+        cal_fmt_day_code(day_code, sizeof(day_code), event->start);
+        cap_text(gctx, day_code, gctx->color_subtitle, x, right, y);
+
+        int title_x = x + CAP_DAY_W;
+        if (!event->all_day)
+        {
+            char time_buf[12];
+            cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
+            cap_text(gctx, time_buf, gctx->color_accent, title_x, right, y);
+            title_x += CAP_TIME_W;
+        }
+        cap_text(gctx, event->title, gctx->color_value, title_x, right, y);
+    }
+}
+#endif
 
 const CalendarEvent *cal_upcoming(uint8_t index, time_t now)
 {

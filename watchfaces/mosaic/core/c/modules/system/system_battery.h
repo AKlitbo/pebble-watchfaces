@@ -4,6 +4,7 @@
  * @ingroup mosaic_mod_system
  */
 #pragma once
+#include "mosaic/draw/icons.h" // IconSpec for the device glyph
 #include "mosaic/engine/catalog.h"
 #include "ui/fonts.h"
 
@@ -26,13 +27,14 @@ extern const ModuleDef mod_system_battery_def;
  *
  * @param gctx The grid context.
  * @param level The level from 0 to 100, or -1 for no reading.
+ * @param device The watch or phone glyph, which a round watch's big panel shows by the number.
  */
-void battery_body(GridCtx *gctx, int level);
+void battery_body(GridCtx *gctx, int level, const IconSpec *device);
 
 /**
  * @brief Draws a battery panel's body for a phone whose plugins are off, so it has no level to show.
  * At 1x2 it reads PLUGINS OFF across the row, and at 2x2 it keeps the dashes and the empty gauge with
- * PLUGINS OFF under the dashes.
+ * PLUGINS OFF under the dashes. A round watch's corner only has room for OFF.
  *
  * @param gctx The grid context.
  */

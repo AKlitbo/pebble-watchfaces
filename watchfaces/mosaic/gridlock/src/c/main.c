@@ -167,6 +167,11 @@ static void load_fonts(void)
     fonts_register(FONT_TEKO_24, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_24)));
     fonts_register(FONT_STM_14, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_STM_14)));
     fonts_register(FONT_STM_12, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_STM_12)));
+#if defined(PBL_ROUND)
+    fonts_register(FONT_TEKO_80, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_80)));
+    fonts_register(FONT_TEKO_64, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_64)));
+    fonts_register(FONT_TEKO_42, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_42)));
+#endif
     fonts_register(FONT_TEKO_18, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_18)));
     apply_header_font();
 }

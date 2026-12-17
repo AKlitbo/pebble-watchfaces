@@ -82,12 +82,89 @@ static void draw_analog(GridCtx *gctx, GRect area, bool tall)
     analog_hands(gctx, c, reach, 0);
 }
 
+#if defined(PBL_ROUND)
+#define EDGE_MARK_IN 4      ///< how far the marks start in from the panel's edges
+#define PLATE_W 94          ///< the baked plates' width
+#define PLATE_H 69          ///< the plate that goes under a header
+#define PLATE_TALL_H 83     ///< the plate for a panel with no header
+#define HOUR_MARK 7         ///< an hour mark's length
+#define MINUTE_MARK 2       ///< a minute mark's length
+#define DIAL_CENTRE 40      ///< how far in from the middle of the watch the hands turn
+#define DIAL_REACH 30       ///< the minute hand's length, which clears every mark
+
+// how far it is from the hands' centre to the panel's edge, along one direction
+static int mark_distance(GridCtx *gctx, GPoint c, int32_t angle, GRect area)
+{
+    int32_t dx = sin_lookup(angle);
+    int32_t dy = -cos_lookup(angle);
+    int reach = 0;
+    for (;; reach++)
+    {
+        int x = c.x + dx * reach / TRIG_MAX_RATIO;
+        int y = c.y + dy * reach / TRIG_MAX_RATIO;
+        int left = 0;
+        int right = 0;
+        if (y < area.origin.y + EDGE_MARK_IN || y >= area.origin.y + area.size.h - EDGE_MARK_IN)
+        {
+            return reach;
+        }
+        // the ring is nearly flat at the watch's top and bottom, so the lines past this one count too
+        grid_span(gctx, y - 2, y + 3, &left, &right);
+        if (x < left + EDGE_MARK_IN - 1 || x >= right - EDGE_MARK_IN + 1)
+        {
+            return reach;
+        }
+    }
+}
+
+/**
+ * @brief The dial in a quarter of a round watch. No round or square plate fits one, so the marks follow
+ * the quarter's own edges and every Analog Clock Style shows this.
+ */
+static void draw_edge_dial(GridCtx *gctx)
+{
+    // the body is a block by the wide edge. the marks want everything under the header
+    int wide_end = gctx->flat_below ? gctx->body.origin.y + gctx->body.size.h : gctx->body.origin.y;
+    GRect area = gctx->flat_below ? GRect(0, 0, gctx->bounds.size.w, wide_end)
+                                  : GRect(0, wide_end, gctx->bounds.size.w, gctx->bounds.size.h - wide_end);
+    GPoint c = GPoint(gctx->spine_right ? gctx->bounds.size.w - DIAL_CENTRE : DIAL_CENTRE,
+                      gctx->flat_below ? wide_end - DIAL_CENTRE : wide_end + DIAL_CENTRE);
+
+    for (int minute = 0; minute < 60; minute++)
+    {
+        int32_t angle = minute * TRIG_MAX_ANGLE / 60;
+        int out = mark_distance(gctx, c, angle, area);
+        bool hour = minute % 5 == 0;
+        int in = out - (hour ? HOUR_MARK : MINUTE_MARK);
+        graphics_context_set_stroke_color(gctx->ctx, hour ? gctx->color_accent : gctx->color_subtitle);
+        graphics_context_set_stroke_width(gctx->ctx, minute % 15 == 0 ? 2 : 1);
+        graphics_draw_line(gctx->ctx,
+            GPoint(c.x + sin_lookup(angle) * in / TRIG_MAX_RATIO, c.y - cos_lookup(angle) * in / TRIG_MAX_RATIO),
+            GPoint(c.x + sin_lookup(angle) * out / TRIG_MAX_RATIO, c.y - cos_lookup(angle) * out / TRIG_MAX_RATIO));
+    }
+    analog_hands(gctx, c, DIAL_REACH, 0);
+}
+#endif
+
 // the engine widens gctx->body to the whole tile when the header is dropped, so the same rect
 // serves both looks and only the plate has to change
 static void time_analog_body(GridCtx *gctx)
 {
     if (gctx->size == MSIZE_2x2)
     {
+#if defined(PBL_ROUND)
+        if (gctx->narrow)
+        {
+            draw_edge_dial(gctx);
+            return;
+        }
+        // the plate is made for a square watch's panel, so it goes in the middle of the larger body
+        bool tall = gctx->headerless;
+        GRect plate = GRect(0, 0, PLATE_W, tall ? PLATE_TALL_H : PLATE_H);
+        grect_align(&plate, &gctx->body, GAlignCenter, false);
+        draw_analog(gctx, plate, tall);
+        return;
+#endif
         draw_analog(gctx, gctx->body, gctx->headerless);
     }
 }

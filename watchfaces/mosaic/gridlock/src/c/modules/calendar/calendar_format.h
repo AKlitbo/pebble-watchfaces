@@ -76,3 +76,19 @@ void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, 
  * @return The event, or NULL.
  */
 const CalendarEvent *cal_upcoming(uint8_t index, time_t now);
+
+#if defined(PBL_ROUND)
+/**
+ * @brief Draws agenda rows at the top or bottom of a round watch, out from the panel's wide edge.
+ *
+ * The days, times, and titles keep one column each down the rows, set by the narrowest row, and each title
+ * runs as far as the ring lets its own row go.
+ *
+ * @param gctx The grid context.
+ * @param out How far the rows start from the wide edge.
+ * @param rows How many rows to show.
+ * @param now The time to show events from.
+ */
+void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now);
+#endif
+

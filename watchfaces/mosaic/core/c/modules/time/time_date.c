@@ -18,6 +18,27 @@ static bool date_fits(const char *val, GFont font, int avail)
     return ts.w <= avail;
 }
 
+#if defined(PBL_ROUND)
+/**
+ * @brief The date as a round watch shows it: against the middle, and as just the day and the month
+ * in a corner the wearer's own format is too long for.
+ */
+static void time_date_round(GridCtx *gctx, const char *val)
+{
+    char day_month[12];
+    if (gctx->narrow && !date_fits(val, fonts_get(FONT_TEKO_22), gctx->body.size.w - PANEL_PAD))
+    {
+        // the day stays on the side of the month the wearer's format has it
+        const char *format = settings_str(SETTING_DATE_FORMAT);
+        const char *day = strstr(format, "%d");
+        const char *month = strstr(format, "%b");
+        strftime(day_month, sizeof(day_month), day && month && day < month ? "%d %b" : "%b %d", time_store_tm());
+        text_to_upper(day_month);
+        val = day_month;
+    }
+    gh_stat_1x2(gctx, val, NULL, FONT_TEKO_26, &ICON_DATE_TIME);
+}
+#else
 static void time_date_inner_1x2(GridCtx *gctx, const char *val)
 {
     const int pad = PANEL_PAD;
@@ -63,6 +84,7 @@ static void time_date_inner_1x2(GridCtx *gctx, const char *val)
 
     graphics_draw_text(gctx->ctx, val, font, value_rect, GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
 }
+#endif
 
 // TODO: re-tune for the taller body when gctx->headerless
 static void time_date_body(GridCtx *gctx)
@@ -76,8 +98,12 @@ static void time_date_body(GridCtx *gctx)
     strftime(val, sizeof(val), settings_str(SETTING_DATE_FORMAT), time_store_tm());
     text_to_upper(val);
 
+#if defined(PBL_ROUND)
+    time_date_round(gctx, val);
+#else
     graphics_context_set_text_color(gctx->ctx, gctx->color_value);
     time_date_inner_1x2(gctx, val);
+#endif
 }
 
 const ModuleDef mod_time_date_def = {

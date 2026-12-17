@@ -27,6 +27,10 @@ typedef struct
     int8_t   dx;       ///< Header label nudge right, to line the font up in the block
     int8_t   dy;       ///< Header label nudge down, to seat the font in the 14px strip
     int8_t   t_dx;     ///< Extra nudge right for a label that starts with T, which reads as pushed in otherwise
+#if defined(PBL_ROUND)
+    uint32_t letters;  ///< The font's packed outlines, for a header that follows the ring
+    uint8_t  curved;   ///< The size it is drawn at there
+#endif
 } HeaderFontSpec;
 
 /**

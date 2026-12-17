@@ -144,6 +144,153 @@ int gh_icon_y_middle(const GridCtx *gctx, int icon_h, IconMargins trim);
  */
 void gh_format_hhmm(char *out, size_t n, int minutes);
 
+#if defined(PBL_ROUND)
+// --- a quarter of a round watch ---
+
+/** @brief What a row of a quarter panel is, which settles its font and how tall it is. */
+typedef enum
+{
+    GH_ROW_VALUE, ///< The big reading, as large as the panel leaves room for
+    GH_ROW_CLOCK, ///< A clock, Teko 46 when it fits
+    GH_ROW_LINE,  ///< A caption
+    GH_ROW_MONO,  ///< A caption in Share Tech Mono 14, such as a date or a ticker
+    GH_ROW_SMALL, ///< A second reading, Teko 22
+} GhRowKind;
+
+/** @brief One row of a quarter panel. */
+typedef struct
+{
+    GhRowKind   kind;
+    const char *text; ///< What it says. An empty row takes no room
+    const char *unit; ///< A small unit after a reading, or NULL
+    const GColor *color; ///< Its own colour, or NULL for the panel's
+    int         beside; ///< Room the caller needs past its end, such as for a mark it draws there
+#if defined(PBL_ROUND)
+    const char *under;  ///< A second small line under the unit, so the two stack beside the reading, or NULL
+    bool        tall;   ///< A reading with no bar that goes right against the header, and up to the biggest size
+    uint32_t    mark;   ///< An icon drawn at the row's outer end, such as Quiet Time's speaker, or 0
+#endif
+} GhRow;
+
+/**
+ * @brief Stacks a 2x2 panel in a quarter of a round watch, where the ring cuts the panel to a wedge.
+ *
+ * In the middle of the watch the panel is as wide at both ends. There the bar goes tight against the
+ * header, the captions along the far edge with the picture in the corner by them, and the reading fills what
+ * is left. The rest of this is for the top and bottom of the watch.
+ *
+ * Everything sits against the middle of the watch. A bar lies along the panel's wide edge, a reading goes
+ * next to it, and the captions go past that, so the widest things get the widest part. A reading steps
+ * down in size until it fits and leaves the captions theirs, and a sign or a short unit at its end is
+ * drawn smaller than the number. The picture goes beside the reading, or past the last row when there is
+ * no room there, and is left out when neither has any.
+ *
+ * @param gctx The grid context.
+ * @param rows The rows. A reading comes first, and the rest read from top to bottom.
+ * @param count How many rows.
+ * @param bar_h The height to keep for a bar, or 0 for none.
+ * @param icons Pictures to try, the first that fits being drawn, or NULL.
+ * @param icon_count How many pictures.
+ * @param placed Filled with the rect each row's own pixels take, in the rows' order, or NULL.
+ * @return The bar's rect, for the caller to draw in.
+ */
+GRect gh_quarter(GridCtx *gctx, const GhRow *rows, int count, int bar_h, const uint32_t *icons, int icon_count,
+                 GRect *placed);
+
+/**
+ * @brief The same with a gauge cut into cells. It rides the ring at the top or bottom of the watch, and lies
+ * along the header in the middle.
+ *
+ * @param gctx The grid context.
+ * @param rows The rows, as gh_quarter takes them.
+ * @param count How many rows.
+ * @param segments How many cells the gauge has.
+ * @param level How full it is from 0 to 100, or below 0 for an empty one.
+ * @param icon The panel's picture.
+ */
+void gh_quarter_gauge(GridCtx *gctx, const GhRow *rows, int count, int segments, int level, const uint32_t *icon);
+
+/**
+ * @brief The first line of something placed a way out from a panel's wide edge, which is its bottom above
+ * the middle of the watch and its top below it.
+ *
+ * @param gctx The grid context.
+ * @param out How far it starts from the wide edge.
+ * @param height How tall it is.
+ * @return Its first line.
+ */
+int gh_out(const GridCtx *gctx, int out, int height);
+
+/**
+ * @brief Where a Teko text starts so what it draws sits against the middle of the watch, the same gap in as a
+ * panel's reading.
+ *
+ * @param gctx The grid context, for a half width panel.
+ * @param text The text.
+ * @param size The Teko size it draws in.
+ * @param width Its width at that size.
+ * @return The x to draw it at.
+ */
+int gh_spine_x(const GridCtx *gctx, const char *text, int size, int width);
+
+/**
+ * @brief Draws one line in the middle of the watch, in Share Tech Mono 12 or in Gothic 14 when that is too
+ * wide, ending in dots where the ring would cut it off.
+ *
+ * @param gctx The grid context.
+ * @param text The words.
+ * @param color Their colour.
+ * @param top The first line their capitals touch.
+ */
+void gh_centre_line(GridCtx *gctx, const char *text, GColor color, int top);
+
+/** @brief One line of a panel that shows two readings. */
+typedef struct
+{
+    const char *value; ///< The reading
+    const char *unit;  ///< A small unit after it, or NULL
+    uint32_t icon;     ///< The icon that says what it is
+    const char *letters; ///< Letters to draw in the icon's place, or NULL
+} GhPairRow;
+
+/**
+ * @brief Stacks two readings in a big panel of a round watch, against the middle of it, with the icons that
+ * say what they are beside them.
+ *
+ * @param gctx The grid context.
+ * @param rows The two readings, the upper one first.
+ */
+void gh_quarter_pair(GridCtx *gctx, const GhPairRow rows[2]);
+
+/**
+ * @brief Draws a dotted line across a panel on a round watch, from its border on one side to the other.
+ *
+ * @param gctx The grid context.
+ * @param y The line to draw it on.
+ */
+void gh_dotted_across(GridCtx *gctx, int y);
+
+/**
+ * @brief Draws a small panel's reading on a round watch at the biggest size that fits, with no icon, for a
+ * panel that draws something of its own beside it.
+ *
+ * @param gctx The grid context.
+ * @param val The reading.
+ * @param beside How much width the caller draws something in beside it, or 0.
+ * @return The rect its own pixels take.
+ */
+GRect gh_reading_1x2(GridCtx *gctx, const char *val, int beside);
+
+/**
+ * @brief Draws a small panel's one short word on a round watch, such as ON or OFF, with no icon. A corner
+ * starts it at the size a corner with no header gets, since a short word leaves the room for it.
+ *
+ * @param gctx The grid context.
+ * @param word The word.
+ */
+void gh_word_1x2(GridCtx *gctx, const char *word);
+#endif
+
 // --- composite panels ---
 
 /**
@@ -242,6 +389,15 @@ void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const Icon
  * @param pct How much of the bar to fill, 0 to 100.
  */
 void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const IconSpec *icon, int pct);
+
+/**
+ * @brief The 1x2 panel for a long running count, such as the epoch or the Julian date, in the mono
+ * font with nothing beside it.
+ *
+ * @param gctx The grid context.
+ * @param val The count as text.
+ */
+void gh_mono_1x2(GridCtx *gctx, const char *val);
 
 /**
  * @brief The shared 1x2 stat panel. A value on the left with an optional little unit

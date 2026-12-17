@@ -39,7 +39,13 @@ static void daily_body(GridCtx *gctx)
 // two-row 2x4 stack
 static const char *daily_get_label(ModuleSize size)
 {
+#if defined(PBL_ROUND)
+    // a round watch shows fewer at its top and bottom, and the header is not told where it is
+    (void)size;
+    return "DAILY FORECAST";
+#else
     return (size == MSIZE_1x4) ? "4 DAY FORECAST" : "8 DAY FORECAST";
+#endif
 }
 
 const ModuleDef mod_weather_forecast_daily_def = {

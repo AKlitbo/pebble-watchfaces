@@ -79,11 +79,26 @@ module.exports = {
       // paf/ts/clay/builder/ts/shared/thumbs.ts
       var thumbs_exports = {};
       __export(thumbs_exports, {
-        thumbByLabel: () => thumbByLabel
+        thumbByLabel: () => thumbByLabel,
+        withSet: () => withSet
       });
       function thumbByLabel(thumbs, label, size) {
         const byModule = thumbs[label];
         return byModule && byModule[size] || null;
+      }
+      function withSet(thumbs, sets, name) {
+        const set = name !== null && sets && Object.prototype.hasOwnProperty.call(sets, name) ? sets[name] : null;
+        if (!set) {
+          return thumbs;
+        }
+        const merged = {};
+        Object.keys(thumbs).forEach(function(label) {
+          merged[label] = Object.assign({}, thumbs[label]);
+        });
+        Object.keys(set).forEach(function(label) {
+          merged[label] = Object.assign(merged[label] || {}, set[label]);
+        });
+        return merged;
       }
       var init_thumbs = __esm({
         "paf/ts/clay/builder/ts/shared/thumbs.ts"() {
@@ -1205,6 +1220,47 @@ module.exports = {
         }
       });
 
+      // core/pkjs/clay/builder/ts/layout/watch.ts
+      function watchPlatform() {
+        const meta = window.clayMeta;
+        return meta && meta.activeWatchInfo && meta.activeWatchInfo.platform || "";
+      }
+      function panelsFor(panels, platform) {
+        if (platform !== "gabbro") {
+          return panels;
+        }
+        return panels.filter(function(panel) {
+          return HEART_PANELS.indexOf(panel.label) < 0;
+        }).map(function(panel) {
+          if (!panel.themeRows) {
+            return panel;
+          }
+          return Object.assign({}, panel, {
+            themeRows: panel.themeRows.filter(function(row) {
+              return HEART_PANELS.indexOf(row.thumb || "") < 0;
+            })
+          });
+        });
+      }
+      var HEART_PANELS;
+      var init_watch = __esm({
+        "core/pkjs/clay/builder/ts/layout/watch.ts"() {
+          HEART_PANELS = [
+            "Heart Rate",
+            "HR Graph",
+            "BPM Today",
+            "HRV",
+            "HRV Trend",
+            "Heart",
+            "Night HRV",
+            "HRV History",
+            "Still vs Walking",
+            "HRV Today",
+            "HRV Tuning"
+          ];
+        }
+      });
+
       // core/pkjs/clay/builder/ts/theme/init.ts
       var init_exports = {};
       __export(init_exports, {
@@ -1218,7 +1274,7 @@ module.exports = {
         const THUMBS = config.moduleThumbnails || {};
         const hidden = root.querySelector(".tb-value");
         const editButton = root.querySelector(".tb-edit-btn");
-        const modules = buildThemeModules(rawModules);
+        const modules = buildThemeModules(panelsFor(rawModules, watchPlatform()));
         const palette = buildPalette(PEBBLE_COLORS_CSV);
         const argbByName = buildArgbByName(palette);
         const channels = [
@@ -1343,6 +1399,7 @@ module.exports = {
           init_palette();
           init_codec();
           init_model();
+          init_watch();
           init_bulk();
           init_picker();
           init_rows();

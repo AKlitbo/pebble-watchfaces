@@ -123,6 +123,56 @@ static void draw_timeline(GridCtx *gctx, GRect area, int hours)
 
 // --- 1x4: the strip with the next event named underneath ---
 
+#if defined(PBL_ROUND)
+#define CAP_OUT 5        ///< the strip's gap from the panel's wide edge at the top or bottom of the watch
+#define CAP_STRIP_W 200  ///< the strip's width in a tall panel there
+#define CAP_STRIP_SHORT_W 150 ///< and in a short one
+#define CAP_LIST_GAP 7   ///< between the strip and the events
+#define CAP_ROWS 3       ///< how many events fit past it
+
+// the strip lies along the wide edge, in the middle of the watch
+static void draw_cap_strip(GridCtx *gctx, int width)
+{
+    int x = (gctx->bounds.size.w - width) / 2;
+    draw_timeline(gctx, GRect(x, gh_out(gctx, CAP_OUT, BAR_H), width, BAR_H), FREEBUSY_HOURS);
+}
+
+// the short panel has one line past the strip. the strip already says when, so the line leaves out the day
+static void draw_cap_1x4(GridCtx *gctx)
+{
+    const CalendarEvent *next = cal_upcoming(0, time(NULL));
+    char line[CAL_TITLE_LEN + 12];
+    if (!next)
+    {
+        snprintf(line, sizeof(line), "Nothing Scheduled");
+    }
+    else if (next->all_day)
+    {
+        snprintf(line, sizeof(line), "%s", next->title);
+    }
+    else
+    {
+        char time_buf[12];
+        cal_fmt_time(time_buf, sizeof(time_buf), next->start, false);
+        snprintf(line, sizeof(line), "%s %s", time_buf, next->title);
+    }
+    draw_cap_strip(gctx, CAP_STRIP_SHORT_W);
+    gh_centre_line(gctx, line, next ? gctx->color_value : gctx->color_subtitle, gh_out(gctx, CAP_OUT + BAR_H + 4, 8));
+}
+
+static void draw_cap_2x4(GridCtx *gctx)
+{
+    time_t now = time(NULL);
+    draw_cap_strip(gctx, CAP_STRIP_W);
+    if (!cal_upcoming(0, now))
+    {
+        gh_centre_line(gctx, "Nothing Scheduled", gctx->color_subtitle, gh_out(gctx, CAP_OUT + BAR_H + CAP_LIST_GAP * 2, 8));
+        return;
+    }
+    cal_draw_cap_rows(gctx, CAP_OUT + BAR_H + CAP_LIST_GAP, CAP_ROWS, now);
+}
+#endif
+
 static void draw_1x4(GridCtx *gctx)
 {
     GRect body = gctx->body;
@@ -210,6 +260,28 @@ static void draw_2x2(GridCtx *gctx)
         return;
     }
 
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        char when[12];
+        struct tm start = *localtime(&event->start);
+        bool h12 = false;
+        if (event->all_day)
+        {
+            cal_fmt_time(when, sizeof(when), event->start, true);
+        }
+        else
+        {
+            h12 = gridlock_format_clock(when, sizeof(when), start.tm_hour, start.tm_min);
+        }
+        const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = when, .unit = h12 ? (start.tm_hour < 12 ? "AM" : "PM") : NULL },
+                               { .kind = GH_ROW_LINE, .text = event->title } };
+        GRect strip = gh_quarter(gctx, rows, ARRAY_LENGTH(rows), BAR_H, &ICON_DATE_TIME.res, 1, NULL);
+        draw_timeline(gctx, strip, NEXT_HOURS);
+        return;
+    }
+#endif
+
     // the event's clock time (or day word for an all-day event) up top in the same hero size as
     // the Next Event panel, then the title as a caption
     if (event->all_day)
@@ -246,6 +318,19 @@ static void draw_2x2(GridCtx *gctx)
 
 static void calendar_freebusy_body(GridCtx *gctx)
 {
+#if defined(PBL_ROUND)
+    if (gctx->narrow && gctx->size == MSIZE_1x4)
+    {
+        draw_cap_1x4(gctx);
+        return;
+    }
+    if (gctx->narrow && gctx->size == MSIZE_2x4)
+    {
+        draw_cap_2x4(gctx);
+        return;
+    }
+#endif
+
     if (gctx->size == MSIZE_1x4)
     {
         draw_1x4(gctx);

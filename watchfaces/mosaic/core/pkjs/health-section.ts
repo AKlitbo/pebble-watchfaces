@@ -37,6 +37,9 @@ const FANFARES: ClayOption[] = [
   { label: 'Fanfare 13', value: '40,40,40,40,40,40,200,100,200,100,200,100,80,80,80,80,500' },
 ];
 
+// the Pebble Round 2 has no heart rate sensor, so the rows that set one up stay off its page
+const HEART_WATCHES = ['NOT_PLATFORM_GABBRO'];
+
 const HRV_STILL = [30, 40, 50, 60, 80, 100, 150, 200].map((n, i) => ({ label: String(n), value: i }));
 const HRV_WALK = [5, 10, 15, 20, 30].map((n, i) => ({ label: n + ' steps', value: i }));
 /**
@@ -52,7 +55,7 @@ const HRV_SETTLE = HRV_SETTLE_GAPS.map((n, i) => ({ label: n + ' gaps', value: i
 
 /** The HRV settings under their own subheading, for a face that has HRV panels. */
 function hrvItems(): ClayConfigItem[] {
-  return [
+  const rows = [
     subheading('HRV'),
     select('HEALTH_HRV_COUNT', 'HRV Readings', [
       { label: 'Not While Walking', value: 0 },
@@ -63,6 +66,8 @@ function hrvItems(): ClayConfigItem[] {
     select('HEALTH_HRV_WALK', 'Walking From', HRV_WALK, 1, "How many steps during a reading make it a walk, since wrist movement alone looks the same for typing and walking. The HRV Tuning panel shows each reading's steps."),
     select('HEALTH_HRV_SETTLE', 'Skip at Start', HRV_SETTLE, HRV_SETTLE_DEFAULT, "How many gaps between heartbeats each reading leaves out at the start while the sensor settles. The HRV Tuning panel's KEPT column shows the share of gaps each reading kept."),
   ];
+
+  return rows.map((row) => ({ ...row, capabilities: HEART_WATCHES }));
 }
 
 /**
@@ -90,8 +95,8 @@ export function healthSection(options: { hrv?: boolean } = {}): ClayConfigItem {
       activityGoalRow(),
       sleepHeading(),
       sleepGoalRow(),
-      heartHeading(),
-      heartRateLimitRow({ description: 'The top of the bar on the 2x2 Heart Rate panel.' }),
+      heartHeading(HEART_WATCHES),
+      heartRateLimitRow({ description: 'The top of the bar on the 2x2 Heart Rate panel.', capabilities: HEART_WATCHES }),
       ...(options.hrv ? hrvItems() : []),
       ...goalAlertRows({
         description: 'The watch buzzes the first time each day you reach your step, distance, calorie, or activity goal. The fanfares are longer rhythms, and Custom plays your own.',

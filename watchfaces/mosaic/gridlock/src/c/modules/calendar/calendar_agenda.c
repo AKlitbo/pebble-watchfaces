@@ -10,6 +10,11 @@
 #include "draw/fonts.h"
 #include "io/stores/calendar_store.h"
 
+#if defined(PBL_ROUND)
+#define CAP_OUT 6  ///< the rows' gap from the panel's wide edge at the top or bottom of the watch
+#define CAP_ROWS 4 ///< how many rows fit there
+#endif
+
 static void calendar_agenda_body(GridCtx *gctx)
 {
     if (gctx->size != MSIZE_2x4)
@@ -28,6 +33,14 @@ static void calendar_agenda_body(GridCtx *gctx)
                       GTextAlignmentCenter);
         return;
     }
+
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        cal_draw_cap_rows(gctx, CAP_OUT, CAP_ROWS, now);
+        return;
+    }
+#endif
 
     int rows = body.size.h / CAL_ROW_H; // however many rows fit the body
 

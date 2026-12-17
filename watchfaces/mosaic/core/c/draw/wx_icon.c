@@ -116,6 +116,12 @@ GBitmap *wx_icon_get_big(IconMargins *margin)
     return slot_get(&s_big, big_resource_for, margin);
 }
 
+uint32_t wx_icon_big_res(void)
+{
+    const char *cond = weather_store_cond();
+    return cond[0] ? big_resource_for(cond) : 0;
+}
+
 void wx_icon_cleanup(void)
 {
     slot_clear(&s_now);

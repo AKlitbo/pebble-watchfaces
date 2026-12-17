@@ -123,6 +123,24 @@ int icon_visible_width(uint32_t res);
  */
 IconSpec icon_wind_spec(const char *dir, uint8_t show);
 
+#if defined(PBL_ROUND)
+/**
+ * @brief The cut of an icon that suits a round watch's corner, where about 14px is left for one.
+ *
+ * @param res The icon's usual resource id.
+ * @return The smaller cut's id, or the same one for an icon that is already short enough.
+ */
+uint32_t icon_corner_res(uint32_t res);
+
+/**
+ * @brief The cut of an icon that suits a big panel in a round watch's corner, where about 19px is left for one.
+ *
+ * @param res The icon's usual resource id.
+ * @return The larger cut's id, or the same one for an icon that has none.
+ */
+uint32_t icon_quarter_res(uint32_t res);
+#endif
+
 /**
  * @brief Tints a bitmap with the context's icon colour and draws it into @p dst
  * with the standard see-through compositing. The one place the tint + GCompOpSet

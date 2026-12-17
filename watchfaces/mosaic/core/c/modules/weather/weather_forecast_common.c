@@ -70,11 +70,9 @@ void weather_wind_value_str(char *buf, size_t n)
     fmt_int_or_dash(buf, n, kmh < 0 ? -1 : gridlock_wind_value(kmh), "%d");
 }
 
-// the small forecast icon (16px) for a condition code, mirroring the shared vocabulary order.
-// face-local because only this face ships the WF resources, so it stays out of the generated
-// (shared) icon table that every face includes. picks the night glyph when the hourly strip
-// set WX_FORECAST_NIGHT_BIT on the code
-static uint32_t forecast_small_icon(uint8_t code)
+// mirrors the shared vocabulary order. face-local because only this face ships the WF resources, so
+// it stays out of the generated (shared) icon table that every face includes
+uint32_t forecast_small_icon(uint8_t code)
 {
     bool night = (code & WX_FORECAST_NIGHT_BIT) != 0;
     switch (code & ~WX_FORECAST_NIGHT_BIT)
@@ -192,6 +190,65 @@ static void forecast_row_draw_stacked(GridCtx *gctx, const char labels[][FORECAS
     forecast_row_draw_tight(gctx, bottom, labels + 4, cells + 4, bottom_count);
 }
 
+#if defined(PBL_ROUND)
+#define CAP_CELL_W 48       ///< one column at the top or bottom of the watch
+#define CAP_CELL_TIGHT_W 40 ///< one column in a single row there, where the ring is narrower still
+#define CAP_CELL_H 20       ///< a label over a temperature
+#define CAP_ROW_GAP 12      ///< between two rows of columns
+
+// one row of columns centred on the watch, each a label over its temperature with the sky beside them
+static void cap_row(GridCtx *gctx, int top, const char labels[][FORECAST_LABEL_LEN], const ForecastCell *cells,
+                    int count, int cell_w, const char *degree)
+{
+    const int ink_in = 3; // the empty lines over a capital in its text box
+    int x = gctx->bounds.size.w / 2 - cell_w * count / 2;
+
+    for (int i = 0; i < count; i++, x += cell_w)
+    {
+        char temp[12];
+        weather_fmt_temp(temp, sizeof(temp), cells[i].temp, degree);
+        uint32_t res = forecast_small_icon(cells[i].code);
+        GSize is = icon_size(res);
+        IconMargins trim = icon_margins(res);
+        int art_w = is.w - trim.e - trim.w;
+        int art_h = is.h - trim.n - trim.s;
+        int text_w = graphics_text_layout_get_content_size("100", fonts_get(FONT_STM_12), GRect(0, 0, 100, 14),
+                                                           GTextOverflowModeFill, GTextAlignmentLeft).w;
+        text_w += cell_w == CAP_CELL_W ? 6 : 0; // the degree sign
+        int left = x + (cell_w - text_w - 3 - 14) / 2;
+
+        graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
+        graphics_draw_text(gctx->ctx, labels[i], fonts_get(FONT_STM_12), GRect(left, top - ink_in, text_w + 6, 14),
+                           GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+        graphics_context_set_text_color(gctx->ctx, gctx->color_value);
+        graphics_draw_text(gctx->ctx, temp, fonts_get(FONT_STM_12), GRect(left, top + 12 - ink_in, text_w + 6, 14),
+                           GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+        icon_draw_rect(gctx, res, GRect(left + text_w + 3 + (14 - art_w) / 2 - trim.w,
+                                        top + (CAP_CELL_H - art_h) / 2 - trim.n, is.w, is.h));
+    }
+}
+
+// at the top or bottom of the watch the ring takes a column, so a tall forecast shows seven, with three
+// by the narrow end and four by the wide one, and a short one shows three
+static void forecast_cap(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], const ForecastCell *cells, uint8_t count)
+{
+    const int edge = gctx->size == MSIZE_1x4 ? 4 : 6;
+    int near_row = gh_out(gctx, edge, CAP_CELL_H);
+    if (gctx->size == MSIZE_1x4)
+    {
+        cap_row(gctx, near_row, labels, cells, count < 3 ? count : 3, CAP_CELL_TIGHT_W, "%d");
+        return;
+    }
+
+    int far_row = gh_out(gctx, edge + CAP_CELL_H + CAP_ROW_GAP, CAP_CELL_H);
+    int first = gctx->flat_below ? 3 : 4; // the upper row's columns
+    int shown = count < 7 ? count : 7;
+    int upper = shown < first ? shown : first;
+    cap_row(gctx, gctx->flat_below ? far_row : near_row, labels, cells, upper, CAP_CELL_W, "%d°");
+    cap_row(gctx, gctx->flat_below ? near_row : far_row, labels + upper, cells + upper, shown - upper, CAP_CELL_W, "%d°");
+}
+#endif
+
 void forecast_row_draw(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN],
                        const ForecastCell *cells, uint8_t count)
 {
@@ -203,6 +260,14 @@ void forecast_row_draw(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN],
                            GTextOverflowModeFill, GTextAlignmentCenter, NULL);
         return;
     }
+
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        forecast_cap(gctx, labels, cells, count);
+        return;
+    }
+#endif
 
     // the 1x4 is a single tight four-box row. the taller 2x4 stacks two of them for eight columns
     if (gctx->size == MSIZE_1x4)

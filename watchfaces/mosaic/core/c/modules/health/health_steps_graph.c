@@ -38,10 +38,57 @@ static void steps_draw_bars(GridCtx *gctx, GRect area, const uint16_t *hourly, i
             h = 1;
         }
         int x = area.origin.x + i * (bar_w + gap);
+#if defined(PBL_ROUND)
+        // the left over pixels go to the bars, a pixel at a time, so the strip reaches both its ends
+        x = area.origin.x + i * (area.size.w + gap) / hours;
+        bar_w = area.origin.x + (i + 1) * (area.size.w + gap) / hours - gap - x;
+#endif
         int y = area.origin.y + area.size.h - h;
         graphics_fill_rect(gctx->ctx, GRect(x, y, bar_w, h), 0, GCornerNone);
     }
 }
+
+// today's total, or dashes before the first reading
+static void steps_total(char *out, size_t n)
+{
+    int total = health_store_steps();
+    if (total >= 0)
+    {
+        number_group(out, n, total);
+    }
+    else
+    {
+        snprintf(out, n, "--");
+    }
+}
+
+// the step goal as a caption, so the bars read as progress toward it
+static void steps_goal_line(char *out, size_t n)
+{
+    char goal[16];
+    number_group(goal, sizeof(goal), goals_steps(settings_u8(SETTING_GOAL_STEPS)));
+    snprintf(out, n, "OF %s", goal);
+}
+
+#if defined(PBL_ROUND)
+#define QUARTER_BARS_H 22 ///< the bars' height in a quarter, along its wide edge
+#define MIDDLE_BARS_H 20  ///< and in the middle of the watch, which leaves the total its next size up
+
+static void steps_graph_quarter(GridCtx *gctx, const uint16_t *hourly, int hours)
+{
+    char val[12];
+    char goal[24];
+    steps_total(val, sizeof(val));
+    steps_goal_line(goal, sizeof(goal));
+
+    const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = val }, { .kind = GH_ROW_LINE, .text = goal } };
+    GRect bars = gh_quarter(gctx, rows, ARRAY_LENGTH(rows), gctx->level ? MIDDLE_BARS_H : QUARTER_BARS_H, &ICON_FEET.res, 1, NULL);
+    if (hours > 0)
+    {
+        steps_draw_bars(gctx, bars, hourly, hours, series_max_u16(hourly, hours));
+    }
+}
+#endif
 
 // TODO: re-tune for the taller body when gctx->headerless
 static void health_steps_graph_body(GridCtx *gctx)
@@ -53,6 +100,14 @@ static void health_steps_graph_body(GridCtx *gctx)
 
     const uint16_t *hourly = health_store_step_hourly();
     int hours = health_store_step_hours();
+
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        steps_graph_quarter(gctx, hourly, hours);
+        return;
+    }
+#endif
 
     // the bars fill the lower part of the body, leaving the total and goal line up top
     if (hours >= 1)
@@ -67,23 +122,13 @@ static void health_steps_graph_body(GridCtx *gctx)
     }
 
     // today's total big, centred across the top
-    int total = health_store_steps();
     char val[12];
-    if (total >= 0)
-    {
-        number_group(val, sizeof(val), total);
-    }
-    else
-    {
-        snprintf(val, sizeof(val), "--");
-    }
+    steps_total(val, sizeof(val));
     gh_graph_value_top(gctx, val);
 
-    // the step goal under the total, small, so the bars read as progress toward it
-    char goalbuf[16];
+    // the step goal under the total, small
     char goalline[24];
-    number_group(goalbuf, sizeof(goalbuf), goals_steps(settings_u8(SETTING_GOAL_STEPS)));
-    snprintf(goalline, sizeof(goalline), "OF %s", goalbuf);
+    steps_goal_line(goalline, sizeof(goalline));
     gh_caption(gctx, goalline, 20);
 }
 

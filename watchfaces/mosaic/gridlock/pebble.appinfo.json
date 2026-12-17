@@ -3,7 +3,8 @@
   "version": "1.11.0",
   "uuid": "85ee3144-1c42-486a-b2a4-a74a1efaeb69",
   "targetPlatforms": [
-    "emery"
+    "emery",
+    "gabbro"
   ],
   "defines": {
     "HEALTH_HRV": 1,
@@ -107,6 +108,70 @@
   ],
   "resources": {
     "media": [
+      {
+        "type": "raw",
+        "name": "RING_STM",
+        "file": "data/ring-stm.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_LECO",
+        "file": "data/ring-leco.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_PRESS",
+        "file": "data/ring-press.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_PIXELIFY",
+        "file": "data/ring-pixelify.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_ALDRICH",
+        "file": "data/ring-aldrich.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_KODEMONO",
+        "file": "data/ring-kodemono.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_ELECTRO",
+        "file": "data/ring-electro.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_QUANTICO",
+        "file": "data/ring-quantico.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
       { "type": "bitmap", "name": "ANALOG_S0_TALL", "file": "analog/ANALOG_S0_TALL.png" },
       { "type": "bitmap", "name": "ANALOG_S0_SHORT", "file": "analog/ANALOG_S0_SHORT.png" },
       { "type": "bitmap", "name": "ANALOG_S1_TALL", "file": "analog/ANALOG_S1_TALL.png" },
@@ -195,8 +260,11 @@
       { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_SNOW_WIND", "file": "icons/weather-big-night-snow-wind.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_THUNDERSTORM", "file": "icons/weather-big-night-thunderstorm.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_SUNRISE", "file": "icons/weather-sunrise.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_SUNRISE_SM", "file": "icons/weather-sunrise-sm.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_WEATHER_SUNSET", "file": "icons/weather-sunset.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_SUNSET_SM", "file": "icons/weather-sunset-sm.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_WEATHER_HUMIDITY", "file": "icons/weather-humidity.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_HUMIDITY_SM", "file": "icons/weather-humidity-sm.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_WEATHER_WIND", "file": "icons/weather-wind.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_WIND_N", "file": "icons/weather-wind-n.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_WIND_NNE", "file": "icons/weather-wind-nne.png" },
@@ -214,23 +282,48 @@
       { "type": "bitmap", "name": "ICON_WEATHER_WIND_WNW", "file": "icons/weather-wind-wnw.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_WIND_NW", "file": "icons/weather-wind-nw.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_WIND_NNW", "file": "icons/weather-wind-nnw.png" },
+      {
+        "type": "raw",
+        "name": "ICONS_WIND_SM",
+        "file": "icons/wind-sm.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
       { "type": "bitmap", "name": "ICON_HEALTH_HEART", "file": "icons/health-heart.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_UV_LG", "file": "icons/weather-uv-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_WEATHER_UV", "file": "icons/weather-uv.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_HILO_UP", "file": "icons/weather-hilo-up.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_HILO_DOWN", "file": "icons/weather-hilo-down.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_THERMOMETER", "file": "icons/weather-thermometer.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_THERMOMETER_SM", "file": "icons/weather-thermometer-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_HEALTH_CALORIES_LG", "file": "icons/health-calories-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_HEALTH_CALORIES", "file": "icons/health-calories.png" },
+      { "type": "bitmap", "name": "ICON_HEALTH_CALORIES_SM", "file": "icons/health-calories-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_SYSTEM_SNOOZE_LG", "file": "icons/system-snooze-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_SYSTEM_SNOOZE", "file": "icons/system-snooze.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_ALARM_LG", "file": "icons/system-alarm-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_SYSTEM_ALARM", "file": "icons/system-alarm.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_ALARM_SM", "file": "icons/system-alarm-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_TIME_LATE_LG", "file": "icons/time-late-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_TIME_LATE", "file": "icons/time-late.png" },
+      { "type": "bitmap", "name": "ICON_TIME_LATE_SM", "file": "icons/time-late-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_HEALTH_STEPS_LG", "file": "icons/health-steps-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_HEALTH_STEPS", "file": "icons/health-steps.png" },
+      { "type": "bitmap", "name": "ICON_HEALTH_DISTANCE_LG", "file": "icons/health-distance-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_HEALTH_DISTANCE", "file": "icons/health-distance.png" },
+      { "type": "bitmap", "name": "ICON_TIME_CLOCK_LG", "file": "icons/time-clock-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_TIME_CLOCK", "file": "icons/time-clock.png" },
+      { "type": "bitmap", "name": "ICON_DATE_TIME_LG", "file": "icons/date-time-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_DATE_TIME", "file": "icons/date-time.png" },
+      { "type": "bitmap", "name": "ICON_DATE_TIME_SM", "file": "icons/date-time-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_SYSTEM_GLOBE_LG", "file": "icons/system-globe-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_SYSTEM_GLOBE", "file": "icons/system-globe.png" },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON", "file": "icons/connection-bluetooth-on.png" },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF", "file": "icons/connection-bluetooth-off.png" },
+      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON_LG", "file": "icons/connection-bluetooth-on-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON_SM", "file": "icons/connection-bluetooth-on-sm.png" },
+      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF_LG", "file": "icons/connection-bluetooth-off-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF_SM", "file": "icons/connection-bluetooth-off-sm.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_0", "file": "icons/time-moon-0.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_1", "file": "icons/time-moon-1.png" },
@@ -260,6 +353,14 @@
       { "type": "bitmap", "name": "ICON_TIME_MOON_25", "file": "icons/time-moon-25.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_26", "file": "icons/time-moon-26.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_27", "file": "icons/time-moon-27.png" },
+      {
+        "type": "raw",
+        "name": "ICONS_MOONS_SM",
+        "file": "icons/moons-sm.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
       { "type": "bitmap", "name": "ICON_TIME_MOON_LG_0", "file": "icons/time-moon-lg-0.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_LG_1", "file": "icons/time-moon-lg-1.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_LG_2", "file": "icons/time-moon-lg-2.png" },
@@ -290,7 +391,9 @@
       { "type": "bitmap", "name": "ICON_TIME_MOON_LG_27", "file": "icons/time-moon-lg-27.png" },
       { "type": "bitmap", "name": "ICON_SYSTEM_VOLUME_MUTED", "file": "icons/system-volume-muted.png" },
       { "type": "bitmap", "name": "ICON_SYSTEM_VOLUME_FULL", "file": "icons/system-volume-full.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_WATCH_CHARGE_LG", "file": "icons/system-watch-charge-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_SYSTEM_WATCH_CHARGE", "file": "icons/system-watch-charge.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_PHONE_CHARGE_LG", "file": "icons/system-phone-charge-lg.png", "targetPlatforms": ["gabbro"] },
       { "type": "bitmap", "name": "ICON_SYSTEM_PHONE_CHARGE", "file": "icons/system-phone-charge.png" },
       {
         "type": "font",
@@ -308,19 +411,46 @@
         "type": "font",
         "name": "FONT_TEKO_72",
         "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:]"
+        "characterRegex": "[0-9:.,'@-]"
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_80",
+        "file": "fonts/Teko-SemiBold.ttf",
+        "characterRegex": "[0-9:]",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_64",
+        "file": "fonts/Teko-SemiBold.ttf",
+        "characterRegex": "[0-9:.,'@-]",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_42",
+        "file": "fonts/Teko-SemiBold.ttf",
+        "characterRegex": "[0-9:@APMHhm .,'-]",
+        "targetPlatforms": [
+          "gabbro"
+        ]
       },
       {
         "type": "font",
         "name": "FONT_TEKO_54",
         "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:@APM ]"
+        "characterRegex": "[0-9:@APMHhm .,'-]"
       },
       {
         "type": "font",
         "name": "FONT_TEKO_46",
         "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:@APM ]"
+        "characterRegex": "[0-9:@APMHhm .,'-]"
       },
       {
         "type": "font",

@@ -41,13 +41,38 @@ typedef struct GridCtx {
     GColor color_label;    ///< Header label text. Flips black or white to stay readable on the accent block
     bool   borderless;     ///< True when the outer border is skipped, so edge insets drop the border pixel
     bool   headerless;     ///< True when the header strip is dropped, so the module owns the taller tile
+#if defined(PBL_ROUND)
+    GPoint screen;         ///< Where the cell starts on the screen, for asking how far the ring reaches
+    bool   spine_right;    ///< True in the left column, where a reading sits against the middle on its right
+    bool   narrow;         ///< True where the ring leaves less width than the panel has on a square watch
+    bool   flat_below;     ///< True where readings hang from the cell's bottom edge, which is its wide one above the middle
+    bool   level;          ///< True in the middle of the watch, where a panel's top and bottom are about as wide
+    uint8_t rim;           ///< How much of the ring's edge a curved header takes, or 0 without one
+    uint8_t slot;          ///< Which of the layout's cells this is
+    bool   rim_bar;        ///< True once a bar rides the ring in this panel, which an icon keeps a pixel more from
+    uint8_t unit_at;       ///< Where a reading's unit goes when a panel wants it somewhere of its own, as a UnitAt
+#endif
 } GridCtx;
+
+#if defined(PBL_ROUND)
+/** @brief Where a small panel's unit goes against its number. */
+typedef enum
+{
+    UNIT_AUTO, ///< on the ring's side of a small panel's number, and after a bigger one's
+    UNIT_OUT,  ///< on the ring's side of the number at any size, so the number always ends by the middle of the watch
+    UNIT_PAST, ///< in a corner, on its own line past the number toward the ring, which leaves the number the whole width
+} UnitAt;
+#endif
 
 // pixel-exact content pinned to an edge (icons, gauges) sits one pixel further in than
 // PANEL_PAD so it clears the border and lands the same visible gap the text gets (text
 // carries its own font left-bearing). border-independent on purpose: toggling the border
 // off must not shift the content, so borderless panels keep the same inset
 #define EDGE_PAD(gctx) (PANEL_PAD + 1)
+
+#if defined(PBL_ROUND)
+#define RING_CLEAR 2 ///< what grid_span keeps between the ring's border and anything inside it
+#endif
 
 /**
  * @brief Works out where to put a box inside the cell's body.
@@ -60,6 +85,75 @@ typedef struct GridCtx {
  * @return The box position it landed on.
  */
 GRect grid_anchor(GridCtx *gctx, GSize size, GAlign anchor, int dx, int dy);
+
+#if defined(PBL_ROUND)
+/**
+ * @brief The stretch of a cell the ring leaves on a run of its lines, with a little room kept clear
+ * of the border.
+ *
+ * @param gctx The grid context.
+ * @param y0 The first line, in the cell's own coordinates.
+ * @param y1 The line after the last.
+ * @param left Filled with the first pixel to draw on.
+ * @param right Filled with the pixel after the last.
+ */
+void grid_span(const GridCtx *gctx, int y0, int y1, int *left, int *right);
+
+/**
+ * @brief Draws a bar that rides the ring in a panel at the top or bottom of the watch, inside its header or
+ * on the ring itself when the header is off. It fills from left to right.
+ *
+ * Draw it before anything else in the body, since the panel's readings then keep inside it.
+ *
+ * @param gctx The grid context. Its rim grows by what the bar takes.
+ * @param pct How full it is, from 0 to 100.
+ * @param segments How many cells it is cut into, or 0 for one unbroken bar.
+ */
+void grid_rim_bar(GridCtx *gctx, int pct, int segments);
+
+/** @brief The shaded piece of one cell of a strip, in sixtieths of it from its left. None when they match. */
+typedef struct
+{
+    uint8_t from; ///< Where it starts
+    uint8_t to;   ///< Where it ends
+} RimSpan;
+
+/**
+ * @brief Draws a strip of cells that rides the ring as grid_rim_bar does, each outlined in the caption colour
+ * with its own piece shaded.
+ *
+ * @param gctx The grid context. Its rim grows by what the strip takes.
+ * @param spans The shaded piece of each cell, from the left.
+ * @param cells How many cells there are.
+ */
+void grid_rim_strip(GridCtx *gctx, const RimSpan *spans, int cells);
+
+/**
+ * @brief Which readings are alike enough to draw at one size when their panels sit side by side.
+ */
+typedef enum {
+    SHARE_NONE,
+    SHARE_BIG,       ///< a big panel's number
+    SHARE_SMALL,     ///< a small panel's reading
+    SHARE_SMALL_BAR, ///< a small panel's reading with a bar, which has less room
+} ShareKind;
+
+/**
+ * @brief Matches a reading's size to the one in the panel beside it, so two that come out nearly the same
+ * size don't look like a mistake. The larger one comes down, and two far apart keep their own sizes.
+ *
+ * Each panel only knows what the other wanted the last time it drew, so a change asks for one more repaint.
+ * A panel records its size once a draw. Asking more than once with different sizes would read as a change
+ * every time and repaint for ever, so any earlier question only looks.
+ *
+ * @param gctx The grid context.
+ * @param kind What sort of reading it is.
+ * @param size The Teko size it would draw at on its own.
+ * @param record False to only look, which leaves what the panel recorded alone.
+ * @return The Teko size to draw at.
+ */
+int grid_share_size(const GridCtx *gctx, ShareKind kind, int size, bool record);
+#endif
 
 /**
  * @brief Sets a context's value, caption, accent, icon, and label colours to a panel's, as the

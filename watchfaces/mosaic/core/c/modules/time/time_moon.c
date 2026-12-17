@@ -43,6 +43,13 @@ static void time_moon_body(GridCtx *gctx)
     {
         // the % on the left, the moon glyph vertically centred on the right. the full disc
         // reads better centred than pinned to the bottom like a normal stat icon
+#if defined(PBL_ROUND)
+        if (gctx->narrow || gctx->spine_right)
+        {
+            gh_stat_1x2(gctx, pct, NULL, FONT_TEKO_26, &glyph);
+            return;
+        }
+#endif
         gh_value_left(gctx, pct, FONT_TEKO_26, gctx->body.size.w - PANEL_PAD, 30, PANEL_PAD);
 
         GSize msz = icon_size(glyph.res);
@@ -51,6 +58,18 @@ static void time_moon_body(GridCtx *gctx)
     }
     else if (gctx->size == MSIZE_2x2)
     {
+#if defined(PBL_ROUND)
+        if (gctx->narrow)
+        {
+            char words[24];
+            snprintf(words, sizeof(words), "%s %s", moon_phase_name(now), pct);
+            const GhRow row = { .kind = GH_ROW_LINE, .text = words };
+            const uint32_t moons[] = { s_moon_lg_res[idx], glyph.res };
+            gh_quarter(gctx, &row, 1, 0, moons, ARRAY_LENGTH(moons), NULL);
+            return;
+        }
+#endif
+
         // the big moon is the hero up top, with the phase name and illumination under it.
         // draw the full glyph frame (no trim) so a half-lit moon still centres like a whole
         // disc instead of shifting toward its lit side

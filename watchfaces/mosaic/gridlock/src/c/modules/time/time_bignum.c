@@ -10,7 +10,11 @@
 #include "io/stores/time_store.h"
 #include "settings_schema.h"
 #include "ui/fonts.h"
+#include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/metrics.h"
+#include "system/settings/settings.h"
+#include "system/settings/setting_values.h"
+#include "text/text_case.h"
 #include "draw/fonts.h"
 #include <string.h>
 
@@ -95,19 +99,88 @@ static void split_clock(char *hour_out, size_t hour_n, char *min_out, size_t min
     }
 }
 
+#if defined(PBL_ROUND)
+#define QUARTER_INK_TOP 24 ///< Teko 72's first line with ink on it
+#define QUARTER_INK_H 46   ///< how tall its digits are
+
+// a quarter's two digits, against the middle of the watch and centred between its wide edge and where
+// the ring closes in on them
+static void draw_quarter_digits(GridCtx *gctx, const char *text)
+{
+    GFont font = fonts_get(FONT_TEKO_72);
+    int width = graphics_text_layout_get_content_size(text, font, GRect(0, 0, 1000, 200), GTextOverflowModeFill,
+                                                      GTextAlignmentLeft).w;
+    int first = 0;
+    int last = 0;
+    int near_end = gctx->flat_below ? gctx->body.origin.y + gctx->body.size.h : gctx->body.origin.y;
+    int left = 0;
+    int right = 0;
+
+    for (int gap = EDGE_PAD(gctx); gap < gctx->body.size.h; gap++)
+    {
+        int top = gctx->flat_below ? near_end - gap - QUARTER_INK_H : near_end + gap;
+        grid_span(gctx, top, top + QUARTER_INK_H, &left, &right);
+        if (right - left < width + EDGE_PAD(gctx) * 2)
+        {
+            break;
+        }
+        first = first ? first : gap;
+        last = gap;
+    }
+
+    int gap = first ? (first + last) / 2 : EDGE_PAD(gctx);
+    int top = gctx->flat_below ? near_end - gap - QUARTER_INK_H : near_end + gap;
+    grid_span(gctx, top, top + QUARTER_INK_H, &left, &right);
+    int x = left + (right - left - width) / 2;
+    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
+    graphics_draw_text(gctx->ctx, text, font, GRect(x, top - QUARTER_INK_TOP, width + 4, 96), GTextOverflowModeFill,
+                       GTextAlignmentLeft, NULL);
+}
+#endif
+
+// one half of the clock, filling its panel
+static void draw_half(GridCtx *gctx, const char *text)
+{
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        draw_quarter_digits(gctx, text);
+        return;
+    }
+#endif
+    draw_digits(gctx, text, inset_box(gctx->body));
+}
+
 static void hour_big_body(GridCtx *gctx)
 {
     char hour[6], min[6];
     split_clock(hour, sizeof(hour), min, sizeof(min));
-    draw_digits(gctx, hour, inset_box(gctx->body));
+    draw_half(gctx, hour);
 }
 
 static void min_big_body(GridCtx *gctx)
 {
     char hour[6], min[6];
     split_clock(hour, sizeof(hour), min, sizeof(min));
-    draw_digits(gctx, min, inset_box(gctx->body));
+    draw_half(gctx, min);
 }
+
+#if defined(PBL_ROUND)
+// the full clock at the top or bottom of the watch. the digits take the wide edge, and the ring leaves
+// room for the date past them
+static void draw_cap_clock(GridCtx *gctx, const char *text, const struct tm *tick)
+{
+    int top = gh_out(gctx, EDGE_PAD(gctx), QUARTER_INK_H);
+    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
+    graphics_draw_text(gctx->ctx, text, fonts_get(FONT_TEKO_72), GRect(0, top - QUARTER_INK_TOP, gctx->bounds.size.w, 96),
+                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+
+    char date[24] = "";
+    strftime(date, sizeof(date), settings_str(SETTING_DATE_FORMAT), tick);
+    text_to_upper(date);
+    gh_centre_line(gctx, date, gctx->color_subtitle, gh_out(gctx, EDGE_PAD(gctx) + QUARTER_INK_H + 6, 8));
+}
+#endif
 
 // the full clock as one big number, colon and all, centred across the whole tile
 static void bigclock_body(GridCtx *gctx)
@@ -115,6 +188,13 @@ static void bigclock_body(GridCtx *gctx)
     char buf[8] = "--:--";
     const struct tm *tick = time_store_tm();
     gridlock_format_clock(buf, sizeof(buf), tick->tm_hour, tick->tm_min);
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        draw_cap_clock(gctx, buf, tick);
+        return;
+    }
+#endif
     draw_digits(gctx, buf, inset_box(gctx->body));
 }
 

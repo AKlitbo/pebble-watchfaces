@@ -1,0 +1,10 @@
+{
+  "data/ring-stm.g.bin": "fonts/ShareTechMono-Regular.ttf",
+  "data/ring-leco.g.bin": "fonts/LECO2014-Regular.ttf",
+  "data/ring-press.g.bin": "fonts/PressStart2P-Regular.ttf",
+  "data/ring-pixelify.g.bin": "fonts/PixelifySans.ttf",
+  "data/ring-aldrich.g.bin": "fonts/Aldrich-Regular.ttf",
+  "data/ring-kodemono.g.bin": "fonts/KodeMono-SemiBold.ttf",
+  "data/ring-electro.g.bin": "fonts/Electrolize-Regular.ttf",
+  "data/ring-quantico.g.bin": "fonts/Quantico-Bold.ttf"
+}

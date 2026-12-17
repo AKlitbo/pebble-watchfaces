@@ -14,5 +14,9 @@ GBitmap *wx_icon_get(IconMargins *margin);
 // a 1x2 and a 2x2 showing the weather at once each hold the size they draw
 GBitmap *wx_icon_get_big(IconMargins *margin);
 
+// the 40px glyph's resource for the current condition, for a caller that places it through the shared
+// icon cache, or 0 when there is no real condition
+uint32_t wx_icon_big_res(void);
+
 // frees both cached pictures. safe to call from any weather module's cleanup and safe to call twice
 void wx_icon_cleanup(void);

@@ -60,6 +60,12 @@ static void system_status_body(GridCtx *gctx)
     // wide leaves 19 inside, which five 3px cells and their four gaps fill exactly, so a full
     // battery reads full rather than leaving a strip of empty casing at the end
     int bw = 23, bh = 11;
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        bw = 17; // 13 inside, so the five cells are 1px each in a corner's narrower column
+    }
+#endif
     GRect batt = GRect(body.origin.x + (colw - bw) / 2 + 2,
                        body.origin.y + (body.size.h - bh) / 2, bw, bh);
     battery_glyph(gctx, batt, system_store_battery());

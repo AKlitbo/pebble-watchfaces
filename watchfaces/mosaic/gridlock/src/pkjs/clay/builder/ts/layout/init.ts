@@ -15,6 +15,7 @@ import { buildModuleList, modInfo, thumbFor, fillBlockVisual } from '../../../..
 import { createDragEngine } from '../../../../../../../core/pkjs/clay/builder/ts/layout/drag';
 import { PALETTE_GROUPS } from '../../../../../../../core/pkjs/clay/builder/ts/layout/palette-groups';
 import { assignedLabels, PANEL_KINDS } from '../../../../../../../core/pkjs/clay/builder/ts/layout/plugin-panels';
+import { panelsFor, watchPlatform } from '../../../../../../../core/pkjs/clay/builder/ts/layout/watch';
 import { createPalette } from '../../../../../../../paf/ts/clay/builder/ts/shared/palette';
 import { createPluginWarnings } from '../../../../../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
 import { createOverlayHost } from '../../../../../../../paf/ts/clay/builder/ts/shared/overlay';
@@ -230,7 +231,8 @@ export function init(this: ClayComponentInstance): void {
   // the palette under the grid: a tab per size, then a group row so each list stays short
   const palette = createPalette({
     container: paletteContainer,
-    modules: MODULES,
+    // only the palette leaves them out. a layout from a watch with the sensor still names its panels
+    modules: panelsFor(MODULES, watchPlatform()),
     groups: PALETTE_GROUPS,
     sizes: BLOCK_SIZES.map(function (size) {
       return { key: size.key, wide: size.w === GRID_COLS };

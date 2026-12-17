@@ -23,7 +23,8 @@
  * The page saves each panel by its id and offers it at the sizes it lists, and the watch draws that
  * id from its own catalogue at the sizes its C allows. Both compile on their own, so a panel added to
  * one and not the other, or at different sizes, leaves a blank tile where the wearer placed it.
- * Reading the C catalogue beside the page's panel list catches that.
+ * Reading the C catalogue beside the page's panel list catches that. The heart panels a round watch
+ * leaves out are listed on both sides too, and are checked the same way.
  */
 
 import fs from 'node:fs';
@@ -33,6 +34,7 @@ import config from './config';
 import { pageKeys, layoutModules, sectionHolding } from '../../../core/pkjs/testing/page-keys';
 import type { PageModule } from '../../../core/pkjs/testing/page-keys';
 import { PALETTE_GROUPS } from '../../../core/pkjs/clay/builder/ts/layout/palette-groups';
+import { HEART_PANELS } from '../../../core/pkjs/clay/builder/ts/layout/watch';
 import { pluginSourcePage } from '../../../paf/ts/plugin-sources/page';
 import { CALENDAR_SOURCE_SELECT } from '../../../paf/ts/plugin-sources/calendar';
 import { CALENDAR_STANDARD, STOCK_STANDARD, WEATHER_STANDARD } from '../../../paf/ts/plugin-sources/standard';
@@ -587,5 +589,20 @@ describe('layout panels against the watch catalogue', () => {
     const result = placeable.filter((module) => !panels.has(defs.get(ids[module.value]) || '')).map((module) => module.label);
 
     expect(result).toEqual([]);
+  });
+
+  /**
+   * The page and the round watch each leave the heart panels out on their own, so a panel on one list
+   * and not the other is either a blank tile on a Round 2 or one its palette never offers.
+   */
+  test('the round watch skips the same heart panels the palette leaves out', () => {
+    const layouts = fs.readFileSync(path.resolve(import.meta.dirname, '../c/engine/layouts.c'), 'utf8');
+    const check = /reads_heart_sensor\(uint8_t module\)\s*\{([\s\S]*?)return true;/.exec(layouts);
+    const skipped = [...(check ? check[1] : '').matchAll(/case (MOD_\w+):/g)].map((match) => match[1]);
+
+    const result = placeable.filter((module) => skipped.includes(ids[module.value])).map((module) => module.label);
+
+    expect(skipped).toHaveLength(HEART_PANELS.length);
+    expect(result.sort()).toEqual([...HEART_PANELS].sort());
   });
 });

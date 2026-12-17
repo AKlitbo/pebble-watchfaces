@@ -216,6 +216,37 @@ static const char *solar_label(ModuleSize size)
 
 // --- dispatch ---
 
+#if defined(PBL_ROUND)
+#define DOME_W 94      ///< the dome's box in a top quarter, the width it has on a square watch
+#define DOME_FOOT_H 16 ///< the strip under the dome that holds the two times
+
+// the dome stands on a baseline, which only a top quarter has room for along its wide edge. a bottom one
+// is widest at its top, so it lists the countdown and the two times
+static void draw_sun_quarter(GridCtx *gctx)
+{
+    SolarTimes s = read_solar();
+    bool is_sunrise = false;
+    char count[16] = "--";
+    int delta = solar_next_event(s.rise, s.set, s.now, &is_sunrise);
+    if (delta >= 0)
+    {
+        duration_hm_compact(count, sizeof(count), delta);
+    }
+
+    char rise[8];
+    char set[8];
+    fmt_clock(rise, sizeof(rise), s.rise);
+    fmt_clock(set, sizeof(set), s.set);
+    char up[16];
+    char down[16];
+    snprintf(up, sizeof(up), "RISE %s", rise);
+    snprintf(down, sizeof(down), "SET %s", set);
+
+    const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = count }, { .kind = GH_ROW_LINE, .text = up }, { .kind = GH_ROW_LINE, .text = down } };
+    gh_quarter(gctx, rows, ARRAY_LENGTH(rows), 0, is_sunrise ? &ICON_SUNRISE.res : &ICON_SUNSET.res, 1, NULL);
+}
+#endif
+
 static void draw_dispatch(GridCtx *gctx)
 {
     switch (gctx->size)
@@ -224,6 +255,26 @@ static void draw_dispatch(GridCtx *gctx)
             draw_countdown_tile(gctx);
             break;
         case MSIZE_2x2:
+#if defined(PBL_ROUND)
+            if (gctx->narrow && !gctx->flat_below)
+            {
+                draw_sun_quarter(gctx);
+                break;
+            }
+            if (gctx->narrow)
+            {
+                // the dome's top corners are empty, so its box can run out over the ring there
+                GridCtx dome = *gctx;
+                int near_end = gctx->body.origin.y + gctx->body.size.h;
+                int left = 0;
+                int right = 0;
+                grid_span(gctx, near_end - DOME_FOOT_H, near_end, &left, &right);
+                dome.body.size.w = right - left < DOME_W ? right - left : DOME_W;
+                dome.body.origin.x = gctx->spine_right ? right - dome.body.size.w : left;
+                draw_arc_panel(&dome);
+                break;
+            }
+#endif
             draw_arc_panel(gctx);
             break;
         default:

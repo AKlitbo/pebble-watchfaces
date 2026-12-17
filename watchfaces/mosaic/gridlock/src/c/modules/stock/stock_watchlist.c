@@ -7,6 +7,7 @@
  */
 #include "engine/grid_engine.h"
 #include "stock_watchlist.h"
+#include "mosaic/draw/grid_helpers.h"
 #include "text/number_format.h"
 #include "stock_common.h"
 #include "io/stores/stock_store.h"
@@ -114,6 +115,67 @@ static void draw_dividers(GridCtx *gctx, int half_w, int half_h)
     }
 }
 
+#if defined(PBL_ROUND)
+#define CAP_OUT 6     ///< the list's gap from the panel's wide edge at the top or bottom of the watch
+#define CAP_PITCH 16  ///< from one quote to the next
+#define CAP_ROWS 4    ///< how many quotes fit there
+#define CAP_TEXT_H 8  ///< Share Tech Mono 12's capitals
+#define CAP_PRICE 78  ///< where the prices end, from the list's left
+#define CAP_PCT 132   ///< where the percents end, which is the list's width
+#define CAP_TREND 85  ///< where the triangles start
+
+static void cap_text(GridCtx *gctx, const char *text, GColor color, GRect box, GTextAlignment align)
+{
+    graphics_context_set_text_color(gctx->ctx, color);
+    graphics_draw_text(gctx->ctx, text, fonts_get(FONT_STM_12), box, GTextOverflowModeTrailingEllipsis, align, NULL);
+}
+
+// the two by two tiles are wider than the ring leaves, so there each quote takes a line, with the prices
+// and the percents in columns of their own
+static void draw_cap_list(GridCtx *gctx)
+{
+    int x = (gctx->bounds.size.w - CAP_PCT) / 2;
+    int top = gh_out(gctx, CAP_OUT, (CAP_ROWS - 1) * CAP_PITCH + CAP_TEXT_H);
+
+    for (uint8_t row = 0; row < CAP_ROWS; row++)
+    {
+        const StockSlot *slot = stock_store_slot(row);
+        if (!slot)
+        {
+            break;
+        }
+
+        int y = top + row * CAP_PITCH - 3;
+        char price[16] = "--";
+        int price_w = 12;
+        if (slot->ok)
+        {
+            fmt_hundredths(price, sizeof(price), slot->price_cents);
+            price_w = graphics_text_layout_get_content_size(price, fonts_get(FONT_STM_12), GRect(0, 0, 1000, 14),
+                                                            GTextOverflowModeFill, GTextAlignmentLeft).w;
+        }
+        // a long ticker ends in dots before the price
+        cap_text(gctx, slot->symbol[0] ? slot->symbol : "--", gctx->color_subtitle,
+                 GRect(x, y, CAP_PRICE - price_w - 3, 14), GTextAlignmentLeft);
+        cap_text(gctx, price, gctx->color_value, GRect(x + CAP_PRICE - price_w - 1, y, price_w + 2, 14), GTextAlignmentRight);
+
+        if (slot->ok)
+        {
+            char pct[16];
+            fmt_pct_signed(pct, sizeof(pct), slot->change_pct);
+            GColor trend = stock_trend_color(gctx, slot->change_pct);
+            if (slot->change_pct != 0)
+            {
+                stock_draw_trend_triangle(gctx, GRect(x + CAP_TREND, y + 4, 6, 7), slot->change_pct);
+            }
+            // the triangle says which way, so the sign stays off
+            cap_text(gctx, pct[0] == '+' || pct[0] == '-' ? pct + 1 : pct, trend,
+                     GRect(x + CAP_TREND + 8, y, CAP_PCT - CAP_TREND - 8, 14), GTextAlignmentRight);
+        }
+    }
+}
+#endif
+
 static void stock_watchlist_body(GridCtx *gctx)
 {
     if (gctx->size != MSIZE_2x4)
@@ -132,6 +194,14 @@ static void stock_watchlist_body(GridCtx *gctx)
                            GTextOverflowModeFill, GTextAlignmentCenter, NULL);
         return;
     }
+
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        draw_cap_list(gctx);
+        return;
+    }
+#endif
 
     int half_w = b.size.w / 2;
     int half_h = b.size.h / 2;

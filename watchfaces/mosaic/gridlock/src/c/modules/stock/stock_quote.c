@@ -7,6 +7,7 @@
  * @ingroup gridlock_mod_stock
  */
 #include "engine/grid_engine.h"
+#include "mosaic/draw/grid_helpers.h"
 #include "stock_quote.h"
 #include "text/number_format.h"
 #include "stock_common.h"
@@ -15,6 +16,36 @@
 #include <stdio.h>
 
 // TODO: re-tune for the taller body when gctx->headerless
+#if defined(PBL_ROUND)
+#define TREND_SIZE 9 ///< the trend triangle's box
+#define TREND_GAP 4  ///< between it and the percent
+
+// the same three rows in a quarter, with the triangle on the side of the percent the ring is on
+static void draw_quarter(GridCtx *gctx, const StockSlot *slot, const char *ticker, const char *price)
+{
+    char pct[16] = "";
+    GColor trend = gctx->color_value;
+    bool live = slot && slot->ok;
+    if (live)
+    {
+        fmt_pct_signed(pct, sizeof(pct), slot->change_pct);
+        trend = stock_trend_color(gctx, slot->change_pct);
+    }
+
+    const GhRow rows[] = { { .kind = GH_ROW_MONO, .text = ticker }, { .kind = GH_ROW_VALUE, .text = price },
+                           { .kind = GH_ROW_SMALL, .text = pct, .color = &trend } };
+    GRect placed[ARRAY_LENGTH(rows)];
+    gh_quarter(gctx, rows, ARRAY_LENGTH(rows), 0, NULL, 0, placed);
+    if (live && slot->change_pct != 0)
+    {
+        GRect row = placed[2];
+        int x = gctx->spine_right ? row.origin.x - TREND_GAP - TREND_SIZE : row.origin.x + row.size.w + TREND_GAP;
+        stock_draw_trend_triangle(gctx, GRect(x, row.origin.y + (row.size.h - TREND_SIZE) / 2, TREND_SIZE, TREND_SIZE),
+                                  slot->change_pct);
+    }
+}
+#endif
+
 static void stock_quote_body(GridCtx *gctx)
 {
     if (gctx->size != MSIZE_2x2)
@@ -28,12 +59,7 @@ static void stock_quote_body(GridCtx *gctx)
 
     // ticker up top. a failed fetch put its status word in here so it shows either way
     const char *ticker = (slot && slot->symbol[0]) ? slot->symbol : "--";
-    GRect trect = grid_anchor(gctx, GSize(text_w, 16), GAlignTopLeft, PANEL_PAD, 0);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_text(gctx->ctx, ticker, fonts_get(FONT_STM_14), trect,
-                       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
-
-    // price big under the ticker. no live reading shows a plain --
+    // no live reading shows a plain --
     char price[16];
     if (slot && slot->ok)
     {
@@ -44,7 +70,20 @@ static void stock_quote_body(GridCtx *gctx)
         snprintf(price, sizeof(price), "--");
     }
 
-    // step the font down for an expensive ticker so a four-digit price does not clip
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        draw_quarter(gctx, slot, ticker, price);
+        return;
+    }
+#endif
+
+    GRect trect = grid_anchor(gctx, GSize(text_w, 16), GAlignTopLeft, PANEL_PAD, 0);
+    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
+    graphics_draw_text(gctx->ctx, ticker, fonts_get(FONT_STM_14), trect,
+                       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+
+    // price big under the ticker. step the font down for an expensive one so a four-digit price does not clip
     FontId price_font = FONT_TEKO_34;
     GSize price_size = graphics_text_layout_get_content_size(price, fonts_get(FONT_TEKO_34),
                            GRect(0, 0, 1000, 38), GTextOverflowModeFill, GTextAlignmentLeft);

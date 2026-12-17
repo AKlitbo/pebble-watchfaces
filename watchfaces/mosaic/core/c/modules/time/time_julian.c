@@ -22,12 +22,7 @@ static void julian_body(GridCtx *gctx)
     char val[16];
     snprintf(val, sizeof(val), "%ld", (long)jd);
 
-    // the long day count in the mono font, lifted 3px so it sits centred like the Epoch tile
-    GRect box = grid_anchor(gctx, GSize(gctx->body.size.w - PANEL_PAD, 14), GAlignLeft, PANEL_PAD, -3);
-    box = metric_baseline(FONT_STM_14, box);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, val, fonts_get(FONT_STM_14), box,
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_mono_1x2(gctx, val);
 }
 
 const ModuleDef mod_time_julian_def = {

@@ -75,4 +75,12 @@ void weather_temp_value(int temp, char *out, size_t n, const char **unit_out);
  */
 void weather_wind_value_str(char *buf, size_t n);
 
+/**
+ * @brief The small forecast picture (16px) for a sky code.
+ *
+ * @param code The sky code, with WX_FORECAST_NIGHT_BIT set on it for the night picture.
+ * @return The resource id, which is the not available picture for a code it does not know.
+ */
+uint32_t forecast_small_icon(uint8_t code);
+
 /** @} */

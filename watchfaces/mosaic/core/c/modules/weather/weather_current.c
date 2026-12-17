@@ -5,6 +5,11 @@
 #include "mosaic/draw/wx_icon.h"
 #include "io/stores/weather_store.h"
 #include "weather/wx_label.h"
+#if defined(PBL_ROUND)
+#include "weather/wx_cond.h"
+#include "ui/weather/icons.h"
+#include "weather_forecast_common.h"
+#endif
 #include "settings_schema.h"
 #include <stdio.h>
 #include <string.h>
@@ -37,6 +42,16 @@ static void weather_current_inner_2x2(GridCtx *gctx)
     wx_label_short(word, sizeof(word), raw);
     const char *label = weather_store_cond_label();
     const char *cond = !raw[0] ? "--" : (label[0] ? label : word);
+
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = temp }, { .kind = GH_ROW_LINE, .text = cond } };
+        const uint32_t skies[] = { wx_icon_big_res(), raw[0] ? wx_resource_for(raw) : 0 };
+        gh_quarter(gctx, rows, ARRAY_LENGTH(rows), 0, skies, raw[0] ? ARRAY_LENGTH(skies) : 0, NULL);
+        return;
+    }
+#endif
 
     // big temperature up in the top-left
     // the -7 nudges the big number up so it looks right
@@ -98,6 +113,18 @@ static void weather_current_inner_1x2(GridCtx *gctx)
     wx_label_short(word, sizeof(word), raw);
     const char *cond = !raw[0] ? "--" : word;
 
+#if defined(PBL_ROUND)
+    // the room past a corner's word only fits the forecast's small picture
+    if (gctx->narrow)
+    {
+        bool night = false;
+        uint8_t code = (uint8_t)wx_cond_parse(raw, &night);
+        IconSpec sky = { .res = forecast_small_icon(night ? code | WX_FORECAST_NIGHT_BIT : code) };
+        gh_stat_1x2(gctx, cond, NULL, FONT_TEKO_26, raw[0] ? &sky : NULL);
+        return;
+    }
+#endif
+
     IconMargins margin;
     GBitmap *bmp = wx_icon_get(&margin);
     GSize gs = bmp ? gbitmap_get_bounds(bmp).size : GSize(0, 0);
@@ -110,13 +137,27 @@ static void weather_current_inner_1x2(GridCtx *gctx)
                    GRect(0, 0, 1000, value_h), GTextOverflowModeFill, GTextAlignmentLeft);
     FontId v_font = (ts.w > text_w) ? FONT_TEKO_22 : FONT_TEKO_26;
 
-    gh_value_left(gctx, cond, v_font, text_w, value_h, PANEL_PAD);
+    int pad = PANEL_PAD;
+#if defined(PBL_ROUND)
+    if (gctx->spine_right)
+    {
+        text_w = text_width(cond, fonts_get(v_font));
+        pad = gctx->body.size.w - PANEL_PAD - text_w;
+    }
+#endif
+    gh_value_left(gctx, cond, v_font, text_w, value_h, pad);
 
     if (bmp)
     {
         // corner-pin the picture EDGE_PAD in from the bottom-right, auto-trimmed, matching
         // the other 1x2 stat icons. a headerless one centres it on the value instead
         int x = gctx->body.origin.x + gctx->body.size.w - gs.w - EDGE_PAD(gctx) + margin.e;
+#if defined(PBL_ROUND)
+        if (gctx->spine_right)
+        {
+            x = gctx->body.origin.x + EDGE_PAD(gctx) - margin.w;
+        }
+#endif
         int y = gctx->headerless ? gh_icon_y_middle(gctx, gs.h, margin)
                                  : gctx->body.origin.y + gctx->body.size.h - gs.h - EDGE_PAD(gctx) + margin.s;
         blit_tinted(gctx, bmp, GRect(x, y, gs.w, gs.h));

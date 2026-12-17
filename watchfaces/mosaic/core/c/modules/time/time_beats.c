@@ -17,6 +17,12 @@ static void time_beats_1x2(GridCtx *gctx)
     char val[16];
     snprintf(val, sizeof(val), "@%03d", units_swatch_beats());
 
+#if defined(PBL_ROUND)
+    // the shared panel places the reading against the middle and fits it to a corner
+    gh_stat_1x2(gctx, val, NULL, FONT_TEKO_26, &ICON_GLOBE);
+    return;
+#endif
+
     int value_h = 30;
     int iw = icon_size(ICON_GLOBE.res).w;
     int text_w = gctx->body.size.w - (iw ? iw + PANEL_PAD * 2 : PANEL_PAD * 2);
@@ -89,6 +95,14 @@ static void time_beats_2x2(GridCtx *gctx)
 
     char val[16];
     snprintf(val, sizeof(val), "@%03d", units_swatch_beats());
+
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        gh_stat_2x2(gctx, val, "OF 1000", caption, &ICON_GLOBE, pct_of(units_swatch_beats(), BEATS_PER_DAY));
+        return;
+    }
+#endif
 
     beats_value_centered(gctx, val);
     gh_caption(gctx, "OF 1000", 27);

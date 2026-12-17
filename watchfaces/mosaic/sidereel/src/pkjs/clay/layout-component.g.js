@@ -16,7 +16,7 @@ module.exports = {
 
   template: "<div class=\"component lb\">  <div class=\"lb-header\">    <p class=\"lb-desc\">Pick a layout, then drag panels in to place them.<br>The gap in the middle is the hour pointer, so a tall panel sits above it or below it, never across.</p>  </div>  <div class=\"lb-modes\"></div>  <div class=\"lb-middle-wrap\">    <div class=\"lb-bezel\">      <div class=\"lb-grid\"></div>      <div class=\"lb-actions-side\">        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"default\">Default</button>        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"1\">Health</button>        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"2\">Weather</button>        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"3\">Solar</button>        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"4\">Activity</button>        <div class=\"lb-actions-tools\">          <button type=\"button\" class=\"lb-btn lb-btn-io\">Import / Export</button>          <button type=\"button\" class=\"lb-btn lb-btn-clear\">Clear</button>        </div>      </div>    </div>  </div>  <div class=\"lb-palette-container\"></div>  <input type=\"hidden\" class=\"lb-value\"></div>",
 
-  style: ".lb{padding:12px 0;user-select:none;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.lb-header{text-align:center;margin-bottom:12px}.lb-desc{font-size:11px;line-height:1.4;margin:0}.lb-middle-wrap{display:flex;justify-content:center;margin-bottom:12px;width:100%;box-sizing:border-box;padding:0 8px}.lb-bezel{background:#191c22;border-radius:0;padding:8px;border:2px solid var(--mo-line);box-shadow:0 4px 12px rgba(0,0,0,0.4);display:flex;align-items:stretch;gap:8px}.lb-actions-side{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;width:74px;box-sizing:border-box;border-left:1px solid #2c3038;padding-left:8px}.lb-actions-tools{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:6px;border-top:1px solid #2c3038}.lb-actions-side .lb-btn{line-height:1.3}.lb-actions-tools .lb-btn-io{white-space:normal}.lb-btn{padding:5px !important;margin:0 !important;box-sizing:border-box;min-width:0 !important;width:100%;border-radius:0;font-size:9px;border:1px solid;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb-grid{position:relative;display:grid;align-self:flex-start;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(5,45px);gap:3px;padding:5px;background:#000;border-radius:0;overflow:hidden}.lb-cell{background:var(--mo-inset);border:1px dashed var(--mo-line);border-radius:0;transition:background 0.12s;display:flex;align-items:center;justify-content:center;position:relative}.lb-cell.blocked{border-style:solid;cursor:not-allowed}.lb-cell.reel{background:#d8d8d8;border-color:#bbb}.lb-cell.pointer{background:#7a1f1f;border-color:#a33}.lb-cell.occupied{pointer-events:none;opacity:0}.lb-cell.selecting{background:#ff6a1f30;border:1px solid #ff6a1f}.lb-block-img{width:100%;height:100%;object-fit:contain;display:block}.lb-block{border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;text-align:center;padding:4px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);touch-action:none}.lb-block:active{transform:scale(0.96)}.lb-icon{font-size:20px;line-height:1}.lb-name{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;margin-top:2px;line-height:1.2}.lb-block.big .lb-icon{font-size:26px}.lb-block.big .lb-name{font-size:10px}.lb-ghost{position:fixed;pointer-events:none;z-index:99999;opacity:0.9;transform:translate(-50%,-50%);border-radius:0;box-shadow:0 10px 25px rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center}.lb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,9,11,0.8);z-index:50000}.lb-panel{position:fixed;z-index:50001;background:var(--mo-card);border:2px solid var(--mo-line);border-radius:0;padding:14px;box-sizing:border-box;box-shadow:0 20px 60px -20px rgba(0,0,0,0.9);min-width:240px;max-width:300px;left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;display:flex;flex-direction:column}.lb-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#ff6a1f;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;margin-bottom:10px}.lb-io-textarea{width:100%;height:100px;padding:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;border:2px solid var(--mo-line);border-radius:0;margin-bottom:12px;resize:none;box-sizing:border-box;background:var(--mo-inset);color:#eceef2}.lb-io-btns{display:flex;gap:8px;justify-content:flex-end}.lb-io-btn{padding:8px 16px !important;margin:0 !important;min-width:0 !important;flex:1;box-sizing:border-box;border-radius:0;font-size:12px;text-transform:uppercase;border:2px solid}.platform-ios .button,.platform-ios button{padding:0px}.lb-ltabs{display:flex;gap:4px;padding:0 12px;margin-bottom:8px}.lb-ltab{flex:1;min-width:0;padding:8px 4px;border:2px solid;border-radius:0;font-size:11px}.lb-assign{display:flex;gap:8px;padding:0 12px;margin-bottom:10px}.lb-assign-row{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}.lb-assign-lbl{flex-shrink:0;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}.lb-assign-sel{width:100%;box-sizing:border-box;min-width:0;padding:6px 4px;border:2px solid var(--mo-line-control);border-radius:0;background:var(--mo-inset);color:var(--mo-ink);font-family:var(--mo-mono);font-size:11px}.pf-palette{padding:0 var(--pf-palette-gutter,12px);margin-top:8px;width:100%;box-sizing:border-box}.pf-palette-sizes{display:flex;gap:4px;position:relative;z-index:1}.pf-palette-size{flex:1;min-width:0;padding:9px 4px;border:none;border-radius:0;font-size:10px;text-transform:uppercase;margin-bottom:-1px}.pf-palette-groups{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}.pf-palette-groups[hidden]{display:none}.pf-palette-group{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0 !important;margin:0 !important;padding:5px 6px 3px !important;border:none;border-bottom:2px solid;border-radius:0;font-size:9px;text-transform:uppercase}.pf-palette-group-icon{font-size:12px;line-height:1}.pf-palette-group-name{white-space:nowrap}.pf-palette-box{background:var(--pf-palette-panel,transparent);border-radius:0;padding:10px 8px;border:1px solid var(--pf-palette-line,rgba(128,128,128,0.4))}.pf-palette-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--pf-palette-line,rgba(128,128,128,0.4));font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.pf-palette-all{flex-shrink:0;min-width:0 !important;margin:0 !important;padding:4px 8px !important;border:1px solid;border-radius:0;font:inherit}.pf-palette-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pf-palette-tile{min-height:42px;flex-shrink:0;box-sizing:border-box;padding:2px;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);transition:opacity 0.2s}.pf-palette-tile.narrow{width:calc((100% - 24px) / 4);max-width:94px}.pf-palette-tile.wide{width:calc((100% - 8px) / 2);max-width:192px}.pf-palette-tile:active{opacity:0.7}.pf-palette-tile.placed{opacity:0.3;pointer-events:none}.pf-palette-icon{font-size:20px;line-height:1;color:#fff}.pf-palette-shot{width:100%;height:auto;display:block}",
+  style: ".lb{padding:12px 0;user-select:none;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.lb-header{text-align:center;margin-bottom:12px}.lb-desc{font-size:11px;line-height:1.4;margin:0}.lb-middle-wrap{display:flex;justify-content:center;margin-bottom:12px;width:100%;box-sizing:border-box;padding:0 8px}.lb-bezel{background:#191c22;border-radius:0;padding:8px;border:2px solid var(--mo-line);box-shadow:0 4px 12px rgba(0,0,0,0.4);display:flex;align-items:stretch;gap:8px}.lb-actions-side{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;width:74px;box-sizing:border-box;border-left:1px solid #2c3038;padding-left:8px}.lb-actions-tools{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:6px;border-top:1px solid #2c3038}.lb-actions-side .lb-btn{line-height:1.3}.lb-actions-tools .lb-btn-io{white-space:normal}.lb-btn{padding:5px !important;margin:0 !important;box-sizing:border-box;min-width:0 !important;width:100%;border-radius:0;font-size:9px;border:1px solid;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb-grid{position:relative;display:grid;align-self:flex-start;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(5,45px);gap:3px;padding:5px;background:#000;border-radius:0;overflow:hidden}.lb-cell{background:var(--mo-inset);border:1px dashed var(--mo-line);border-radius:0;transition:background 0.12s;display:flex;align-items:center;justify-content:center;position:relative}.lb-cell.blocked{border-style:solid;cursor:not-allowed}.lb-cell.reel{background:#d8d8d8;border-color:#bbb}.lb-cell.pointer{background:#7a1f1f;border-color:#a33}.lb-cell.occupied{pointer-events:none;opacity:0}.lb-cell.selecting{background:#ff6a1f30;border:1px solid #ff6a1f}.lb-block-img{width:100%;height:100%;object-fit:contain;display:block}.lb-block{border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;text-align:center;padding:4px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);touch-action:none}.lb-block:active{transform:scale(0.96)}.lb-icon{font-size:20px;line-height:1}.lb-name{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;margin-top:2px;line-height:1.2}.lb-block.big .lb-icon{font-size:26px}.lb-block.big .lb-name{font-size:10px}.lb-ghost{position:fixed;pointer-events:none;z-index:99999;opacity:0.9;transform:translate(-50%,-50%);border-radius:0;box-shadow:0 10px 25px rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center}.lb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,9,11,0.8);z-index:50000}.lb-panel{position:fixed;z-index:50001;background:var(--mo-card);border:2px solid var(--mo-line);border-radius:0;padding:14px;box-sizing:border-box;box-shadow:0 20px 60px -20px rgba(0,0,0,0.9);min-width:240px;max-width:300px;left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;display:flex;flex-direction:column}.lb-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#ff6a1f;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;margin-bottom:10px}.lb-io-textarea{width:100%;height:100px;padding:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;border:2px solid var(--mo-line);border-radius:0;margin-bottom:12px;resize:none;box-sizing:border-box;background:var(--mo-inset);color:#eceef2}.lb-io-btns{display:flex;gap:8px;justify-content:flex-end}.lb-io-btn{padding:8px 16px !important;margin:0 !important;min-width:0 !important;flex:1;box-sizing:border-box;border-radius:0;font-size:12px;text-transform:uppercase;border:2px solid}.platform-ios .button,.platform-ios button{padding:0px}.lb-ltabs{display:flex;gap:4px;padding:0 12px;margin-bottom:8px}.lb-ltab{flex:1;min-width:0;padding:8px 4px;border:2px solid;border-radius:0;font-size:11px}.lb-assign{display:flex;gap:8px;padding:0 12px;margin-bottom:10px}.lb-assign-row{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}.lb-assign-lbl{flex-shrink:0;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}.lb-assign-sel{width:100%;box-sizing:border-box;min-width:0;padding:6px 4px;border:2px solid var(--mo-line-control);border-radius:0;background:var(--mo-inset);color:var(--mo-ink);font-family:var(--mo-mono);font-size:11px}.pf-palette{padding:0 var(--pf-palette-gutter,12px);margin-top:8px;width:100%;box-sizing:border-box}.pf-palette-sizes{display:flex;gap:4px;position:relative;z-index:1}.pf-palette-size{flex:1;min-width:0;padding:9px 4px;border:none;border-radius:0;font-size:10px;text-transform:uppercase;margin-bottom:-1px}.pf-palette-groups{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}.pf-palette-groups[hidden]{display:none}.pf-palette-group{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0 !important;margin:0 !important;padding:5px 6px 3px !important;border:none;border-bottom:2px solid;border-radius:0;font-size:9px;text-transform:uppercase}.pf-palette-group-icon{font-size:12px;line-height:1}.pf-palette-group-svg{display:block;width:1.2em;height:1.2em}.pf-palette-group-name{white-space:nowrap}.pf-palette-box{background:var(--pf-palette-panel,transparent);border-radius:0;padding:10px 8px;border:1px solid var(--pf-palette-line,rgba(128,128,128,0.4))}.pf-palette-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--pf-palette-line,rgba(128,128,128,0.4));font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.pf-palette-all{flex-shrink:0;min-width:0 !important;margin:0 !important;padding:4px 8px !important;border:1px solid;border-radius:0;font:inherit}.pf-palette-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pf-palette-tile{min-height:42px;flex-shrink:0;box-sizing:border-box;padding:2px;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);transition:opacity 0.2s}.pf-palette-tile.narrow{width:calc((100% - 24px) / 4);max-width:94px}.pf-palette-tile.wide{width:calc((100% - 8px) / 2);max-width:192px}.pf-palette-tile:active{opacity:0.7}.pf-palette-tile.placed{opacity:0.3;pointer-events:none}.pf-palette-icon{font-size:20px;line-height:1;color:#fff}.pf-palette-shot{width:100%;height:auto;display:block}",
 
   manipulator: {
     set: function (value) {
@@ -65,11 +65,26 @@ module.exports = {
       // paf/ts/clay/builder/ts/shared/thumbs.ts
       var thumbs_exports = {};
       __export(thumbs_exports, {
-        thumbByLabel: () => thumbByLabel
+        thumbByLabel: () => thumbByLabel,
+        withSet: () => withSet
       });
       function thumbByLabel(thumbs, label, size) {
         const byModule = thumbs[label];
         return byModule && byModule[size] || null;
+      }
+      function withSet(thumbs, sets, name) {
+        const set = name !== null && sets && Object.prototype.hasOwnProperty.call(sets, name) ? sets[name] : null;
+        if (!set) {
+          return thumbs;
+        }
+        const merged = {};
+        Object.keys(thumbs).forEach(function(label) {
+          merged[label] = Object.assign({}, thumbs[label]);
+        });
+        Object.keys(set).forEach(function(label) {
+          merged[label] = Object.assign(merged[label] || {}, set[label]);
+        });
+        return merged;
       }
       var init_thumbs = __esm({
         "paf/ts/clay/builder/ts/shared/thumbs.ts"() {
@@ -713,6 +728,61 @@ module.exports = {
         createPalette: () => createPalette,
         groupsForSize: () => groupsForSize
       });
+      function parseIcon(markup) {
+        const parsed = new DOMParser().parseFromString('<svg xmlns="' + SVG_NS + '" viewBox="0 0 24 24">' + markup + "</svg>", "image/svg+xml");
+        const root = parsed.documentElement;
+        if (root.namespaceURI !== SVG_NS || root.getElementsByTagName("parsererror").length > 0) {
+          return null;
+        }
+        const svg = document.importNode(root, true);
+        svg.setAttribute("class", "pf-palette-group-svg");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        return svg;
+      }
+      function parseFill(colour) {
+        const match = /^rgba?\(([^)]*)\)$/.exec(colour.trim());
+        if (!match) {
+          return null;
+        }
+        const parts = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+        if (parts.length < 3 || parts.some(isNaN)) {
+          return null;
+        }
+        return { red: parts[0], green: parts[1], blue: parts[2], alpha: parts.length > 3 ? parts[3] : 1 };
+      }
+      function shownFill(element) {
+        const layers = [];
+        let node = element;
+        while (node) {
+          const fill = parseFill(window.getComputedStyle(node).backgroundColor);
+          if (fill && fill.alpha > 0) {
+            layers.push(fill);
+            if (fill.alpha >= 1) {
+              break;
+            }
+          }
+          node = node.parentElement;
+        }
+        let red = 0;
+        let green = 0;
+        let blue = 0;
+        for (let index = layers.length - 1; index >= 0; index--) {
+          const layer = layers[index];
+          red = layer.red * layer.alpha + red * (1 - layer.alpha);
+          green = layer.green * layer.alpha + green * (1 - layer.alpha);
+          blue = layer.blue * layer.alpha + blue * (1 - layer.alpha);
+        }
+        return "rgb(" + Math.round(red) + ", " + Math.round(green) + ", " + Math.round(blue) + ")";
+      }
+      function setIconCuts(row) {
+        const tabs = row.querySelectorAll(".pf-palette-group");
+        for (let index = 0; index < tabs.length; index++) {
+          if (tabs[index].querySelector(".pf-palette-group-svg")) {
+            tabs[index].style.setProperty("--pf-icon-cut", shownFill(tabs[index]));
+          }
+        }
+      }
       function groupsForSize(modules, groups, size) {
         const known = {};
         const sections = [];
@@ -745,6 +815,7 @@ module.exports = {
         let placed = [];
         let activeSize = "";
         let activeWide = false;
+        let cutWaiting = false;
         const wrap = document.createElement("div");
         wrap.className = "pf-palette";
         const tabBar = document.createElement("div");
@@ -791,7 +862,15 @@ module.exports = {
           tab.title = group ? group.name : "Every panel";
           tab.setAttribute("aria-pressed", String(pressed));
           icon.className = "pf-palette-group-icon";
-          icon.textContent = group ? group.icon : "\u25A6";
+          const svg = group && group.iconSvg ? parseIcon(group.iconSvg) : null;
+          if (svg) {
+            if (!pressed && group && group.iconColor) {
+              svg.style.color = group.iconColor;
+            }
+            icon.appendChild(svg);
+          } else {
+            icon.textContent = group ? group.icon : "\u25A6";
+          }
           name.className = "pf-palette-group-name";
           name.textContent = group ? group.name : ALL;
           tab.appendChild(icon);
@@ -801,6 +880,26 @@ module.exports = {
             draw();
           });
           return tab;
+        }
+        function cutIcons() {
+          if (document.documentElement.contains(groupBar)) {
+            setIconCuts(groupBar);
+          } else if (!cutWaiting) {
+            cutWaiting = true;
+            waitForPage(CUT_FRAMES_MAX);
+          }
+        }
+        function waitForPage(framesLeft) {
+          window.requestAnimationFrame(function() {
+            if (document.documentElement.contains(groupBar)) {
+              cutWaiting = false;
+              setIconCuts(groupBar);
+            } else if (framesLeft > 1) {
+              waitForPage(framesLeft - 1);
+            } else {
+              cutWaiting = false;
+            }
+          });
         }
         function applyPlaced() {
           const tiles = pane.querySelectorAll(".pf-palette-tile");
@@ -834,6 +933,7 @@ module.exports = {
           if (!single) {
             groupBar.appendChild(buildGroupTab(null, pick === ALL));
           }
+          cutIcons();
           while (pane.firstChild) {
             pane.removeChild(pane.firstChild);
           }
@@ -842,10 +942,10 @@ module.exports = {
           })[0];
           const tiles = document.createElement("div");
           tiles.className = "pf-palette-tiles";
-          const listed = showing ? [showing] : sections;
-          for (let index = 0; index < listed.length; index++) {
-            for (let moduleIndex = 0; moduleIndex < listed[index].modules.length; moduleIndex++) {
-              tiles.appendChild(buildTile(listed[index].modules[moduleIndex], activeSize));
+          const listed2 = showing ? [showing] : sections;
+          for (let index = 0; index < listed2.length; index++) {
+            for (let moduleIndex = 0; moduleIndex < listed2[index].modules.length; moduleIndex++) {
+              tiles.appendChild(buildTile(listed2[index].modules[moduleIndex], activeSize));
             }
           }
           pane.appendChild(tiles);
@@ -906,14 +1006,21 @@ module.exports = {
           markPlaced: function(values) {
             placed = values.slice();
             applyPlaced();
+          },
+          redraw: function() {
+            if (activeSize) {
+              draw();
+            }
           }
         };
       }
-      var OTHER_GROUP, ALL;
+      var OTHER_GROUP, ALL, SVG_NS, CUT_FRAMES_MAX;
       var init_palette = __esm({
         "paf/ts/clay/builder/ts/shared/palette.ts"() {
           OTHER_GROUP = { name: "Other", icon: "\xB7" };
           ALL = "All";
+          SVG_NS = "http://www.w3.org/2000/svg";
+          CUT_FRAMES_MAX = 60;
         }
       });
 
@@ -1195,9 +1302,18 @@ module.exports = {
         }
       });
 
+      // paf/ts/clay/control-style.ts
+      var LINK;
+      var init_control_style = __esm({
+        "paf/ts/clay/control-style.ts"() {
+          LINK = "color: var(--pf-accent, #ff4700); text-decoration: underline; text-underline-offset: 2px;";
+        }
+      });
+
       // paf/ts/clay/builder/ts/shared/plugin-warnings.ts
-      function pluginWarnings(panels, panelKinds, states, picked) {
+      function pluginWarnings(panels, panelKinds, states, picked, suggestions = {}) {
         const off = [];
+        const offKinds = [];
         const missing = {};
         panels.forEach(function(panel) {
           const kind = panelKinds[panel];
@@ -1208,6 +1324,9 @@ module.exports = {
           let named;
           if (state === "off") {
             named = off;
+            if (offKinds.indexOf(kind) < 0) {
+              offKinds.push(kind);
+            }
           } else if (state === "missing") {
             named = missing[kind] = missing[kind] || [];
           }
@@ -1216,50 +1335,130 @@ module.exports = {
           }
         });
         const warnings = [];
+        const suggest = function(warning, kinds) {
+          const plugins = [];
+          kinds.forEach(function(kind) {
+            const plugin = suggestions[kind];
+            if (plugin && !plugins.some((known) => known.listing === plugin.listing)) {
+              plugins.push(plugin);
+            }
+          });
+          if (plugins.length) {
+            warning.suggested = plugins;
+          }
+          return warning;
+        };
         if (off.length) {
-          warnings.push({ state: "off", kind: null, panels: off });
+          warnings.push(suggest({ state: "off", kind: null, panels: off }, offKinds));
         }
         KIND_NEEDS.forEach(function(entry) {
           const named = missing[entry[0]];
           if (named) {
-            warnings.push({ state: "missing", kind: entry[0], panels: named });
+            warnings.push(suggest({ state: "missing", kind: entry[0], panels: named }, [entry[0]]));
           }
         });
         return warnings;
       }
-      function nameList(panels) {
-        if (panels.length < 3) {
-          return panels.join(" and ");
-        }
-        return panels.slice(0, -1).join(", ") + ", and " + panels[panels.length - 1];
-      }
-      function warningText(warning) {
-        const subject = nameList(warning.panels) + (warning.panels.length > 1 ? " need " : " needs ");
-        if (warning.state === "off") {
-          return subject + "plugins turned on in the Pebble app, under Settings, Plugins.";
-        }
-        let needs = "a plugin";
-        KIND_NEEDS.forEach(function(entry) {
-          if (entry[0] === warning.kind) {
-            needs = entry[1];
+      function listed(items) {
+        const pieces = [];
+        items.forEach(function(item, index) {
+          if (index > 0) {
+            pieces.push(index < items.length - 1 ? ", " : items.length > 2 ? ", and " : " and ");
           }
+          pieces.push(item);
         });
-        return subject + needs + " in the Pebble app, and your phone has none yet.";
+        return pieces;
       }
-      function readStates() {
-        const store = document.querySelector("." + KINDS_ROW_CLASS);
-        if (!store || !store.value) {
+      function warningPieces(warning) {
+        const subject = listed(warning.panels).join("") + (warning.panels.length > 1 ? " need " : " needs ");
+        let sentence;
+        if (warning.state === "off") {
+          sentence = subject + "plugins turned on in the Pebble app, under Settings, Plugins.";
+        } else {
+          let needs = "a plugin";
+          KIND_NEEDS.forEach(function(entry) {
+            if (entry[0] === warning.kind) {
+              needs = entry[1];
+            }
+          });
+          sentence = subject + needs + " in the Pebble app, and your phone has none yet.";
+        }
+        const suggested = warning.suggested || [];
+        if (!suggested.length) {
+          return [sentence];
+        }
+        return [sentence + " Get ", ...listed(suggested), "."];
+      }
+      function readObject(text) {
+        if (!text) {
           return {};
         }
         try {
-          const parsed = JSON.parse(store.value);
+          const parsed = JSON.parse(text);
           return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
         } catch (e) {
           return {};
         }
       }
+      function kindsRow() {
+        return document.querySelector("." + KINDS_ROW_CLASS);
+      }
+      function readStates() {
+        const store = kindsRow();
+        return readObject(store ? store.value : null);
+      }
+      function readSuggestions() {
+        const store = kindsRow();
+        const read = readObject(store ? store.getAttribute(SUGGESTED_ATTRIBUTE) : null);
+        const suggestions = {};
+        Object.keys(read).forEach(function(kind) {
+          const entry = read[kind];
+          if (entry && typeof entry.name === "string" && entry.name && typeof entry.listing === "string" && entry.listing.indexOf("https://") === 0) {
+            suggestions[kind] = { name: entry.name, listing: entry.listing };
+          }
+        });
+        return suggestions;
+      }
+      function readOpener() {
+        const host = window.Pebble;
+        return host && typeof host.openUrl === "function" ? host : null;
+      }
+      function pluginName(plugin, opener) {
+        if (!opener) {
+          const name = document.createElement("span");
+          name.className = "pf-plugin-name";
+          name.textContent = plugin.name;
+          return name;
+        }
+        const link = document.createElement("a");
+        link.className = "pf-plugin-link";
+        link.setAttribute("style", LINK);
+        link.href = plugin.listing;
+        link.textContent = plugin.name;
+        link.addEventListener("click", function(event) {
+          event.preventDefault();
+          try {
+            const asked = opener.openUrl(plugin.listing);
+            if (asked && typeof asked.then === "function") {
+              asked.then(null, function() {
+              });
+            }
+          } catch (e) {
+          }
+        });
+        return link;
+      }
+      function addressLine(plugin) {
+        const line = document.createElement("span");
+        line.className = "pf-plugin-address";
+        line.setAttribute("style", "display: block; opacity: 0.7; font-size: 0.9em; word-break: break-all;");
+        line.textContent = plugin.listing.slice("https://".length);
+        return line;
+      }
       function createPluginWarnings(env) {
         const states = readStates();
+        const suggestions = readSuggestions();
+        const opener = readOpener();
         const box = document.createElement("div");
         let panels = [];
         let picked = {};
@@ -1270,7 +1469,7 @@ module.exports = {
         }
         function draw() {
           box.innerHTML = "";
-          pluginWarnings(panels, env.panelKinds, states, picked).forEach(function(warning) {
+          pluginWarnings(panels, env.panelKinds, states, picked, suggestions).forEach(function(warning) {
             const note = document.createElement("div");
             const badge = document.createElement("span");
             const words = document.createElement("span");
@@ -1278,7 +1477,14 @@ module.exports = {
             note.setAttribute("style", CALLOUT_BOX);
             badge.setAttribute("style", CALLOUT_BADGE);
             badge.textContent = "!";
-            words.textContent = warningText(warning);
+            warningPieces(warning).forEach(function(piece) {
+              words.appendChild(typeof piece === "string" ? document.createTextNode(piece) : pluginName(piece, opener));
+            });
+            if (!opener) {
+              (warning.suggested || []).forEach(function(plugin) {
+                words.appendChild(addressLine(plugin));
+              });
+            }
             note.appendChild(badge);
             note.appendChild(words);
             box.appendChild(note);
@@ -1299,17 +1505,20 @@ module.exports = {
           setPicked
         };
       }
-      var KINDS_ROW_CLASS, CHOSEN_KINDS, KIND_NEEDS;
+      var KINDS_ROW_CLASS, SUGGESTED_ATTRIBUTE, CHOSEN_KINDS, KIND_NEEDS;
       var init_plugin_warnings = __esm({
         "paf/ts/clay/builder/ts/shared/plugin-warnings.ts"() {
           init_callout_style();
+          init_control_style();
           KINDS_ROW_CLASS = "pf-plugin-kinds";
+          SUGGESTED_ATTRIBUTE = "data-pf-suggested";
           CHOSEN_KINDS = ["weather", "stocks", "calendar"];
           KIND_NEEDS = [
             ["phone", "the Phone plugin"],
             ["music", "a music plugin"],
             ["weather", "a weather plugin"],
             ["stocks", "a stock plugin"],
+            ["crypto", "a crypto plugin"],
             ["calendar", "a calendar plugin"]
           ];
         }

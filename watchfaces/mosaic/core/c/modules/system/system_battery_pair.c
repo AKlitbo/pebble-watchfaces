@@ -66,6 +66,14 @@ static void pair_half(GridCtx *gctx, int x0, int w, void (*glyph)(GridCtx *, GRe
 {
     int tw = battery_text_w(text, font);
     int left = x0 + (w - (GLYPH_W + GLYPH_GAP + tw)) / 2;
+#if defined(PBL_ROUND)
+    // a corner's halves are too narrow for a glyph each. the watch is on the left, as elsewhere
+    if (gctx->narrow)
+    {
+        gh_value_left(gctx, text, font, tw + 2, BATTERY_VALUE_H, x0 + (w - tw) / 2);
+        return;
+    }
+#endif
 
     GRect slot = GRect(gctx->body.origin.x + left, gctx->body.origin.y + (gctx->body.size.h - GLYPH_H) / 2,
                        GLYPH_W, GLYPH_H);

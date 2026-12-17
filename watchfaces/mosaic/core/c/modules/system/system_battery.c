@@ -16,6 +16,42 @@ int battery_text_w(const char *text, FontId font)
     return ts.w;
 }
 
+#if defined(PBL_ROUND)
+#define BOX_SIDE 5 ///< one of the ten squares beside a small panel's number, the same in every row
+#define BOX_GAP 2  ///< between two of them, which is the gap gh_gauge keeps
+
+/**
+ * @brief The 1x2 on a round watch: the number against the middle of the watch, and ten squares in two rows out
+ * by the ring. A corner has no width for those, so there the ten ride the ring.
+ *
+ * @param gctx The grid context.
+ * @param level The level from 0 to 100, or -1 for an empty gauge.
+ * @param text The number to show.
+ */
+static void battery_row(GridCtx *gctx, int level, const char *text)
+{
+    level = level > 0 ? level : 0;
+    if (gctx->narrow)
+    {
+        grid_rim_bar(gctx, level, 10);
+        gh_reading_1x2(gctx, text, 0);
+        return;
+    }
+
+    int width = BOX_SIDE * 5 + BOX_GAP * 4;
+    int height = BOX_SIDE * 2 + BOX_GAP;
+    GRect reading = gh_reading_1x2(gctx, text, width);
+    GRect row = GRect(0, reading.origin.y + (reading.size.h - height) / 2, width, BOX_SIDE);
+    int left = 0;
+    int right = 0;
+    grid_span(gctx, reading.origin.y, reading.origin.y + reading.size.h, &left, &right);
+    row.origin.x = gctx->spine_right ? left + BOX_GAP : right - BOX_GAP - width;
+
+    gh_gauge(gctx, row, 5, level > 50 ? 100 : level * 2);
+    row.origin.y += BOX_SIDE + BOX_GAP;
+    gh_gauge(gctx, row, 5, level > 50 ? level * 2 - 100 : 0);
+}
+#else
 /**
  * @brief The 1x2: the number on the left and a five segment gauge filling the room to its right,
  * flush with the right edge.
@@ -41,6 +77,7 @@ static void battery_row(GridCtx *gctx, int level, const char *text)
     GRect gauge_rect = grid_anchor(gctx, GSize(actual_gauge_w, 17), GAlignRight, -EDGE_PAD(gctx), 0);
     gh_gauge(gctx, gauge_rect, segments, level);
 }
+#endif
 
 /**
  * @brief The 2x2: the number up top, a caption under it, and a ten segment gauge below.
@@ -50,8 +87,19 @@ static void battery_row(GridCtx *gctx, int level, const char *text)
  * @param text The number to show.
  * @param caption The line under the number.
  */
-static void battery_inner_2x2(GridCtx *gctx, int level, const char *text, const char *caption)
+static void battery_inner_2x2(GridCtx *gctx, int level, const char *text, const char *caption, const IconSpec *device)
 {
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = text }, { .kind = GH_ROW_LINE, .text = caption } };
+        gh_quarter_gauge(gctx, rows, ARRAY_LENGTH(rows), 10, level, &device->res);
+        return;
+    }
+#else
+    (void)device;
+#endif
+
     // number sits up top in the middle
     // a reading is shoved right 4px so the % sign doesn't look left-heavy. the dashes have no sign
     gh_value_top(gctx, text, FONT_TEKO_34, 38, level < 0 ? 0 : 4, -7);
@@ -63,7 +111,7 @@ static void battery_inner_2x2(GridCtx *gctx, int level, const char *text, const 
 }
 
 // TODO: re-tune for the taller body when gctx->headerless
-void battery_body(GridCtx *gctx, int level)
+void battery_body(GridCtx *gctx, int level, const IconSpec *device)
 {
     char text[8];
     fmt_int_or_dash(text, sizeof(text), level, "%d%%");
@@ -74,13 +122,28 @@ void battery_body(GridCtx *gctx, int level)
     }
     else if (gctx->size == MSIZE_2x2)
     {
-        battery_inner_2x2(gctx, level, text, level < 0 ? "NO READING" : "OF 100% LEFT");
+        const char *caption = "OF 100% LEFT";
+#if defined(PBL_ROUND)
+        // a shorter caption leaves the ring room for a bigger number
+        caption = gctx->narrow ? "OF 100%" : caption;
+#endif
+        battery_inner_2x2(gctx, level, text, level < 0 ? "NO READING" : caption, device);
     }
 }
 
 // TODO: re-tune for the taller body when gctx->headerless
 void battery_body_plugins_off(GridCtx *gctx)
 {
+    static const IconSpec phone = { .res = RESOURCE_ID_ICON_SYSTEM_PHONE_CHARGE };
+
+#if defined(PBL_ROUND)
+    if (gctx->narrow && gctx->size == MSIZE_1x2)
+    {
+        gh_stat_1x2(gctx, "OFF", NULL, FONT_TEKO_26, &phone);
+        return;
+    }
+#endif
+
     if (gctx->size == MSIZE_1x2)
     {
         // the words take the whole row, since an empty gauge beside them would read as a flat battery
@@ -91,13 +154,14 @@ void battery_body_plugins_off(GridCtx *gctx)
     }
     else if (gctx->size == MSIZE_2x2)
     {
-        battery_inner_2x2(gctx, -1, "--", "PLUGINS OFF");
+        battery_inner_2x2(gctx, -1, "--", "PLUGINS OFF", &phone);
     }
 }
 
 static void system_battery_body(GridCtx *gctx)
 {
-    battery_body(gctx, clamp_int(system_store_battery(), 0, 100));
+    static const IconSpec watch = { .res = RESOURCE_ID_ICON_SYSTEM_WATCH_CHARGE };
+    battery_body(gctx, clamp_int(system_store_battery(), 0, 100), &watch);
 }
 
 const ModuleDef mod_system_battery_def = {

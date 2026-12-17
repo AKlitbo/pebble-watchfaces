@@ -11,6 +11,7 @@
 import { PEBBLE_COLORS_CSV, buildPalette, buildArgbByName } from './palette';
 import { serializeAppearance, parseAppearance, looksLikeAppearance } from './codec';
 import { buildThemeModules } from './model';
+import { panelsFor, watchPlatform } from '../layout/watch';
 import { colourAll } from './bulk';
 import { createPicker } from './picker';
 import { createRowBuilder } from './rows';
@@ -39,7 +40,7 @@ export function init(this: ClayComponentInstance): void {
   const hidden = root.querySelector('.tb-value') as HTMLInputElement;
   const editButton = root.querySelector('.tb-edit-btn') as HTMLElement;
 
-  const modules = buildThemeModules(rawModules);
+  const modules = buildThemeModules(panelsFor(rawModules, watchPlatform()));
   const palette = buildPalette(PEBBLE_COLORS_CSV);
   const argbByName = buildArgbByName(palette);
 

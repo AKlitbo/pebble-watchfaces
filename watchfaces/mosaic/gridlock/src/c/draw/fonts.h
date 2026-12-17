@@ -31,6 +31,11 @@ enum
     FONT_TEKO_34,   // big stat values (heartrate / steps)
     FONT_STM_12,    // Share Tech Mono caption / AM-PM unit
     FONT_TEKO_18,   // Now Playing 2x4 artist, and its title when Teko 24 is too wide
+#if defined(PBL_ROUND)
+    FONT_TEKO_80,   // the hour or the minutes alone in a round watch's corner
+    FONT_TEKO_64,   // a big panel's number in the middle of a round watch
+    FONT_TEKO_42,   // a long number there, or a shorter one in a corner
+#endif
     FONT_HEADER,    // panel header label (user-selectable, swapped at runtime)
     FONT_COUNT
 };

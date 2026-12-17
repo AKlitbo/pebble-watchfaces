@@ -58,6 +58,10 @@ typedef struct
     GRect      frame;  ///< Where the cell sits in pixels
     ModuleSize msize;  ///< Exact HxW footprint. Used for size rules and pixel tweaks
     ModuleType module; ///< Which module the cell shows
+#if defined(PBL_ROUND)
+    bool       header_below; ///< The header runs along the bottom edge, so it faces the clock
+    bool       header_curves; ///< The header follows the ring, over the top or under the bottom of the watch
+#endif
 } ResolvedSlot;
 
 /**
