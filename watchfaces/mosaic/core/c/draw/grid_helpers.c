@@ -110,8 +110,54 @@ void gh_gauge(GridCtx *gctx, GRect area, int segments, int level)
     }
 }
 
+#define LETTERS_SIDE 1 ///< the blank edge a letter ends with
+#define LETTERS_GAP 3  ///< the least between the letters and what is before them
+
+static int letters_width(const char *letters, FontId font)
+{
+    return graphics_text_layout_get_content_size(letters, fonts_get(font), GRect(0, 0, 1000, 18),
+                                                 GTextOverflowModeFill, GTextAlignmentLeft).w;
+}
+
+// how wide an icon is, or the letters in its place, or 0 for neither
+static int icon_room(const IconSpec *icon)
+{
+    if (!icon)
+    {
+        return 0;
+    }
+    return icon->letters ? letters_width(icon->letters, FONT_STM_14) : icon_size(icon->res).w;
+}
+
+// draws letters in an icon's place, as far in as an icon's own art and standing on the value's bottom line
+// as its unit does. taken is where the text before them ends, and letters that would crowd it go a size down
+static void draw_letters(GridCtx *gctx, const char *letters, GRect value_rect, FontId value_font, int taken)
+{
+    int right = gctx->body.origin.x + gctx->body.size.w - EDGE_PAD(gctx) + LETTERS_SIDE;
+    FontId font = FONT_STM_14;
+    int ink_bottom = 14; // the line after a capital's last in its text box, which is the font's size in both
+    if (right - letters_width(letters, font) < taken + LETTERS_GAP)
+    {
+        font = FONT_STM_12;
+        ink_bottom = 12;
+    }
+
+    const FontMetric *metric = metric_for(value_font);
+    int bottom = value_rect.origin.y + metric->top_pad + metric->cap_h - 1;
+    int width = letters_width(letters, font);
+    graphics_context_set_text_color(gctx->ctx, gctx->color_icon);
+    graphics_draw_text(gctx->ctx, letters, fonts_get(font), GRect(right - width, bottom - ink_bottom, width, 18),
+                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+}
+
 void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, FontId value_font)
 {
+    if (icon->letters)
+    {
+        draw_letters(gctx, icon->letters, value_rect, value_font, 0);
+        return;
+    }
+
     GSize is = icon_size(icon->res);
     if (is.w == 0)
     {
@@ -152,7 +198,7 @@ void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, Fo
 
 void gh_icon_beside_value(GridCtx *gctx, const IconSpec *icon, GRect value_rect, FontId value_font)
 {
-    if (!gctx->headerless)
+    if (!gctx->headerless || icon->letters)
     {
         gh_icon_bottom_of(gctx, icon, value_rect, value_font);
         return;
@@ -527,7 +573,7 @@ void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId fo
 {
     // content budget: from the left pad across to the icon. PANEL_PAD*2 is the left pad
     // plus the icon's matching right inset (same as gh_mini_row)
-    int icon_w = icon ? icon_size(icon->res).w : 0;
+    int icon_w = icon_room(icon);
     int avail  = gctx->body.size.w - icon_w - PANEL_PAD * 2;
 
     // the trailing unit (AM/PM, MIN, ...) is pinned just past the value, so it slides left
@@ -574,7 +620,7 @@ void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId fo
 void gh_mini_row(GridCtx *gctx, const char *label, const char *value, const char *trailing,
                  const IconSpec *icon, int top)
 {
-    int iw = icon ? icon_size(icon->res).w : 0;
+    int iw = icon_room(icon);
 
     // caption label in XS in the subtitle colour
     GRect label_r = grid_anchor(gctx, GSize(gctx->body.size.w, 14), GAlignTopLeft, PANEL_PAD, top);
@@ -592,15 +638,23 @@ void gh_mini_row(GridCtx *gctx, const char *label, const char *value, const char
     graphics_draw_text(gctx->ctx, value, fonts_get(FONT_TEKO_26), val_r,
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 
+    int taken = val_r.origin.x + ts.w;
     if (trailing && trailing[0])
     {
+        GFont unit_font = fonts_get_system_font(FONT_KEY_GOTHIC_14);
+        taken += 2 + graphics_text_layout_get_content_size(trailing, unit_font, GRect(0, 0, 40, 14),
+                                                           GTextOverflowModeFill, GTextAlignmentLeft).w;
         graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-        graphics_draw_text(gctx->ctx, trailing, fonts_get_system_font(FONT_KEY_GOTHIC_14),
+        graphics_draw_text(gctx->ctx, trailing, unit_font,
                            GRect(val_r.origin.x + ts.w + 2, val_r.origin.y + 12, 40, 14),
                            GTextOverflowModeFill, GTextAlignmentLeft, NULL);
     }
 
-    if (icon)
+    if (icon && icon->letters)
+    {
+        draw_letters(gctx, icon->letters, val_r, FONT_TEKO_26, taken);
+    }
+    else if (icon)
     {
         gh_icon_bottom_of(gctx, icon, val_r, FONT_TEKO_26);
     }

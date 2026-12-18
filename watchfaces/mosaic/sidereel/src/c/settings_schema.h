@@ -158,6 +158,8 @@ void sidereel_set_face_colors(bool on, GColor pointer, GColor pointer_ink, GColo
 /** @brief Which HRV bursts count. Sidereel has no HRV, so this is always the default, not while walking. */
 uint8_t gridlock_hrv_count(void);
 uint8_t gridlock_wind_unit(void);
+/** @brief How the weather panels show the wind's direction, a WindShow. */
+uint8_t gridlock_wind_show(void);
 uint8_t gridlock_week_start(void);
 bool gridlock_distance_in_miles(void);
 int gridlock_wind_value(int kmh);

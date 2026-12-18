@@ -25,6 +25,7 @@
 #include "theme/theme.h"
 #include "mosaic/engine/catalog.h"
 #include "mosaic/draw/header_fonts.h" // HEADER_FONT_COUNT for the header font enum bound
+#include "mosaic/draw/wind_arrow.h" // WIND_SHOW_COUNT for the wind direction enum bound
 #include "mosaic/draw/panel_styles.h" // PANEL_STYLE_COUNT for the panel style enum bound
 #include "mosaic/layout_places.h"
 
@@ -66,8 +67,9 @@
 #define GRIDLOCK_CUSTOM_FLAGS_VERSION 1
 #define GRIDLOCK_CUSTOM_FLAGS_SIZE    251
 
-#define GRIDLOCK_WEATHER_VERSION 1
-#define GRIDLOCK_WEATHER_SIZE    3
+#define GRIDLOCK_WEATHER_VERSION 2
+#define GRIDLOCK_WEATHER_SIZE    4
+// the first weather blob was 3 bytes, before wind_show was appended
 
 #define GRIDLOCK_HEALTH_VERSION 3
 #define GRIDLOCK_HEALTH_SIZE    13
@@ -173,6 +175,7 @@ typedef struct GridlockWeather
     uint8_t version;
     uint8_t temperature_unit;
     uint8_t wind_unit;
+    uint8_t wind_show; // a WindShow: an arrow either way round, or the compass letters
 } GridlockWeather;
 _Static_assert(sizeof(GridlockWeather) == GRIDLOCK_WEATHER_SIZE, "weather blob size is frozen; fields append only");
 
@@ -320,6 +323,8 @@ static const SettingField s_quiet_fields[] = {
 static const SettingField s_weather_fields[] = {
     KNOWN_TEMPERATURE_UNIT(offsetof(GridlockWeather, temperature_unit)),
     KNOWN_WIND_UNIT(offsetof(GridlockWeather, wind_unit)),
+    FACE_ENUM(GridlockWeather, wind_show, WEATHER_WIND_DIRECTION,
+              SETTINGS_COUNT_CHECKED(WEATHER_WIND_DIRECTION, WIND_SHOW_COUNT), WIND_SHOW_FROM),
 };
 
 // --- health (key 4) ---
@@ -1072,6 +1077,11 @@ int gridlock_hrv_settle_gaps(void)
 uint8_t gridlock_wind_unit(void)
 {
     return s_weather.wind_unit;
+}
+
+uint8_t gridlock_wind_show(void)
+{
+    return s_weather.wind_show;
 }
 
 uint8_t gridlock_analog_style(void)

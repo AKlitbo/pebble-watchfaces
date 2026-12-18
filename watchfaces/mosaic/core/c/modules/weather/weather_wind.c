@@ -10,10 +10,10 @@ static void wind_value(char *out, size_t n, const char **unit_out)
     *unit_out = gridlock_wind_unit_label();
 }
 
-// the arrow glyph turns with the wind direction, so it is a per-reading icon
+// the arrow turns with the wind, or the letters name it, so it is a per-reading icon
 static IconSpec wind_icon(void)
 {
-    return icon_wind_spec(weather_store_wind_dir());
+    return icon_wind_spec(weather_store_wind_dir(), gridlock_wind_show());
 }
 
 static const StatPanel1x2 wind_desc = {

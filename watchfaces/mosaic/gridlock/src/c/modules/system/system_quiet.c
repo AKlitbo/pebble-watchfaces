@@ -13,7 +13,7 @@ static void system_quiet_body(GridCtx *gctx)
     bool quiet = quiet_time_is_active();
 
     // muted speaker while quiet time holds, a full one when sound is back on
-    IconSpec icon = { quiet ? RESOURCE_ID_ICON_SYSTEM_VOLUME_MUTED : RESOURCE_ID_ICON_SYSTEM_VOLUME_FULL, 0, 0 };
+    IconSpec icon = { .res = quiet ? RESOURCE_ID_ICON_SYSTEM_VOLUME_MUTED : RESOURCE_ID_ICON_SYSTEM_VOLUME_FULL };
 
     gh_stat_1x2(gctx, quiet ? "ON" : "OFF", NULL, FONT_TEKO_26, &icon);
 }

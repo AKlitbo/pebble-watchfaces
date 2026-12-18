@@ -56,6 +56,12 @@ export function weatherSection(): ClayConfigItem {
         ...HIDES,
       },
       { ...select('WEATHER_WIND_UNIT', 'Wind Speed Unit', WIND_UNIT_OPTIONS, 0), ...HIDES },
+      // the watch draws the direction itself, so this shows whatever the weather comes from
+      select('WEATHER_WIND_DIRECTION', 'Wind Direction', [
+        { label: 'Arrow, Where Wind Comes From', value: 0 },
+        { label: 'Arrow, Where Wind Is Going', value: 1 },
+        { label: 'Compass Letters', value: 2 },
+      ], 0),
     ],
   };
 }

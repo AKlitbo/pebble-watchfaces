@@ -193,6 +193,8 @@ int gridlock_hrv_walk_steps(void);
 int gridlock_hrv_settle_gaps(void);
 
 uint8_t gridlock_wind_unit(void);
+/** @brief How the weather panels show the wind's direction, a WindShow. */
+uint8_t gridlock_wind_show(void);
 /// Number of Analog Face styles (0 classic round, then the rectangular and round dials)
 #define GRIDLOCK_ANALOG_STYLE_COUNT 9
 uint8_t gridlock_analog_style(void); ///< Analog Face Style pick (0 classic round, 1 to 6 other dials)

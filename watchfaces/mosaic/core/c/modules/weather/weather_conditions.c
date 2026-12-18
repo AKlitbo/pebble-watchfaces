@@ -21,7 +21,7 @@ static void weather_conditions_body(GridCtx *gctx)
     char wind_val[16];
     weather_wind_value_str(wind_val, sizeof(wind_val));
 
-    IconSpec wind = icon_wind_spec(weather_store_wind_dir());
+    IconSpec wind = icon_wind_spec(weather_store_wind_dir(), gridlock_wind_show());
 
     int half_h = gctx->body.size.h / 2;
     gh_mini_row(gctx, "HUMIDITY", hum_val, NULL, &ICON_HUMIDITY, 0);

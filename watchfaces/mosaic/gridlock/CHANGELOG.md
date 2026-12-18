@@ -4,6 +4,20 @@ All notable changes to the Gridlock watchface are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added Wind Direction to the Weather settings. Pick an arrow pointing where the wind comes from, one pointing where it is going, or compass letters such as NW.
+
+### Changed
+
+- Changed the wind arrow to a bolder one that is the same size in every direction.
+
+### Fixed
+
+- Fixed the wind arrow missing about half the time, with a plain wind icon in its place. In-between directions such as NNE had no arrow of their own.
+
 ## [1.10.0] - 2026-11-25
 
 ### Added

@@ -34,7 +34,7 @@ static void time_moon_body(GridCtx *gctx)
 {
     time_t now = time(NULL);
     int idx = moon_glyph_index(now, 28);
-    IconSpec glyph = { s_moon_res[idx], 0, 0 };
+    IconSpec glyph = { .res = s_moon_res[idx] };
 
     char pct[8];
     snprintf(pct, sizeof(pct), "%d%%", moon_illumination_pct(now));

@@ -90,6 +90,7 @@ Open Sidereel's settings in the Pebble app.
 | API Key | Your OpenWeatherMap or WeatherAPI.com key. Each source keeps its own. |
 | Temperature Unit | Celsius, the default, or Fahrenheit. |
 | Wind Speed Unit | km/h, the default, mph, knots, or m/s. |
+| Wind Direction | An arrow pointing where the wind comes from, the default, an arrow pointing where it is going, or the compass letters, such as NW. |
 
 ### Weather Location
 

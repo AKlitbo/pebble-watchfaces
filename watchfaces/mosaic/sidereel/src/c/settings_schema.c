@@ -18,6 +18,7 @@
 #include "theme/custom_colors.h"
 #include "theme/theme.h"
 #include "mosaic/draw/header_fonts.h"
+#include "mosaic/draw/wind_arrow.h"
 #include "mosaic/draw/panel_styles.h"
 #include "mosaic/layout_places.h"
 #include "units/wind.h"
@@ -99,6 +100,7 @@ typedef struct SidereelSettings
     GColor  reel_ink;
     // on, the reel jumps to each new minute rather than scrolling to it
     bool    reduce_motion;
+    uint8_t wind_show; // a WindShow: an arrow either way round, or the compass letters
 } SidereelSettings;
 
 static SidereelSettings s_settings;
@@ -197,6 +199,8 @@ static const SettingField s_fields[] = {
     KNOWN_GOAL_HR(offsetof(SidereelSettings, goal_hr)),
     KNOWN_GOAL_DISTANCE(offsetof(SidereelSettings, goal_distance)),
     KNOWN_WIND_UNIT(offsetof(SidereelSettings, wind_unit)),
+    FACE_ENUM(wind_show,     WEATHER_WIND_DIRECTION,
+              SETTINGS_COUNT_CHECKED(WEATHER_WIND_DIRECTION, WIND_SHOW_COUNT), WIND_SHOW_FROM),
     FACE_ENUM(week_start,    CLOCK_WEEK_START,     2, 0),
 
     // how the face is framed. the page's header font count is held to the header font table, so a
@@ -438,6 +442,11 @@ uint8_t gridlock_hrv_count(void)
 uint8_t gridlock_wind_unit(void)
 {
     return s_settings.wind_unit;
+}
+
+uint8_t gridlock_wind_show(void)
+{
+    return s_settings.wind_show;
 }
 
 uint8_t gridlock_week_start(void)

@@ -6,31 +6,31 @@
  * @ingroup mosaic_draw
  */
 #include "mosaic/draw/icons.h"
-#include <string.h>
+#include "mosaic/draw/wind_arrow.h"
 
 // --- named specs ---
 // dx/dy is each icon's fix for its own empty space off the standard 5px and text
 // bottom placement. hand-tuned where known and 0 where not so tune those in the emulator.
 // dy is the icon's own bottom padding and dx its sides.
-const IconSpec ICON_HEART           = { RESOURCE_ID_ICON_HEALTH_HEART, -1, 0 };
-const IconSpec ICON_UV              = { RESOURCE_ID_ICON_WEATHER_UV, 0, 0 };
-const IconSpec ICON_RAIN            = { RESOURCE_ID_ICON_WEATHER_NOW_RAIN, 0, 0 };
-const IconSpec ICON_FEET            = { RESOURCE_ID_ICON_HEALTH_STEPS, 0, -1 };
-const IconSpec ICON_DISTANCE        = { RESOURCE_ID_ICON_HEALTH_DISTANCE, 0, 0 };
-const IconSpec ICON_FIRE            = { RESOURCE_ID_ICON_HEALTH_CALORIES, 0, -1 };
-const IconSpec ICON_SNOOZE          = { RESOURCE_ID_ICON_SYSTEM_SNOOZE, -1, 0 };
-const IconSpec ICON_ALARM           = { RESOURCE_ID_ICON_SYSTEM_ALARM, 0, 0 };
-const IconSpec ICON_TIME_LATE       = { RESOURCE_ID_ICON_TIME_LATE, -1, 0 };
-const IconSpec ICON_THERMOMETER     = { RESOURCE_ID_ICON_WEATHER_THERMOMETER, 1, 0 };
-const IconSpec ICON_CLOCK           = { RESOURCE_ID_ICON_TIME_CLOCK, -1, -1 };
-const IconSpec ICON_DATE_TIME       = { RESOURCE_ID_ICON_DATE_TIME, 0, 0 };
-const IconSpec ICON_GLOBE           = { RESOURCE_ID_ICON_SYSTEM_GLOBE, -1, -1 };
-const IconSpec ICON_HUMIDITY        = { RESOURCE_ID_ICON_WEATHER_HUMIDITY, 4, 0 };   // about 4px of empty space on the side
-const IconSpec ICON_SUNRISE         = { RESOURCE_ID_ICON_WEATHER_SUNRISE, 1, 4 };
-const IconSpec ICON_SUNSET          = { RESOURCE_ID_ICON_WEATHER_SUNSET, 1, 0 };
-const IconSpec ICON_WIND            = { RESOURCE_ID_ICON_WEATHER_WIND, 6, 0 };       // lots of empty space built in
-const IconSpec ICON_BLUETOOTH       = { RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_ON, 0, 0 };
-const IconSpec ICON_BLUETOOTH_SLASH = { RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF, 0, 0 };
+const IconSpec ICON_HEART           = { RESOURCE_ID_ICON_HEALTH_HEART, -1, 0, NULL };
+const IconSpec ICON_UV              = { RESOURCE_ID_ICON_WEATHER_UV, 0, 0, NULL };
+const IconSpec ICON_RAIN            = { RESOURCE_ID_ICON_WEATHER_NOW_RAIN, 0, 0, NULL };
+const IconSpec ICON_FEET            = { RESOURCE_ID_ICON_HEALTH_STEPS, 0, -1, NULL };
+const IconSpec ICON_DISTANCE        = { RESOURCE_ID_ICON_HEALTH_DISTANCE, 0, 0, NULL };
+const IconSpec ICON_FIRE            = { RESOURCE_ID_ICON_HEALTH_CALORIES, 0, -1, NULL };
+const IconSpec ICON_SNOOZE          = { RESOURCE_ID_ICON_SYSTEM_SNOOZE, -1, 0, NULL };
+const IconSpec ICON_ALARM           = { RESOURCE_ID_ICON_SYSTEM_ALARM, 0, 0, NULL };
+const IconSpec ICON_TIME_LATE       = { RESOURCE_ID_ICON_TIME_LATE, -1, 0, NULL };
+const IconSpec ICON_THERMOMETER     = { RESOURCE_ID_ICON_WEATHER_THERMOMETER, 1, 0, NULL };
+const IconSpec ICON_CLOCK           = { RESOURCE_ID_ICON_TIME_CLOCK, -1, -1, NULL };
+const IconSpec ICON_DATE_TIME       = { RESOURCE_ID_ICON_DATE_TIME, 0, 0, NULL };
+const IconSpec ICON_GLOBE           = { RESOURCE_ID_ICON_SYSTEM_GLOBE, -1, -1, NULL };
+const IconSpec ICON_HUMIDITY        = { RESOURCE_ID_ICON_WEATHER_HUMIDITY, 4, 0, NULL };   // about 4px of empty space on the side
+const IconSpec ICON_SUNRISE         = { RESOURCE_ID_ICON_WEATHER_SUNRISE, 1, 4, NULL };
+const IconSpec ICON_SUNSET          = { RESOURCE_ID_ICON_WEATHER_SUNSET, 1, 0, NULL };
+const IconSpec ICON_WIND            = { RESOURCE_ID_ICON_WEATHER_WIND, 6, 0, NULL };       // lots of empty space built in
+const IconSpec ICON_BLUETOOTH       = { RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_ON, 0, 0, NULL };
+const IconSpec ICON_BLUETOOTH_SLASH = { RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF, 0, 0, NULL };
 
 void blit_tinted(GridCtx *gctx, GBitmap *bmp, GRect dst)
 {
@@ -75,20 +75,31 @@ int icon_visible_width(uint32_t res)
     return icon_size(res).w - m.e - m.w;
 }
 
-uint32_t icon_wind_dir(const char *dir)
+static uint32_t wind_arrow_res(int point)
 {
-    if (strcmp(dir, "N") == 0)  return RESOURCE_ID_ICON_WEATHER_WIND_N;
-    if (strcmp(dir, "NE") == 0) return RESOURCE_ID_ICON_WEATHER_WIND_NE;
-    if (strcmp(dir, "E") == 0)  return RESOURCE_ID_ICON_WEATHER_WIND_E;
-    if (strcmp(dir, "SE") == 0) return RESOURCE_ID_ICON_WEATHER_WIND_SE;
-    if (strcmp(dir, "S") == 0)  return RESOURCE_ID_ICON_WEATHER_WIND_S;
-    if (strcmp(dir, "SW") == 0) return RESOURCE_ID_ICON_WEATHER_WIND_SW;
-    if (strcmp(dir, "W") == 0)  return RESOURCE_ID_ICON_WEATHER_WIND_W;
-    if (strcmp(dir, "NW") == 0) return RESOURCE_ID_ICON_WEATHER_WIND_NW;
-    return RESOURCE_ID_ICON_WEATHER_WIND;
+    // in the order wind_arrow_point counts, clockwise from straight up
+    static const uint32_t arrows[] = {
+        RESOURCE_ID_ICON_WEATHER_WIND_N, RESOURCE_ID_ICON_WEATHER_WIND_NNE,
+        RESOURCE_ID_ICON_WEATHER_WIND_NE, RESOURCE_ID_ICON_WEATHER_WIND_ENE,
+        RESOURCE_ID_ICON_WEATHER_WIND_E, RESOURCE_ID_ICON_WEATHER_WIND_ESE,
+        RESOURCE_ID_ICON_WEATHER_WIND_SE, RESOURCE_ID_ICON_WEATHER_WIND_SSE,
+        RESOURCE_ID_ICON_WEATHER_WIND_S, RESOURCE_ID_ICON_WEATHER_WIND_SSW,
+        RESOURCE_ID_ICON_WEATHER_WIND_SW, RESOURCE_ID_ICON_WEATHER_WIND_WSW,
+        RESOURCE_ID_ICON_WEATHER_WIND_W, RESOURCE_ID_ICON_WEATHER_WIND_WNW,
+        RESOURCE_ID_ICON_WEATHER_WIND_NW, RESOURCE_ID_ICON_WEATHER_WIND_NNW,
+    };
+    _Static_assert(ARRAY_LENGTH(arrows) == WIND_ARROW_POINTS, "one arrow for each way it can point");
+
+    return arrows[point];
 }
 
-IconSpec icon_wind_spec(const char *dir)
+IconSpec icon_wind_spec(const char *dir, uint8_t show)
 {
-    return (IconSpec){ icon_wind_dir(dir), ICON_WIND.dx, ICON_WIND.dy };
+    int point = wind_arrow_point(dir, show == WIND_SHOW_GOING);
+    if (point < 0)
+    {
+        return ICON_WIND;
+    }
+
+    return (IconSpec){ wind_arrow_res(point), ICON_WIND.dx, ICON_WIND.dy, show == WIND_SHOW_LETTERS ? dir : NULL };
 }

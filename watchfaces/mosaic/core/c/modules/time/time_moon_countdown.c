@@ -21,8 +21,8 @@ static void moon_countdown_body(GridCtx *gctx)
     bool full = to_full <= to_new;
     int days = full ? to_full : to_new;
 
-    static const IconSpec full_glyph = { RESOURCE_ID_ICON_TIME_MOON_14, 0, 0 };
-    static const IconSpec new_glyph = { RESOURCE_ID_ICON_TIME_MOON_0, 0, 0 };
+    static const IconSpec full_glyph = { .res = RESOURCE_ID_ICON_TIME_MOON_14 };
+    static const IconSpec new_glyph = { .res = RESOURCE_ID_ICON_TIME_MOON_0 };
 
     char val[8];
     if (days == 0)

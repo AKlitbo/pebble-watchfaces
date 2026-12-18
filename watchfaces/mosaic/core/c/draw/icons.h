@@ -30,6 +30,8 @@ typedef struct
     uint32_t res;
     int8_t   dx;
     int8_t   dy;
+    /// A few letters to draw in the icon's place, or NULL for the icon. Only gh_stat_1x2 and gh_mini_row read it
+    const char *letters;
 } IconSpec;
 
 // per-icon taste nudge on top of the shared auto-trim. flip to 0 to zero every IconSpec
@@ -111,22 +113,15 @@ void icon_draw_rect(GridCtx *gctx, uint32_t res, GRect dst);
 int icon_visible_width(uint32_t res);
 
 /**
- * @brief Turns a compass direction like "N" or "NE" into the matching wind-arrow icon.
- * Falls back to the plain wind icon when the direction is empty or not recognised.
+ * @brief What shows a wind's direction in an icon's place: an arrow, or its compass letters. With no
+ * direction, or one it does not know, it is the plain wind icon.
  *
- * @param dir The compass direction.
- * @return The resource id.
+ * @param dir The compass direction the wind comes from, such as "N" or "WSW". The letters are read from it
+ * when they draw, so it has to last that long.
+ * @param show A WindShow.
+ * @return The spec to draw.
  */
-uint32_t icon_wind_dir(const char *dir);
-
-/**
- * @brief The wind-arrow icon for a compass direction packaged as an IconSpec,
- * carrying the same placement nudge as the plain wind icon (ICON_WIND).
- *
- * @param dir The compass direction (see icon_wind_dir).
- * @return An IconSpec for the matching arrow.
- */
-IconSpec icon_wind_spec(const char *dir);
+IconSpec icon_wind_spec(const char *dir, uint8_t show);
 
 /**
  * @brief Tints a bitmap with the context's icon colour and draws it into @p dst

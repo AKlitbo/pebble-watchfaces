@@ -127,7 +127,7 @@ describe('config page message keys', () => {
   test('the shared family sections are on the page', () => {
     const onPage = new Set(pageKeys(config));
 
-    for (const key of ['HEALTH_GOAL_STEPS', 'HEALTH_GOAL_VIBE_CUSTOM', 'LOCATION_USE_GPS', 'CLOCK_TIMEZONE_1', 'WEATHER_WIND_UNIT', 'WEATHER_PROVIDER']) {
+    for (const key of ['HEALTH_GOAL_STEPS', 'HEALTH_GOAL_VIBE_CUSTOM', 'LOCATION_USE_GPS', 'CLOCK_TIMEZONE_1', 'WEATHER_WIND_UNIT', 'WEATHER_WIND_DIRECTION', 'WEATHER_PROVIDER']) {
       expect(onPage.has(key), `${key} missing from the config page`).toBe(true);
     }
   });
