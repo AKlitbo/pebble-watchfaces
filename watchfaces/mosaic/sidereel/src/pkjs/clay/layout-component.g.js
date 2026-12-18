@@ -602,6 +602,9 @@ module.exports = {
           if (localX < -10 || localX > rect.width + 10 || localY < -10 || localY > rect.height + 10) {
             return null;
           }
+          if (rules.cellAt) {
+            return rules.cellAt(localX, localY);
+          }
           const c = Math.max(0, Math.min(rules.cols - 1, Math.floor((localX - 5) / 55)));
           const r = Math.max(0, Math.min(rules.rows - 1, Math.floor((localY - 5) / 48)));
           return { r, c };
@@ -619,6 +622,9 @@ module.exports = {
             ghost.className = "lb-ghost lb-block";
             if (dragged.h >= 2) {
               ghost.classList.add("big");
+            }
+            if (env.drawGhost && env.drawGhost(ghost, dragged)) {
+              return ghost;
             }
             fillBlockVisual(
               ghost,

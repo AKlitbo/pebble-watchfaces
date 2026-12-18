@@ -1,0 +1,57 @@
+/**
+ * Specs for the round watch's grid.
+ *
+ * The rows are not all the same height, so the sums the square grid uses would drop a panel a row off, and the
+ * pictures are cut out of one tall image, so a wrong sum shows a panel as it looks somewhere else.
+ */
+import { describe, expect, test } from 'vitest';
+import { pictureAt, roundCellAt, roundSize } from './round';
+
+describe('roundCellAt', () => {
+  /** The outer rows are taller, so reading every row at one height puts a drop by the edge in the row beside it. */
+  test.each([
+    ['the last line of the top row', 10, 58, { r: 0, c: 0 }],
+    ['the first line of the second row', 10, 63, { r: 1, c: 0 }],
+    ['the middle row', 70, 130, { r: 2, c: 1 }],
+    ['the gap before the bottom row', 140, 199, { r: 3, c: 2 }],
+    ['the bottom row', 250, 201, { r: 4, c: 3 }],
+  ])('finds %s', (_, x, y, expected) => {
+    const result = roundCellAt(x, y);
+
+    expect(result).toEqual(expected);
+  });
+
+  /** The drag engine allows 10 pixels past each edge, which must still be a real cell. */
+  test.each([[-10, -10, { r: 0, c: 0 }], [270, 270, { r: 4, c: 3 }]])('keeps %d, %d on the grid', (x, y, expected) => {
+    const result = roundCellAt(x, y);
+
+    expect(result).toEqual(expected);
+  });
+});
+
+describe('pictureAt', () => {
+  /** Every strip stacks the rows it can start in, so each row's picture starts under the heights of those above. */
+  test.each([
+    ['a small panel in the top left', 0, 0, 2, 1, { x: 260, y: 1000 }],
+    ['a small panel in the bottom right', 4, 2, 2, 1, { x: 392, y: 1182 }],
+    ['a big panel in the second row', 1, 0, 2, 2, { x: 260, y: 1102 }],
+    ['a big panel at the bottom', 3, 2, 2, 2, { x: 392, y: 1278 }],
+    ['a wide panel in the middle', 2, 0, 4, 1, { x: 260, y: 1098 }],
+  ])('finds %s', (_, row, col, w, h, expected) => {
+    const result = pictureAt('260,1000', row, col, w, h);
+
+    expect(result).toEqual(expected);
+  });
+});
+
+describe('roundSize', () => {
+  /** The panel under the pointer is cut from the second row, so any other height shows a slice of the next one. */
+  test.each([[2, 1, { width: 128, height: 42 }], [2, 2, { width: 128, height: 88 }], [4, 2, { width: 260, height: 88 }]])(
+    'sizes a %d by %d panel',
+    (w, h, expected) => {
+      const result = roundSize(w, h);
+
+      expect(result).toEqual(expected);
+    }
+  );
+});

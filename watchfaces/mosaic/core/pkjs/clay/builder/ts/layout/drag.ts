@@ -50,6 +50,8 @@ export interface DragGeometry {
   sizeKey(w: number, h: number): SizeKey | null;
   canPlace(blocks: Block[], row: number, col: number, w: number, h: number, ignoreIdx?: number): boolean;
   snapDrop(target: { r: number; c: number }, w: number, h: number): { row: number; col: number };
+  /** The cell a point in the grid is in, for a grid whose rows are not all the same height. */
+  cellAt?(x: number, y: number): { r: number; c: number };
 }
 
 /** What the engine cannot own itself, handed in by the builder that hosts it. */
@@ -60,6 +62,8 @@ export interface DragEnv {
   render(): void;
   modInfo(value: number): ModuleInfo;
   thumbFor(value: number, key: string): string | null;
+  /** Draws and sizes the block under the pointer, or returns false to leave it to the engine. */
+  drawGhost?(ghost: HTMLElement, dragged: DraggedModule): boolean;
 }
 
 /** The two entry points the rest of the builder drives the drag through. */
@@ -105,6 +109,10 @@ export function createDragEngine(env: DragEnv): DragEngine {
       return null;
     }
 
+    if (rules.cellAt) {
+      return rules.cellAt(localX, localY);
+    }
+
     // the grid has 5px inner padding so shift the pointer in before mapping to a cell
     const c = Math.max(0, Math.min(rules.cols - 1, Math.floor((localX - 5) / 55))); // col pitch 52 + 3 gap
     const r = Math.max(0, Math.min(rules.rows - 1, Math.floor((localY - 5) / 48))); // row pitch 45 + 3 gap
@@ -130,6 +138,10 @@ export function createDragEngine(env: DragEnv): DragEngine {
 
       if (dragged.h >= 2) {
         ghost.classList.add('big');
+      }
+
+      if (env.drawGhost && env.drawGhost(ghost, dragged)) {
+        return ghost;
       }
 
       fillBlockVisual(

@@ -110,6 +110,50 @@
   overflow: hidden;
 }
 
+/* a round watch at its own size, one page pixel to one of the watch's. round.ts has the same numbers, for
+   finding the cell under the pointer. the buttons go over the watch, since it is too wide to sit beside them
+   on a phone and under it they would be in the way of a drag from the panel list */
+.lb-round .lb-bezel {
+  flex-direction: column;
+  align-items: center;
+}
+
+.lb-round .lb-grid {
+  align-self: center;
+  width: 260px;
+  height: 260px;
+  box-sizing: border-box;
+  grid-template-columns: repeat(4, 62px);
+  grid-template-rows: 56px 42px 42px 42px 56px;
+  gap: 4px;
+  padding: 3px 0;
+  border-radius: 50%;
+}
+
+.lb-round .lb-block {
+  box-shadow: none;
+  padding: 0;
+  image-rendering: pixelated;
+}
+
+.lb-round .lb-actions-side {
+  order: -1;
+  width: 260px;
+  border-left: 0;
+  padding-left: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.lb-round .lb-actions-side .lb-preset {
+  width: 85px;
+}
+
+.lb-round .lb-actions-tools {
+  flex-direction: row;
+  width: 100%;
+}
+
 .lb-cell {
   background: var(--mo-inset);
   border: 1px dashed var(--mo-line);

@@ -9,8 +9,10 @@
  */
 
 import { BLOCK_SIZES, GRID_ROWS, GRID_COLS, sizeKey, canPlace, snapDrop, occupancyGrid } from './geometry';
+import { addRoundPictures, fillRoundVisual, roundCellAt, roundSize } from './round';
+import type { RoundPanels } from './round';
 import { serializeLayout, parseLayoutString, EMPTY_LAYOUT } from './codec';
-import { LAYOUT_PRESETS } from './presets';
+import { LAYOUT_PRESETS, ROUND_PRESETS } from './presets';
 import { buildModuleList, modInfo, thumbFor, fillBlockVisual } from '../../../../../../../core/pkjs/clay/builder/ts/layout/visuals';
 import { createDragEngine } from '../../../../../../../core/pkjs/clay/builder/ts/layout/drag';
 import { PALETTE_GROUPS } from '../../../../../../../core/pkjs/clay/builder/ts/layout/palette-groups';
@@ -43,6 +45,13 @@ export function init(this: ClayComponentInstance): void {
   const cfg = self.config || {};
   const rawModules: RawModule[] = cfg.moduleOptions || [];
   const THUMBS: Thumbs = cfg.moduleThumbnails || {}; // label -> { sizeKey -> data url } of real panel shots
+
+  // only a page opened for a round watch has these, and then the grid is drawn as that watch
+  const ROUND = (cfg as { roundPanels?: RoundPanels }).roundPanels;
+
+  if (ROUND) {
+    addRoundPictures(root, ROUND);
+  }
 
   const hidden = root.querySelector('.lb-value') as HTMLInputElement;
   const gridEl = root.querySelector('.lb-grid') as HTMLElement;
@@ -158,6 +167,11 @@ export function init(this: ClayComponentInstance): void {
     return undoBlocks !== null && serializeLayout(blocks) === undoAfter;
   }
 
+  /** Where a panel's round pictures start, or null on a square watch or for a panel with none. */
+  function stripFor(module: number, key: string): string | null {
+    return ROUND ? thumbFor(ROUND.at, MODULES, module, key) : null;
+  }
+
   function render(): void {
     if (undoBtn) {
       undoBtn.disabled = !canUndo();
@@ -189,7 +203,15 @@ export function init(this: ClayComponentInstance): void {
         el.style.gridRow = b.row + 1 + ' / span ' + b.h;
         el.style.gridColumn = b.col + 1 + ' / span ' + b.w;
 
-        fillBlockVisual(el, thumbFor(THUMBS, MODULES, b.module, sizeKey(b.w, b.h) || ''), info, b.w);
+        const key = sizeKey(b.w, b.h) || '';
+        const strip = stripFor(b.module, key);
+
+        if (strip) {
+          fillRoundVisual(el, strip, b);
+        } else {
+          // a round watch has no picture of a panel it can't show, so that one is drawn as its icon and name
+          fillBlockVisual(el, ROUND ? null : thumbFor(THUMBS, MODULES, b.module, key), info, b.w);
+        }
 
         el.addEventListener('pointerdown', function (e) {
           engine.armBlockDrag(idx, e as PointerEvent);
@@ -215,6 +237,7 @@ export function init(this: ClayComponentInstance): void {
       sizeKey: sizeKey,
       canPlace: canPlace,
       snapDrop: snapDrop,
+      cellAt: ROUND ? roundCellAt : undefined,
     },
     getBlocks: function () {
       return blocks;
@@ -225,6 +248,21 @@ export function init(this: ClayComponentInstance): void {
     },
     thumbFor: function (value, key) {
       return thumbFor(THUMBS, MODULES, value, key);
+    },
+    drawGhost: function (ghost, dragged) {
+      const strip = stripFor(dragged.value, sizeKey(dragged.w, dragged.h) || '');
+
+      if (!strip) {
+        return false;
+      }
+
+      // the panel as it looks in the second row, where the ring leaves it nearly whole
+      const size = roundSize(dragged.w, dragged.h);
+
+      fillRoundVisual(ghost, strip, { row: 1, col: 2, w: dragged.w, h: dragged.h });
+      ghost.style.width = size.width + 'px';
+      ghost.style.height = size.height + 'px';
+      return true;
     },
   });
 
@@ -259,14 +297,15 @@ export function init(this: ClayComponentInstance): void {
     });
   }
 
+  const presets = ROUND ? ROUND_PRESETS : LAYOUT_PRESETS;
   const presetBtns = root.querySelectorAll<HTMLElement>('.lb-preset');
 
   for (let i = 0; i < presetBtns.length; i++) {
     presetBtns[i].addEventListener('click', function (e) {
       const id = (e.target as HTMLElement).getAttribute('data-preset') || '';
 
-      if (LAYOUT_PRESETS[id]) {
-        replaceAll(parseLayoutString(LAYOUT_PRESETS[id]));
+      if (presets[id]) {
+        replaceAll(parseLayoutString(presets[id]));
       }
     });
   }

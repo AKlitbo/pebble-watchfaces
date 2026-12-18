@@ -551,3 +551,46 @@ describe('the layout library', () => {
     expect(result).toBe(2);
   });
 });
+
+describe('on a round watch', () => {
+  const roundPanels = { image: 'data:image/webp;base64,AA', width: 520, height: 400, at: { 'Battery': { '2x2': '260,20' } } };
+
+  /** Mounts the builder with round pictures for one panel. */
+  function mountRound() {
+    const mounted = mount(component, { moduleOptions: moduleOptionsFixture, moduleThumbnails: {}, roundPanels: roundPanels });
+
+    mounted.ctx.initialize();
+    return mounted;
+  }
+
+  /** A wrong offset shows the panel as it looks in another spot, with the ring on the wrong side. */
+  test('draws a placed panel from its own spot in the pictures', () => {
+    const { ctx, root } = mountRound();
+
+    ctx.set('2,3,2,2,2');
+    const result = root.querySelector<HTMLElement>('.lb-block').style.backgroundPosition;
+
+    expect(root.classList.contains('lb-round')).toBe(true);
+    expect(result).toBe('-392px -298px');
+  });
+
+  /** The square watch's starters place the heart rate, which would leave a hole on a watch with no sensor. */
+  test('the preset buttons load the round layouts', () => {
+    const { ctx, root } = mountRound();
+
+    root.querySelector<HTMLElement>('.lb-preset[data-preset="1"]').click();
+    const result = ctx.get();
+
+    expect(result).toBe('6,0,0,2,2;7,0,2,2,2;1,2,0,4,1;9,3,0,2,2;8,3,2,2,2');
+  });
+
+  /** A heart panel saved from a Pebble Time 2 has no round picture, and must still show so it can be dragged off. */
+  test('names a panel it has no picture of', () => {
+    const { ctx, root } = mountRound();
+
+    ctx.set('3,0,0,2,2');
+    const result = root.querySelector('.lb-block .lb-name');
+
+    expect(result).not.toBeNull();
+  });
+});

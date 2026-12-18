@@ -1,0 +1,35 @@
+/**
+ * Specs for putting the round pictures on the settings page.
+ *
+ * They are about half as big again as the rest of the page, so the watch that has no use for them must never
+ * get them, and a Round 2 without them falls back to a square grid that shows its layout wrong.
+ */
+import { describe, expect, test } from 'vitest';
+import type { ClayConfigItem } from '../../../paf/ts/clay/types';
+import { withRoundPanels } from './round-panels';
+
+/** A page with the builder inside a section, as the face's own has it. */
+function page(): ClayConfigItem[] {
+  return [{ type: 'section', items: [{ type: 'heading' }, { type: 'layoutBuilder' }] }] as ClayConfigItem[];
+}
+
+/** The builder's row out of a page. */
+function builder(config: ClayConfigItem[]): { roundPanels?: { image: string } } {
+  return (config[0].items as unknown[])[1] as { roundPanels?: { image: string } };
+}
+
+describe('withRoundPanels', () => {
+  /** The builder sits inside a section, so a look at the top level alone would never find it. */
+  test('gives the builder its pictures on a Round 2', () => {
+    const result = withRoundPanels(page(), 'gabbro');
+
+    expect(builder(result).roundPanels?.image).toMatch(/^data:image\/webp;base64,/);
+  });
+
+  /** A phone that can't say which watch it has gets the smaller page, which works on both. */
+  test.each(['emery', undefined])('leaves the page as it is for %s', (platform) => {
+    const result = withRoundPanels(page(), platform);
+
+    expect(result).toEqual(page());
+  });
+});

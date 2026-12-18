@@ -18,6 +18,9 @@
     },
     "dials": {
       "script": "core/tools/dials/generate-dials.ts"
+    },
+    "round-panels": {
+      "script": "core/tools/round-panels/generate-round-panels.ts"
     }
   }
 }
