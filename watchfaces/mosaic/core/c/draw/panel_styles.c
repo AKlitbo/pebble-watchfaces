@@ -1,12 +1,13 @@
 /**
  * @file panel_styles.c
- * @brief The panel style table. The order matches the Panel Style select in config.ts.
+ * @brief The panel style table. The order matches the Panel Style select in
+ * core/pkjs/appearance-rows.ts.
  * @ingroup mosaic_draw
  */
 #include "mosaic/draw/panel_styles.h"
 
-// index 0 is Classic, the historic square panel. Rounded keeps the whole header as it was and only
-// softens the four corners, so the label block rounds its top outer corner to sit inside the curve
+// index 0 is Classic, the square panel. Rounded has the same header and only softens the four
+// corners, so the label block rounds its top outer corner to sit inside the curve
 static const uint8_t s_panel_radius[PANEL_STYLE_COUNT] = {
     0, // Classic (default)
     5, // Rounded

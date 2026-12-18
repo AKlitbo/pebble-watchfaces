@@ -1,7 +1,7 @@
 /**
  * @file calendar_countdown.h
- * @brief The 2x2 Countdown module: a ring that empties as the next event approaches, with the
- * relative time in its centre and the title + time below.
+ * @brief The Next Event panel. The 2x2 has the event's time, its title and place, and a bar that
+ * fills as the event approaches. The 1x4 has the day, the time, and the title.
  *
  * @ingroup gridlock_mod_calendar
  */

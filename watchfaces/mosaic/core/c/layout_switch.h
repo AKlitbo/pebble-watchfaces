@@ -11,13 +11,13 @@
  * Every reading comes from the face through the names in its settings_schema.h, so the two faces
  * share this whole file and differ only in what those hand back.
  *
- * @ingroup mosaic
+ * @ingroup family-mosaic
  */
 #pragma once
 #include <pebble.h>
 
 /**
- * @addtogroup mosaic
+ * @addtogroup family-mosaic
  * @{
  */
 

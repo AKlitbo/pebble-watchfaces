@@ -30,7 +30,7 @@ describe('serializeLayout', () => {
    * An empty grid has to write something, not nothing.
    *
    * settings_apply_inbox on the watch skips an empty cstring rather than storing it, so a cleared
-   * grid that serialised to '' would leave the old layout in place forever. The sentinel is the
+   * grid that serialized to '' would leave the old layout in place forever. The marker is the
    * only way "I cleared this" survives the trip.
    */
   test('writes the sentinel for no blocks, not an empty string', () => {

@@ -1,18 +1,18 @@
 /**
  * @file metrics.h
- * @brief The known, steady size and offset facts for the fonts THIS face loads. Think
+ * @brief The known, steady size and offset facts for the fonts a face loads. Think
  * of it as a little book of known offsets so a font's invisible padding is something we
  * look up in one place.
  *
- * The numbers belong to this face only. They describe the real fonts main.c hooks up
- * to each FontId (Teko at a few sizes and Share Tech Mono for the small labels). A
- * different face that hooks different fonts to the same ids keeps its own table. That
- * is why this lives in the face and not in the shared framework.
+ * The numbers belong to the face, which keeps its own table in its draw/metrics.c. They
+ * describe the real fonts it hooks up to each FontId (Teko at a few sizes and Share Tech
+ * Mono for the small labels).
  *
  * A custom font has some see-through padding above its cap line, so text drawn into a
  * box sits a few pixels lower than the box would suggest. top_pad is that padding. To
  * make the caps line up with the top of a box, draw the text box shifted up by
- * top_pad. The Teko fonts have about 3px and the Share Tech Mono fonts have none.
+ * top_pad. Most Teko sizes have 2 or 3px, the big digits have far more, and Share Tech
+ * Mono has 1px at most.
  *
  * @ingroup mosaic_draw
  */

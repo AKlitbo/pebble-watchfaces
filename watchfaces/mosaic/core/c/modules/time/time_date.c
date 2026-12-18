@@ -1,3 +1,9 @@
+/**
+ * @file time_date.c
+ * @brief The date panel, at the biggest size the date fits in. A round watch's corner shows just
+ * the day and the month when the wearer's format is too long for it.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_date.h"
 #include "mosaic/draw/grid_helpers.h"
@@ -6,7 +12,6 @@
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
 #include "text/text_case.h"
-#include <stdio.h>
 #include <string.h>
 
 // true when val fits across avail in this font. only the width matters so the measured height
@@ -22,6 +27,9 @@ static bool date_fits(const char *val, GFont font, int avail)
 /**
  * @brief The date as a round watch shows it: against the middle, and as just the day and the month
  * in a corner the wearer's own format is too long for.
+ *
+ * @param gctx The grid context.
+ * @param val The date in the wearer's format, in capitals.
  */
 static void time_date_round(GridCtx *gctx, const char *val)
 {

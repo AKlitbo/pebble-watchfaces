@@ -16,8 +16,8 @@
 #include "theme/theme.h"
 
 // ===== fixture overrides =====
-// quiet time is a real watch state the emulator never enters, so the pennant glyph would never
-// appear in a shot. this forces it on for the walk
+/// quiet time is a real watch state the emulator never enters, so the pennant glyph would never
+/// appear in a shot. this forces it on for the walk
 #define DEV_FORCE_QUIET 1
 
 // the look a shot should show. without these a screenshot depends on whatever the phone last
@@ -32,8 +32,8 @@
  * @brief Pins the theme and clock format a shot should show, when DEV_MODE is on.
  *
  * Call straight after settings_init, before the face loads its fonts or resolves a palette, so
- * everything downstream reads the pinned values rather than whatever the phone last pushed. A
- * no-op in a release build, where the stored settings are the whole truth.
+ * everything downstream reads the pinned values rather than whatever the phone last pushed. It
+ * does nothing in a release build, where the stored settings are the whole truth.
  */
 static inline void dev_force_settings(void)
 {

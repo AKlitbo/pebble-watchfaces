@@ -37,9 +37,9 @@
 #define SIDEREEL_NIGHT_SIZE (4 + SIDEREEL_LAYOUT_LEN)
 #define SIDEREEL_QUIET_SIZE (1 + SIDEREEL_LAYOUT_LEN)
 
-// the wire value for "no layout here". settings_apply_inbox keeps an empty string only for a
-// setting whose default is empty, and this is the default, so an empty one would leave the old
-// grid in place
+/// the wire value for "no layout here". settings_apply_inbox keeps an empty string only for a
+/// setting whose default is empty, and this is the default, so an empty one would leave the old
+/// grid in place
 #define SIDEREEL_NO_LAYOUT "0"
 
 // the Goal Met Vibe strings, sized as the catalogue's KNOWN_GOAL_VIBE entries write them: the longest
@@ -48,8 +48,8 @@
 #define SIDEREEL_GOAL_VIBE_CUSTOM_LEN 122
 #define SIDEREEL_GOAL_VIBE_SIZE       (1 + SIDEREEL_GOAL_VIBE_PICK_LEN + SIDEREEL_GOAL_VIBE_CUSTOM_LEN)
 
-// what a fresh install shows: the battery and the date above the pointer, a tall weather panel
-// below. keep in step with the "default" row of src/data/layout-presets.json
+/// what a fresh install shows: the battery and the date above the pointer, a tall weather panel
+/// below. keep in step with the "default" row of src/data/layout-presets.json
 #define SIDEREEL_DEFAULT_LAYOUT "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2"
 
 /**
@@ -98,9 +98,8 @@ typedef struct SidereelSettings
     GColor  pointer_ink;
     GColor  reel_color;
     GColor  reel_ink;
-    // on, the reel jumps to each new minute rather than scrolling to it
-    bool    reduce_motion;
-    uint8_t wind_show; // a WindShow: an arrow either way round, or the compass letters
+    bool    reduce_motion; ///< on, the reel jumps to each new minute rather than scrolling to it
+    uint8_t wind_show; ///< a WindShow: an arrow either way round, or the compass letters
 } SidereelSettings;
 
 static SidereelSettings s_settings;
@@ -108,14 +107,14 @@ static SidereelSettings s_settings;
 /**
  * @brief The night layout and when to show it.
  *
- * Scalars first and the string last, so a field appended later lands after the layout rather than
+ * Single values first and the string last, so a field appended later lands after the layout rather than
  * shifting it.
  */
 typedef struct SidereelNight
 {
     uint8_t version;
-    uint8_t mode;       // a NightSchedMode: off, follow the sun, or the fixed pair
-    uint8_t start_slot; // half-hour slot 0..47, so 21:00 is 42
+    uint8_t mode;       ///< a NightSchedMode: off, follow the sun, or the fixed pair
+    uint8_t start_slot; ///< half-hour slot 0..47, so 21:00 is 42
     uint8_t end_slot;
     char    layout[SIDEREEL_LAYOUT_LEN];
 } SidereelNight;
@@ -138,7 +137,7 @@ _Static_assert(sizeof(SidereelQuiet) == SIDEREEL_QUIET_SIZE, "quiet blob size is
 
 static SidereelQuiet s_quiet;
 
-// a LayoutRole: which of the three the layout reader is handing out
+// a Role: which of the three the layout reader is handing out
 static uint8_t s_active_role;
 
 /**
@@ -148,19 +147,19 @@ static uint8_t s_active_role;
 typedef struct SidereelGoalVibe
 {
     uint8_t version;
-    char    pick[SIDEREEL_GOAL_VIBE_PICK_LEN];     // a sentinel (empty/S/L/D/C) or a comma list of milliseconds
-    char    custom[SIDEREEL_GOAL_VIBE_CUSTOM_LEN]; // the user's own comma list, used when the pick is Custom
+    char    pick[SIDEREEL_GOAL_VIBE_PICK_LEN];     ///< a marker (empty/S/L/D/C) or a comma list of milliseconds
+    char    custom[SIDEREEL_GOAL_VIBE_CUSTOM_LEN]; ///< the user's own comma list, used when the pick is Custom
 } SidereelGoalVibe;
 _Static_assert(sizeof(SidereelGoalVibe) == SIDEREEL_GOAL_VIBE_SIZE, "goal vibe blob size is frozen; fields append only");
 
 static SidereelGoalVibe s_goal_vibe;
 
-// face-only enum field. rides its own message key and is read straight off the face struct
+/// face-only enum field. rides its own message key and is read straight off the face struct
 #define FACE_ENUM(member, key, count, dflt)                                          \
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_ENUM_U8, \
       .offset = offsetof(SidereelSettings, member), .enum_count = (count), .default_num = (dflt) }
 
-// face-only colour field. the default is the 0xRRGGBB the picker would show
+/// face-only colour field. the default is the 0xRRGGBB the picker would show
 #define FACE_COLOR(member, key, dflt)                                             \
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_COLOR, \
       .offset = offsetof(SidereelSettings, member), .default_num = (dflt) }
@@ -232,7 +231,7 @@ static const SettingField s_goal_vibe_fields[] = {
 
 // --- night (key 5) ---
 // the times are half-hour slots rather than an "HH:MM" string: one byte instead of six, no parse,
-// and the framework's enum_count clamp sanitises them for free
+// and the framework's enum_count clamp sanitizes them for free
 static const SettingField s_night_fields[] = {
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT_MODE, .type = SETTING_ENUM_U8,
       .offset = offsetof(SidereelNight, mode), .enum_count = NIGHT_SCHED_COUNT,
@@ -265,9 +264,7 @@ static const SettingsSchema s_goal_vibe_schema = {
     .companion = &sidereel_custom_theme_schema,  // the packed appearance string, in its own two slots
 };
 
-// chained straight after the main blob: settings_serialize walks the chain in order and stops at
-// the first dict failure, so keeping the layouts at the front keeps them out of the tail that a
-// squeezed outbox would drop
+// chained straight after night, so the three layouts sit together
 static const SettingsSchema s_quiet_schema = {
     .key = SIDEREEL_QUIET_KEY,
     .version = SIDEREEL_QUIET_VERSION,
@@ -278,6 +275,9 @@ static const SettingsSchema s_quiet_schema = {
     .companion = &s_goal_vibe_schema,
 };
 
+// chained straight after the main blob, so the three layouts sit together. the order changes nothing
+// on the wire, since the outbox opens big enough for every field and a reply that still does not
+// fit goes out empty rather than short
 static const SettingsSchema s_night_schema = {
     .key = SIDEREEL_NIGHT_KEY,
     .version = SIDEREEL_NIGHT_VERSION,
@@ -420,28 +420,9 @@ void sidereel_set_layout(const char *layout)
     s_settings.layout[sizeof(s_settings.layout) - 1] = '\0';
 }
 
-void sidereel_set_panel_style(uint8_t style)
-{
-    s_settings.panel_style = style;
-}
-
-void sidereel_set_face_colors(bool on, GColor pointer, GColor pointer_ink, GColor reel, GColor reel_ink)
-{
-    s_settings.face_colors = on;
-    s_settings.pointer_color = pointer;
-    s_settings.pointer_ink = pointer_ink;
-    s_settings.reel_color = reel;
-    s_settings.reel_ink = reel_ink;
-}
-
 uint8_t gridlock_hrv_count(void)
 {
     return 0;
-}
-
-uint8_t gridlock_wind_unit(void)
-{
-    return s_settings.wind_unit;
 }
 
 uint8_t gridlock_wind_show(void)

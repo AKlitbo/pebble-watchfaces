@@ -15,7 +15,7 @@
  * @{
  */
 
-/// How many header fonts the picker offers. Feeds the settings enum_count and the Clay select
+/// how many header fonts the picker offers. feeds the settings enum_count and the Clay select
 #define HEADER_FONT_COUNT 8
 
 /**
@@ -23,13 +23,13 @@
  */
 typedef struct
 {
-    uint32_t resource; ///< The FONT_* resource id
-    int8_t   dx;       ///< Header label nudge right, to line the font up in the block
-    int8_t   dy;       ///< Header label nudge down, to seat the font in the 14px strip
-    int8_t   t_dx;     ///< Extra nudge right for a label that starts with T, which reads as pushed in otherwise
+    uint32_t resource; ///< the FONT_* resource id
+    int8_t   dx;       ///< header label nudge right, to line the font up in the block
+    int8_t   dy;       ///< header label nudge down, to seat the font in the 14px strip
+    int8_t   t_dx;     ///< extra nudge right for a label that starts with T, which reads as pushed in otherwise
 #if defined(PBL_ROUND)
-    uint32_t letters;  ///< The font's packed outlines, for a header that follows the ring
-    uint8_t  curved;   ///< The size it is drawn at there
+    uint32_t letters;  ///< the font's packed outlines, for a header that follows the ring
+    uint8_t  curved;   ///< the size it is drawn at there
 #endif
 } HeaderFontSpec;
 

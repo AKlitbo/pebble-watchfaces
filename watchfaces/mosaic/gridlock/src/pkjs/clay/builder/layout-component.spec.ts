@@ -143,7 +143,7 @@ describe('actions bar', () => {
   /**
    * A broken Clear would leave stale blocks the user cannot get rid of.
    *
-   * It has to come out as the sentinel rather than an empty string: the watch discards an empty
+   * It has to come out as the marker rather than an empty string: the watch discards an empty
    * cstring instead of storing it, so '' would leave the old layout in place forever.
    */
   test('Clear empties the layout to the sentinel', () => {
@@ -364,7 +364,7 @@ describe('the layout library', () => {
   /**
    * The rule the whole feature rests on.
    *
-   * The grid shows one of four layouts, but LAYOUT must always carry the one assigned to day.
+   * The grid shows whichever layout is being edited, but LAYOUT must always carry the one assigned to day.
    * Publishing whatever happens to be on screen would ship the wrong layout to the watch the
    * moment somebody tabbed away to edit their night grid.
    */
@@ -501,7 +501,7 @@ describe('the layout library', () => {
    *
    * Clay builds page items one at a time and only attaches each after setting it, so the builder
    * can run before the stores beside it exist. Reading nothing is survivable. Writing that nothing
-   * back is not: it replaces four saved layouts with blanks, silently, on the first tab switch.
+   * back is not: it replaces every saved layout with a blank, silently, on the first tab switch.
    */
   test('does not blank a saved library it was built too early to read', async () => {
     const saved = JSON.stringify({ layouts: ['2,0,0,2,1', '3,0,0,2,1', '6,0,0,2,1', '1,0,0,4,1'], day: 0, night: -1 });

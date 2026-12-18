@@ -3,9 +3,8 @@
  * @brief The panel chrome: the border, the header block, the checker dither and the label.
  *
  * The drawing matches gridlock's right down to the pixel offsets, because a 1x2 cell here is the
- * same 94x40 it is there and the module bodies are the same files. Nothing here resolves a grid,
- * though: no cells to place, no night layout, no per-module colour overrides. The colours come
- * straight off sidereel's palette.
+ * same 94x40 it is there and the module bodies are the same files. Nothing here resolves a grid
+ * or picks a layout, though. It is handed one cell and paints it.
  *
  * @ingroup watchface-sidereel
  */
@@ -23,9 +22,9 @@
 
 #include <string.h>
 
-// the header label sits 2px nearer the block's left edge than the body's PANEL_PAD, since the
-// header fonts carry their own left-bearing and a full PANEL_PAD read as a gap. the block keeps
-// PANEL_PAD after the text, so it shrinks by the same 2px
+/// the header label sits 2px nearer the block's left edge than the body's PANEL_PAD, since the
+/// header fonts carry their own left-bearing and a full PANEL_PAD read as a gap. the block keeps
+/// PANEL_PAD after the text, so it shrinks by the same 2px
 #define HEADER_TEXT_PAD (PANEL_PAD - 2)
 
 /**
@@ -99,7 +98,11 @@ static void build_checker(void)
 }
 
 /**
- * @brief Fills a rect with a 50% checkerboard pattern in `color`, blitting a cached bitmap.
+ * @brief Fills a rect with a 50% checkerboard pattern, blitting a cached bitmap.
+ *
+ * @param ctx The graphics context.
+ * @param area Where the pattern goes.
+ * @param color The colour of the filled squares.
  */
 static void draw_checker(GContext *ctx, GRect area, GColor color)
 {
@@ -138,6 +141,13 @@ static int header_text_w(const char *text, GFont font)
  * GTextOverflowModeFill would append a native ellipsis glyph on overflow, but that glyph is
  * missing from most of the header fonts, so it lands on some and not others. Truncating here and
  * appending three periods gives a consistent "..." on every font.
+ *
+ * @param label The full label.
+ * @param font The header font.
+ * @param avail The width the block has for the label.
+ * @param buf Where a shortened label is written.
+ * @param n The size of buf.
+ * @return label when it fits, otherwise buf with as much of it as fits and a trailing "...".
  */
 static const char *fit_header_label(const char *label, GFont font, int avail, char *buf, size_t n)
 {
@@ -170,6 +180,9 @@ static const char *fit_header_label(const char *label, GFont font, int avail, ch
  * @brief Picks black or white for the header label so it stays readable on the accent block.
  *
  * The channels are weighted by how bright the eye sees each one.
+ *
+ * @param accent The accent the block is filled with.
+ * @return GColorBlack on a light accent and GColorWhite on a dark one.
  */
 static GColor label_color_for(GColor accent)
 {

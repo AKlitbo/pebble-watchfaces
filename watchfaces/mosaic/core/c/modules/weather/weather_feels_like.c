@@ -1,3 +1,8 @@
+/**
+ * @file weather_feels_like.c
+ * @brief The feels-like temperature, as a stat panel.
+ * @ingroup mosaic_mod_weather
+ */
 #include "weather_feels_like.h"
 #include "weather_forecast_common.h"
 #include "mosaic/draw/stat_panel.h"

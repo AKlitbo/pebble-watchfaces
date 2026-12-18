@@ -1,3 +1,8 @@
+/**
+ * @file health_distance.c
+ * @brief The distance panel and its goal bar, in miles or kilometres as the wearer picked.
+ * @ingroup mosaic_mod_health
+ */
 #include "health_distance.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/health_store.h"
@@ -21,7 +26,7 @@ static void dist_value_1x2(char *out, size_t n, const char **unit_out)
         return;
     }
 
-    // the number rides the big value font, the MI/KM label its own small slot
+    // the number rides the big value font and the MI/KM label its own small slot
     bool miles = gridlock_distance_in_miles();
     units_format_distance_value(out, n, health_store_distance_m(), miles);
     *unit_out = units_distance_unit(miles);

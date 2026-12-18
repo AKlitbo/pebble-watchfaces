@@ -2,9 +2,9 @@
  * @file grid_engine.c
  * @brief The Gridlock grid, built on the shared slot engine. Each layout cell becomes a
  * draw-slot: the shared engine owns the per-cell clipped layer and the repaint, and this
- * file just paints one cell. A cell paints the usual bits (border, header label, hatch or
- * progress, value, subtitle, icon) or hands the module the whole frame when it sets a draw
- * override. The stores own the readings. When a reading changes the engine just repaints.
+ * file just paints one cell. A cell gets its border, its header label, and the checker past it, and
+ * the module paints the body inside them. The stores own the readings. When one changes, only the
+ * cells that read it repaint.
  *
  * On a round screen each cell is the box around its slice of the ring. The engine draws the slice's
  * border and header and hands the module a body that fits inside the curve. A panel at the top or bottom
@@ -21,19 +21,18 @@
 #include "mosaic/engine/catalog.h"
 #include "mosaic/engine/vibrant_table.g.h"
 #include "ui/fonts.h"
-#include "mosaic/draw/metrics.h"
 #include "mosaic/draw/header_fonts.h"
 #include "mosaic/draw/panel_styles.h"
 #include "theme/theme.h"
 #include "system/settings/settings.h"
 #include "settings_schema.h"
 
-// the header label sits 2px nearer the block's left edge than the body's PANEL_PAD, since the
-// header fonts carry their own left-bearing and a full PANEL_PAD read as a gap. the block keeps
-// PANEL_PAD after the text, so it shrinks by the same 2px
+/// the header label sits 2px nearer the block's left edge than the body's PANEL_PAD, since the
+/// header fonts carry their own left-bearing and a full PANEL_PAD read as a gap. the block keeps
+/// PANEL_PAD after the text, so it shrinks by the same 2px
 #define HEADER_TEXT_PAD (PANEL_PAD - 2)
 
-#define HEADER_H 14    // header strip height
+#define HEADER_H 14    ///< header strip height
 
 GRect grid_anchor(GridCtx *gctx, GSize size, GAlign anchor, int dx, int dy)
 {
@@ -126,7 +125,7 @@ static void build_checker(void)
 }
 
 #if defined(PBL_ROUND)
-#define CURVED_HEADERS 4 // two panels at the top of the watch and two at the bottom
+#define CURVED_HEADERS 4 ///< two panels at the top of the watch and two at the bottom
 
 // the labels that follow the ring, kept so a repaint only copies them
 static RingWord s_labels[CURVED_HEADERS];
@@ -237,28 +236,28 @@ static const char *fit_header_label(const char *label, GFont font, int avail, ch
 /** @brief Where a panel's header strip goes, and which side of it the solid label block takes. */
 typedef struct
 {
-    int  top;         ///< The strip's first line
-    int  from;        ///< Where a label on the left starts. Past the edge on a round screen
-    int  to;          ///< Where a label on the right ends
-    bool below;       ///< The strip is along the panel's bottom edge
-    bool label_right; ///< The label block takes the right end and the checker the left
+    int  top;         ///< the strip's first line
+    int  from;        ///< where a label on the left starts. past the edge on a round screen
+    int  to;          ///< where a label on the right ends
+    bool below;       ///< the strip is along the panel's bottom edge
+    bool label_right; ///< the label block takes the right end and the checker the left
 } HeaderStrip;
 
 #if defined(PBL_ROUND)
 #define FULL_CELL_W (ROUND_RING * 2)
-#define RADIAN (TRIG_MAX_ANGLE * 100 / 628) // a turn as long round a circle as the circle's radius
-#define CURVED_PAD 5         // kept either side of a label on the ring
-#define CURVED_SMALLEST 6    // a label too long for its piece of the ring stops shrinking here
-#define CURVED_HATCH_LEAST 8 // a header with less checker than this after its label goes solid
-#define WIDE_BODY_W 228  // a full width panel stops here, since its layout is made for 192
-#define WIDE_LEAST_W 200 // one with less than this takes the narrow layout
-#define HALF_BODY_W 90   // a half width panel with less than this takes the narrow layout
-#define NARROW_BODY_H 22 // a narrow small panel's body, close enough to its wide edge to leave room for an icon
-#define QUARTER_BODY_H 66 // a big panel's body in a quarter, close to the height a square watch gives it
-#define CAP_ROW_H 28      // a wide short panel's body at the top or bottom of the watch
-#define CAP_ROW_TALL_H 38 // the same with no header
-#define CORNER_IN 3      // how far a small panel's body sits in from its wide edge when its header is out on the ring
-#define NARROW_INK_IN 2  // how far a reading's own pixels sit in from that body's edge
+#define RADIAN (TRIG_MAX_ANGLE * 100 / 628) ///< a turn as long round a circle as the circle's radius
+#define CURVED_PAD 5         ///< kept either side of a label on the ring
+#define CURVED_SMALLEST 6    ///< a label too long for its piece of the ring stops shrinking here
+#define CURVED_HATCH_LEAST 8 ///< a header with less checker than this after its label goes solid
+#define WIDE_BODY_W 228  ///< a full width panel stops here, since its layout is made for 192
+#define WIDE_LEAST_W 200 ///< one with less than this takes the narrow layout
+#define HALF_BODY_W 90   ///< a half width panel with less than this takes the narrow layout
+#define NARROW_BODY_H 22 ///< a narrow small panel's body, close enough to its wide edge to leave room for an icon
+#define QUARTER_BODY_H 66 ///< a big panel's body in a quarter, close to the height a square watch gives it
+#define CAP_ROW_H 28      ///< a wide short panel's body at the top or bottom of the watch
+#define CAP_ROW_TALL_H 38 ///< the same with no header
+#define CORNER_IN 3      ///< how far a small panel's body sits in from its wide edge when its header is out on the ring
+#define NARROW_INK_IN 2  ///< how far a reading's own pixels sit in from that body's edge
 
 void grid_span(const GridCtx *gctx, int y0, int y1, int *left, int *right)
 {
@@ -288,6 +287,12 @@ static HeaderStrip header_strip(const GridCtx *gctx, bool below)
  * corner has not, so it gets a strip along its wide edge, where the ring leaves the most room. A big half
  * width panel always takes the arrangement that hugs the middle of the watch, so it fills its cell the
  * same way wherever it is, apart from the ones whose own layout already does.
+ *
+ * @param gctx The grid context. This sets its narrow flag.
+ * @param area The cell less its header.
+ * @param own_layout The module's own_quarter flag, which keeps its usual 2x2 layout wherever that
+ * fits.
+ * @return The body's rect.
  */
 static GRect round_body(GridCtx *gctx, GRect area, bool own_layout)
 {
@@ -365,6 +370,9 @@ typedef struct
  * The block starts against the middle of the watch, where the ring is level and the label reads best. A
  * full width panel has one either side of the middle, which makes a single block around its label. It goes
  * straight into the frame buffer, since the checker has to keep to a curve.
+ *
+ * @param gctx The grid context, whose rim is the header's thickness.
+ * @param end Where the label's block ends.
  */
 static void paint_curved_header(GridCtx *gctx, LabelEnd end)
 {
@@ -456,12 +464,12 @@ static void draw_curved_header(GridCtx *gctx, const char *label)
     ring_word_draw(gctx->ctx, word, s_header->letters, label, place, gctx->color_label);
 }
 
-#define RIM_BAR_GAP 2       // between the header, or the ring, and the bar riding it
-#define RIM_BAR_H 4         // how thick an unbroken bar is, the same as a straight one
-#define RIM_GAUGE_H 6       // and one cut into cells, where the panel is big enough to spare it
-#define RIM_STRIP_H 8       // and one whose cells are shaded in part, which need room inside their outline
-#define RIM_BAR_END 3       // kept clear of the panel's straight borders
-#define RIM_CELL_GAP 2      // between two cells
+#define RIM_BAR_GAP 2       ///< between the header, or the ring, and the bar riding it
+#define RIM_BAR_H 4         ///< how thick an unbroken bar is, the same as a straight one
+#define RIM_GAUGE_H 6       ///< and one cut into cells, where the panel is big enough to spare it
+#define RIM_STRIP_H 8       ///< and one whose cells are shaded in part, which need room inside their outline
+#define RIM_BAR_END 3       ///< kept clear of the panel's straight borders
+#define RIM_CELL_GAP 2      ///< between two cells
 
 // how far round the ring a point is from straight up or down, in pixels along a circle of this radius
 static int along_ring(int out, int down, int radius)
@@ -469,10 +477,11 @@ static int along_ring(int out, int down, int radius)
     return atan2_lookup((int16_t)out, (int16_t)down) * radius / RADIAN;
 }
 
-#define SHARE_MOST 12 // two sizes further apart than this read as different on purpose
+#define SHARE_MOST 12 ///< two sizes further apart than this keep their own, since they don't read as a mismatch
 
 // the reading size each cell wants on its own, from the last time it drew
-typedef struct {
+typedef struct
+{
     uint8_t kind;
     uint8_t size;
 } SizeWant;
@@ -516,18 +525,19 @@ int grid_share_size(const GridCtx *gctx, ShareKind kind, int size, bool record)
 }
 
 // a bar riding the ring, as the sums that place it
-typedef struct {
-    int  first;    // the first line it may draw on
-    int  last;     // the line after its last
-    int  outside;  // the radius of its outer edge
-    int  inside;   // and of its inner one
-    int  middle;   // halfway between them, which its length is measured along
-    int  spine;    // where a half width panel's bar starts, from the middle of the watch
-    int  near;     // how far along the ring that is
-    int  far;      // how far along it the bar ends
+typedef struct
+{
+    int  first;    ///< the first line it may draw on
+    int  last;     ///< the line after its last
+    int  outside;  ///< the radius of its outer edge
+    int  inside;   ///< and of its inner one
+    int  middle;   ///< halfway between them, which its length is measured along
+    int  spine;    ///< where a half width panel's bar starts, from the middle of the watch
+    int  near;     ///< how far along the ring that is
+    int  far;      ///< how far along it the bar ends
     int  length;
-    int  segments; // how many cells it is cut into, or 0
-    bool half;     // whether it is one side only
+    int  segments; ///< how many cells it is cut into, or 0
+    bool half;     ///< whether it is one side only
 } RimBar;
 
 // which cell of the bar a pixel is in, and how far along the bar that is from the left. -1 is none, and an
@@ -683,10 +693,10 @@ void grid_rim_points(GridCtx *gctx, GPoint *points, int count, int radius)
     gctx->rim_bar = true;
 }
 
-#define TRACK_DOT 3  // the dot's radius
-#define TRACK_DOT_FULL 2 // and in a full width panel, whose words go closer to the line
-#define TRACK_OUT 8  // from the header to the line
-#define TRACK_OUT_FULL 6 // and in a full width panel
+#define TRACK_DOT 3  ///< the dot's radius
+#define TRACK_DOT_FULL 2 ///< and in a full width panel, whose words go closer to the line
+#define TRACK_OUT 8  ///< from the header to the line
+#define TRACK_OUT_FULL 6 ///< and in a full width panel
 
 // part of the line, between two angles from straight up or down. left of the middle is below zero
 static void track_arc(GridCtx *gctx, int along, int32_t from, int32_t to, int width, GColor color)
@@ -727,8 +737,8 @@ void grid_rim_track(GridCtx *gctx, int pct, GColor dim, GColor dot)
     gctx->rim_bar = true;
 }
 
-#define RIM_WORD_GAP 3  // between the header and the tops or feet of a word inside it
-#define RIM_WORD_HALF 4 // half the height of its capitals
+#define RIM_WORD_GAP 3  ///< between the header and the tops or feet of a word inside it
+#define RIM_WORD_HALF 4 ///< half the height of its capitals
 
 // the radius the middle of a word inside the header sits on
 static int rim_word_radius(const GridCtx *gctx)
@@ -757,7 +767,7 @@ int grid_rim_word(GridCtx *gctx, const char *text, int along, int lead, GColor i
     return DEG_TO_TRIGANGLE(degrees) * radius / RADIAN - length / 2 - lead;
 }
 
-#define BLOCK_SUB 3 // each pixel is looked at in this many places across and down, to smooth a block's edges
+#define BLOCK_SUB 3 ///< each pixel is looked at in this many places across and down, to smooth a block's edges
 
 // draws one block turned to stand at its place on the ring
 static void draw_rim_block(GBitmap *screen, GRect block, int along, int radius, bool top, GColor ink)
@@ -820,7 +830,12 @@ void grid_rim_blocks(GridCtx *gctx, const GRect *blocks, int count, int along, G
     graphics_release_frame_buffer(gctx->ctx, screen);
 }
 
-/** @brief Blanks what the header strip painted outside the ring, a line at a time. */
+/**
+ * @brief Blanks what the header strip painted outside the ring, a line at a time.
+ *
+ * @param gctx The grid context.
+ * @param top The strip's first line.
+ */
 static void trim_strip(GridCtx *gctx, int top)
 {
     int mid = ROUND_MID - gctx->screen.x;
@@ -847,6 +862,8 @@ static void trim_strip(GridCtx *gctx, int top)
  * The curve is a run of pixels a line, from that line's reach in to the next one's. The SDK's own arc
  * blends its edge, and at the ring's widest that puts half the line outside the cell, where it is cut
  * off. These runs also end where trim_strip cuts the header, so the two always meet.
+ *
+ * @param gctx The grid context.
  */
 static void draw_outline(GridCtx *gctx)
 {
@@ -1037,8 +1054,7 @@ static void draw_panel(GridCtx *gctx, const ModuleDef *def, bool headerless, boo
     graphics_context_set_stroke_color(gctx->ctx, gctx->color_accent);
     graphics_draw_line(gctx->ctx, GPoint(left, divider), GPoint(right - 1, divider));
 
-    // 4. label text. flipped colour, left-aligned HEADER_TEXT_PAD in from the block so a label too
-    // long for the tile clips cleanly on the right instead of shifting to fit. s_header's nudges seat
+    // 4. label text. flipped colour, left-aligned HEADER_TEXT_PAD in from the block. s_header's nudges seat
     // the chosen font (0/0 for the default Share Tech Mono, so this is the usual HEADER_TEXT_PAD / top - 1)
     GRect label_rect = GRect(label_x + HEADER_TEXT_PAD + header_label_dx(s_header, label_text), block_top - 1 + s_header_dy,
                              label_w - HEADER_TEXT_PAD - PANEL_PAD, HEADER_H);

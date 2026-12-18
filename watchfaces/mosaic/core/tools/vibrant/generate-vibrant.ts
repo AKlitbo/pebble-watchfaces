@@ -59,7 +59,7 @@ const CHANNELS: Array<keyof Channels> = ['accent', 'value', 'icon', 'subtitle'];
 
 /**
  * Pull the ModuleType members in declared order, so an index is a module's stored id.
- * MOD_TYPE_COUNT is the sentinel, not a module, so it is dropped.
+ * MOD_TYPE_COUNT marks the end and is not a module, so it is dropped.
  */
 function parseModuleOrder(catalogText: string): string[] {
   const block = catalogText.match(/typedef enum\s*\{([\s\S]*?)\}\s*ModuleType\s*;/);

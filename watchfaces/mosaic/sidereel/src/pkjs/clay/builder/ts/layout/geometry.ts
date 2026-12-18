@@ -9,8 +9,8 @@
  * The grid is the whole watch, the same four by five gridlock uses, because a
  * builder that only showed the usable corner would not look like the face it
  * builds. Most of it is off limits: the reel owns the right half and the hour
- * pointer owns the middle row. BLOCKED says which cells those are, and one
- * check against it covers both.
+ * pointer owns the middle row. isBlocked says which cells those are, and one
+ * call to it covers both.
  *
  * This is a Clay builder piece. esbuild bundles it into the component's
  * initialize, which runs in the config webview, so it sticks to browser APIs.
@@ -41,12 +41,22 @@ export const BLOCK_SIZES: Array<{ w: number; h: number; label: string; key: Size
  *
  * The right half is the minute reel and the middle row is the hour pointer.
  * Both are drawn by the face itself, so a panel can never sit on either.
+ *
+ * @param row The cell's row.
+ * @param col The cell's column.
+ * @return True on the reel or the pointer.
  */
 export function isBlocked(row: number, col: number): boolean {
   return col >= REEL_COL || row === POINTER_ROW;
 }
 
-/** The size key ("1x2" and friends) for a block's size, or null when none matches. */
+/**
+ * The size key for a block's size.
+ *
+ * @param w How many columns it covers.
+ * @param h How many rows.
+ * @return The key, such as "1x2", or null when no size matches.
+ */
 export function sizeKey(w: number, h: number): SizeKey | null {
   for (let i = 0; i < BLOCK_SIZES.length; i++) {
     if (BLOCK_SIZES[i].w === w && BLOCK_SIZES[i].h === h) {
@@ -57,7 +67,12 @@ export function sizeKey(w: number, h: number): SizeKey | null {
   return null;
 }
 
-/** A row by column map of which block index covers each cell, null for empty. */
+/**
+ * A row by column map of which block index covers each cell, null for empty.
+ *
+ * @param blocks The placed blocks.
+ * @return The map, read as grid[row][col].
+ */
 export function occupancyGrid(blocks: Block[]): Array<Array<number | null>> {
   const grid: Array<Array<number | null>> = [];
 
@@ -87,8 +102,15 @@ export function occupancyGrid(blocks: Block[]): Array<Array<number | null>> {
 /**
  * Whether a block of this size can sit at row/col without falling off the
  * grid, landing on the reel or the pointer, or covering another block.
- * ignoreIdx treats one placed block as empty, which is how a move ignores the
- * block being moved.
+ * ignoreIdx is how a move ignores the block being moved.
+ *
+ * @param blocks The placed blocks.
+ * @param row The top row it would take.
+ * @param col The left column.
+ * @param w How many columns it covers.
+ * @param h How many rows.
+ * @param ignoreIdx The index of a placed block to treat as empty.
+ * @return True when it fits.
  */
 export function canPlace(
   blocks: Block[],
@@ -128,6 +150,11 @@ export function canPlace(
  * There is one column so that is fixed. The row is pulled onto the grid, then
  * off the pointer: a tall block dropped astride it goes to the half it covered
  * more of, and a short one dropped on it goes to the nearer side.
+ *
+ * @param target The cell under the pointer.
+ * @param w How many columns the block covers. Every block here is one width, so this is not read.
+ * @param h How many rows.
+ * @return The cell its top left goes in. It can still be taken, which canPlace checks.
  */
 export function snapDrop(target: { r: number; c: number }, w: number, h: number): { row: number; col: number } {
   let row = target.r;
@@ -152,7 +179,13 @@ export function snapDrop(target: { r: number; c: number }, w: number, h: number)
   return { row: row, col: BLOCK_COL };
 }
 
-/** Whether a block covering rows [row, row + h) would touch the pointer row. */
+/**
+ * Whether a block covering rows [row, row + h) would touch the pointer row.
+ *
+ * @param row The block's top row.
+ * @param h How many rows it covers.
+ * @return True when it would.
+ */
 export function spansPointer(row: number, h: number): boolean {
   return row <= POINTER_ROW && row + h > POINTER_ROW;
 }

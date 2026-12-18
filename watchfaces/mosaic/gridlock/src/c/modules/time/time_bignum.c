@@ -3,7 +3,7 @@
  * @brief The big-digit night panels. One draw path centres a number in whatever box the
  * engine hands over and picks the biggest font that still fits, so the same code covers
  * the framed body and the taller headerless tile at both 2x2 and 2x4.
- * @ingroup gridlock_modules
+ * @ingroup gridlock_mod_time
  */
 #include "engine/grid_engine.h"
 #include "time_bignum.h"
@@ -18,15 +18,13 @@
 #include "draw/fonts.h"
 #include <string.h>
 
-// fill the tile: only a hair of inset so the digits can run right to the border
-#define BIGNUM_PAD 1
+#define BIGNUM_PAD 1 ///< fill the tile: only a hair of inset so the digits can run right to the border
 
 // biggest first. the picker walks down until the number fits the box it was given. two glyphs
 // in a 2x2 reach TEKO_96, but the five of "HH:MM" in a 2x4 only fit the narrower TEKO_88
 static const FontId s_digit_ladder[] = { FONT_TEKO_96, FONT_TEKO_88, FONT_TEKO_72 };
 
-// no extra width margin, the fill is the point
-#define BIGNUM_EDGE 0
+#define BIGNUM_EDGE 0 ///< no extra width margin, since the fill is the point
 
 // biggest ladder font whose digits fit box, by measured width and the font's cap height
 static FontId pick_digit_font(const char *text, GRect box)
@@ -74,7 +72,7 @@ static void draw_digits(GridCtx *gctx, const char *text, GRect box)
 }
 
 // formats the clock the same way the main readout does (12/24h, leading zero) then splits
-// "HH:MM" into its two halves. minutes are always two digits, the hour may be one or two
+// "HH:MM" into its two halves. minutes are always two digits, and the hour may be one or two
 static void split_clock(char *hour_out, size_t hour_n, char *min_out, size_t min_n)
 {
     char buf[8] = "--:--";
@@ -217,7 +215,7 @@ static void bigclock_body(GridCtx *gctx)
 }
 
 // all three ride under the Digital Clock's colours (see themeHidden in config.ts), so the
-// whole big-digit set themes as one under the Time swatch
+// whole big-digit set themes as one under the Digital Clock swatch
 const ModuleDef mod_time_hour_big_def = {
     .label = "HOUR",
     .sizes = SZ_2x2,

@@ -1,3 +1,9 @@
+/**
+ * @file weather_hilo.c
+ * @brief Today's high and low side by side, each after its own arrow. A round watch's corner is too
+ * narrow for the arrows, so it shows the two numbers with a slash between them.
+ * @ingroup mosaic_mod_weather
+ */
 #include "engine/grid_engine.h"
 #include "weather_hilo.h"
 #include "mosaic/draw/grid_helpers.h"
@@ -8,8 +14,8 @@
 #include <stdio.h>
 
 #define HILO_FONT FONT_TEKO_26
-#define HILO_GAP  3   // arrow to its own number
-#define HILO_SEP  8   // centred gap between the high group and the low group
+#define HILO_GAP  3   ///< arrow to its own number
+#define HILO_SEP  8   ///< centred gap between the high group and the low group
 
 static int text_width(const char *text)
 {

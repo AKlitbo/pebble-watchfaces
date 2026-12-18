@@ -1,3 +1,9 @@
+/**
+ * @file weather_uv.c
+ * @brief The UV index panel. The 1x2 puts the risk band after the number, and the 2x2 adds a gauge
+ * that is full at 11.
+ * @ingroup mosaic_mod_weather
+ */
 #include "weather_uv.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/weather_store.h"
@@ -5,16 +11,27 @@
 #include "ui/fonts.h"
 #include <stdio.h>
 
-// the gauge scales a reading over a fixed 0 to 11 so an 11 or higher fills the whole bar
-#define UV_SCALE_MAX 11
+#define UV_SCALE_MAX 11 ///< the gauge scales a reading over a fixed 0 to 11 so an 11 or higher fills the whole bar
 
 // EPA-style risk band for a uv index. kept short so it fits as the value's trailing unit
 static const char *uv_risk(int uv)
 {
-    if (uv <= 2)  { return "LOW"; }
-    if (uv <= 5)  { return "MOD"; }
-    if (uv <= 7)  { return "HIGH"; }
-    if (uv <= 10) { return "V.HIGH"; }
+    if (uv <= 2)
+    {
+        return "LOW";
+    }
+    if (uv <= 5)
+    {
+        return "MOD";
+    }
+    if (uv <= 7)
+    {
+        return "HIGH";
+    }
+    if (uv <= 10)
+    {
+        return "V.HIGH";
+    }
     return "EXTREME";
 }
 

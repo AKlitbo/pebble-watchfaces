@@ -4,7 +4,7 @@
  * Both faces in the family ask the same three questions and store them under the same keys, so
  * the rows are built once here rather than written out twice and drifting.
  *
- * The wording names both ends of the swap on purpose. Naming only sunset reads as a one-way trip
+ * The wording names both ends of the swap. Naming only sunset reads as a one-way trip
  * into night with no way back. The two clocks double as the fixed schedule and as the fallback
  * whenever the watch has no sun readings, so nobody has to be asked what happens before the
  * weather has arrived.
@@ -66,5 +66,3 @@ export function nightScheduleItems(): ClayConfigItem[] {
     },
   ];
 }
-
-export default { nightScheduleItems };

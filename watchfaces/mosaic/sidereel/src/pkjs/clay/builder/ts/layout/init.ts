@@ -31,7 +31,7 @@ interface LbHooks {
 
 /**
  * Builds the layout editor into the component's element and hangs the set/get
- * hooks the manipulator reads. Clay serialises this and re-runs it inside the
+ * hooks the manipulator reads. Clay serializes this and re-runs it inside the
  * config webview, so everything it needs has to be inlined by the generator.
  */
 export function init(this: ClayComponentInstance): void {
@@ -56,22 +56,22 @@ export function init(this: ClayComponentInstance): void {
 
   let blocks: Block[] = [];
 
-  // the four layouts and the day/night assignments. seeded from whatever the watch already had,
-  // so an upgrade finds its existing design sitting in layout 1
+  // the saved layouts, and which one shows by day, at night, and during Quiet Time. seeded from
+  // whatever the watch already had, so an upgrade finds its existing design sitting in layout 1
   const library = seedLibrary(readLibrary(), hidden.value || '');
 
   // whether the library above came from the page or is just the empty default. Clay builds page
   // items in order and attaches each only after setting it, so if this component is ever built
-  // before its stores the read above finds nothing — and writing that back would wipe four saved
-  // layouts on the first edit. so: no writing until a read has actually worked
+  // before its stores the read above finds nothing. writing that back would wipe every saved layout
+  // on the first edit, so nothing is written until a read has actually worked
   let loaded = storePresent();
 
   /**
    * The only place the library is written, so the guard above cannot be routed around.
    *
-   * Everything that changes the library — dragging, the presets, an import, a tab switch, an
-   * assignment — comes through here. Before the store has been read, a write would be four blank
-   * grids landing on top of the user's real ones.
+   * Everything that changes the library comes through here, whether it is a drag, a preset, an
+   * import, a tab switch, or an assignment. Before the store has been read, a write would land blank
+   * grids on top of the user's real ones.
    */
   function save(): void {
     if (loaded) {

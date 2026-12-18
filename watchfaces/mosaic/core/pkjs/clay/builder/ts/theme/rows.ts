@@ -30,6 +30,9 @@ export interface RowEnv {
  * colour and flag maps (the map objects get swapped on reset and import, so
  * they are always fetched fresh), persist() to write the wire string after a
  * toggle, and openPicker to hand a tapped swatch to the colour picker.
+ *
+ * @param env What the rows need from the theme builder.
+ * @return buildRow, which makes one module's row.
  */
 export function createRowBuilder(env: RowEnv): { buildRow(module: ThemeModule): HTMLElement } {
   // one small square toggling a single flag (header or border) for one module at one

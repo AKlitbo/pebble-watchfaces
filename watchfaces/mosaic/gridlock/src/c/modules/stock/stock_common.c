@@ -4,8 +4,6 @@
  * @ingroup gridlock_mod_stock
  */
 #include "modules/stock/stock_common.h"
-#include <stdio.h>
-#include <stdlib.h>
 
 GColor stock_trend_color(GridCtx *gctx, int change_pct)
 {

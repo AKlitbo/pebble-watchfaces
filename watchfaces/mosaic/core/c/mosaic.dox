@@ -4,8 +4,8 @@
  * they are framed in, and the draw helpers that keep them all painting the same shapes.
  *
  * A tier between the framework and a face. The framework is skin-agnostic and reaches into no face. This is the
- * opposite by design, and it is why this code is not in the framework: it knows a reading is drawn as a
- * panel in a cell, and it is compiled only into the faces that sit beside it.
+ * opposite, which is why this code is not in the framework: it knows a reading is drawn as a panel in a
+ * cell, and it is compiled only into the faces that sit beside it.
  *
  * What it may reach back into is fixed and short:
  *
@@ -20,8 +20,8 @@
  *
  * Nothing else. A face's own layout, its persisted settings, its palette tables and the cells it
  * resolves stay with the face, because those are what make it that face rather than another one.
- * That contract is why the same panel body compiles into a grid of cells on one face and a pair
- * of fixed boxes on the other.
+ * That contract is why the same panel body compiles into a full grid on one face and a
+ * single column of cells on the other.
  *
  * @{
  * @}
@@ -31,7 +31,7 @@
  * @defgroup mosaic_engine Engine
  * @ingroup family-mosaic
  *
- * The panel engine both faces sit on: the context a body draws into and the catalog that maps an
+ * The panel engine both faces sit on: the context a body draws into and the catalogue that maps an
  * id to the body which draws it.
  */
 

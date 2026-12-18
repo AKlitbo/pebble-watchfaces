@@ -119,7 +119,7 @@ static void apply_hrv_rules(void)
 
 // the header font is the one font that changes at runtime (the user's Header Font pick). we own
 // its handle so we can unload the previous one on a swap, since fonts_register does not free it.
-// 0xFF forces the first apply to load rather than short-circuit on an unchanged choice
+// 0xFF matches no choice, so the first apply loads the font rather than returning immediately
 static GFont   s_header_font;
 static uint8_t s_header_choice = 0xFF;
 
@@ -193,7 +193,7 @@ static void apply_look(void)
     layout_switch_settings_changed();
 
     // the theme may have changed so re-apply the window background, and the header font may have
-    // changed so swap it (a no-op when unchanged) before rebuilding the cells
+    // changed so swap it (which does nothing when unchanged) before rebuilding the cells
     window_set_background_color(s_window, theme_background(settings_u8(SETTING_THEME)));
     apply_header_font();
 }
@@ -278,8 +278,8 @@ static void calendar_vibe(void)
     }
 }
 
-// each store notifies through its own hub tag, so the engine only repaints the cells that read
-// from it instead of the whole grid
+// a change in a store marks that store's own hub tag, so the engine only repaints the cells that
+// read from it instead of the whole grid
 // vibe_hourly buzzes once at the top of each hour with the pattern the user picked, and its first
 // call after launch only remembers the hour, so reopening the face in minute 0 stays quiet
 static void on_time_changed(void)
@@ -290,13 +290,42 @@ static void on_time_changed(void)
     engine_mark_dirty_tags(FEATURE_TIME);
 }
 
-static void on_weather_changed(void) { layout_switch_tick(); engine_mark_dirty_tags(FEATURE_WEATHER); }
-static void on_stock_changed(void)   { engine_mark_dirty_tags(FEATURE_STOCK); }
-static void on_calendar_changed(void) { engine_mark_dirty_tags(FEATURE_CALENDAR); }
-static void on_health_changed(void)  { vibe_goal(); engine_mark_dirty_tags(FEATURE_HEALTH); }
-static void on_system_changed(void)  { engine_mark_dirty_tags(FEATURE_SYSTEM); }
-static void on_phone_changed(void)   { engine_mark_dirty_tags(FEATURE_PHONE); }
-static void on_music_changed(void)   { engine_mark_dirty_tags(FEATURE_MUSIC); }
+static void on_weather_changed(void)
+{
+    layout_switch_tick();
+    engine_mark_dirty_tags(FEATURE_WEATHER);
+}
+
+static void on_stock_changed(void)
+{
+    engine_mark_dirty_tags(FEATURE_STOCK);
+}
+
+static void on_calendar_changed(void)
+{
+    engine_mark_dirty_tags(FEATURE_CALENDAR);
+}
+
+static void on_health_changed(void)
+{
+    vibe_goal();
+    engine_mark_dirty_tags(FEATURE_HEALTH);
+}
+
+static void on_system_changed(void)
+{
+    engine_mark_dirty_tags(FEATURE_SYSTEM);
+}
+
+static void on_phone_changed(void)
+{
+    engine_mark_dirty_tags(FEATURE_PHONE);
+}
+
+static void on_music_changed(void)
+{
+    engine_mark_dirty_tags(FEATURE_MUSIC);
+}
 
 static void init(void)
 {
@@ -313,8 +342,7 @@ static void init(void)
         // and go through the live system store above, and clears its reading while the phone is away
         phone_gate_start();
         apply_music_rules(true);
-        // the only face with the two health graphs and with panels for sleep, active time and
-        // calories, so the only one that keeps their history or pays to read them. the heart rate
+        // the health graphs and the sleep, active time, and calories panels read these. the heart rate
         // day is named whatever is placed, so its log read runs at every launch, after the paint.
         // naming it only with BPM Today placed would leave a BPM Today added later empty until the
         // face next launched, since a settings save does not start the store again

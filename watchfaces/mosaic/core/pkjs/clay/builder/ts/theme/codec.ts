@@ -3,14 +3,14 @@
  * and ~4 formats it writes, plus the ~ positional and the oldest 5 char per
  * module formats it still reads and migrates. This whole string
  * is the interchange format the import/export textarea and the one
- * APPEARANCE_CUSTOM_COLORS key carry, the watch splits it into two persist
+ * APPEARANCE_CUSTOM_COLORS key carry. The watch splits it into two persist
  * keys internally.
  *
  * What this writes has to match the C decoder exactly, so keep the encoder
  * in step with it or the watch reads the string wrong. Gridlock decodes in its
- * settings_schema.c, sidereel in its theme/custom_colors.c.
+ * settings_schema.c and sidereel in its theme/custom_colors.c.
  *
- * What this reads is deliberately wider than C. The watch only understands the
+ * What this reads is wider than C. The watch only understands the
  * two tagged formats and treats an untagged string as carrying nothing, so a
  * saved 5 char string paints plain on the wrist. Reading it here anyway is the
  * way back: the config page shows the colours the string holds, and saving
@@ -49,10 +49,15 @@ export const ID_ESCAPE = '!';
 export const MAX_WIRE_ID = 127;
 
 // the four placement sizes in the bit order the packed flags use. mirrors
-// ModuleSize in the C catalog so JS and firmware agree on which bit is which size
+// ModuleSize in the C catalogue so JS and firmware agree on which bit is which size
 export const SIZE_ORDER = ['1x2', '2x2', '1x4', '2x4'];
 
-/** A colour byte as its wire char, "." for a channel left mono. */
+/**
+ * A colour byte as its wire char, "." for a channel left mono.
+ *
+ * @param byte The argb byte, or null for mono.
+ * @return One character.
+ */
 export function channelToken(byte: number | null): string {
   return byte == null ? '.' : COLOR_ALPHABET.charAt(byte & 63);
 }
@@ -60,12 +65,20 @@ export function channelToken(byte: number | null): string {
 /**
  * One 6 bit slice of the flags byte as a base64 char, "." for zero so a
  * blank record reads "......" instead of a run of A's.
+ *
+ * @param sixBits The slice, 0 to 63.
+ * @return One character.
  */
 export function flagToken(sixBits: number): string {
   return sixBits === 0 ? '.' : COLOR_ALPHABET.charAt(sixBits & 63);
 }
 
-/** One flag char back to its 0..63 value, 0 for "." or any junk. */
+/**
+ * Reads one flag char back.
+ *
+ * @param ch The character.
+ * @return The value, or 0 for "." and any junk.
+ */
 export function flagValue(ch: string): number {
   const idx = COLOR_ALPHABET.indexOf(ch);
 
@@ -100,19 +113,38 @@ export function readIdToken(text: string, offset: number): { id: number; length:
   return { id: COLOR_ALPHABET.indexOf(text.charAt(offset)), length: 1 };
 }
 
-/** One colour char back into its argb byte, or null when it names no colour. */
+/**
+ * Reads one colour char back into its argb byte.
+ *
+ * @param ch The character.
+ * @return The byte, or null when the character names no colour.
+ */
 export function decodeChannel(ch: string): number | null {
   const idx = COLOR_ALPHABET.indexOf(ch);
 
   return idx < 0 ? null : 192 + idx;
 }
 
-/** Reads a per size flag without tripping over a missing module entry. */
+/**
+ * Reads a per size flag without tripping over a missing module entry.
+ *
+ * @param map The flags to read.
+ * @param moduleValue The module id.
+ * @param size The size, such as "2x2".
+ * @return True when the flag is set.
+ */
 export function flagOn(map: FlagMap, moduleValue: number, size: string): boolean {
   return Boolean(map[moduleValue] && map[moduleValue][size]);
 }
 
-/** Writes one per size flag, creating the module entry when needed. */
+/**
+ * Writes one per size flag, creating the module entry when needed.
+ *
+ * @param map The flags, changed in place.
+ * @param moduleValue The module id.
+ * @param size The size, such as "2x2".
+ * @param on Whether the flag is set.
+ */
 export function setFlag(map: FlagMap, moduleValue: number, size: string, on: boolean): void {
   if (!map[moduleValue]) {
     map[moduleValue] = {};
@@ -123,8 +155,13 @@ export function setFlag(map: FlagMap, moduleValue: number, size: string, on: boo
 
 /**
  * Packs a module's per size header/border flags into one byte: bit s is
- * headerless at size s, bit 4+s is borderless at size s (s is the SIZE_ORDER
+ * headerless at size s, and bit 4+s is borderless at size s (s is the SIZE_ORDER
  * index, mirroring C ModuleSize).
+ *
+ * @param headerless The sizes each module hides its header at.
+ * @param borderless The sizes each module hides its border at.
+ * @param id The module id.
+ * @return The byte, 0 when nothing is hidden.
  */
 export function packFlags(headerless: FlagMap, borderless: FlagMap, id: number): number {
   let byte = 0;
@@ -145,8 +182,13 @@ export function packFlags(headerless: FlagMap, borderless: FlagMap, id: number):
 }
 
 /**
- * Spreads a packed byte back across the per size maps. Used for both tagged
- * records and, on migration, the old single flag applied to every size.
+ * Spreads a packed byte back across the per size maps. It only ever sets a flag,
+ * so a size the byte leaves out keeps what the map already has.
+ *
+ * @param headerless The header flags, changed in place.
+ * @param borderless The border flags, changed in place.
+ * @param id The module id.
+ * @param byte The packed byte.
  */
 export function unpackFlags(headerless: FlagMap, borderless: FlagMap, id: number, byte: number): void {
   for (let s = 0; s < SIZE_ORDER.length; s++) {
@@ -162,7 +204,14 @@ export function unpackFlags(headerless: FlagMap, borderless: FlagMap, id: number
   }
 }
 
-/** Reads the four colour chars of a record starting at offset into the colours map. */
+/**
+ * Reads the four colour chars of a record starting at offset into the colours map.
+ *
+ * @param colors The colour map, changed in place. A record with every channel mono adds nothing.
+ * @param text The string being read.
+ * @param id The module id the record is for.
+ * @param offset Where its first colour char is.
+ */
 export function readColours(colors: ColorMap, text: string, id: number, offset: number): void {
   const accent = decodeChannel(text.charAt(offset));
   const value = decodeChannel(text.charAt(offset + 1));
@@ -183,6 +232,11 @@ export function readColours(colors: ColorMap, text: string, id: number, offset: 
  * unless an id needs the escape, then ~4, so a watch that only reads ~3 still
  * reads every string it can. An empty table serializes to "0". An id past
  * MAX_WIRE_ID is left out, since no token can carry it.
+ *
+ * @param colors The colours, by module id.
+ * @param headerless The header flags.
+ * @param borderless The border flags.
+ * @return The string to save.
  */
 export function serializeAppearance(colors: ColorMap, headerless: FlagMap, borderless: FlagMap): string {
   const colorIds = Object.keys(colors).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
@@ -235,6 +289,9 @@ export function serializeAppearance(colors: ColorMap, headerless: FlagMap, borde
  * is the current sparse format, a bare ~ one is the positional format, and an
  * untagged one is the oldest per module format. The older two migrate in
  * place, the single legacy flag applying to every size.
+ *
+ * @param text The saved or pasted string.
+ * @return New maps, all empty when the string is blank or "0".
  */
 export function parseAppearance(text: string): AppearanceMaps {
   const colors: ColorMap = {};

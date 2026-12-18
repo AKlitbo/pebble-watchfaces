@@ -1,3 +1,9 @@
+/**
+ * @file system_status.c
+ * @brief The battery, the Bluetooth link, and Quiet Time as three glyphs in one 1x2. In a corner of
+ * a round watch the battery is a gauge along the ring.
+ * @ingroup gridlock_mod_system
+ */
 #include "engine/grid_engine.h"
 #include "system_status.h"
 #include "mosaic/draw/grid_helpers.h"

@@ -2,8 +2,8 @@
  * @file layout_string.c
  * @brief Parses the LAYOUT wire string into the block cache.
  *
- * The cache is rebuilt only when the string changes, which is cheaper than holding a copy to
- * diff against and cheaper than re-parsing on every repaint.
+ * It keeps a copy of the string it last read and parses again only when that changes, which is
+ * cheaper than parsing on every repaint.
  *
  * @ingroup watchface-sidereel
  */
@@ -24,7 +24,11 @@ static SidereelBlock s_blocks[CELL_COUNT];
 static uint8_t s_count;
 static char s_parsed[SIDEREEL_LAYOUT_LEN];  // the string the cache was built from
 
-/** @brief Steps the cursor past the rest of the current record. */
+/**
+ * @brief Steps the cursor past the rest of the current record.
+ *
+ * @param cursor The read position, left after the semicolon or at the end of the string.
+ */
 static void skip_record(const char **cursor)
 {
     while (**cursor && **cursor != ';')
@@ -38,7 +42,13 @@ static void skip_record(const char **cursor)
     }
 }
 
-/** @brief Whether a block covering rows [row, row + height) would touch the pointer row. */
+/**
+ * @brief Whether a block covering rows [row, row + height) would touch the pointer row.
+ *
+ * @param row The block's top row.
+ * @param height How many rows it covers.
+ * @return True when it would.
+ */
 static bool spans_pointer(int row, int height)
 {
     return row <= POINTER_ROW && row + height > POINTER_ROW;
@@ -49,6 +59,10 @@ static bool spans_pointer(int row, int height)
  *
  * The builder will not write an overlapping layout, but an imported or corrupt string can, and
  * two panels drawn over each other is worse than one silently dropped.
+ *
+ * @param row The block's top row.
+ * @param height How many rows it covers.
+ * @return True when any of its rows is taken.
  */
 static bool overlaps(int row, int height)
 {
@@ -113,7 +127,7 @@ static void ensure_parsed(void)
 
         skip_record(&cursor);
 
-        // module 0 is the empty sentinel, and an id past the catalog is a layout written by a
+        // module 0 is the empty marker, and an id past the catalogue is a layout written by a
         // face with more panels than this one
         if (module <= 0 || module >= MOD_TYPE_COUNT)
         {

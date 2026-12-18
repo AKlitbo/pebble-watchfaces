@@ -1,9 +1,13 @@
+/**
+ * @file time_clock.c
+ * @brief The 1x2 digital clock.
+ * @ingroup gridlock_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_clock.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "io/stores/time_store.h"
 #include "settings_schema.h"
-#include "io/stores/weather_store.h"
 
 // TODO: re-tune for the taller body when gctx->headerless
 static void time_clock_body(GridCtx *gctx)

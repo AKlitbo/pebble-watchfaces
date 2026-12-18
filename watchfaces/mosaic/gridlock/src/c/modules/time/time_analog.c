@@ -1,3 +1,9 @@
+/**
+ * @file time_analog.c
+ * @brief The analog clock. A square watch lays the hands over a baked plate in the style the wearer
+ * picked. A round watch draws its own dial, whose marks run along the panel's edges.
+ * @ingroup gridlock_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_analog.h"
 #include "io/stores/time_store.h"
@@ -165,10 +171,14 @@ static void time_analog_body(GridCtx *gctx)
 // ---------------------------------------------------------------------------
 
 /**
- * @brief The hour and minute hands plus the centre hub in the value colour. reach is the
- * minute-hand length. The hour hand is 6/10 of it, the same proportion every dial uses.
+ * @brief The hour and minute hands plus the centre hub in the value colour. The hour hand is 6/10
+ * of the minute hand, the same on every plate.
+ *
+ * @param gctx The grid context.
+ * @param c The centre of the plate.
+ * @param reach The minute hand's length.
  */
-static void analog_hands(GridCtx *gctx, GPoint c, int reach, int tail)
+static void analog_hands(GridCtx *gctx, GPoint c, int reach)
 {
     const struct tm *t = time_store_tm();
     int32_t min_a = (t->tm_min * TRIG_MAX_ANGLE) / 60;
@@ -176,17 +186,15 @@ static void analog_hands(GridCtx *gctx, GPoint c, int reach, int tail)
 
     graphics_context_set_stroke_color(gctx->ctx, gctx->color_value);
 
-    // minute hand: long and thin. tail is a counterweight behind the centre (0 for no tail)
+    // minute hand: long and thin
     graphics_context_set_stroke_width(gctx->ctx, 2);
-    graphics_draw_line(gctx->ctx,
-        (GPoint){ c.x - sin_lookup(min_a) * tail / TRIG_MAX_RATIO, c.y + cos_lookup(min_a) * tail / TRIG_MAX_RATIO },
+    graphics_draw_line(gctx->ctx, c,
         (GPoint){ c.x + sin_lookup(min_a) * reach / TRIG_MAX_RATIO, c.y - cos_lookup(min_a) * reach / TRIG_MAX_RATIO });
 
     // hour hand: short and thick
     graphics_context_set_stroke_width(gctx->ctx, 3);
     int hl = reach * 6 / 10;
-    graphics_draw_line(gctx->ctx,
-        (GPoint){ c.x - sin_lookup(hour_a) * tail / TRIG_MAX_RATIO, c.y + cos_lookup(hour_a) * tail / TRIG_MAX_RATIO },
+    graphics_draw_line(gctx->ctx, c,
         (GPoint){ c.x + sin_lookup(hour_a) * hl / TRIG_MAX_RATIO, c.y - cos_lookup(hour_a) * hl / TRIG_MAX_RATIO });
 
     graphics_context_set_fill_color(gctx->ctx, gctx->color_value);
@@ -197,9 +205,13 @@ static void analog_hands(GridCtx *gctx, GPoint c, int reach, int tail)
 }
 
 /**
- * @brief Draws the analog face by blitting its baked plate and laying the hands over it. tall
- * picks the full-tile plate (headerless) or the shorter body plate (under a header). The plate is
- * recoloured to the theme through its palette, so the panel follows mono, vibrant, and custom.
+ * @brief Draws the analog face by blitting its baked plate and laying the hands over it. The plate
+ * is recoloured to the theme through its palette, so the panel follows mono, vibrant, and custom.
+ *
+ * @param gctx The grid context.
+ * @param area Where the plate goes.
+ * @param tall True for the full-tile plate with no header, false for the shorter one under a
+ * header.
  */
 static void draw_analog(GridCtx *gctx, GRect area, bool tall)
 {
@@ -223,7 +235,7 @@ static void draw_analog(GridCtx *gctx, GRect area, bool tall)
     // the same hands sit on every plate: centred, length taken from the tile's short side
     GPoint c = GPoint(area.origin.x + area.size.w / 2, area.origin.y + area.size.h / 2);
     int reach = (area.size.h < area.size.w ? area.size.h : area.size.w) / 2 - 5;
-    analog_hands(gctx, c, reach, 0);
+    analog_hands(gctx, c, reach);
 }
 
 // the engine widens gctx->body to the whole tile when the header is dropped, so the same rect

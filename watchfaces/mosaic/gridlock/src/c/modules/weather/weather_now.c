@@ -1,34 +1,30 @@
 /**
  * @file weather_now.c
- * @brief The "Weather Now" 1x4 bar. One line across the full width: the condition icon and
- * current temperature on the left, today's high and low on the right, and a short condition
- * word in the middle when there is room for it.
+ * @brief The "Weather Now" 1x4 bar. One line across the full width, from the left: the current
+ * temperature, today's high and low, the condition icon, and a short condition word when there is
+ * room for it.
  * @ingroup gridlock_mod_weather
  */
 #include "engine/grid_engine.h"
 #include "weather_now.h"
-#include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/icons.h"
 #include "mosaic/draw/metrics.h"
 #include "mosaic/draw/wx_icon.h"
 #include "mosaic/modules/weather/weather_forecast_common.h"
 #include "io/stores/weather_store.h"
 #include "ui/icon_cache.h"
-#include "ui/weather/icons.h"
 #include "weather/wx_label.h"
-#include <stdio.h>
-#include <string.h>
 
-#define TEMP_FONT   FONT_TEKO_26  // the current temperature number, the hero on the left
-#define UNIT_FONT   FONT_STM_12   // the small "°C"/"°F" trailing the number, like a BPM unit
-#define HILO_FONT   FONT_TEKO_22  // the smaller high/low pair on the right
-#define STATUS_FONT FONT_STM_12   // the short condition code in the small caption font
+#define TEMP_FONT   FONT_TEKO_26  ///< the current temperature number, the hero on the left
+#define UNIT_FONT   FONT_STM_12   ///< the small "°C"/"°F" trailing the number, like a BPM unit
+#define HILO_FONT   FONT_TEKO_22  ///< the smaller high/low pair on the right
+#define STATUS_FONT FONT_STM_12   ///< the short condition code in the small caption font
 
-#define GROUP_GAP     6  // between the temp, hi/lo, and icon groups
-#define STATUS_GAP    2  // the condition icon to its status code (they read as a pair)
-#define HILO_GAP      3  // an arrow to its own number
-#define HILO_SEP      7  // gap between the high group and the low group
-#define BOTTOM_MARGIN 5  // how far the shared baseline sits above the panel's bottom edge
+#define GROUP_GAP     6  ///< between the temp, hi/lo, and icon groups
+#define STATUS_GAP    2  ///< the condition icon to its status code (they read as a pair)
+#define HILO_GAP      3  ///< an arrow to its own number
+#define HILO_SEP      7  ///< gap between the high group and the low group
+#define BOTTOM_MARGIN 5  ///< how far the shared baseline sits above the panel's bottom edge
 
 static int text_width(const char *text, FontId font)
 {
@@ -48,9 +44,6 @@ static void draw_text_at(GridCtx *gctx, int rel_x, int baseline, const char *tex
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 }
 
-// draws the temperature as a big number with a small "°C"/"°F" suffix bottom-aligned to it
-// (the trailing-unit look, like the BPM stat panels), vertically centred. returns the
-// body-relative x just past the unit so the icon can follow
 // draws the temperature number on the shared baseline with the small "°C"/"°F" bottom-aligned
 // to it (3px lift, matching gh_stat_1x2). returns the body-relative x just past the unit
 static int draw_temp(GridCtx *gctx, int rel_x, int baseline, const char *num, const char *unit)

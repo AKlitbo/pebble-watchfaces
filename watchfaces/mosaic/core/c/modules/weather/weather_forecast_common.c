@@ -9,7 +9,6 @@
 #include "weather_forecast_common.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "text/number_format.h"
-#include "mosaic/draw/common.h"
 #include "mosaic/draw/icons.h"
 #include "io/stores/weather_store.h"
 #include "ui/weather/icons.h"
@@ -52,7 +51,7 @@ void weather_fmt_temp(char *buf, size_t n, int temp, const char *fmt)
 
 void weather_temp_value(int temp, char *out, size_t n, const char **unit_out)
 {
-    // a temperature can be genuinely negative, so only the WEATHER_NO_TEMP sentinel is "--"
+    // a temperature can be genuinely negative, so only the WEATHER_NO_TEMP marker is "--"
     if (temp == WEATHER_NO_TEMP)
     {
         snprintf(out, n, "--");
@@ -65,13 +64,13 @@ void weather_temp_value(int temp, char *out, size_t n, const char **unit_out)
 
 void weather_wind_value_str(char *buf, size_t n)
 {
-    // the kmh<0 sentinel must not be run through gridlock_wind_value or it prints a bogus number
+    // the kmh<0 marker must not be run through gridlock_wind_value or it prints a bogus number
     int kmh = weather_store_wind_kmh();
     fmt_int_or_dash(buf, n, kmh < 0 ? -1 : gridlock_wind_value(kmh), "%d");
 }
 
-// mirrors the shared vocabulary order. face-local because only this face ships the WF resources, so
-// it stays out of the generated (shared) icon table that every face includes
+// in the order of the framework's WxCond codes. the small forecast pictures are the family's own, so
+// the table for them sits here
 uint32_t forecast_small_icon(uint8_t code)
 {
     bool night = (code & WX_FORECAST_NIGHT_BIT) != 0;

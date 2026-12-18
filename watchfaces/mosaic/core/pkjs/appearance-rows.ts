@@ -51,5 +51,3 @@ export function panelStyleItem(): ClayConfigItem {
     ],
   };
 }
-
-export default { headerFontItem, panelStyleItem };

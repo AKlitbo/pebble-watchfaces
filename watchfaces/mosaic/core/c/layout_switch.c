@@ -2,7 +2,7 @@
  * @file layout_switch.c
  * @brief The layout triggers, wired to the stores, the SDK and the engine.
  *
- * @ingroup mosaic
+ * @ingroup family-mosaic
  */
 #include "layout_switch.h"
 
@@ -14,7 +14,7 @@
 #include "io/stores/weather_store.h"
 
 /**
- * @addtogroup mosaic
+ * @addtogroup family-mosaic
  * @{
  */
 
@@ -29,6 +29,8 @@ static bool s_quiet_was_on;
  * minutes of tonight's, but near the equinoxes it moves about an hour a month, so night can switch
  * on up to an hour off. That costs less than dropping to the fixed hours for a reason nobody can
  * see.
+ *
+ * @return True inside the window. It is never true with no night layout to show.
  */
 static bool night_is_on(void)
 {

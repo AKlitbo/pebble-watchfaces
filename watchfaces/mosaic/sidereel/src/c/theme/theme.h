@@ -2,7 +2,7 @@
  * @file theme.h
  * @brief The face's colours, in two halves.
  *
- * Panels use gridlock's Palette, because the panel bodies are that face's files and read it
+ * Panels use the same Palette as gridlock, because the two share the panel bodies, which read it
  * through GridCtx. Everything sidereel draws itself (the reel, the pointer, the day track) uses
  * Chrome, which is picked per theme rather than per setting: a theme names the whole look, so a
  * red pointer and a colourful panel row belong to the same choice. The reel and pointer colours
@@ -38,24 +38,24 @@ typedef enum
 /** @brief The colours one panel paints with. Matches gridlock's, field for field. */
 typedef struct
 {
-    GColor accent;   ///< The panel chrome colour
-    GColor value;    ///< The big number readout
-    GColor subtitle; ///< The small line under a value
-    GColor icon;     ///< The icon colour
+    GColor accent;   ///< the panel chrome colour
+    GColor value;    ///< the big number readout
+    GColor subtitle; ///< the small line under a value
+    GColor icon;     ///< the icon colour
 } Palette;
 
 /** @brief The colours the face itself paints with, outside the panels. */
 typedef struct
 {
-    GColor background;   ///< The left field, and the dark end of the day track
-    GColor panel;        ///< The reel panel and the perforated strip
-    GColor reel_ink;     ///< The minute digits, on the panel
-    GColor highlight;    ///< The band behind the centred minute
-    GColor pointer;      ///< The pennant fill
-    GColor pointer_ink;  ///< The hour digits, on the pennant
-    GColor band_day;     ///< The stretch of the day track the sun is up for
-    GColor band_night;   ///< The rest of it
-    GColor band_now;     ///< The marker riding it at the current time
+    GColor background;   ///< the left field, and the dark end of the day track
+    GColor panel;        ///< the reel panel and the perforated strip
+    GColor reel_ink;     ///< the minute digits, on the panel
+    GColor highlight;    ///< the band behind the centred minute
+    GColor pointer;      ///< the pennant fill
+    GColor pointer_ink;  ///< the hour digits, on the pennant
+    GColor band_day;     ///< the stretch of the day track the sun is up for
+    GColor band_night;   ///< the rest of it
+    GColor band_now;     ///< the marker riding it at the current time
 } Chrome;
 
 /**

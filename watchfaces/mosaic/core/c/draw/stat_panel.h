@@ -4,8 +4,8 @@
  * goal) panels are the same shape: read one store value, format it, hand it to gh_stat_1x2 (or
  * gh_stat_goal_2x2 on the 2x2 goal half). This collapses that repeated body into one shared
  * drawer plus a small per-module descriptor, so a panel is just its value formatting and a
- * table entry. The STAT_PANEL macros still emit the per-module mod_<name>_def symbol, so the
- * catalog switch, the persisted ModuleType ids, and the vibrant tables are untouched.
+ * table entry. The STAT_PANEL macros write each module's mod_<name>_def symbol, which is the
+ * name the catalogue switch returns.
  *
  * A 1x2-only panel needs just the four StatPanel1x2 fields. A goal panel that also draws a 2x2
  * nests that as its `base` and adds the 2x2 half, so a one-size panel carries no dead 2x2 slots.
@@ -26,24 +26,24 @@
  */
 typedef struct
 {
-    /// Format the 1x2 value into out. Set *unit_out to the trailing unit label when there is one
+    /// format the 1x2 value into out. set *unit_out to the trailing unit label when there is one
     /// (it starts NULL), so a unit from the same reading is not worked out twice
     void (*value_1x2)(char *out, size_t n, const char **unit_out);
-    const IconSpec *icon;      /**< Static right-hand icon, or NULL for none or a dynamic one */
-    IconSpec (*icon_fn)(void); /**< Dynamic icon worked out from the value (wind direction). NULL means use icon */
-    FontId font;               /**< The 1x2 value font */
+    const IconSpec *icon;      ///< static right-hand icon, or NULL for none or a dynamic one
+    IconSpec (*icon_fn)(void); ///< dynamic icon worked out from the value (wind direction). NULL means use icon
+    FontId font;               ///< the 1x2 value font
 } StatPanel1x2;
 
 /**
- * @brief A stat panel that also draws a 2x2 goal tile. The 1x2 half is `base`; the rest is the
+ * @brief A stat panel that also draws a 2x2 goal tile. The 1x2 half is `base`. The rest is the
  * goal path.
  */
 typedef struct
 {
-    StatPanel1x2 base;                       /**< The 1x2 half, reused as is */
-    void (*value_2x2)(char *out, size_t n);  /**< The big value. NULL reuses base.value_1x2 */
-    void (*goal_2x2)(char *goal_out, size_t n, int *value, int *goal); /**< Goal string and progress */
-    const char *goal_caption;                /**< "GOAL" or "LIMIT" under the 2x2 value */
+    StatPanel1x2 base;                       ///< the 1x2 half, reused as is
+    void (*value_2x2)(char *out, size_t n);  ///< the big value. NULL reuses base.value_1x2
+    void (*goal_2x2)(char *goal_out, size_t n, int *value, int *goal); ///< goal string and progress
+    const char *goal_caption;                ///< "GOAL" or "LIMIT" under the 2x2 value
 } StatPanelDesc;
 
 /**
@@ -74,8 +74,8 @@ void stat_panel_draw_goal(GridCtx *gctx, const StatPanelDesc *desc);
  */
 void stat_panel_draw_goal_bar(GridCtx *gctx, const StatPanelDesc *desc);
 
-// emit the small body wrapper (the header and headerless looks share it) and the module def
-// keeping the per-module mod_<name>_def symbol the catalog switch already references
+/// writes the small body wrapper, which the header and headerless looks share, and the module def
+/// under the mod_<name>_def name the catalogue switch returns
 #define STAT_PANEL_1X2(name, LABEL, SIZES, FEAT, ALIAS, DESCPTR)                      \
     static void name##_body(GridCtx *gctx) { stat_panel_draw_1x2(gctx, (DESCPTR)); }  \
     const ModuleDef mod_##name##_def = {                                              \
@@ -88,8 +88,8 @@ void stat_panel_draw_goal_bar(GridCtx *gctx, const StatPanelDesc *desc);
         .label = (LABEL), .sizes = (SIZES), .features = (FEAT),                        \
         .theme_alias = (ALIAS), .body = name##_body }
 
-// a 1x2 and 1x4 goal bar panel built from another panel's goal descriptor. ALIAS is that panel,
-// so the two share a colour set
+/// a 1x2 and 1x4 goal bar panel built from another panel's goal descriptor. ALIAS is that panel,
+/// so the two share a colour set
 #define STAT_PANEL_GOAL_BAR(name, LABEL, FEAT, ALIAS, DESCPTR)                            \
     static void name##_body(GridCtx *gctx) { stat_panel_draw_goal_bar(gctx, (DESCPTR)); } \
     const ModuleDef mod_##name##_def = {                                                  \

@@ -43,6 +43,9 @@ export interface SheetEnv {
  * sweep, openColourAll to open the every panel picker, the picker so closing
  * the sheet also drops an open picker, and onDone for the close handshake
  * back to Clay.
+ *
+ * @param env What the sheet needs from the theme builder.
+ * @return open, which shows the sheet.
  */
 export function createSheet(env: SheetEnv): { open(): void } {
   const sheetHost = createOverlayHost('tb-overlay', 'tb-sheet', false);

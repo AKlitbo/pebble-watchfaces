@@ -1,3 +1,9 @@
+/**
+ * @file stat_panel.c
+ * @brief The drawers behind stat_panel.h. Each one reads a descriptor and draws the size the panel
+ * is at.
+ * @ingroup mosaic_draw
+ */
 #include "mosaic/draw/stat_panel.h"
 #include "math/pct.h"
 

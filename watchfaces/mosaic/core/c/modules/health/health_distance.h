@@ -1,3 +1,8 @@
+/**
+ * @file health_distance.h
+ * @brief The distance panel and its goal bar.
+ * @ingroup mosaic_mod_health
+ */
 #pragma once
 #include "mosaic/engine/catalog.h"
 

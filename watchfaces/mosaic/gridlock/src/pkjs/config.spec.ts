@@ -429,7 +429,7 @@ function watchModuleIds(): string[] {
     .map((match) => match[0]);
 }
 
-/** Which def each ModuleType resolves to in Gridlock's catalog switch. */
+/** Which def each ModuleType resolves to in Gridlock's catalogue switch. */
 function catalogDefs(): Map<string, string> {
   const source = fs.readFileSync(path.resolve(import.meta.dirname, '../c/engine/catalog.c'), 'utf8');
   const defs = new Map<string, string>();

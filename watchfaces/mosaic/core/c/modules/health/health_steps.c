@@ -1,3 +1,9 @@
+/**
+ * @file health_steps.c
+ * @brief The steps panel and its goal bar. Steps Mode can put today's distance on the panel, and
+ * the goal is a step count either way.
+ * @ingroup mosaic_mod_health
+ */
 #include "health_steps.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/health_store.h"
@@ -24,7 +30,7 @@ static void format_step_count(char *val, size_t n)
 // fills `val` with the steps readout honouring the STEPS_MODE setting: a grouped step
 // count by default, or today's walked distance in miles/km when the user picks one.
 // returns the trailing unit label ("MI"/"KM") for distance mode, or NULL when the
-// value stands alone (a bare step count, or the no-data placeholder).
+// value stands alone (a bare step count, or the no-data placeholder)
 static const char *format_steps_readout(char *val, size_t n)
 {
     // no step reading yet means no distance either, so the step count's placeholder covers both

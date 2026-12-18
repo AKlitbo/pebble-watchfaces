@@ -1,11 +1,16 @@
+/**
+ * @file time_weekday_dots.c
+ * @brief Seven dots for the week with today's filled in. In a corner of a round watch the dots ride
+ * the ring and the day's name goes inside them.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_weekday_dots.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "io/stores/time_store.h"
 #include "settings_schema.h"
 
-// dot sizing. today gets the full radius and the rest draw one pixel thinner outlines
-#define DOT_RADIUS 4
+#define DOT_RADIUS 4 ///< dot sizing. today gets the full radius and the rest draw one pixel thinner outlines
 
 static void draw_dot(GridCtx *gctx, GPoint centre, bool today)
 {

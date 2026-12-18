@@ -1,7 +1,7 @@
 /**
  * @file time_progress.h
  * @brief The four progress panels: how far through the year, day, hour and week it is. Each
- * reads as a percent on the small tile, and as a percent over a progress bar on the big one.
+ * reads as a percent with a bar at every size, and the 2x2 adds captions in the period's own units.
  * @ingroup mosaic_mod_time
  */
 #pragma once

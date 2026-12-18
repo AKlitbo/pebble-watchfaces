@@ -8,6 +8,6 @@
 
 /**
  * @brief Draws the Steps Graph panel. Hourly step bars from midnight to now with today's
- * total called out and the quietest and busiest hours flanking it.
+ * total called out and the step goal under it.
  */
 extern const ModuleDef mod_health_steps_graph_def;

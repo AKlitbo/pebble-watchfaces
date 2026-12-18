@@ -1,3 +1,8 @@
+/**
+ * @file time_yearend.c
+ * @brief The days left in the year.
+ * @ingroup mosaic_mod_time
+ */
 #include "time_yearend.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/time_store.h"

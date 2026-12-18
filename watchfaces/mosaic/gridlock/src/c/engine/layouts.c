@@ -20,23 +20,23 @@
 #if defined(PBL_ROUND)
 #include "engine/round_rows.h"
 
-#define COL_W (ROUND_RING - ROUND_GAP / 2)      // 125
-#define FULL_W (ROUND_RING * 2)                 // 254
-#define COL_L (ROUND_MID - ROUND_RING)          // 3
-#define COL_R (ROUND_MID + ROUND_GAP / 2)       // 132
+#define COL_W (ROUND_RING - ROUND_GAP / 2)      ///< 125
+#define FULL_W (ROUND_RING * 2)                 ///< 254
+#define COL_L (ROUND_MID - ROUND_RING)          ///< 3
+#define COL_R (ROUND_MID + ROUND_GAP / 2)       ///< 132
 #else
 #define SCREEN_W 200
 #define SCREEN_H 228
 #define MARGIN 4
 #define GUTTER 4
 
-#define COL_W ((SCREEN_W - MARGIN * 2 - GUTTER) / 2) // 94
-#define FULL_W (SCREEN_W - MARGIN * 2)               // 192
-#define COL_L MARGIN                                 // 4
-#define COL_R (MARGIN + COL_W + GUTTER)              // 102
+#define COL_W ((SCREEN_W - MARGIN * 2 - GUTTER) / 2) ///< 94
+#define FULL_W (SCREEN_W - MARGIN * 2)               ///< 192
+#define COL_L MARGIN                                 ///< 4
+#define COL_R (MARGIN + COL_W + GUTTER)              ///< 102
 
-#define ROW_UNIT 40 // one grid row's height
-#define ROW_GAP 3   // gap between grid rows. a tall block absorbs the gaps it spans
+#define ROW_UNIT 40 ///< one grid row's height
+#define ROW_GAP 3   ///< gap between grid rows. a tall block absorbs the gaps it spans
 #endif
 
 /**
@@ -87,7 +87,7 @@ uint8_t layouts_build(ResolvedSlot *out, uint8_t max)
     uint8_t n = gridlock_block_count();
 
     // work out the vertical extent of the placed blocks so the whole thing can be centred,
-    // keeping any gaps the user left between rows. only blocks that will really draw count,
+    // keeping any gaps the user left between rows. only blocks that will really draw count.
     // otherwise a dropped one still reserves its rows and shoves everything else off centre
     int top = GRIDLOCK_ROWS;
     int bottom = 0;

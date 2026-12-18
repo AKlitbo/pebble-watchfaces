@@ -14,6 +14,9 @@ import type { FlagMap, RawModule, SizeRow, ThemeModule } from '../types';
  * Label to raw option lookup, so a themeRows sub row can find the real module
  * it represents (and that module's own id and alwaysHeaderless, since flags
  * are per panel).
+ *
+ * @param rawModules The module options from config.ts.
+ * @return The options, by label.
  */
 export function buildOptionByLabel(rawModules: RawModule[]): Record<string, RawModule> {
   const optionByLabel: Record<string, RawModule> = {};
@@ -35,6 +38,10 @@ export function buildOptionByLabel(rawModules: RawModule[]): Record<string, RawM
  * row showing this module's own screenshot. value and alwaysHeaderless come
  * from the panel the row represents so its H/B toggle targets that panel's
  * own flags.
+ *
+ * @param option The module to list.
+ * @param optionByLabel Every option, from buildOptionByLabel.
+ * @return One entry per row, in the order the editor shows them.
  */
 export function sizeRowsFor(option: RawModule, optionByLabel: Record<string, RawModule>): SizeRow[] {
   if (option.themeRows) {
@@ -74,6 +81,9 @@ export function sizeRowsFor(option: RawModule, optionByLabel: Record<string, Raw
  * only counts as always headerless when every one of its panels is (the
  * digital clock's 1x4 bar is, but its 2x2 block has a real header), so the
  * colour example keeps its header whenever any size can show one.
+ *
+ * @param rawModules The module options from config.ts.
+ * @return The modules in the order they came.
  */
 export function buildThemeModules(rawModules: RawModule[]): ThemeModule[] {
   const optionByLabel = buildOptionByLabel(rawModules);
@@ -127,6 +137,11 @@ export function vibrantByteFor(module: Pick<ThemeModule, 'vibrant'>, argbByName:
  * preview uses it to decide whether the header or border is dropped across
  * the board. A shot only row is another swatch's panel, so its flag says
  * nothing about this one and is left out.
+ *
+ * @param module The module.
+ * @param map The header flags or the border flags.
+ * @return True when none of its own sizes show that part. A module with no rows of its own is
+ * false.
  */
 export function allSizesHidden(module: ThemeModule, map: FlagMap): boolean {
   const rows = (module.sizeRows || []).filter(function (row) {

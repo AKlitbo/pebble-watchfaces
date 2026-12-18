@@ -1,3 +1,8 @@
+/**
+ * @file weather_hilo.h
+ * @brief The high and low temperature panel.
+ * @ingroup mosaic_mod_weather
+ */
 #pragma once
 #include "mosaic/engine/catalog.h"
 

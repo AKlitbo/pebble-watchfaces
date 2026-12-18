@@ -41,7 +41,7 @@ interface Cell {
 /**
  * The grid rules, which belong to the face rather than the family.
  *
- * gridlock is an open grid, sidereel keeps a column for its reel and a row for the hour pointer.
+ * gridlock is an open grid. sidereel keeps a column for its reel and a row for the hour pointer.
  * Same cells, different answers about what may sit in them, so the rules are handed in.
  */
 export interface DragGeometry {
@@ -79,6 +79,9 @@ export interface DragEngine {
  * the live blocks array (the array reference changes on import, so it is always fetched fresh),
  * render() to repaint after a change, and modInfo/thumbFor already bound to the module list and
  * thumbnails.
+ *
+ * @param env What the engine needs from the builder.
+ * @return The calls that start a drag from the palette and from a placed block.
  */
 export function createDragEngine(env: DragEnv): DragEngine {
   const rules = env.geometry;

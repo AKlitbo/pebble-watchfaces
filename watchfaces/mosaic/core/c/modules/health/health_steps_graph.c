@@ -1,7 +1,11 @@
+/**
+ * @file health_steps_graph.c
+ * @brief Today's steps as one bar an hour, with the day's total and the step goal.
+ * @ingroup mosaic_mod_health
+ */
 #include "engine/grid_engine.h"
 #include "health_steps_graph.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "mosaic/draw/metrics.h"
 #include "io/stores/health_store.h"
 #include "math/scale.h"
 #include "math/series.h"

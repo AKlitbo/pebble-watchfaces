@@ -1,7 +1,8 @@
 /**
  * @file header_fonts.c
- * @brief The header font table. The order matches the Header Font select in config.js, and the
- * dx/dy were tuned on-device so each font sits cleanly in the strip.
+ * @brief The header font table. The order matches the Header Font select in
+ * core/pkjs/appearance-rows.ts, and the dx/dy were tuned on-device so each font sits cleanly in the
+ * strip.
  * @ingroup mosaic_draw
  */
 #include "mosaic/draw/header_fonts.h"
@@ -13,8 +14,8 @@
 #define CURVED(letters, size)
 #endif
 
-// index 0 is the default Share Tech Mono (a 0/0 nudge, so the header keeps its historic look).
-// the rest are the fonts picked during the on-device bench, in the same order as the Clay select
+// index 0 is the default Share Tech Mono, which sits in the strip with no nudge. the order is the
+// Clay select's
 static const HeaderFontSpec s_header_fonts[HEADER_FONT_COUNT] = {
     { RESOURCE_ID_FONT_STM_12, 0, 0, 0 CURVED(RING_STM, 13) }, // Share Tech Mono (default)
     { RESOURCE_ID_FONT_LECO_12, 0, 1, -1 CURVED(RING_LECO, 12) }, // LECO

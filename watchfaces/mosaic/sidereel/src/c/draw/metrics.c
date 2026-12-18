@@ -1,18 +1,16 @@
 /**
  * @file metrics.c
- * @brief This face's font facts table. Teko has about 3px of top padding and the Share
- * Tech Mono fonts have none. cap_h is approximate on the slots nobody has measured. top_pad
- * and line_h are the ones that really matter.
- *
- * Looked up by FontId, one row per slot layout.c load_fonts registers.
+ * @brief This face's font facts table, looked up by FontId. layout.c load_fonts registers the
+ * fonts. cap_h is approximate on the slots nobody has measured. top_pad and line_h are the
+ * ones that really matter.
  *
  * @ingroup watchface-sidereel
  */
 #include "mosaic/draw/metrics.h"
 #include "draw/fonts.h"
 
-// looked up by font slot. slots this face does not load fall back to a system font
-// and get an all-zero record
+// looked up by font slot. a slot with no row gets an all-zero record. from Teko 54 down cap_h runs
+// from top_pad to about the digits' foot, so it is close to the point size
 static const FontMetric s_metrics[FONT_COUNT] = {
     // this face's own cut, read off the font file rather than guessed at. Teko-SemiBold is
     // 1000 units to the em with ascent 958, descent 475 and cap height 636, and its digits
@@ -25,7 +23,7 @@ static const FontMetric s_metrics[FONT_COUNT] = {
 
     // the big-digit night fonts. Teko renders its glyph well below the text box top (about
     // 0.36 of the point size) and the digit caps are about half the point size. measured in
-    // the emulator so draw_digits can centre them properly
+    // the emulator
     [FONT_TEKO_96] = { .top_pad = 43, .cap_h = 46, .line_h = 96 },
     [FONT_TEKO_88] = { .top_pad = 40, .cap_h = 42, .line_h = 88 },
     [FONT_TEKO_72] = { .top_pad = 26, .cap_h = 36, .line_h = 72 },

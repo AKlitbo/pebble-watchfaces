@@ -1,12 +1,11 @@
-#pragma once
-#include "mosaic/draw/common.h"
-
 /**
  * @file composite_datetime.h
- * @brief The full-width bar showing the time, the date beside it, and a Bluetooth icon
- * in the corner.
+ * @brief The digital clock: a full width bar or a 2x2, each with the time, the date, and a Bluetooth
+ * icon. A round watch also has the stacked clock.
  * @ingroup mosaic_mod_composite
  */
+#pragma once
+#include "mosaic/draw/common.h"
 
 /** @brief The composite datetime panel hooked into the grid so the watchface can show it. */
 extern const ModuleDef mod_composite_datetime_def;

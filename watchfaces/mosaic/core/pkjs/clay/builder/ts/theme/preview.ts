@@ -18,6 +18,9 @@ export interface ExampleBox {
 /**
  * Paints a row swatch: the channel's colour, or the striped white that reads
  * as "left on mono".
+ *
+ * @param swatch The swatch to paint.
+ * @param byte The argb byte, or null for mono.
  */
 export function paintSwatch(swatch: HTMLElement, byte: number | null): void {
   if (byte == null) {
@@ -30,8 +33,12 @@ export function paintSwatch(swatch: HTMLElement, byte: number | null): void {
 
 /**
  * A channel's argb turned into css, falling back to the Custom theme's mono
- * look (white on black, a light gray caption) so an unset channel previews
+ * look (white on black, a light grey caption) so an unset channel previews
  * the way the default renders.
+ *
+ * @param channelKey The channel, such as "subtitle".
+ * @param byte The argb byte, or null when it is unset.
+ * @return The css colour.
  */
 export function channelCss(channelKey: string, byte: number | null): string {
   if (byte != null) {
@@ -43,8 +50,12 @@ export function channelCss(channelKey: string, byte: number | null): string {
 
 /**
  * Black text on a light accent, white on a dark one, so the header title
- * stays readable (the same flip the firmware does). Mono accent is white, so
- * its title goes black.
+ * stays readable. The watch weighs the channels a little differently, so a few
+ * colours flip the other way there. Mono accent is white, so its title goes
+ * black.
+ *
+ * @param byte The accent's argb byte, or null for mono.
+ * @return The css colour for the title.
  */
 export function contrastText(byte: number | null): string {
   if (byte == null) {
@@ -64,6 +75,12 @@ export function contrastText(byte: number | null): string {
  * (accent), a value number, an icon glyph, and a caption. One shape for every
  * module, so it shows the colour mapping live rather than the real layout.
  * paint(key, byte) repaints one channel.
+ *
+ * @param module The module, whose label goes in the header.
+ * @param stagedColors The colours to start with.
+ * @param hideHeader True to leave the header off.
+ * @param hideBorder True to draw no border.
+ * @return The panel to put on the page, and paint.
  */
 export function buildExampleBox(
   module: Pick<ThemeModule, 'label'>,

@@ -1,3 +1,8 @@
+/**
+ * @file health_sleep.h
+ * @brief The sleep panel and its goal bar.
+ * @ingroup mosaic_mod_health
+ */
 #pragma once
 #include "mosaic/engine/catalog.h"
 

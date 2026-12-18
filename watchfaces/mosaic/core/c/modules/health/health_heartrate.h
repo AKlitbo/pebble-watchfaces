@@ -1,3 +1,8 @@
+/**
+ * @file health_heartrate.h
+ * @brief The heart rate panel.
+ * @ingroup mosaic_mod_health
+ */
 #pragma once
 #include "mosaic/engine/catalog.h"
 

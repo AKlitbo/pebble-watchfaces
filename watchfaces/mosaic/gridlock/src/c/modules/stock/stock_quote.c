@@ -15,7 +15,6 @@
 #include "io/stores/stock_store.h"
 #include <stdio.h>
 
-// TODO: re-tune for the taller body when gctx->headerless
 #if defined(PBL_ROUND)
 #define TREND_SIZE 9 ///< the trend triangle's box
 #define TREND_GAP 3  ///< between it and the percent
@@ -48,6 +47,7 @@ static void draw_quarter(GridCtx *gctx, const StockSlot *slot, const char *ticke
 }
 #endif
 
+// TODO: re-tune for the taller body when gctx->headerless
 static void stock_quote_body(GridCtx *gctx)
 {
     if (gctx->size != MSIZE_2x2)

@@ -25,20 +25,19 @@
 #define ART_INSET 2 ///< the gap between the border and the cover, so the border never touches it
 #define TEXT_GAP 6  ///< between the art and the text
 
-// status lines are Teko 22
-#define SMALL_FONT FONT_TEKO_22
+#define SMALL_FONT FONT_TEKO_22 ///< status lines are Teko 22
 #define SMALL_BOX_H 30 ///< one line of Teko 22 with room for its descenders, short of a second line
 #define SMALL_DROP 8   ///< Teko 22 leaves this much empty above its capitals
 #define SMALL_CAP_H 14 ///< how tall Teko 22's capitals draw
 #define STATUS_GAP 6   ///< between the two words of a status stacked on the 2x4
 
-// the 2x4's title is a size up, and falls back to Teko 18 when it is too wide for the room
+/// the 2x4's title is a size up, and falls back to Teko 18 when it is too wide for the room
 #define BIG_FONT FONT_TEKO_24
 #define BIG_BOX_H 33
 #define BIG_DROP 9
 
-// a track's title and artist are Teko 18 everywhere else, so a long name fits a useful amount before
-// it trails off
+/// a track's title and artist are Teko 18 everywhere else, so a long name fits a useful amount before
+/// it trails off
 #define TINY_FONT FONT_TEKO_18
 #define TINY_BOX_H 25
 #define TINY_DROP 7  ///< Teko 18 leaves this much empty above its capitals
@@ -131,7 +130,7 @@ static void draw_empty_cover(GridCtx *gctx, GRect slot)
  * cover when it changes.
  *
  * @param gctx The grid context.
- * @param art The cover, a 4-bit palettized bitmap.
+ * @param art The cover, a 4-bit bitmap with a colour table.
  * @param slot The square to fill.
  */
 static void draw_shrunk(GridCtx *gctx, const GBitmap *art, GRect slot)

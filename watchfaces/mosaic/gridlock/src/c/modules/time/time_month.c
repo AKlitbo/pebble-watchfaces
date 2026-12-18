@@ -1,3 +1,9 @@
+/**
+ * @file time_month.c
+ * @brief The month as a calendar grid with today marked. At the top or bottom of a round watch the
+ * weeks get their numbers too.
+ * @ingroup gridlock_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_month.h"
 #include "mosaic/draw/grid_helpers.h"
@@ -12,10 +18,8 @@
 #include <time.h>
 #include <stdio.h>
 
-// the letters row height. the day rows split whatever is left
-#define MONTH_HEAD_H 11
-// the text boxes are one Share Tech Mono line tall
-#define MONTH_LINE_H 12
+#define MONTH_HEAD_H 11 ///< the letters row height. the day rows split whatever is left
+#define MONTH_LINE_H 12 ///< the text boxes are one Share Tech Mono line tall
 #if defined(PBL_ROUND)
 #define CAP_WEEKS 5     ///< how many weeks fit at the top or bottom of the watch
 #define CAP_COL_W 15    ///< a day's column there
@@ -24,7 +28,8 @@
 #define CAP_DIGIT_IN 4  ///< the empty lines over them in their text box
 #define CAP_RULE_GAP 2  ///< between the weekday letters and their dotted line, and from that to the first week
 #define CAP_OUT 3       ///< the grid's gap from the panel's wide edge
-#define CAP_LEFT 44     ///< from the middle of the watch to the first day's column, which centres it with the week numbers
+/// from the middle of the watch to the first day's column, which centres it with the week numbers
+#define CAP_LEFT 44
 #define CAP_WEEK_W 16   ///< the week numbers' column
 #define CAP_RING_CLEAR 3 ///< kept between the dotted line and the month's own line, on top of the dotted one's gap
 

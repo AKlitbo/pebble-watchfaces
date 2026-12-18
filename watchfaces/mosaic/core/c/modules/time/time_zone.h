@@ -1,3 +1,8 @@
+/**
+ * @file time_zone.h
+ * @brief The other time zone panel.
+ * @ingroup mosaic_mod_time
+ */
 #pragma once
 #include "mosaic/engine/catalog.h"
 

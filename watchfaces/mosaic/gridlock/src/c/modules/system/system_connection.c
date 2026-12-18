@@ -1,3 +1,8 @@
+/**
+ * @file system_connection.c
+ * @brief The Bluetooth panel, which reads LINKED or OFFLINE.
+ * @ingroup gridlock_mod_system
+ */
 #include "engine/grid_engine.h"
 #include "system_connection.h"
 #include "mosaic/draw/grid_helpers.h"

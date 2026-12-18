@@ -1,3 +1,8 @@
+/**
+ * @file health_activity.h
+ * @brief The activity panel and its goal bar.
+ * @ingroup mosaic_mod_health
+ */
 #pragma once
 #include "mosaic/engine/catalog.h"
 

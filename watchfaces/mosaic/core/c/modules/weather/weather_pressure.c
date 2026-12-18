@@ -1,7 +1,11 @@
+/**
+ * @file weather_pressure.c
+ * @brief The air pressure in hPa, as a stat panel.
+ * @ingroup mosaic_mod_weather
+ */
 #include "weather_pressure.h"
 #include "mosaic/draw/stat_panel.h"
 #include "text/number_format.h"
-#include "mosaic/draw/common.h"
 #include "io/stores/weather_store.h"
 
 static void pressure_value(char *out, size_t n, const char **unit_out)

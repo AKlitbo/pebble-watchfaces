@@ -2,8 +2,8 @@
  * The line an import popup shows when the pasted text holds nothing it can use.
  *
  * The layout and colour imports both read what they can and skip the rest, so a stray paste can
- * read as empty. Applying that would wipe the grid or every colour. Each builder refuses it instead
- * and calls this, so the wearer sees why nothing happened.
+ * read as empty. Applying that would wipe the grid or every colour. The colour editor and Gridlock's
+ * layout builder refuse it and call this, so the wearer sees why nothing happened.
  *
  * This is a Clay builder piece. esbuild bundles it into a component's initialize, which runs in
  * the config webview, so it sticks to browser APIs.

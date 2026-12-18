@@ -19,8 +19,7 @@
  * @{
  */
 
-/// The header strip's height. A 1x2 cell is 40 tall, so the body under it gets 26
-#define HEADER_H 14
+#define HEADER_H 14 ///< the header strip's height. a 1x2 cell is 40 tall, so the body under it gets 26
 
 /**
  * @brief Paint a module's panel.

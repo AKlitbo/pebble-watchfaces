@@ -18,18 +18,15 @@
 #include "settings_schema.h"
 #include "clock/timeband.h"
 
-#include <stdio.h>
 #include <time.h>
 
-// the full strip spans eight hours, the short 2x2 strip four. the strip is BAR_H tall
+// the full strip spans eight hours and the short 2x2 strip four. the strip is BAR_H tall
 #define FREEBUSY_HOURS 8
 #define NEXT_HOURS 4
 #define BAR_H 10
 
 #define CAPTION_PITCH 13 ///< from one 1x4 caption to the next
-
-// gap between the day code, time, and title as they flow across the 1x4 caption
-#define CAPTION_GAP 5
+#define CAPTION_GAP 5 ///< gap between the day code, time, and title as they flow across the 1x4 caption
 
 // pixel width of a 1x4 caption segment, so the day code, time, and title flow left to right
 static int caption_seg_width(const char *text)
@@ -42,7 +39,7 @@ static int caption_seg_width(const char *text)
 typedef struct
 {
     uint8_t from;
-    uint8_t to; ///< The same as from in a free hour
+    uint8_t to; ///< the same as from in a free hour
 } BusyHour;
 
 /**

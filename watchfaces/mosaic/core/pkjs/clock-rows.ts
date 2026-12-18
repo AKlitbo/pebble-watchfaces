@@ -16,5 +16,3 @@ import { select, VIBE_OPTIONS } from '../../paf/ts/pkjs/config-rows';
 export function hourlyVibeItem(): ClayConfigItem {
   return select('CLOCK_HOURLY_VIBE', 'Hourly Vibration', VIBE_OPTIONS, 0, 'The watch buzzes on the hour, except during Quiet Time.');
 }
-
-export default { hourlyVibeItem };

@@ -1,6 +1,6 @@
 /**
  * The Pebble 64 colour gamut and the little colour math around it. The CSV
- * here is the official SDK list and the one palette source in the repo, the
+ * here is the official SDK list and the one palette source in the repo. The
  * vibrant generator reads its names from this module too.
  *
  * This is a Clay builder piece. esbuild bundles it into the component's
@@ -32,6 +32,9 @@ export const PEBBLE_COLORS_CSV =
 /**
  * The palette as { argb, css, name } entries, in the CSV's order so an
  * entry's index is its 64 colour index.
+ *
+ * @param csv "HEX Name" pairs split by commas, as PEBBLE_COLORS_CSV holds them.
+ * @return The colours in that order.
  */
 export function buildPalette(csv: string): PaletteEntry[] {
   const entries = csv.split(',');
@@ -58,6 +61,9 @@ export function buildPalette(csv: string): PaletteEntry[] {
 /**
  * Name to argb byte lookup, so a colour named elsewhere (the vibrant table)
  * finds its byte.
+ *
+ * @param palette The palette, from buildPalette.
+ * @return The argb bytes, by colour name.
  */
 export function buildArgbByName(palette: PaletteEntry[]): Record<string, number> {
   const argbByName: Record<string, number> = {};
@@ -69,19 +75,36 @@ export function buildArgbByName(palette: PaletteEntry[]): Record<string, number>
   return argbByName;
 }
 
-/** A number (0 to 255) as two uppercase hex digits. */
+/**
+ * Writes a number as two uppercase hex digits.
+ *
+ * @param number The number, 0 to 255.
+ * @return Two characters.
+ */
 export function toHexByte(number: number): string {
   const text = number.toString(16).toUpperCase();
 
   return text.length < 2 ? '0' + text : text;
 }
 
-/** Three channel values (0 to 255) as a css hex colour. */
+/**
+ * Writes three channels as a css hex colour.
+ *
+ * @param red The red channel, 0 to 255.
+ * @param green The green channel.
+ * @param blue The blue channel.
+ * @return The colour, such as "#FF5500".
+ */
 export function rgbToCss(red: number, green: number, blue: number): string {
   return '#' + toHexByte(red) + toHexByte(green) + toHexByte(blue);
 }
 
-/** An argb byte (a GColor8 style byte) as its css hex colour. */
+/**
+ * Turns an argb byte, the kind GColor8 holds, into its css hex colour.
+ *
+ * @param argb The byte, whose alpha is ignored.
+ * @return The colour, such as "#FF5500".
+ */
 export function argbToCss(argb: number): string {
   const red = ((argb >> 4) & 3) * 85;
   const green = ((argb >> 2) & 3) * 85;

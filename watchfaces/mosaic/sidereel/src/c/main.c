@@ -3,9 +3,8 @@
  * @brief sidereel-emery entry point: wires services to their stores and drives the slot engine
  * directly (no shell).
  *
- * Unlike the other faces here, every store change routes to a tag rather than a blanket
- * repaint. The reel scrolls on its own timer, and a tagless slot would redraw on every one of
- * those frames.
+ * Every store change routes to a tag rather than a blanket repaint. The reel scrolls on its own
+ * timer, and a tagless slot would redraw on every one of those frames.
  */
 #include <pebble.h>
 
@@ -22,7 +21,6 @@
 #include "persist_keys.h"
 #include "reel/reel.h"
 #include "settings_schema.h"
-#include "system/settings/setting_values.h"
 #include "system/settings/settings.h"
 #include "system/vibe/vibe.h"
 #include "theme/custom_colors.h"
@@ -35,6 +33,8 @@ static Window *s_window;
  *
  * The reel scrolls on the minute whatever the time format says, so unlike the shell faces the
  * minute tick never turns off. .beats carries no hour for the pennant, so it is not run here.
+ *
+ * @return The config to start or reconfigure the time store with.
  */
 static TimeConfig time_cfg(void)
 {

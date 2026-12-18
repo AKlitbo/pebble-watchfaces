@@ -1,3 +1,8 @@
+/**
+ * @file time_beats.c
+ * @brief The .beats panel. The 2x2 adds the ordinary time and a bar that fills through the day.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_beats.h"
 #include "mosaic/draw/grid_helpers.h"
@@ -9,8 +14,7 @@
 #include "settings_schema.h"
 #include <stdio.h>
 
-// beats run 0 to 999 across the day so we treat 1000 as a full day for the progress bar
-#define BEATS_PER_DAY 1000
+#define BEATS_PER_DAY 1000 ///< beats run 0 to 999 across the day so we treat 1000 as a full day for the progress bar
 
 static void time_beats_1x2(GridCtx *gctx)
 {

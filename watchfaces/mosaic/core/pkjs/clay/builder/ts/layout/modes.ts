@@ -1,14 +1,14 @@
 /**
  * The layout library: the grids you build, and which of them the watch uses when.
  *
- * The grid on screen edits whichever layout the tab strip has selected, and every edit is kept —
- * there is no Save button because there is nothing to lose. Some of them are then assigned a job:
- * one is the day layout, one takes over after dark, one takes over while Quiet Time is on. Only
+ * The grid on screen edits whichever layout the tab strip has selected, and every edit is kept.
+ * There is no Save button because there is nothing to lose. Some of them are then assigned a job:
+ * one is the day layout, one takes over after dark, and one takes over while Quiet Time is on. Only
  * the assigned ones reach the watch.
  *
- * Everything except those two lives in the pf-hidden-store input on the page, so Clay saves it to
- * the phone and seeds it back next time. The config webview blocks its own localStorage, which is
- * why the store is an input rather than something sensible.
+ * The whole library lives in a pf-hidden-store input on the page, so Clay saves it to the phone and
+ * seeds it back next time. The config webview blocks its own localStorage, which is why the store is
+ * an input rather than something sensible.
  *
  * This is a Clay builder piece. esbuild bundles it into the layout component's initialize, which
  * runs in the config webview, so it sticks to browser APIs.
@@ -17,13 +17,13 @@
 import { EMPTY_LAYOUT } from './wire';
 import { CALLOUT_BADGE, CALLOUT_BOX } from '../../../../../../paf/ts/clay/callout-style';
 
-/** How many layouts the library holds. Some get used; the rest are somewhere to keep a design. */
+/** How many layouts the library holds. Some get used. The rest are somewhere to keep a design. */
 export const LAYOUT_COUNT = 5;
 
 /** What an assignment reads as when the job has no layout. */
 export const ROLE_NONE = -1;
 
-/** A job a layout can be assigned to. Day always has one, the others can be left unassigned. */
+/** A job a layout can be assigned to. Day always has one. The others can be left unassigned. */
 export type LayoutRole = 'day' | 'night' | 'quiet';
 
 /** The library as it sits in the hidden store. */
@@ -45,10 +45,10 @@ export interface ModesOpts {
   /** Put a layout on the grid. The index comes too: several layouts are usually identical, so
    *  the string alone cannot say which one was picked. */
   onSelect: (layout: string, index: number) => void;
-  /** Called whenever an assignment changes, so the builder can re-publish both wire values. */
+  /** Called whenever an assignment changes, so the builder can publish every assigned layout. */
   onAssign: () => void;
   /** Persist the library. The builder owns this because it is the only thing that knows whether
-   *  the library has been read yet, and writing before then would save four blank grids. */
+   *  the library has been read yet, and writing before then would save blank grids. */
   save: () => void;
 }
 
@@ -60,7 +60,7 @@ export interface ModesBar {
   refresh: () => void;
 }
 
-/** An index that is a real layout, or -1. */
+/** An index that is a real layout, or the fallback. */
 function clampIndex(value: unknown, fallback: number): number {
   const index = typeof value === 'number' ? value : parseInt(String(value), 10);
 
@@ -74,11 +74,15 @@ function clampIndex(value: unknown, fallback: number): number {
 /** The library's own store input, or null when the page has none. */
 function storeInput(): HTMLInputElement | null {
   // by its own class, not .pf-hidden-store: the night layout is a hidden store too, and a plain
-  // .pf-hidden-store lookup would keep finding whichever of the two Clay rendered first
+  // .pf-hidden-store lookup would keep finding whichever one Clay rendered first
   return document.querySelector('.gl-library');
 }
 
-/** Whether the page has a library store yet, which it may not during the build. */
+/**
+ * Whether the page has a library store yet, which it may not during the build.
+ *
+ * @return True once the store is on the page.
+ */
 export function storePresent(): boolean {
   return storeInput() !== null;
 }
@@ -88,6 +92,8 @@ export function storePresent(): boolean {
  *
  * A first run, a store the user has never saved, and a corrupt value all land here, so this never
  * throws and always returns something with LAYOUT_COUNT entries.
+ *
+ * @return The library, with blank layouts and the default jobs where nothing usable was saved.
  */
 export function readLibrary(): LayoutLibrary {
   const input = storeInput();
@@ -117,7 +123,12 @@ export function readLibrary(): LayoutLibrary {
   };
 }
 
-/** Writes the library back so Clay saves it, reporting whether there was anywhere to write. */
+/**
+ * Writes the library back so Clay saves it.
+ *
+ * @param library The library to save.
+ * @return False when the page has no store, and nothing is written.
+ */
 export function writeLibrary(library: LayoutLibrary): boolean {
   const input = storeInput();
 
@@ -137,6 +148,11 @@ export function writeLibrary(library: LayoutLibrary): boolean {
  * What an upgrade looks like: the watch already has a LAYOUT and the store is empty, so the
  * existing design becomes layout 0 and the day assignment points at it. Nothing else changes, so
  * anyone upgrading opens the page and finds their layout exactly where they left it.
+ *
+ * @param library The library as it was read. It is not changed.
+ * @param existing The watch's saved LAYOUT string.
+ * @return A seeded copy, or the same library when it already holds a layout or there is nothing to
+ * seed from.
  */
 export function seedLibrary(library: LayoutLibrary, existing: string): LayoutLibrary {
   const untouched = library.layouts.every(function (layout) {

@@ -1,12 +1,17 @@
+/**
+ * @file wx_icon.c
+ * @brief Loads the current weather's picture at 24px and at 40px, and keeps one bitmap of each.
+ * @ingroup mosaic_draw
+ */
 #include "mosaic/draw/wx_icon.h"
 #include "io/stores/weather_store.h"
 #include "ui/weather/icons.h"
 #include <string.h>
 
 /**
- * One cached picture and the condition it was loaded for. cached is sized to match the weather
- * store's cond[32] so a long condition is not cut short here, which would make the strcmp miss
- * and reload on every repaint.
+ * @brief One cached picture and the condition it was loaded for. cached is sized to match the
+ * weather store's cond[32] so a long condition is not cut short here, which would make the strcmp
+ * miss and reload on every repaint.
  */
 typedef struct
 {

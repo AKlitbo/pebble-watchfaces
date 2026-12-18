@@ -1,3 +1,8 @@
+/**
+ * @file weather_daylight.c
+ * @brief Sunrise and sunset in one 2x2. In a corner of a round watch the day follows the ring.
+ * @ingroup mosaic_mod_weather
+ */
 #include "engine/grid_engine.h"
 #include "weather_daylight.h"
 #include "clock/solar.h"

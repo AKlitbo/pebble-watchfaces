@@ -1,7 +1,11 @@
+/**
+ * @file time_julian.c
+ * @brief The Julian Date, as a whole number of days.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_julian.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "mosaic/draw/metrics.h"
 #include "io/stores/time_store.h"
 #include "clock/astro.h"
 #include <time.h>

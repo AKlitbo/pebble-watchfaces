@@ -3,7 +3,7 @@
  *
  * This string is the contract with the C decoder in settings_schema.c, so
  * the goldens here pin the exact chars either side reads. The flag bit
- * positions mirror ModuleSize in the C catalog, if those drift the watch
+ * positions mirror ModuleSize in the C catalogue. If those drift the watch
  * hides the wrong panel's header.
  */
 
@@ -32,7 +32,7 @@ describe('wire chars', () => {
     expect(channelToken(null)).toBe('.');
   });
 
-  /** decodeChannel is channelToken's inverse, a mismatch corrupts every colour on load. */
+  /** decodeChannel is channelToken's inverse, so a mismatch corrupts every colour on load. */
   test('decodeChannel maps chars back and junk to null', () => {
     expect(decodeChannel('A')).toBe(192);
     expect(decodeChannel('_')).toBe(255);
@@ -80,14 +80,14 @@ describe('flag packing', () => {
 });
 
 describe('serializeAppearance', () => {
-  /** An empty table must stay the "0" sentinel the watch treats as nothing set. */
+  /** An empty table must stay the "0" marker the watch treats as nothing set. */
   test('writes "0" when nothing is set', () => {
     const result = serializeAppearance({}, {}, {});
 
     expect(result).toBe('0');
   });
 
-  /** An all-null colour entry writing a record would bloat the string with no-ops. */
+  /** An all-null colour entry writing a record would bloat the string with records that set nothing. */
   test('skips colour entries with every channel mono and flag entries packing to zero', () => {
     const colors = { 2: { accent: null, value: null, icon: null, subtitle: null } };
     const headerless = { 3: { '1x2': false } };
@@ -209,7 +209,7 @@ describe('parseAppearance', () => {
     });
   });
 
-  /** Module 0 is Empty, a record for it must never come back as real settings. */
+  /** Module 0 is Empty, so a record for it must never come back as real settings. */
   test('skips records for module 0 in every format', () => {
     const sparse = parseAppearance('~3AAAAA|A_.');
     const legacy = parseAppearance('ABCDH');

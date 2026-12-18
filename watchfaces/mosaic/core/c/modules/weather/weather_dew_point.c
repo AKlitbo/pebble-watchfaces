@@ -1,3 +1,8 @@
+/**
+ * @file weather_dew_point.c
+ * @brief The dew point, as a stat panel.
+ * @ingroup mosaic_mod_weather
+ */
 #include "weather_dew_point.h"
 #include "weather_forecast_common.h"
 #include "mosaic/draw/stat_panel.h"

@@ -4,9 +4,9 @@
  *
  * The pieces carry their own unit specs, but the user flows only exist once
  * everything is wired together inside the assembled component: the
- * APPEARANCE_CUSTOM_COLORS wire string in all three of its formats, the
- * editor sheet with its header/border toggles, the colour picker's stage
- * then apply flow, and the bulk sweeps. These specs mount the generated
+ * APPEARANCE_CUSTOM_COLORS wire string as ~3 and in the two older formats it
+ * migrates, the editor sheet with its header/border toggles, the colour picker's
+ * stage then apply flow, and the bulk sweeps. These specs mount the generated
  * theme-component.g.js the way Clay does and drive it the way a user would.
  *
  * The wire goldens double as the contract with the C decoder in
@@ -55,7 +55,7 @@ beforeEach(() => {
 });
 
 describe('APPEARANCE_CUSTOM_COLORS wire string', () => {
-  /** An empty table must stay the "0" sentinel the watch treats as nothing set. */
+  /** An empty table must stay the "0" marker the watch treats as nothing set. */
   test('nothing set serializes to "0"', () => {
     const { ctx } = mountTheme();
 

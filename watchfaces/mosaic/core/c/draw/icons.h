@@ -1,14 +1,12 @@
 /**
  * @file icons.h
- * @brief The face's icon draw helpers. The low-level cache (load-once by resource id, the
+ * @brief The family's icon draw helpers. The low-level cache (load-once by resource id, the
  * palette tint, and the auto-trim margins) lives in the shared framework (ui/icon_cache.h). This
- * header adds the Gridlock-specific bits on top: the GridCtx-aware draw helpers and the named
- * specs that carry each icon's own little placement nudge.
+ * header adds the GridCtx-aware draw helpers and the named specs on top.
  *
- * An icon's drawing does not always sit dead-centre in its picture. IconSpec.dx/dy is
- * the fix for that and it is added on top of the placement offset. That way a caller
- * only says where it wants the icon and does not worry about how the art is padded.
- * Unmeasured nudges sit at 0 until they are checked in the emulator.
+ * An icon's drawing does not always sit dead-centre in its picture. The auto-trim takes the
+ * see-through margins off, so a caller only says where it wants the icon and does not worry
+ * about how the art is padded.
  *
  * @ingroup mosaic_draw
  */
@@ -23,21 +21,20 @@
  */
 
 /**
- * @brief An icon resource together with its own little placement nudge.
+ * @brief An icon resource together with a placement nudge, which only counts while ICON_NUDGES is on.
  */
 typedef struct
 {
     uint32_t res;
     int8_t   dx;
     int8_t   dy;
-    /// A few letters to draw in the icon's place, or NULL for the icon. Only gh_stat_1x2 and gh_mini_row read it
+    /// a few letters to draw in the icon's place, or NULL for the icon. icon_draw does not read them and draws
+    /// the icon either way
     const char *letters;
 } IconSpec;
 
-// per-icon taste nudge on top of the shared auto-trim. flip to 0 to zero every IconSpec
-// dx/dy at once (with auto-trim on, 0 gives pure art-driven placement, the clean baseline).
-// the old dx/dy also compensated for whitespace, which auto-trim now owns, so leave this 0
-// until the values are re-tuned as small taste offsets
+/// 0 leaves every IconSpec dx/dy out, so an icon goes where the auto-trim puts its art. the dx/dy in
+/// icons.c allow for the see-through margins too, so with both on an icon would move twice
 #define ICON_NUDGES 0
 #if ICON_NUDGES
 #define ICON_DX(spec) ((spec)->dx)
@@ -47,8 +44,7 @@ typedef struct
 #define ICON_DY(spec) 0
 #endif
 
-// fixed icons with one resource each. the nudges all start at 0
-// fill them in once you have checked them in the emulator then drop the matching offset
+// fixed icons with one resource each
 extern const IconSpec ICON_HEART;
 extern const IconSpec ICON_UV;
 extern const IconSpec ICON_RAIN;
@@ -72,7 +68,7 @@ extern const IconSpec ICON_BLUETOOTH_SLASH;
 /**
  * @brief Draws a named icon, pinned in the body with an extra placement offset.
  *
- * The icon's own nudge (spec.dx/dy) is added to dx/dy for you.
+ * The icon's own see-through margins are trimmed for you.
  *
  * @param gctx The grid context.
  * @param spec The icon spec.

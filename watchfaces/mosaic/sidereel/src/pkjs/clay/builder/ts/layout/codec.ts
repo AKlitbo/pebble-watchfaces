@@ -17,7 +17,10 @@ export { EMPTY_LAYOUT };
 /**
  * Dumps the placed blocks to the wire string, sorted by row then column so
  * the same layout always writes the same text. An empty grid writes the
- * sentinel, which is the only form of "nothing" that survives the trip.
+ * marker, which is the only form of "nothing" that survives the trip.
+ *
+ * @param blocks The placed blocks, in any order.
+ * @return The wire string.
  */
 export function serializeLayout(blocks: Block[]): string {
   const sorted = blocks.slice().sort(function (a, b) {
@@ -40,6 +43,9 @@ export function serializeLayout(blocks: Block[]): string {
  * module 0 are skipped, sizes snap to the placeable ones, and rows and
  * columns clamp back onto the grid so an edited import cannot draw a block
  * off the watch screen.
+ *
+ * @param str The wire string.
+ * @return The blocks, in the order the string has them. One saved on the pointer is moved off it.
  */
 export function parseLayoutString(str: string): Block[] {
   const blocks: Block[] = [];

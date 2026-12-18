@@ -1,7 +1,12 @@
+/**
+ * @file weather_current.c
+ * @brief The weather panel. The 1x2 shows the condition and its picture, and the 2x2 adds the
+ * temperature.
+ * @ingroup mosaic_mod_weather
+ */
 #include "engine/grid_engine.h"
 #include "weather_current.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "mosaic/draw/metrics.h"
 #include "mosaic/draw/wx_icon.h"
 #include "io/stores/weather_store.h"
 #include "weather/wx_label.h"
@@ -12,7 +17,6 @@
 #endif
 #include "settings_schema.h"
 #include <stdio.h>
-#include <string.h>
 
 // how wide a line of text draws, so the 2x2 can tell whether its glyph clears the words
 static int text_width(const char *text, GFont font)

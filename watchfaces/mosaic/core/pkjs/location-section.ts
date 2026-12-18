@@ -64,5 +64,3 @@ export function timeZoneItem(): ClayConfigItem {
     },
   };
 }
-
-export default { locationSection, timeZoneItem };

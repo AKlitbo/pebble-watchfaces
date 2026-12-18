@@ -2,9 +2,8 @@
  * @file grid_engine.h
  * @brief The drawing engine. It gives every slot of the current layout its own clipped
  * layer so a module can only paint inside its own cell and never spills into the cells
- * next to it. Each layer paints the usual panel (border, header, value, subtitle, icon)
- * or hands the whole frame to the module when it sets a draw override. The hubs own the
- * readings. When a reading changes the engine just repaints.
+ * next to it. The engine paints each panel's border and header, and the module paints the body
+ * inside them. The stores own the readings. When one changes, only the cells that read it repaint.
  *
  * @ingroup gridlock_engine
  */
@@ -20,8 +19,8 @@
 #include "draw/fonts.h"   // the face's size-named font slots (FONT_TEKO_26, ...) for every module
 #include "ui/engine/engine.h"  // the shared slot engine this grid sits on (EngineSlot/EngineBuild)
 
-// shared content inset: how far panel text/icons sit in from the tile's left and right
-// edges. one global knob so every standard panel keeps the same margins
+/// shared content inset: how far panel text/icons sit in from the tile's left and right
+/// edges. one global knob so every standard panel keeps the same margins
 #define PANEL_PAD 4
 
 /**
@@ -29,28 +28,30 @@
  * context, the worked-out rects (the whole cell and the body), the footprint size, and
  * the current theme colours.
  */
-typedef struct GridCtx {
+typedef struct GridCtx
+{
     GContext *ctx;
-    GRect bounds;          ///< The whole area of the cell
-    GRect body;            ///< The area under the header where modules draw
-    ModuleSize size;       ///< The exact HxW footprint
-    GColor color_value;    ///< The big readout colour
-    GColor color_subtitle; ///< The caption line colour
-    GColor color_accent;   ///< The header block and border colour
-    GColor color_icon;     ///< Icon colour. White for mono, its own colour for vibrant
-    GColor color_label;    ///< Header label text. Flips black or white to stay readable on the accent block
-    bool   borderless;     ///< True when the outer border is skipped, so edge insets drop the border pixel
-    bool   headerless;     ///< True when the header strip is dropped, so the module owns the taller tile
+    GRect bounds;          ///< the whole area of the cell
+    GRect body;            ///< the area under the header where modules draw
+    ModuleSize size;       ///< the exact HxW footprint
+    GColor color_value;    ///< the big readout colour
+    GColor color_subtitle; ///< the caption line colour
+    GColor color_accent;   ///< the header block and border colour
+    GColor color_icon;     ///< icon colour. white for mono, its own colour for vibrant
+    GColor color_label;    ///< header label text. flips black or white to stay readable on the accent block
+    bool   borderless;     ///< true when the outer border is skipped, so edge insets drop the border pixel
+    bool   headerless;     ///< true when the header strip is dropped, so the module owns the taller tile
 #if defined(PBL_ROUND)
-    GPoint screen;         ///< Where the cell starts on the screen, for asking how far the ring reaches
-    bool   spine_right;    ///< True in the left column, where a reading sits against the middle on its right
-    bool   narrow;         ///< True where the ring leaves less width than the panel has on a square watch
-    bool   flat_below;     ///< True where readings hang from the cell's bottom edge, which is its wide one above the middle
-    bool   level;          ///< True in the middle of the watch, where a panel's top and bottom are about as wide
-    uint8_t rim;           ///< How much of the ring's edge a curved header takes, or 0 without one
-    uint8_t slot;          ///< Which of the layout's cells this is
-    bool   rim_bar;        ///< True once a bar rides the ring in this panel, which an icon keeps a pixel more from
-    uint8_t unit_at;       ///< Where a reading's unit goes when a panel wants it somewhere of its own, as a UnitAt
+    GPoint screen;         ///< where the cell starts on the screen, for asking how far the ring reaches
+    bool   spine_right;    ///< true in the left column, where a reading sits against the middle on its right
+    bool   narrow;         ///< true where the ring leaves less width than the panel has on a square watch
+    /// true where readings hang from the cell's bottom edge, which is its wide one above the middle
+    bool   flat_below;
+    bool   level;          ///< true in the middle of the watch, where a panel's top and bottom are about as wide
+    uint8_t rim;           ///< how much of the ring's edge a curved header takes, or 0 without one
+    uint8_t slot;          ///< which of the layout's cells this is
+    bool   rim_bar;        ///< true once a bar rides the ring in this panel, which an icon keeps a pixel more from
+    uint8_t unit_at;       ///< where a reading's unit goes when a panel wants it somewhere of its own, as a UnitAt
 #endif
 } GridCtx;
 
@@ -60,14 +61,15 @@ typedef enum
 {
     UNIT_AUTO, ///< on the ring's side of a small panel's number, and after a bigger one's
     UNIT_OUT,  ///< on the ring's side of the number at any size, so the number always ends by the middle of the watch
-    UNIT_PAST, ///< in a corner, on its own line past the number toward the ring, which leaves the number the whole width
+    /// in a corner, on its own line past the number toward the ring, which leaves the number the whole width
+    UNIT_PAST,
 } UnitAt;
 #endif
 
-// pixel-exact content pinned to an edge (icons, gauges) sits one pixel further in than
-// PANEL_PAD so it clears the border and lands the same visible gap the text gets (text
-// carries its own font left-bearing). border-independent on purpose: toggling the border
-// off must not shift the content, so borderless panels keep the same inset
+/// pixel-exact content pinned to an edge (icons, gauges) sits one pixel further in than
+/// PANEL_PAD so it clears the border and lands the same visible gap the text gets (text
+/// carries its own font left-bearing). it ignores whether the border is on, so borderless
+/// panels keep the same inset and toggling the border never shifts the content
 #define EDGE_PAD(gctx) (PANEL_PAD + 1)
 
 #if defined(PBL_ROUND)
@@ -114,8 +116,8 @@ void grid_rim_bar(GridCtx *gctx, int pct, int segments);
 /** @brief The shaded piece of one cell of a strip, in sixtieths of it from its left. None when they match. */
 typedef struct
 {
-    uint8_t from; ///< Where it starts
-    uint8_t to;   ///< Where it ends
+    uint8_t from; ///< where it starts
+    uint8_t to;   ///< where it ends
 } RimSpan;
 
 /**
@@ -188,7 +190,8 @@ void grid_rim_blocks(GridCtx *gctx, const GRect *blocks, int count, int along, G
 /**
  * @brief Which readings are alike enough to draw at one size when their panels sit side by side.
  */
-typedef enum {
+typedef enum
+{
     SHARE_NONE,
     SHARE_BIG,       ///< a big panel's number
     SHARE_SMALL,     ///< a small panel's reading

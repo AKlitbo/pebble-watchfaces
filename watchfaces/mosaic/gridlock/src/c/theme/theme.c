@@ -1,9 +1,7 @@
 /**
  * @file theme.c
- * @brief The Gridlock look is white on black. All three themes share this starting
- * palette. VIBRANT adds each panel's own colours on top (sorted out in the grid
- * engine) and CUSTOM will add a colour per cell from the config page once that is
- * built.
+ * @brief The palette each theme starts from. It is white on black for all but MONO_INVERSE, and
+ * the grid engine paints the VIBRANT and CUSTOM colours on top.
  * @ingroup gridlock_settings
  */
 #include "theme.h"
@@ -22,7 +20,7 @@ Palette palette_for_theme(uint8_t theme)
     }
 
     // every other theme starts out mono. the colour comes from the panel overrides
-    // that the engine only paints on under THEME_VIBRANT
+    // that the engine only paints on under VIBRANT and CUSTOM
     return (Palette){
         .accent = GColorWhite,
         .value = GColorWhite,

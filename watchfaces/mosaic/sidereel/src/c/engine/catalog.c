@@ -1,10 +1,10 @@
 /**
  * @file catalog.c
- * @brief The module catalog, limited to the panels that fit this face's two cell sizes.
+ * @brief The module catalogue, limited to the panels this face carries in its 1x2 and 2x2 cells.
  *
- * sidereel has a 1x2 and a 2x2, so a module gridlock allows at either is carried here. The wider
- * ones are not: a 1x4 or 2x4 needs the full screen width, and this face gives its right half to
- * the reel.
+ * A 1x4 or 2x4 needs the full screen width, and this face gives its right half to the reel. It also
+ * leaves out gridlock's clocks, since the reel tells the time, and its connection, Quiet Time,
+ * Status, calendar, stock, and HRV panels.
  *
  * The ModuleType enum keeps every id gridlock has, including the ones with no case below, so a
  * layout string and a Clay option value mean the same thing on both faces. An id with no case
@@ -13,7 +13,6 @@
  * @ingroup watchface-sidereel
  */
 #include "mosaic/engine/catalog.h"
-#include "mosaic/draw/common.h"
 #include "mosaic/draw/icons.h"
 
 #include "mosaic/modules/health/health_activity.h"
@@ -55,17 +54,6 @@
 #include "mosaic/modules/weather/weather_temperature.h"
 #include "mosaic/modules/weather/weather_uv.h"
 #include "mosaic/modules/weather/weather_wind.h"
-
-#include <string.h>
-
-#include "ui/fonts.h"
-#include "system/units/units.h"
-#include "ui/weather/icons.h"
-#include "text/number_format.h"
-#include "text/text_case.h"
-#include "system/settings/settings.h"
-#include "system/settings/setting_values.h"
-#include "settings_schema.h"
 
 static const ModuleDef s_mod_empty_def = {.label = "EMPTY", .sizes = 0};
 
@@ -125,8 +113,7 @@ const ModuleDef *module_def(ModuleType type)
         case MOD_WEATHER_SUNSET: return &mod_weather_sunset_def;
         case MOD_WEATHER_SOLAR: return &mod_weather_solar_def;
 
-        // everything else is a gridlock module that needs more than a 1x2 cell, or a store this
-        // face does not wire. the id stays valid and simply draws nothing
+        // everything else is a panel this face leaves out. the id stays valid and simply draws nothing
         default: return &s_mod_empty_def;
     }
 }

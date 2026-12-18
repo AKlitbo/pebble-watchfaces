@@ -1,3 +1,8 @@
+/**
+ * @file health_calories.h
+ * @brief The calories panel and its goal bar.
+ * @ingroup mosaic_mod_health
+ */
 #pragma once
 #include "mosaic/engine/catalog.h"
 

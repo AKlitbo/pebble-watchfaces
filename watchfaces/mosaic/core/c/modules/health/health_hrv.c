@@ -1,8 +1,12 @@
+/**
+ * @file health_hrv.c
+ * @brief The heart rate variability panels, drawn from the health store's readings and its HRV log.
+ * @ingroup mosaic_mod_health
+ */
 #include "health_hrv.h"
 #include "engine/grid_engine.h"
 #include "mosaic/draw/stat_panel.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "mosaic/draw/common.h"
 #include "mosaic/draw/metrics.h"
 #include "text/number_format.h"
 #include "io/stores/health_store.h"
@@ -14,14 +18,14 @@
 #include <stdio.h>
 #include <time.h>
 
-// readings are drawn against 0 to this, and the top grows to the highest reading so none clips
+/// readings are drawn against 0 to this, and the top grows to the highest reading so none clips
 #define HRV_PLOT_CEIL 60
 // the history covers the last two hours in five minute columns, about one burst a column
 #define HRV_HISTORY_MIN 120
 #define HRV_HISTORY_COLS 24
 
 /**
- * The short name of an HRV state, for a caption or a tuning line.
+ * @brief The short name of an HRV state, for a caption or a tuning line.
  *
  * @param state An HrvState.
  * @return "STILL", "BUSY", or "WALK", or "?" for anything else.
@@ -33,10 +37,10 @@ static const char *hrv_state_short(uint8_t state)
 }
 
 /**
- * Finds the newest reading that counts under the wearer's HRV Readings setting. Only a reading that
- * counts becomes the current one, so while there is a current reading this is it. It reads the
- * latest of each kind the log keeps, which outlasts its 24 slots, so a resting reading from before a
- * long walk still stands in.
+ * @brief Finds the newest reading that counts under the wearer's HRV Readings setting. Only a
+ * reading that counts becomes the current one, so while there is a current reading this is it. It
+ * reads the latest of each kind the log keeps, which outlasts its 24 slots, so a resting reading
+ * from before a long walk still stands in.
  *
  * @param[out] ms The reading in ms.
  * @param[out] at_min When it was taken, in minutes.
@@ -66,7 +70,7 @@ static bool hrv_newest_counted(int *ms, uint32_t *at_min, uint8_t *state)
 }
 
 /**
- * Writes how long ago a reading was taken, such as "NOW", "8M", or "2H", short enough for a
+ * @brief Writes how long ago a reading was taken, such as "NOW", "8M", or "2H", short enough for a
  * caption beside a value.
  *
  * @param out Where the text goes.
@@ -93,9 +97,9 @@ static void hrv_age(char *out, size_t n, uint32_t at_min)
 }
 
 /**
- * The reading the main panels show. The current one when there is one, else the newest reading
- * that counts under the wearer's HRV Readings setting, else the newest of any kind, so a panel is
- * never blank once a single burst has landed.
+ * @brief The reading the main panels show. The current one when there is one, else the newest
+ * reading that counts under the wearer's HRV Readings setting, else the newest of any kind, so a
+ * panel is never blank once a single burst has landed.
  *
  * @param after Where to write what goes after the value: "MS" for the current reading, its age for
  * an older one that counts, and "WLK" or "BSY" for one the setting leaves out.
@@ -131,7 +135,7 @@ static int hrv_shown(char *after, size_t n)
 }
 
 /**
- * The top of a plot, which holds at HRV_PLOT_CEIL unless a reading goes higher.
+ * @brief The top of a plot, which holds at HRV_PLOT_CEIL unless a reading goes higher.
  *
  * @param highest The highest reading in the plot.
  * @return The value the top of the plot stands for.
@@ -142,7 +146,7 @@ static int hrv_plot_top(int highest)
 }
 
 /**
- * How tall a bar for a reading is, at least a pixel so a low reading still shows.
+ * @brief How tall a bar for a reading is, at least a pixel so a low reading still shows.
  *
  * @param ms The reading.
  * @param top The value the top of the plot stands for.
@@ -180,7 +184,7 @@ STAT_PANEL_1X2(health_hrv, "HRV", SZ_1x2, FEATURE_HEALTH, MOD_HEALTH_HEARTRATE, 
 // --- HRV trend (1x2) ---
 
 /**
- * Fills a small triangle pointing up or down, as the trend mark beside the value.
+ * @brief Fills a small triangle pointing up or down, as the trend mark beside the value.
  *
  * @param gctx The grid context.
  * @param tip Where the point of the triangle goes.
@@ -252,8 +256,8 @@ const ModuleDef mod_health_hrv_trend_def = {
 // --- Heart (2x2) ---
 
 /**
- * Draws the last hour of heart rate as a line across area, scaled to the hour's own low and high
- * so its shape shows. A minute with no reading breaks the line.
+ * @brief Draws the last hour of heart rate as a line across area, scaled to the hour's own low and
+ * high so its shape shows. A minute with no reading breaks the line.
  *
  * @param gctx The grid context.
  * @param area Where the line goes.
@@ -310,9 +314,9 @@ static void heart_draw_spark(GridCtx *gctx, GRect area, const uint8_t *history, 
 #define HEART_INSET_BOTTOM 0
 
 /**
- * One row of the heart tile: a reading big on the left and two small grey lines on the right, the
- * upper one level with the top of the digits and the lower one level with their bottom, so the
- * row reads as one block.
+ * @brief One row of the heart tile: a reading big on the left and two small grey lines on the
+ * right, the upper one level with the top of the digits and the lower one level with their bottom,
+ * so the row reads as one block.
  *
  * @param gctx The grid context.
  * @param digit_top Where the top of the digits lands.
@@ -342,9 +346,11 @@ static void heart_row(GridCtx *gctx, int digit_top, const char *value, const cha
 }
 
 /**
- * Heart rate and HRV in one tile. The heart rate on top with the last hour's low and high, the hour
- * as a line, and HRV along the bottom drawn the same way, with what the wearer was doing for it.
- * Both rows sit HEART_PAD from the tile's edges, so the gaps all round match.
+ * @brief Heart rate and HRV in one tile. The heart rate on top with the last hour's low and high,
+ * the hour as a line, and HRV along the bottom drawn the same way, with what the wearer was doing
+ * for it. Both rows sit HEART_PAD from the tile's edges, so the gaps all round match.
+ *
+ * @param gctx The grid context.
  */
 static void health_heart_body(GridCtx *gctx)
 {
@@ -583,7 +589,8 @@ const ModuleDef mod_health_hrv_states_def = {
 // --- HRV today (1x4, 2x4) ---
 
 /**
- * Draws today's hours as 24 bars into area, the hour now in the icon colour so it stands out.
+ * @brief Draws today's hours as 24 bars into area, the hour now in the icon colour so it stands
+ * out.
  *
  * @param gctx The grid context.
  * @param area Where the bars go.
@@ -674,7 +681,7 @@ const ModuleDef mod_health_hrv_day_def = {
 #define TUNING_PITCH 11
 
 /**
- * Draws one line of the tuning table.
+ * @brief Draws one line of the tuning table.
  *
  * @param gctx The grid context.
  * @param cap_top Where the top of its capitals lands.
@@ -692,7 +699,8 @@ static void tuning_line(GridCtx *gctx, int cap_top, const char *text, GColor col
 }
 
 /**
- * Writes the share of a burst's gaps that went into its reading, or "--" when there were none.
+ * @brief Writes the share of a burst's gaps that went into its reading, or "--" when there were
+ * none.
  *
  * @param out Where the text goes.
  * @param n The room in out.
@@ -711,11 +719,14 @@ static void tuning_kept(char *out, size_t n, int kept, int gaps)
 }
 
 /**
- * Shows the numbers a wearer tunes their settings from, as a table: the burst being measured on
- * the first row, live, then the latest bursts with their movement score, steps, what they counted
- * as, the reading, and the share of beats that went into it. The limit in use is along the bottom.
- * A bright row counted for the main reading, and a grey one did not. Bright is white or black,
- * whichever reads on the theme's background, since the small text is hard to read in a colour.
+ * @brief Shows the numbers a wearer tunes their settings from, as a table: the burst being measured
+ * on the first row, live, then the latest bursts with their movement score, steps, what they
+ * counted as, the reading, and the share of beats that went into it. The limit in use is along the
+ * bottom. A bright row counted for the main reading, and a grey one did not. Bright is white or
+ * black, whichever reads on the theme's background, since the small text is hard to read in a
+ * colour.
+ *
+ * @param gctx The grid context.
  */
 static void health_hrv_tuning_body(GridCtx *gctx)
 {

@@ -65,5 +65,3 @@ export function weatherSection(): ClayConfigItem {
     ],
   };
 }
-
-export default { weatherSection };

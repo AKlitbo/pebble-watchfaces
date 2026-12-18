@@ -17,7 +17,7 @@
  * @{
  */
 
-/// How many panel styles the picker offers. Feeds the settings enum_count and the Clay select
+/// how many panel styles the picker offers. feeds the settings enum_count and the Clay select
 #define PANEL_STYLE_COUNT 2
 
 /**

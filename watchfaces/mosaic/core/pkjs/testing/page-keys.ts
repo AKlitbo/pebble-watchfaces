@@ -113,5 +113,3 @@ export function sectionHolding<T extends PageNode>(items: T[], key: string): T |
 
   return undefined;
 }
-
-export default { pageKeys, layoutModules, sectionHolding };

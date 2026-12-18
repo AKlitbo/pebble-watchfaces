@@ -1,8 +1,8 @@
 /**
  * @file stock_common.h
- * @brief Bits the stock panels share: the up/down trend colour, the little filled
- * triangle that shows the direction, and the price/percent text formatters. The 2x2
- * quote and the 2x4 watchlist both lean on these so the look stays the same.
+ * @brief Bits the stock panels share: the up/down trend colour and the little filled
+ * triangle that shows the direction. The 2x2 quote and the 2x4 watchlist both lean on
+ * these so the look stays the same.
  *
  * @ingroup gridlock_mod_stock
  */

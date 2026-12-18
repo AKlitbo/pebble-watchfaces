@@ -26,7 +26,7 @@ interface TbHooks {
 
 /**
  * Builds the theme editor into the component's element and hangs the set/get
- * hooks the manipulator reads. Clay serialises this and re-runs it inside the
+ * hooks the manipulator reads. Clay serializes this and re-runs it inside the
  * config webview, so everything it needs has to be inlined by the generator.
  */
 export function init(this: ClayComponentInstance): void {

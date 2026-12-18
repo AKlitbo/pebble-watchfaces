@@ -84,7 +84,7 @@ void test_round_header_curves_at_the_top_and_bottom(void)
     TEST_ASSERT_FALSE(round_header_curves(3, 1));
 }
 
-/** @brief A header faces the wide clock from both sides, the way the first sketches had it. */
+/** @brief A header faces the wide clock from both sides, so a panel above it wears its strip underneath. */
 void test_round_header_below_faces_the_clock(void)
 {
     TEST_ASSERT_TRUE(round_header_below(0, 2, 3));

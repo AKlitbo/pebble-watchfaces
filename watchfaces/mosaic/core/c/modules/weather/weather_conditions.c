@@ -1,9 +1,14 @@
+/**
+ * @file weather_conditions.c
+ * @brief Humidity and wind in one 2x2. In a corner of a round watch the humidity is a gauge along
+ * the ring.
+ * @ingroup mosaic_mod_weather
+ */
 #include "engine/grid_engine.h"
 #include "weather_conditions.h"
 #include "weather_forecast_common.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "text/number_format.h"
-#include "mosaic/draw/common.h"
 #include "io/stores/weather_store.h"
 #include "settings_schema.h"
 #include <stdio.h>

@@ -1,6 +1,6 @@
 /**
  * @file icons.c
- * @brief The Gridlock icon draw helpers: GridCtx-aware placement and the tinted blit, built
+ * @brief The family's icon draw helpers: GridCtx-aware placement and the tinted blit, built
  * on top of the shared icon cache (ui/icon_cache.h owns the load-once store, the tint, and
  * the auto-trim margins). Plus the named specs and the wind-direction lookup.
  * @ingroup mosaic_draw
@@ -9,9 +9,7 @@
 #include "mosaic/draw/wind_arrow.h"
 
 // --- named specs ---
-// dx/dy is each icon's fix for its own empty space off the standard 5px and text
-// bottom placement. hand-tuned where known and 0 where not so tune those in the emulator.
-// dy is the icon's own bottom padding and dx its sides.
+// each is a resource and then its dx and dy, which go unused while ICON_NUDGES is 0
 const IconSpec ICON_HEART           = { RESOURCE_ID_ICON_HEALTH_HEART, -1, 0, NULL };
 const IconSpec ICON_UV              = { RESOURCE_ID_ICON_WEATHER_UV, 0, 0, NULL };
 const IconSpec ICON_RAIN            = { RESOURCE_ID_ICON_WEATHER_NOW_RAIN, 0, 0, NULL };

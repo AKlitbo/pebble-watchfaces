@@ -151,7 +151,8 @@ void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now)
 #define CAP_PITCH 14    ///< from one row to the next
 #define CAP_BADGE_W 16  ///< the day's badge
 #define CAP_BADGE_H 10  ///< which is the row's height
-#define CAP_TEXT_IN 3   ///< the empty lines over the capitals in their text box, less the one they sit in from the badge
+/// the empty lines over the capitals in their text box, less the one they sit in from the badge
+#define CAP_TEXT_IN 3
 #define CAP_WORD_GAP 3  ///< between the badge, the time, and the title
 #define CAP_RING_PAD 3  ///< by the ring on the left, on top of its own gap
 

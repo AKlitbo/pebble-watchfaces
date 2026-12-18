@@ -2,9 +2,8 @@
  * @file grid_engine.h
  * @brief The context a panel body draws into.
  *
- * Everything a module body touches matches gridlock's context field for field, so a panel copied
- * across needs no edit. What that face's layout builder fills in has no counterpart here: there
- * is no grid, just four fixed cells.
+ * It holds every field the shared module bodies touch on a square watch, under the same names as
+ * gridlock's, so one body builds for both faces.
  *
  * @ingroup watchface-sidereel
  */
@@ -20,8 +19,8 @@
 #include "draw/fonts.h"   // the face's size-named font slots (FONT_TEKO_26, ...) for every module
 #include "ui/engine/engine.h"  // the shared slot engine this sits on (EngineSlot/EngineBuild)
 
-// shared content inset: how far panel text/icons sit in from the tile's left and right
-// edges. one global knob so every standard panel keeps the same margins
+/// shared content inset: how far panel text/icons sit in from the tile's left and right
+/// edges. one global knob so every standard panel keeps the same margins
 #define PANEL_PAD 4
 
 /**
@@ -29,24 +28,25 @@
  * context, the worked-out rects (the whole cell and the body), the footprint size, and
  * the current theme colours.
  */
-typedef struct GridCtx {
+typedef struct GridCtx
+{
     GContext *ctx;
-    GRect bounds;          ///< The whole area of the cell
-    GRect body;            ///< The area under the header where modules draw
-    ModuleSize size;       ///< The exact HxW footprint
-    GColor color_value;    ///< The big readout colour
-    GColor color_subtitle; ///< The caption line colour
-    GColor color_accent;   ///< The header block and border colour
-    GColor color_icon;     ///< Icon colour
-    GColor color_label;    ///< Header label text. Flips black or white to stay readable on the accent block
-    bool   borderless;     ///< True when the outer border is skipped, so edge insets drop the border pixel
-    bool   headerless;     ///< True when the header strip is dropped, so the module owns the taller tile
+    GRect bounds;          ///< the whole area of the cell
+    GRect body;            ///< the area under the header where modules draw
+    ModuleSize size;       ///< the exact HxW footprint
+    GColor color_value;    ///< the big readout colour
+    GColor color_subtitle; ///< the caption line colour
+    GColor color_accent;   ///< the header block and border colour
+    GColor color_icon;     ///< icon colour
+    GColor color_label;    ///< header label text. flips black or white to stay readable on the accent block
+    bool   borderless;     ///< true when the outer border is skipped, so edge insets drop the border pixel
+    bool   headerless;     ///< true when the header strip is dropped, so the module owns the taller tile
 } GridCtx;
 
-// pixel-exact content pinned to an edge (icons, gauges) sits one pixel further in than
-// PANEL_PAD so it clears the border and lands the same visible gap the text gets (text
-// carries its own font left-bearing). border-independent on purpose: toggling the border
-// off must not shift the content, so borderless panels keep the same inset
+/// pixel-exact content pinned to an edge (icons, gauges) sits one pixel further in than
+/// PANEL_PAD so it clears the border and lands the same visible gap the text gets (text
+/// carries its own font left-bearing). it ignores whether the border is on, so borderless
+/// panels keep the same inset and toggling the border never shifts the content
 #define EDGE_PAD(gctx) (PANEL_PAD + 1)
 
 /**

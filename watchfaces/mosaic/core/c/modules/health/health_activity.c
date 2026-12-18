@@ -1,7 +1,11 @@
+/**
+ * @file health_activity.c
+ * @brief The activity panel and its goal bar, from the day's active minutes.
+ * @ingroup mosaic_mod_health
+ */
 #include "health_activity.h"
 #include "mosaic/draw/stat_panel.h"
 #include "text/number_format.h"
-#include "mosaic/draw/common.h"
 #include "io/stores/health_store.h"
 #include "health/goals.h"
 #include "system/settings/settings.h"

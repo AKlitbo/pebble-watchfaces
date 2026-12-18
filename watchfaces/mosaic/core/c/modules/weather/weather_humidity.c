@@ -1,7 +1,11 @@
+/**
+ * @file weather_humidity.c
+ * @brief The humidity, as a stat panel.
+ * @ingroup mosaic_mod_weather
+ */
 #include "weather_humidity.h"
 #include "mosaic/draw/stat_panel.h"
 #include "text/number_format.h"
-#include "mosaic/draw/common.h"
 #include "io/stores/weather_store.h"
 
 static void humidity_value(char *out, size_t n, const char **unit_out)

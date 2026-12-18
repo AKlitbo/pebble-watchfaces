@@ -1,3 +1,15 @@
+/**
+ * PebbleKit JS entry point.
+ *
+ * Thin wrapper over the shared bootstrap (see paf/ts/pkjs/app.ts). This face shows no
+ * coordinates, so it opts into the plain weather feature. The stocks and calendar features feed
+ * their panels, the phone feature brings the phone's battery, and the music feature brings the
+ * track and its art for Now Playing. roundPanels gives the layout builder its pictures when the
+ * page opens for a round watch. The page's custom components register here: the look every control
+ * shares, the layout grid, and the panel appearance page. The framework registers the hidden stores
+ * that keep the layout library and the night and Quiet Time layouts. Clay stops building the page
+ * at the first item whose component is missing, so everything below it never shows.
+ */
 import app from '../../../paf/ts/pkjs/app';
 import controlsComponent from './clay/controls-component.g';
 import layoutComponent from './clay/layout-component.g';

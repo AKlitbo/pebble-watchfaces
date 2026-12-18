@@ -1,7 +1,6 @@
 /**
  * The starter layouts behind the preset buttons, one LAYOUT wire string each.
- * The strings live in src/data/layout-presets.json so the dev tap walk and
- * this builder read the same table.
+ * config.ts takes the page's default layout from the same table.
  *
  * This is a Clay builder piece. esbuild bundles it (and inlines the JSON) into
  * the component's initialize, which runs in the config webview.

@@ -1,3 +1,8 @@
+/**
+ * @file weather_uv.h
+ * @brief The UV index panel.
+ * @ingroup mosaic_mod_weather
+ */
 #pragma once
 #include "mosaic/engine/catalog.h"
 

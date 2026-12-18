@@ -1,3 +1,8 @@
+/**
+ * @file time_weeknum.c
+ * @brief The ISO week number, with how many weeks its year has after it.
+ * @ingroup mosaic_mod_time
+ */
 #include "time_weeknum.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/time_store.h"

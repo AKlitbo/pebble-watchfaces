@@ -14,14 +14,13 @@
  */
 
 /**
- * @brief The three themes. The order is the number we save to settings so only ever
+ * @brief The four themes. The order is the number we save to settings so only ever
  * add to the end.
  *
  * MONO is white on black, the classic Gridlock look. MONO_INVERSE flips that to black on
- * white. VIBRANT starts from mono and lets each panel pick its own colours from code (the
- * icons get tinted too). CUSTOM starts from the plain mono look and lets the config page
- * set each module's accent value and icon from its own colour key. A channel the user
- * leaves alone stays mono.
+ * white. VIBRANT starts from mono and lets each panel take its own colours from the
+ * generated table. CUSTOM starts from the plain mono look and lets the config page set each
+ * panel's channels itself, so a channel left alone stays mono.
  */
 typedef enum
 {
@@ -37,15 +36,15 @@ typedef enum
  */
 typedef struct
 {
-    GColor accent;   ///< The panel chrome colour
-    GColor value;    ///< The big number readout
-    GColor subtitle; ///< The small line under a value (also the dim AM/PM label)
-    GColor icon;     ///< The icon colour
+    GColor accent;   ///< the panel chrome colour
+    GColor value;    ///< the big number readout
+    GColor subtitle; ///< the small line under a value (also the dim AM/PM label)
+    GColor icon;     ///< the icon colour
 } Palette;
 
 /**
- * @brief The starting palette every theme builds on (the mono look). VIBRANT stacks
- * each panel's own colours on top of this back in the engine.
+ * @brief The starting palette every theme builds on. VIBRANT and CUSTOM stack each panel's own
+ * colours on top of this back in the engine.
  *
  * @param theme The theme number from settings.
  * @return The starting palette.

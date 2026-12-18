@@ -12,7 +12,7 @@
  * @defgroup gridlock_engine Engine
  * @ingroup gridlock
  *
- * The grid engine and the pieces around it: the catalog of modules, the layouts, and the app
+ * The grid engine and the pieces around it: the catalogue of modules, the layouts, and the app
  * setup in main. It hands each cell its own clipped layer and repaints when a reading changes.
  */
 
@@ -20,8 +20,8 @@
  * @defgroup gridlock_draw Draw Helpers
  * @ingroup gridlock
  *
- * Shared drawing helpers the modules lean on: the panel frame, the stat panel drawer, icons,
- * metrics, and the header fonts. Keeps every module painting the same shapes the same way.
+ * The face's font slots and the size facts for each. The helpers the panels draw with are shared
+ * with Sidereel and live in @ref mosaic_draw.
  */
 
 /**
@@ -52,15 +52,14 @@
  * @defgroup gridlock_mod_time Time
  * @ingroup gridlock_modules
  *
- * Clock, date, other time zones, the moon, and swatch .beats.
+ * The 1x2 clock, the analog clock, the big digit clocks, and the month grid.
  */
 
 /**
  * @defgroup gridlock_mod_weather Weather
  * @ingroup gridlock_modules
  *
- * The current weather plus the many readouts around it: temperature, wind, humidity, the
- * sun times, the forecast strips, and friends.
+ * The hourly and daily forecast strips, and the Weather Now bar.
  */
 
 /**
@@ -81,7 +80,7 @@
  * @defgroup gridlock_mod_system System
  * @ingroup gridlock_modules
  *
- * The watch's own bits: battery, the phone connection, and the quiet time marker.
+ * The phone connection, Quiet Time, and the Status panel that shows both beside the battery.
  */
 
 /**

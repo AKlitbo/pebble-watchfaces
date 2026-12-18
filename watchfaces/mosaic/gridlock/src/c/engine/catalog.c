@@ -1,12 +1,11 @@
 /**
  * @file catalog.c
- * @brief The module catalog. Each module builds its readout from the feature hubs and
+ * @brief The module catalogue. Each module builds its readout from the feature hubs and
  * shows "--" while a reading is still empty (e.g. a health number with no data yet, or
  * weather we have not fetched).
  * @ingroup gridlock_engine
  */
 #include "mosaic/engine/catalog.h"
-#include "mosaic/draw/common.h"
 #include "mosaic/draw/icons.h"
 #include "mosaic/modules/system/system_alarm.h"
 #include "mosaic/modules/system/system_battery.h"
@@ -66,22 +65,10 @@
 #include "mosaic/modules/time/time_progress.h"
 #include "modules/time/time_bignum.h"
 
-#include <string.h>
-
-#include "ui/fonts.h"
-#include "system/units/units.h"
-#include "ui/weather/icons.h"
-#include "text/number_format.h"
-#include "text/text_case.h"
-#include "system/settings/settings.h"
-#include "system/settings/setting_values.h"
-#include "settings_schema.h"
-
-// --- catalog ---
-// .sizes is the hand-picked set of allowed sizes. keep it in step with
-// src/pkjs/config.js. single-value readouts stick to the half sizes (1x2/2x2).
-// a lonely "80%" in a full-width panel just looks like a mistake. only the time
-// bar earns full width
+// --- catalogue ---
+// each def's .sizes is the hand-picked set of sizes the panel allows. keep it in step with
+// src/pkjs/config.ts. a reading with nothing beside it sticks to the half sizes (1x2/2x2), since a
+// lonely "80%" in a full-width panel just looks like a mistake
 
 static const ModuleDef s_mod_empty_def = {.label = "EMPTY", .sizes = 0};
 

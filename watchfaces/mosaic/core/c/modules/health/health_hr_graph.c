@@ -1,10 +1,14 @@
+/**
+ * @file health_hr_graph.c
+ * @brief The heart rate charts: the last hour as a line, and today by the hour as bars.
+ * @ingroup mosaic_mod_health
+ */
 #include "engine/grid_engine.h"
 #include "health_hr_graph.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "math/scale.h"
 #include "math/series.h"
 #include "text/number_format.h"
-#include "mosaic/draw/common.h"
 #include "mosaic/draw/metrics.h"
 #include "io/stores/health_store.h"
 #include "health/hr_day.h"
@@ -19,8 +23,8 @@
 #define HR_FLOOR 40
 #define HR_CEIL 120
 
-// left gutter for the scale numbers. wide enough for a 3-digit value in FONT_STM_12 with a
-// small gap before the plot
+/// left gutter for the scale numbers. wide enough for a 3-digit value in FONT_STM_12 with a
+/// small gap before the plot
 #define HR_SCALE_W 22
 
 // draws one scale number right-aligned in the left gutter, its box top at box_top
@@ -158,8 +162,8 @@ const ModuleDef mod_health_hr_graph_def = {
 // --- BPM today (1x4, 2x4) ---
 
 /**
- * Draws today's hours as bars, midnight on the left. The bars stand on the same fixed floor as the
- * HR graph, so a bar's height reads as the beats themselves and two days compare by eye. The
+ * @brief Draws today's hours as bars, midnight on the left. The bars stand on the same fixed floor
+ * as the HR graph, so a bar's height reads as the beats themselves and two days compare by eye. The
  * ceiling rises past HR_CEIL only when an hour's average does. The hour now is drawn in the icon
  * colour so it stands out while it fills.
  *
@@ -210,8 +214,11 @@ static void hr_draw_day(GridCtx *gctx, GRect area, const HrDay *day)
 }
 
 /**
- * Today's heart rate. The 1x4 is the bars alone. The 2x4 puts the day's low, average, and high and
- * the live reading across the top, laid out the same as HRV Today so the two read as a pair.
+ * @brief Today's heart rate. The 1x4 is the bars alone. The 2x4 puts the day's low, average, and
+ * high and the live reading across the top, laid out the same as HRV Today so the two read as a
+ * pair.
+ *
+ * @param gctx The grid context.
  */
 static void health_hr_day_body(GridCtx *gctx)
 {

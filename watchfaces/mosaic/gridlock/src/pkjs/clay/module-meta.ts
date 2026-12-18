@@ -3,7 +3,7 @@
  * config.ts MODULE_OPTIONS and module-thumbnails.g.js) so a lookup survives a numeric id drift.
  *
  * config.ts merges these onto MODULE_OPTIONS so both builders read them straight from their
- * config. They cannot import this file directly: Clay serialises their initialize and runs it
+ * config. They cannot import this file directly: Clay serializes their initialize and runs it
  * in an isolated webview where module scope (and this import) does not exist.
  *
  * Fields per row:

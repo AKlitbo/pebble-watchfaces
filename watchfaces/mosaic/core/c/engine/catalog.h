@@ -1,8 +1,8 @@
 /**
  * @file catalog.h
- * @brief The module catalog. Each module is just data: a label plus little functions
- * that make its value and subtitle and maybe paint an icon or take over the whole
- * panel. The engine draws them. Modules never talk to services on their own.
+ * @brief The module catalogue. Each module is just data: a label, the sizes it comes in,
+ * and a function that paints its body. The engine frames them. Modules never talk to
+ * services on their own.
  *
  * @ingroup mosaic_engine
  */
@@ -57,7 +57,7 @@ typedef enum
     MOD_WEATHER_FEELS_LIKE,
     MOD_WEATHER_PRESSURE,
     MOD_WEATHER_DEW_POINT,
-    MOD_TIME_DATETIME,  ///< Retired slot, kept so the ids after it never shift
+    MOD_TIME_DATETIME,  ///< retired slot, kept so the ids after it never shift
     MOD_HEALTH_STEPS_GRAPH,
     MOD_CALENDAR_COUNTDOWN,
     MOD_CALENDAR_AGENDA,
@@ -110,10 +110,10 @@ typedef enum
  */
 typedef enum
 {
-    MSIZE_1x2,  ///< Small and half width
-    MSIZE_2x2,  ///< Big and half width
-    MSIZE_1x4,  ///< Small and full width (the full width row's footprint)
-    MSIZE_2x4,  ///< Big and full width
+    MSIZE_1x2,  ///< small and half width
+    MSIZE_2x2,  ///< big and half width
+    MSIZE_1x4,  ///< small and full width (the full width row's footprint)
+    MSIZE_2x4,  ///< big and full width
     MSIZE_COUNT
 } ModuleSize;
 
@@ -127,9 +127,8 @@ typedef struct GridCtx GridCtx;
 
 /**
  * @brief Which feature hub or hubs a module reads from, kept as a bitmask. A module
- * can read several (e.g. the composite datetime panel reads time and bluetooth). This writes down which
- * hubs a module cares about. Later on a per-hub repaint could check
- * `features & changed_feature`.
+ * can read several (e.g. the composite datetime panel reads time and bluetooth). Each face turns them into
+ * its cell's repaint tags, so a change in one hub only repaints the panels that read it.
  */
 typedef enum
 {
@@ -150,10 +149,10 @@ typedef enum
  */
 typedef struct
 {
-    GColor accent;   ///< The header block, border, hatch, and progress colour
-    GColor value;    ///< The big readout
-    GColor icon;     ///< The recoloured icon
-    GColor subtitle; ///< The caption line
+    GColor accent;   ///< the header block, border, hatch, and progress colour
+    GColor value;    ///< the big readout
+    GColor icon;     ///< the recoloured icon
+    GColor subtitle; ///< the caption line
 } ModuleColors;
 
 /**
@@ -169,7 +168,7 @@ typedef struct
  * A module can also be drawn with no header strip: the engine keeps the border, skips the
  * header and hands body the whole tile, so gctx->body is 14px taller and gctx->headerless is
  * set. A module only cares if its layout shifts (e.g. the analog clock swaps to its tall
- * plate); most just get the roomier body. headerless_sizes forces that for the sizes in the
+ * plate). Most just get the roomier body. headerless_sizes forces that for the sizes in the
  * mask (e.g. the clock bar's 1x4), and the per-module header toggle turns it on for any size.
  * Either way the engine still paints the frame, so every module goes through one drawing path.
  *
@@ -177,20 +176,22 @@ typedef struct
  * as the hourly panel, the watchlist as the stock panel. 0 (MOD_EMPTY) means use its own.
  *
  * cleanup frees anything the module holds (e.g. a bitmap). NULL when it holds nothing, so the
- * catalog just skips it.
+ * catalogue just skips it.
  */
 typedef struct
 {
-    const char *label;                    ///< The header label
-    const char *(*get_label)(ModuleSize size); ///< Header label worked out by size, or NULL to use label
-    uint8_t     sizes;                    ///< Bitmask of ModuleSize values this module allows
-    ModuleFeature features;               ///< Which hubs this module reads from, as a bitmask
-    void (*body)(GridCtx *gctx);          ///< Paints the area under the header, or the whole tile when headerless
-    uint8_t headerless_sizes;             ///< Bitmask of sizes always drawn with no header (0 means none)
-    uint8_t curved_sizes;                 ///< Those of them that keep it at the top or bottom of a round watch, where it follows the ring
-    uint8_t theme_alias;                  ///< Borrow this module's colours (0 means use its own)
-    bool        own_quarter;              ///< Keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line
-    void (*cleanup)(void);                ///< Free what the module holds (NULL means nothing to free)
+    const char *label;                    ///< the header label
+    const char *(*get_label)(ModuleSize size); ///< header label worked out by size, or NULL to use label
+    uint8_t     sizes;                    ///< bitmask of ModuleSize values this module allows
+    ModuleFeature features;               ///< which hubs this module reads from, as a bitmask
+    void (*body)(GridCtx *gctx);          ///< paints the area under the header, or the whole tile when headerless
+    uint8_t headerless_sizes;             ///< bitmask of sizes always drawn with no header (0 means none)
+    /// those of them that keep it at the top or bottom of a round watch, where it follows the ring
+    uint8_t curved_sizes;
+    uint8_t theme_alias;                  ///< borrow this module's colours (0 means use its own)
+    /// keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line
+    bool        own_quarter;
+    void (*cleanup)(void);                ///< free what the module holds (NULL means nothing to free)
 } ModuleDef;
 
 /**

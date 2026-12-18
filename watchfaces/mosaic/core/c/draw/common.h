@@ -1,3 +1,8 @@
+/**
+ * @file common.h
+ * @brief The thin progress bar a panel draws along the bottom of its body.
+ * @ingroup mosaic_draw
+ */
 #pragma once
 #include <pebble.h>
 #include "engine/grid_engine.h"

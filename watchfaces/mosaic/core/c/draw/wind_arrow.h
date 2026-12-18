@@ -21,8 +21,7 @@ typedef enum
     WIND_SHOW_COUNT
 } WindShow;
 
-/** @brief How many ways the arrow can point, a sixteenth of a turn apart. */
-#define WIND_ARROW_POINTS 16
+#define WIND_ARROW_POINTS 16 ///< how many ways the arrow can point, a sixteenth of a turn apart
 
 /**
  * @brief The way the wind arrow points for a direction the phone sent.

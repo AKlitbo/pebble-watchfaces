@@ -1,18 +1,15 @@
 /**
  * @file metrics.c
- * @brief This face's font facts table. Teko has about 3px of top padding and the Share
- * Tech Mono fonts have none. cap_h is rough until we measure it in the emulator. top_pad
- * and line_h are the ones that really matter.
- *
- * Looked up by FontId but holding Gridlock's own font picks. See main.c
- * load_fonts.
+ * @brief This face's font facts table, looked up by FontId. main.c load_fonts registers the
+ * fonts. cap_h is approximate on the slots nobody has measured. top_pad and line_h are the
+ * ones that really matter.
  * @ingroup gridlock_draw
  */
 #include "mosaic/draw/metrics.h"
 #include "draw/fonts.h"
 
-// looked up by font slot. slots we do not load fall back to a system font
-// and get an all-zero record. for Teko cap_h is about 0.72 of the point size so verify
+// looked up by font slot. a slot with no row gets an all-zero record. from Teko 54 down cap_h runs
+// from top_pad to about the digits' foot, so it is close to the point size
 static const FontMetric s_metrics[FONT_COUNT] = {
     // the big-digit night fonts. Teko renders its glyph well below the text box top (about
     // 0.36 of the point size) and the digit caps are about half the point size. measured in

@@ -27,8 +27,7 @@
 #define REEL_SCROLL_MS 300
 #define REEL_FRAME_MS  33
 
-// fixed-point unit for the easing. 256 keeps the squared term inside an int32 comfortably
-#define EASE_ONE 256
+#define EASE_ONE 256 ///< fixed-point unit for the easing. 256 keeps the squared term inside an int32 comfortably
 
 static int s_minute;          // the settled centre minute, 0 to 59
 static int s_offset;          // pixels still to travel, 0 to REEL_ROW_H, 0 when settled

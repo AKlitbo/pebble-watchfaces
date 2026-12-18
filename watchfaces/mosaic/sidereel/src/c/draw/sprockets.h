@@ -3,7 +3,7 @@
  * @brief The perforated strip where the left field meets the reel panel.
  *
  * A stipple ramp between the two halves reads as noise rather than as a join. Film perforations
- * say it deliberately instead: the panel runs on past the field, and a row of holes punched down
+ * read as a join: the panel runs on past the field, and a row of holes punched down
  * its edge is what the numbers turn on.
  *
  * @ingroup watchface-sidereel

@@ -32,7 +32,9 @@ void gh_format_hhmm(char *out, size_t n, int minutes)
 }
 
 #if defined(PBL_ROUND)
-#define SPINE_PAD 4 ///< from a panel's edge in the middle of the watch to what it draws, 3 clear of the border as at the top and bottom
+/// from a panel's edge in the middle of the watch to what it draws, 3 clear of the border as at the top and
+/// bottom
+#define SPINE_PAD 4
 
 // where a group this wide starts, as a pad from the body's left edge. the left column keeps its
 // readings against the middle of the watch, which is the body's right edge
@@ -339,7 +341,7 @@ void gh_stat_2x2(GridCtx *gctx, const char *val, const char *line1, const char *
     gh_caption(gctx, line1, 27);
     gh_caption(gctx, line2, 39);
 
-    // icon in the bottom-right corner. EDGE_PAD in plus the icon's own nudge via icon_draw
+    // icon in the bottom-right corner. EDGE_PAD in, and icon_draw trims its own margins
     icon_draw(gctx, icon, GAlignBottomRight, -EDGE_PAD(gctx), -5);
     draw_progress_bar(gctx, progress_pct, icon_size(icon->res).w);
 }
@@ -430,6 +432,7 @@ void gh_stat_goal_2x2(GridCtx *gctx, const char *val, const char *goal_str, cons
     gh_stat_2x2(gctx, val, of_str, caption, icon, pct_of(value, goal));
 }
 
+#if !defined(PBL_ROUND)
 // the value font ladder walks up to four measure passes to find the largest rung that clears
 // the icon. the choice only changes when the value string or the tile geometry changes, so a
 // small cache keeps it off the repaint path. each entry pins the inputs that pick the rung
@@ -440,11 +443,11 @@ typedef struct
     int16_t trail_w;
     uint8_t has_icon;
     uint8_t headerless;
-    FontId  base;   // the caller's font, which is itself a rung, so it picks the answer too
-    FontId  top;    // the ladder's first rung and its length. the plain 1x2 and the bar 1x2 climb
-    uint8_t rungs;  // different ladders from the same base, so they must not share an entry
-    FontId  font;   // the rung that won
-    int16_t text_w; // measured width of val in the chosen font, needed to place the trailing unit
+    FontId  base;   ///< the caller's font, which is itself a rung, so it picks the answer too
+    FontId  top;    ///< the ladder's first rung. the plain 1x2 and the bar 1x2 can share a base and not this
+    uint8_t rungs;  ///< how many rungs the ladder has
+    FontId  font;   ///< the rung that won
+    int16_t text_w; ///< measured width of val in the chosen font, needed to place the trailing unit
     bool    used;
 } FontFitEntry;
 
@@ -512,6 +515,7 @@ static FontId fit_value_font(const char *val, const FontId *rungs, int rung_coun
     *text_w_out = ts.w;
     return draw_font;
 }
+#endif
 
 // the bar under a 1x2 value, and the gap it leaves before the corner icon
 #define BAR_1X2_H 3
@@ -522,16 +526,14 @@ static FontId fit_value_font(const char *val, const FontId *rungs, int rung_coun
 #define BAR_1X4_H 6
 #define BAR_1X4_GAP 8
 
-// the box a 1x2 bar tile's value sits in, one Teko 22 line plus its pad
-#define BAR_VALUE_H 26
+#define BAR_VALUE_H 26 ///< the box a 1x2 bar tile's value sits in, one Teko 22 line plus its pad
 
 // nudges that seat the value above the bar, found in the emulator for the headed and headerless
 // bodies
 #define BAR_VALUE_DY_HEADED -5
 #define BAR_VALUE_DY_HEADERLESS 2
 
-// the gap between a value and the small unit after it
-#define TRAIL_GAP 1
+#define TRAIL_GAP 1 ///< the gap between a value and the small unit after it
 
 // how wide a trailing unit is with the gap before it, or 0 for none
 static int trailing_width(const char *trailing)
@@ -545,6 +547,7 @@ static int trailing_width(const char *trailing)
                            GRect(0, 0, 1000, 14), GTextOverflowModeFill, GTextAlignmentLeft).w;
 }
 
+#if !defined(PBL_ROUND)
 // draws a trailing unit (FONT_STM_12, Share Tech Mono 12) just past the value, bottom-aligned
 // to the value's cap bottom so it stays put across value font steps. -3 trims the unit's extra
 // descender room so it sits flush on the value baseline. it draws in the width it measured, so
@@ -560,6 +563,7 @@ static void draw_trailing(GridCtx *gctx, const char *trailing, int trail_w, GRec
                        GRect(value_box.origin.x + text_w + TRAIL_GAP, trail_y, trail_w - TRAIL_GAP, 14),
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 }
+#endif
 
 #if defined(PBL_ROUND)
 /** @brief A font a round watch's panels use, with where its own pixels sit in its text box. */
@@ -590,37 +594,48 @@ static int text_side(const char *text, const InkFont *ink, bool right)
 /**
  * @brief Where something starts so its own pixels end against the middle of the watch.
  *
+ * @param gctx The grid context of a half width panel.
  * @param left The first pixel of the room it has.
  * @param right The pixel after the last.
  * @param width Its width, blank edges and all.
  * @param lead The blank edge it starts with.
  * @param trail The blank edge it ends with.
+ * @return The x to start at.
  */
 static int spine_x(const GridCtx *gctx, int left, int right, int width, int lead, int trail)
 {
     return gctx->spine_right ? right - SPINE_PAD - width + trail : left + SPINE_PAD - lead;
 }
 
-#define ROW_FONTS_MAX 9      ///< the most sizes a row steps down through, which is a stacked number's in the middle of the watch
+/// the most sizes a row steps down through, which is a stacked number's in the middle of the watch
+#define ROW_FONTS_MAX 9
 #define ROW_GAP 4            ///< between two rows
 #define ROW_EDGE 3           ///< the least between a row and the panel's edges
-#define RING_SPARE 3         ///< how much of its padding by the ring a reading may use, since the ring keeps its own gap
+/// how much of its padding by the ring a reading may use, since the ring keeps its own gap
+#define RING_SPARE 3
 #define CORNER_SPARE 6       ///< the same for a small corner's reading, whose top line is the only one near the ring
 #define ROW_NUMBERS "0123456789:.,'-@" ///< what a number is made of
 #define ROW_SPANS ROW_NUMBERS "APMHhm " ///< and a length of time, such as 7H 17M
-#define RING_PAD 2           ///< kept by the ring on top of its own gap, which makes it the same as by a straight border
+/// kept by the ring on top of its own gap, which makes it the same as by a straight border
+#define RING_PAD 2
 #define BAR_ENDS (RING_PAD + SPINE_PAD) ///< kept off the two ends of a bar
 #define ROW_TAIL_MAX 3       ///< the longest sign or unit that comes off a number
 #define MARK_GAP 4           ///< between a row and the mark at its end
 #define UNIT_INK_TOP 4       ///< the empty lines over a unit's capitals in its text box
 #define UNIT_INK_H 8         ///< how tall a unit's capitals are
-#define FIRST_GAP 2          ///< more room after a unit that goes first, whose last letter is a straight stem against the number
+/// more room after a unit that goes first, whose last letter is a straight stem against the number
+#define FIRST_GAP 2
 
 /**
- * @brief True when a unit goes before its number. In a small panel of the left column it does, which puts it on
+ * @brief Whether a unit goes before its number. In a small panel of the left column it does, which puts it on
  * the ring's side as in the right column, and the number always ends by the middle of the watch.
  *
- * A total such as /365 and a degree sign only read after their number, so those stay there.
+ * A total such as /365 and a degree sign only read after their number, so a small panel keeps those there.
+ *
+ * @param gctx The grid context.
+ * @param unit The unit, or NULL for none.
+ * @return True when the unit goes first. A panel in the left column that asks for UNIT_OUT puts any
+ * unit first.
  */
 static bool unit_first(const GridCtx *gctx, const char *unit)
 {
@@ -811,6 +826,13 @@ static int row_room(const GridCtx *gctx, int edge, int out, int height, int *lef
 /**
  * @brief Picks the size of a quarter's reading: the biggest that fits and leaves every caption past it its
  * whole width. When no size does, such as with a long event title, it is the biggest that fits itself.
+ *
+ * @param gctx The grid context.
+ * @param rows The rows.
+ * @param count How many rows.
+ * @param edge The line the panel's wide edge is on.
+ * @param start How far from that edge the reading starts.
+ * @return The size's place in the list row_fonts gives for the reading, or 0 with no reading.
  */
 static int reading_size(const GridCtx *gctx, const GhRow *rows, int count, int edge, int start)
 {
@@ -904,6 +926,9 @@ static void pick_row(const GridCtx *gctx, const GhRow *row, int from, int edge, 
 /**
  * @brief Draws a row against the middle of the watch.
  *
+ * @param gctx The grid context.
+ * @param row The row.
+ * @param pick The size settled for it and the room it has.
  * @param top The first line its own pixels touch.
  * @return The rect they take.
  */
@@ -1005,6 +1030,10 @@ static void draw_spec(GridCtx *gctx, uint32_t res, const char *letters, int x, i
 /**
  * @brief Draws an icon in the room between a reading and the ring, level with the reading.
  *
+ * @param gctx The grid context.
+ * @param res The icon.
+ * @param letters Letters to draw in its place, or NULL.
+ * @param reading The rect the reading's own pixels take.
  * @return False when it does not fit there, and nothing is drawn.
  */
 static bool icon_beside(GridCtx *gctx, uint32_t res, const char *letters, GRect reading)
@@ -1040,6 +1069,7 @@ static GRect edge_bar(const GridCtx *gctx, int edge, int out, int bar_h, int mos
 /**
  * @brief Finds room for an icon in a middle panel's far corner by the ring, across from its captions.
  *
+ * @param gctx The grid context.
  * @param art The icon's own size.
  * @param far The far border.
  * @param reading The reading's size.
@@ -1081,6 +1111,14 @@ static bool corner_spot(const GridCtx *gctx, GSize art, int far, GSize reading, 
  * The bar goes tight against the header, and the captions along the far edge by the middle of the watch. The
  * reading gets everything between them, and stands on the bar. The icon goes across from the captions, out by
  * the ring, so the two columns mirror each other.
+ *
+ * @param gctx The grid context.
+ * @param rows The rows, as gh_quarter takes them. One of them has to be a reading.
+ * @param count How many rows.
+ * @param bar_h The height to keep for a bar, or 0 for none.
+ * @param icons Pictures to try, the first that fits being drawn.
+ * @param icon_count How many pictures.
+ * @return The bar's rect, for the caller to draw in, or an empty one with no bar.
  */
 static GRect fill_middle(GridCtx *gctx, const GhRow *rows, int count, int bar_h, const uint32_t *icons, int icon_count)
 {
@@ -1323,6 +1361,9 @@ static void draw_value(GridCtx *gctx, const char *val, const InkFont *ink, const
  * @brief Draws a small panel's reading in a corner, along the panel's wide edge where the ring leaves the
  * most width, at the biggest size that fits.
  *
+ * @param gctx The grid context.
+ * @param val The reading.
+ * @param trailing A small unit, or NULL.
  * @param big True to start at the size a corner with no header starts at, for a short word such as OFF.
  * @return The rect its own pixels take.
  */
@@ -1398,6 +1439,13 @@ static GRect corner_reading(GridCtx *gctx, const char *val, const char *trailing
  * @brief Fills a small panel in the middle rows: the reading at the biggest size that fits, and its icon out
  * by the ring. With a bar, the bar goes tight against the header and the reading gets the rest.
  *
+ * @param gctx The grid context.
+ * @param val The reading.
+ * @param trailing A small unit, or NULL.
+ * @param icon The icon, or NULL.
+ * @param bar_pct How full the bar is from 0 to 100, or below 0 for no bar.
+ * @param beside Room to keep for something the caller draws beside the reading. It only counts when
+ * no icon is drawn.
  * @return The rect the reading's own pixels take.
  */
 static GRect fill_small(GridCtx *gctx, const char *val, const char *trailing, const IconSpec *icon, int bar_pct, int beside)
@@ -1771,9 +1819,6 @@ void gh_progress_bar(GridCtx *gctx, GRect bar, int pct)
     }
 }
 
-#if defined(PBL_ROUND)
-#endif
-
 void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const IconSpec *icon, int pct)
 {
 #if defined(PBL_ROUND)
@@ -1982,7 +2027,7 @@ void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId fo
 
     // pick the largest value font that clears the icon, then step down: Teko 26 -> 24 -> 22,
     // mirroring the date ladder in time_date.c. no-header tiles are taller, so they get an
-    // extra bigger rung on top (Teko 34). short values grow into the space, long ones fall
+    // extra bigger rung on top (Teko 34). short values grow into the space and long ones fall
     // back to the same sizes as a headed tile so they still clear the icon
     FontId rungs[5];
     int rung_count = 0;

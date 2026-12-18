@@ -1,3 +1,8 @@
+/**
+ * @file system_quiet.c
+ * @brief The Quiet Time panel, which reads ON or OFF.
+ * @ingroup gridlock_mod_system
+ */
 #include "engine/grid_engine.h"
 #include "system_quiet.h"
 #include "mosaic/draw/grid_helpers.h"

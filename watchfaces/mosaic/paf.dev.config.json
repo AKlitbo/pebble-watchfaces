@@ -1023,6 +1023,7 @@
           "quiet": "MOD_SYSTEM_QUIET",
           "sleep": "MOD_HEALTH_SLEEP",
           "sleep-goal": "MOD_HEALTH_SLEEP_GOAL",
+          "stacked-clock": "MOD_TIME_STACKED",
           "status": "MOD_SYSTEM_STATUS",
           "step-goal": "MOD_HEALTH_STEPS_GOAL",
           "steps": "MOD_HEALTH_STEPS",

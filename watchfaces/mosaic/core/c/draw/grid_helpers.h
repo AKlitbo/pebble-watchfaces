@@ -11,9 +11,10 @@
  * the 2x2 top value) are written out and explained.
  *
  * How things get placed: text starts 5px in from the left. The 1x2 icon sits 5px in
- * from the right with its bottom matching the value's bottom. The 2x2 stat icon is a
- * 5px corner piece instead. Each icon's own empty space is sorted out once in its
- * IconSpec (icons.h) so the callers just say which icon they want and pass no offsets.
+ * from the right, pinned to the bottom corner under a header and level with the value
+ * without one. The 2x2 stat icon is a 5px corner piece. Each icon's own empty space is
+ * trimmed off, so the callers just say which icon they want and pass no offsets. A round
+ * watch places both by the ring instead.
  *
  * @ingroup mosaic_draw
  */
@@ -45,9 +46,9 @@
 GRect gh_value_left(GridCtx *gctx, const char *text, FontId font, int box_w, int value_h, int pad);
 
 /**
- * @brief Draws a value pinned to the top and centred left to right. dy is the extra
- * lift we picked on purpose. These big values sit a bit higher than the plain top
- * padding fix would put them.
+ * @brief Draws a value pinned to the top and centred left to right. dy is an extra
+ * lift, since these big values look right a bit higher than the plain top padding
+ * fix would put them.
  *
  * @param gctx The grid context.
  * @param text The value text.
@@ -94,7 +95,7 @@ void gh_gauge(GridCtx *gctx, GRect area, int segments, int level);
 /**
  * @brief Puts an icon so its bottom edge matches the visible bottom of a value that
  * was already drawn, sat 5px in from the right edge. We figure out the value's bottom
- * from the font's size facts and then add the icon's own little nudge (spec.dx/dy).
+ * from the font's size facts.
  *
  * A 1x2 pins its icon to the bottom corner instead.
  *
@@ -150,26 +151,24 @@ void gh_format_hhmm(char *out, size_t n, int minutes);
 /** @brief What a row of a quarter panel is, which settles its font and how tall it is. */
 typedef enum
 {
-    GH_ROW_VALUE, ///< The big reading, as large as the panel leaves room for
-    GH_ROW_CLOCK, ///< A clock, Teko 46 when it fits
-    GH_ROW_LINE,  ///< A caption
-    GH_ROW_MONO,  ///< A caption in Share Tech Mono 14, such as a date or a ticker
-    GH_ROW_SMALL, ///< A second reading, Teko 22
+    GH_ROW_VALUE, ///< the big reading, as large as the panel leaves room for
+    GH_ROW_CLOCK, ///< a clock, Teko 46 when it fits
+    GH_ROW_LINE,  ///< a caption
+    GH_ROW_MONO,  ///< a caption in Share Tech Mono 14, such as a date or a ticker
+    GH_ROW_SMALL, ///< a second reading, Teko 22
 } GhRowKind;
 
 /** @brief One row of a quarter panel. */
 typedef struct
 {
     GhRowKind   kind;
-    const char *text; ///< What it says. An empty row takes no room
-    const char *unit; ///< A small unit after a reading, or NULL
-    const GColor *color; ///< Its own colour, or NULL for the panel's
-    int         beside; ///< Room the caller needs past its end, such as for a mark it draws there
-#if defined(PBL_ROUND)
-    const char *under;  ///< A second small line under the unit, so the two stack beside the reading, or NULL
-    bool        tall;   ///< A reading with no bar that goes right against the header, and up to the biggest size
-    uint32_t    mark;   ///< An icon drawn at the row's outer end, such as Quiet Time's speaker, or 0
-#endif
+    const char *text; ///< what it says. an empty row takes no room
+    const char *unit; ///< a small unit after a reading, or NULL
+    const GColor *color; ///< its own colour, or NULL for the panel's
+    int         beside; ///< room the caller needs past its end, such as for a mark it draws there
+    const char *under;  ///< a second small line under the unit, so the two stack beside the reading, or NULL
+    bool        tall;   ///< a reading with no bar that goes right against the header, and up to the biggest size
+    uint32_t    mark;   ///< an icon drawn at the row's outer end, such as Quiet Time's speaker, or 0
 } GhRow;
 
 /**
@@ -182,11 +181,12 @@ typedef struct
  * Everything sits against the middle of the watch. A bar lies along the panel's wide edge, a reading goes
  * next to it, and the captions go past that, so the widest things get the widest part. A reading steps
  * down in size until it fits and leaves the captions theirs, and a sign or a short unit at its end is
- * drawn smaller than the number. The picture goes beside the reading, or past the last row when there is
+ * drawn smaller than the number. The picture goes past the last row, or beside the reading when there is
  * no room there, and is left out when neither has any.
  *
  * @param gctx The grid context.
- * @param rows The rows. A reading comes first, and the rest read from top to bottom.
+ * @param rows The rows, read from top to bottom. A reading comes first, unless the caller takes their
+ * places in @p placed, which keeps them in the order given.
  * @param count How many rows.
  * @param bar_h The height to keep for a bar, or 0 for none.
  * @param icons Pictures to try, the first that fits being drawn, or NULL.
@@ -247,10 +247,10 @@ void gh_centre_line(GridCtx *gctx, const char *text, GColor color, int top);
 /** @brief One line of a panel that shows two readings. */
 typedef struct
 {
-    const char *value; ///< The reading
-    const char *unit;  ///< A small unit after it, or NULL
-    uint32_t icon;     ///< The icon that says what it is
-    const char *letters; ///< Letters to draw in the icon's place, or NULL
+    const char *value; ///< the reading
+    const char *unit;  ///< a small unit after it, or NULL
+    uint32_t icon;     ///< the icon that says what it is
+    const char *letters; ///< letters to draw in the icon's place, or NULL
 } GhPairRow;
 
 /**
@@ -289,11 +289,11 @@ GColor gh_band(GColor color);
 /** @brief One of the two readings a corner of the watch stacks. */
 typedef struct
 {
-    const char *label; ///< What it is, in capitals
-    const char *value; ///< The reading
-    const char *unit;  ///< A small unit after it, or NULL
-    uint32_t icon;     ///< An icon on the ring's side of the reading, or 0
-    bool label_under;  ///< Whether the label goes under the reading rather than over it
+    const char *label; ///< what it is, in capitals
+    const char *value; ///< the reading
+    const char *unit;  ///< a small unit after it, or NULL
+    uint32_t icon;     ///< an icon on the ring's side of the reading, or 0
+    bool label_under;  ///< whether the label goes under the reading rather than over it
 } GhBlock;
 
 /**
@@ -358,7 +358,7 @@ void gh_word_1x2(GridCtx *gctx, const char *word);
  * @param val The value text.
  * @param line1 The first caption line.
  * @param line2 The second caption line.
- * @param icon The corner icon. Its own little nudge is added for you.
+ * @param icon The corner icon.
  * @param progress_pct How full the progress bar is from 0 to 100.
  */
 void gh_stat_2x2(GridCtx *gctx, const char *val, const char *line1, const char *line2,
@@ -371,7 +371,7 @@ void gh_stat_2x2(GridCtx *gctx, const char *val, const char *line1, const char *
  *
  * @param gctx The grid context.
  * @param time_str The clock time without any am/pm suffix (e.g. "12:32").
- * @param meridiem True to draw an AM/PM label (a 12h clock); false draws none (a 24h clock).
+ * @param meridiem True to draw an AM/PM label (a 12h clock), or false for none (a 24h clock).
  * @param is_am True for AM, false for PM (ignored when meridiem is false).
  * @param font The value font.
  * @param v_h The value box height.
@@ -386,7 +386,7 @@ void gh_value_top_time(GridCtx *gctx, const char *time_str, bool meridiem, bool 
  *
  * @param gctx The grid context.
  * @param time_str The clock time without any am/pm suffix (e.g. "12:32").
- * @param meridiem True to draw an AM/PM label (a 12h clock); false draws none (a 24h clock).
+ * @param meridiem True to draw an AM/PM label (a 12h clock), or false for none (a 24h clock).
  * @param is_am True for AM, false for PM (ignored when meridiem is false).
  * @param line1 The first caption line.
  * @param line2 The second caption line.
@@ -405,7 +405,7 @@ void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, bool meridiem, bool i
  * @param val The value text.
  * @param goal_str The formatted goal, without the "OF " prefix (e.g. "10,000", "8H").
  * @param caption The second caption line under the "OF" line (e.g. "GOAL", "LIMIT").
- * @param icon The corner icon. Its own little nudge is added for you.
+ * @param icon The corner icon.
  * @param value The raw value, for the progress percent.
  * @param goal The raw goal, for the progress percent.
  */
@@ -428,7 +428,7 @@ void gh_progress_bar(GridCtx *gctx, GRect bar, int pct);
  * @param gctx The grid context.
  * @param val The value text.
  * @param trailing A small label after the value if you want one. Pass NULL or "" for none.
- * @param icon The icon for the corner. Its own little nudge is added for you.
+ * @param icon The icon for the corner.
  * @param pct How much of the bar to fill, 0 to 100.
  */
 void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const IconSpec *icon, int pct);
@@ -441,7 +441,7 @@ void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const Icon
  * @param gctx The grid context.
  * @param val The value text.
  * @param trailing A small label after the value if you want one. Pass NULL or "" for none.
- * @param icon The icon for the right end. Its own little nudge is added for you.
+ * @param icon The icon for the right end.
  * @param pct How much of the bar to fill, 0 to 100.
  */
 void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const IconSpec *icon, int pct);
@@ -457,14 +457,15 @@ void gh_mono_1x2(GridCtx *gctx, const char *val);
 
 /**
  * @brief The shared 1x2 stat panel. A value on the left with an optional little unit
- * label after it and an icon on the right whose bottom matches the value's bottom.
+ * label after it and an icon on the right, placed the way gh_icon_beside_value does. A
+ * round watch puts the icon out by the ring.
  *
  * @param gctx The grid context.
  * @param val The value text.
  * @param trailing A small label after the value if you want one. Pass NULL or "" for
  * none. For example "BPM".
- * @param font The font for the value.
- * @param icon The right-hand icon. Its own little nudge is added for you.
+ * @param font The font for the value. A round watch picks its own by what fits.
+ * @param icon The right-hand icon.
  */
 void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId font,
                  const IconSpec *icon);
@@ -480,7 +481,7 @@ void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId fo
  * @param value The value text.
  * @param trailing A unit after the value if you want one. Pass NULL or "" for none.
  * For example "KM/H".
- * @param icon The right-hand icon. Its own little nudge is added for you.
+ * @param icon The right-hand icon.
  * @param top How far down the body the row starts.
  */
 void gh_mini_row(GridCtx *gctx, const char *label, const char *value, const char *trailing,

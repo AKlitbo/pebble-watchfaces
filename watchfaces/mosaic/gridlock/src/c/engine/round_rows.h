@@ -17,10 +17,10 @@
  * @{
  */
 
-#define ROUND_MID 130       ///< The middle of the screen, both ways. The first pixel past it
-#define ROUND_RING 127      ///< The ring's radius, which leaves 3px of black outside it
-#define ROUND_ROWS 5        ///< How many rows fill the ring
-#define ROUND_GAP 4         ///< The gap between two rows, and between the two columns
+#define ROUND_MID 130       ///< the middle of the screen, both ways. the first pixel past it
+#define ROUND_RING 127      ///< the ring's radius, which leaves 3px of black outside it
+#define ROUND_ROWS 5        ///< how many rows fill the ring
+#define ROUND_GAP 4         ///< the gap between two rows, and between the two columns
 
 /**
  * @brief How many pixels the ring covers on each side of the middle, on one line of the screen.

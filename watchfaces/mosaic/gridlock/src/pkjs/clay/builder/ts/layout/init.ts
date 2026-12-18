@@ -35,7 +35,7 @@ interface LbHooks {
 
 /**
  * Builds the layout editor into the component's element and hangs the set/get
- * hooks the manipulator reads. Clay serialises this and re-runs it inside the
+ * hooks the manipulator reads. Clay serializes this and re-runs it inside the
  * config webview, so everything it needs has to be inlined by the generator.
  */
 export function init(this: ClayComponentInstance): void {
@@ -67,22 +67,22 @@ export function init(this: ClayComponentInstance): void {
 
   let blocks: Block[] = [];
 
-  // the four layouts and the day/night assignments. seeded from whatever the watch already had,
-  // so an upgrade finds its existing design sitting in layout 1
+  // the saved layouts, and which one shows by day, at night, and during Quiet Time. seeded from
+  // whatever the watch already had, so an upgrade finds its existing design sitting in layout 1
   const library = seedLibrary(readLibrary(), hidden.value || '');
 
   // whether the library above came from the page or is just the empty default. Clay builds page
   // items in order and attaches each only after setting it, so if this component is ever built
-  // before its stores the read above finds nothing — and writing that back would wipe four saved
-  // layouts on the first edit. so: no writing until a read has actually worked
+  // before its stores the read above finds nothing. writing that back would wipe every saved layout
+  // on the first edit, so nothing is written until a read has actually worked
   let loaded = storePresent();
 
   /**
    * The only place the library is written, so the guard above cannot be routed around.
    *
-   * Everything that changes the library — dragging, the presets, an import, a tab switch, an
-   * assignment — comes through here. Before the store has been read, a write would be four blank
-   * grids landing on top of the user's real ones.
+   * Everything that changes the library comes through here, whether it is a drag, a preset, an
+   * import, a tab switch, or an assignment. Before the store has been read, a write would land blank
+   * grids on top of the user's real ones.
    */
   function save(): void {
     if (loaded) {
@@ -91,11 +91,11 @@ export function init(this: ClayComponentInstance): void {
   }
 
   /**
-   * Push both wire values out: the day layout into the hidden input the manipulator reads, and
-   * the night one into the page item the watch takes LAYOUT_NIGHT from.
+   * Push every wire value out: the day layout into the hidden input the manipulator reads, and
+   * each assigned layout into the page item the watch takes it from.
    *
    * Called on every render whichever layout is being edited, because the grid on screen is only
-   * one of four and the two that ship are whichever the assignments name. Writing only the
+   * one of several and the ones that ship are whichever the assignments name. Writing only the
    * selected one would publish the wrong layout the moment you tabbed away from the day grid.
    */
   function publish(): void {
@@ -345,7 +345,7 @@ export function init(this: ClayComponentInstance): void {
           const parsed = parseLayoutString(text);
 
           // text with no panels in it, such as a colours string pasted here, would empty the grid.
-          // the popup stays open and says why. a blank box still clears on purpose
+          // the popup stays open and says why. a blank box clears the grid
           if (parsed.length === 0 && text.trim() !== '' && text.trim() !== EMPTY_LAYOUT) {
             showImportNote(panel, 'lb-io-note', 'lb-io-btns', 'No panels found in that text, so your layout is unchanged.');
             return;
@@ -358,8 +358,8 @@ export function init(this: ClayComponentInstance): void {
     });
   }
 
-  // the manipulator speaks the day layout only, which is what LAYOUT has always meant. setting it
-  // writes into whichever layout is assigned to day rather than whatever happens to be on screen
+  // the manipulator speaks the day layout only, which is what LAYOUT means. setting it writes
+  // into whichever layout is assigned to day rather than whatever happens to be on screen
   root._lbSet = function (value) {
     library.layouts[library.day] = value || EMPTY_LAYOUT;
     undoBlocks = null;

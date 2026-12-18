@@ -33,7 +33,7 @@
 
 // the pennant outline in the layer's own coordinates: a rectangular body with a triangular tip
 // whose apex sits on the layer's mid-line, which is CENTRE_Y once the layer is placed. the body
-// runs to CELL_X + CELL_W so the taper starts on the same edge the panels above and below end on.
+// runs to CELL_X + CELL_W so the taper starts on the same edge the panels above and below end on
 //
 // the left edge is named one pixel out because gpath_draw_filled insets its edges by a pixel, so
 // CELL_X - 1 is what actually paints from CELL_X and lines the pointer up with the panels above
@@ -57,7 +57,7 @@ static Window *s_window;
 typedef struct
 {
     uint8_t module;
-    uint8_t size;  // a ModuleSize
+    uint8_t size;  ///< a ModuleSize
 } ResolvedCell;
 
 // resolved once per build so each slot's data pointer has somewhere stable to point
@@ -68,7 +68,7 @@ static ResolvedCell s_cells[CELL_COUNT];
  *
  * fonts_get quietly hands back a system font for a slot that holds nothing, which is the right
  * behaviour on the screen but hides the cause: the face just renders one line in the wrong
- * typeface. This face loads fifteen cuts and they come out of the same heap the bitmaps do, so a
+ * typeface. This face loads thirteen cuts and they come out of the same heap the bitmaps do, so a
  * later one failing is a real possibility worth hearing about.
  *
  * @param id The slot to register under.
@@ -106,8 +106,8 @@ static void load_fonts(void)
 {
     load_font(FONT_CLOCK_56, RESOURCE_ID_FONT_CLOCK_56);
 
-    // the whole set gridlock's panels name: this face has both the 1x2 and the 2x2, and
-    // the big-digit panels reach for the largest of these in a 2x2
+    // the whole set the shared panels name. Teko 46 and up are only drawn by clock panels this face
+    // leaves out
     load_font(FONT_TEKO_96, RESOURCE_ID_FONT_TEKO_96);
     load_font(FONT_TEKO_88, RESOURCE_ID_FONT_TEKO_88);
     load_font(FONT_TEKO_72, RESOURCE_ID_FONT_TEKO_72);
@@ -214,7 +214,7 @@ static void draw_pennant(GContext *ctx, GRect bounds, const void *data)
 
     // the two status glyphs ride the pointer's left edge, each shown only if its own toggle asks
     // for it. neither reads as an alert: a glyph that only appeared on the bad state would be one,
-    // so both report their state either way and the pointer looks the same whichever it is.
+    // so both report their state either way and the pointer looks the same whichever it is
     //
     // the link is lit when the phone is there and slashed when it drops, which is what the Show
     // Connection Icon toggle says it does on every other face
@@ -241,7 +241,7 @@ static void draw_pennant(GContext *ctx, GRect bounds, const void *data)
  *
  * @param ctx The graphics context.
  * @param bounds The slot bounds (the cell).
- * @param data Points at the cell's entry in s_cell_module.
+ * @param data Points at the cell's entry in s_cells.
  */
 static void draw_cell(GContext *ctx, GRect bounds, const void *data)
 {

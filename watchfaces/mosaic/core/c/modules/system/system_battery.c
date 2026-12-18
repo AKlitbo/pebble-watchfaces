@@ -1,3 +1,8 @@
+/**
+ * @file system_battery.c
+ * @brief The watch's battery panel, and the body the phone battery panel draws through too.
+ * @ingroup mosaic_mod_system
+ */
 #include "engine/grid_engine.h"
 #include "system_battery.h"
 #include "mosaic/draw/grid_helpers.h"
@@ -86,6 +91,7 @@ static void battery_row(GridCtx *gctx, int level, const char *text)
  * @param level The level from 0 to 100, or -1 for an empty gauge.
  * @param text The number to show.
  * @param caption The line under the number.
+ * @param device The watch or phone glyph. Only a round watch draws it.
  */
 static void battery_inner_2x2(GridCtx *gctx, int level, const char *text, const char *caption, const IconSpec *device)
 {

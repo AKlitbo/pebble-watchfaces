@@ -1,7 +1,11 @@
+/**
+ * @file health_heartrate.c
+ * @brief The heart rate panel. The 2x2 measures the reading against the limit the wearer set.
+ * @ingroup mosaic_mod_health
+ */
 #include "health_heartrate.h"
 #include "mosaic/draw/stat_panel.h"
 #include "text/number_format.h"
-#include "mosaic/draw/common.h"
 #include "io/stores/health_store.h"
 #include "health/goals.h"
 #include "system/settings/settings.h"

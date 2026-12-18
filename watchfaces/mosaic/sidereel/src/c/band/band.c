@@ -24,12 +24,12 @@
 /** @brief One straight stretch of the outline. */
 typedef struct
 {
-    int  base;        /**< Where this run opens along the perimeter */
-    int  len;         /**< How far it runs */
-    bool horizontal;  /**< Whether it travels sideways rather than up and down */
-    int  fixed;       /**< The edge coordinate it sits on */
-    int  start;       /**< Where along the travelling axis it opens */
-    int  step;        /**< Which way it travels, +1 or -1 */
+    int  base;        ///< where this run opens along the perimeter
+    int  len;         ///< how far it runs
+    bool horizontal;  ///< whether it travels sideways rather than up and down
+    int  fixed;       ///< the edge coordinate it sits on
+    int  start;       ///< where along the travelling axis it opens
+    int  step;        ///< which way it travels, +1 or -1
 } BandRun;
 
 // clockwise from top centre. the corners are covered twice over, once by each run that meets
@@ -83,7 +83,13 @@ static void fill_run(GContext *ctx, const BandRun *run, int from, int to)
     graphics_fill_rect(ctx, rect, 0, GCornerNone);
 }
 
-/** @brief Fill a stretch of the perimeter in the current fill colour. */
+/**
+ * @brief Fill a stretch of the perimeter in the current fill colour.
+ *
+ * @param ctx The graphics context.
+ * @param from Where the stretch opens along the perimeter.
+ * @param to Where it closes.
+ */
 static void fill_span(GContext *ctx, int from, int to)
 {
     for (uint8_t index = 0; index < ARRAY_LENGTH(RUNS); index++)
@@ -97,6 +103,10 @@ static void fill_span(GContext *ctx, int from, int to)
  *
  * The now marker is centred on its moment, so around midnight half of it belongs at the far end
  * of the track. Splitting it here keeps that from either vanishing or drawing at the wrong place.
+ *
+ * @param ctx The graphics context.
+ * @param from Where the stretch opens along the perimeter. Below 0 is before midnight.
+ * @param to Where it closes, which can be past BAND_PERIMETER.
  */
 static void fill_wrapped(GContext *ctx, int from, int to)
 {

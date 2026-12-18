@@ -14,6 +14,9 @@ import type { ModuleInfo, RawModule, Thumbs } from '../types';
  * The placeable modules with their icon, colour, and palette group riding
  * along. config.ts merges those in keyed by label, so the mapping survives an
  * id drift. Module 0 (Empty) is dropped since it is not placeable.
+ *
+ * @param rawModules The module options from config.ts.
+ * @return One entry per placeable module, in the same order.
  */
 export function buildModuleList(rawModules: RawModule[]): ModuleInfo[] {
   return rawModules
@@ -35,7 +38,13 @@ export function buildModuleList(rawModules: RawModule[]): ModuleInfo[] {
     });
 }
 
-/** The module for a value, or a placeholder when the value is unknown. */
+/**
+ * Looks a module up by its id.
+ *
+ * @param modules The module list to look in.
+ * @param value The module id.
+ * @return The module, or a placeholder labelled Unknown when the list has no such id.
+ */
 export function modInfo(modules: ModuleInfo[], value: number): ModuleInfo {
   for (let i = 0; i < modules.length; i++) {
     if (modules[i].value === value) {
@@ -51,6 +60,12 @@ export function modInfo(modules: ModuleInfo[], value: number): ModuleInfo {
  * the emoji block. Thumbnails are keyed by label so the value resolves to its
  * name first, and a themeRows family can file a size's shot under another
  * module's label.
+ *
+ * @param thumbs The face's screenshots.
+ * @param modules The module list.
+ * @param value The module id.
+ * @param key The size, such as "2x2".
+ * @return The screenshot, or null when the module has none at that size.
  */
 export function thumbFor(thumbs: Thumbs, modules: ModuleInfo[], value: number, key: string): string | null {
   const mod = modInfo(modules, value);
@@ -72,6 +87,11 @@ export function thumbFor(thumbs: Thumbs, modules: ModuleInfo[], value: number, k
  * Fills a block shaped element with either its real panel screenshot or the
  * emoji plus name fallback. Shared by the placed block and the drag ghost,
  * which render the same visual. A full width shot stretches to fill.
+ *
+ * @param el The element to fill.
+ * @param thumb The screenshot, or null for the fallback.
+ * @param display The colour, icon, and name the fallback shows.
+ * @param w How many columns the block covers.
  */
 export function fillBlockVisual(el: HTMLElement, thumb: string | null, display: Pick<ModuleInfo, 'color' | 'icon' | 'label'>, w: number): void {
   if (thumb) {

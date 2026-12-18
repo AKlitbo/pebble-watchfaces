@@ -1,13 +1,12 @@
 /**
  * @file weather_solar.c
  * @brief The "Sun" module. Reads the phone's sunrise and sunset times plus the current
- * clock and shows how the day's light is going. It draws three ways:
+ * clock and shows how the day's light is going. It draws two ways:
  *   1x2  a countdown to the next sun event (sunrise while it is dark, sunset while it is up)
  *   2x2  a sun riding an arc at the current day-progress, with the rise and set times
- *   1x4  a full-width sunrise to sunset track with a marker at now and the three times
  *
- * All three read the same rise/set strings from the weather store and the same clock from
- * the time store, so nothing here talks to a service directly.
+ * Both read the same sun times from the weather store and the same clock from the time store, so
+ * nothing here talks to a service directly.
  * @ingroup mosaic_mod_weather
  */
 #include "engine/grid_engine.h"
@@ -295,8 +294,8 @@ static void draw_dispatch(GridCtx *gctx)
     }
 }
 
-// the draws already lay out against gctx->body and check gctx->headerless, so the taller
-// tile grows into the extra room on its own
+// the draws already lay out against gctx->body, so a headerless tile grows into the extra room on
+// its own
 static void weather_solar_body(GridCtx *gctx)
 {
     draw_dispatch(gctx);

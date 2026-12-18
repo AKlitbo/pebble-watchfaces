@@ -18,8 +18,8 @@
 
 #include <time.h>
 
-// how far ahead the 2x2 countdown bar spans: a full window out the bar reads empty, filling as
-// the event nears and topping out right as it starts
+/// how far ahead the 2x2 countdown bar spans: a full window out the bar reads empty, filling as
+/// the event nears and topping out right as it starts
 #define COUNTDOWN_WINDOW_S (12 * 60 * 60)
 
 // the 1x4 line height (centred in the short body) and the gap between its segments

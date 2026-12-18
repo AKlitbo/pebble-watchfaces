@@ -5,7 +5,7 @@
  */
 #include "engine/round_rows.h"
 
-#define ROUND_TOP (ROUND_MID - ROUND_RING) ///< The ring's first line
+#define ROUND_TOP (ROUND_MID - ROUND_RING) ///< the ring's first line
 
 // five rows and their four gaps come to the ring's own height
 static const uint8_t s_row_h[ROUND_ROWS] = {56, 42, 42, 42, 56};

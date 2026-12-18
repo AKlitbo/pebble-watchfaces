@@ -1,3 +1,8 @@
+/**
+ * @file time_weeksleft.c
+ * @brief The whole weeks left in the year.
+ * @ingroup mosaic_mod_time
+ */
 #include "time_weeksleft.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/time_store.h"

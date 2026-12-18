@@ -67,7 +67,7 @@
   border-top: 2px solid var(--mo-line);
 }
 
-/* the bare bar-btn is Done. ghost is Reset and the bulk sweeps, io is Import/Export */
+/* the bare bar-btn is Done. ghost is Reset and the bulk sweeps. io is Import/Export */
 .tb-bar-btn {
   flex: 1;
   min-width: 0 !important;
@@ -267,7 +267,7 @@
   transform: scale(0.94);
 }
 
-/* colour is painted inline by the flag toggle, this just sets the shape */
+/* colour is painted inline by the flag toggle. this just sets the shape */
 .tb-toggle {
   width: 30px;
   height: 28px;
@@ -342,12 +342,6 @@
   display: flex;
   gap: 6px;
   margin-left: auto;
-}
-
-.row-note {
-  font-size: 10px;
-  padding: 0 12px 4px;
-  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
 }
 
 .tb-pick-overlay {

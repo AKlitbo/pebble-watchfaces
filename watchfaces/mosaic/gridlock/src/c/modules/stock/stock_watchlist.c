@@ -13,8 +13,7 @@
 #include "io/stores/stock_store.h"
 #include <stdio.h>
 
-// pad the tile contents in from its edges so they clear the dotted dividers
-#define TILE_PAD 3
+#define TILE_PAD 3 ///< pad the tile contents in from its edges so they clear the dotted dividers
 
 // draws one stock in its tile: the ticker and its coloured percent share the top line, then
 // the price gets the whole width on the line below so even a four-digit price fits

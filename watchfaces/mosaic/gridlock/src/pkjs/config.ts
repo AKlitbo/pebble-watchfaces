@@ -30,8 +30,8 @@ const MODULE_BASE = [
       { size: '2x4', thumb: 'Big Time' },
     ],
   },
-  // the big-digit night panels all ride under the Digital Clock's colour (see theme_alias in
-  // C) so they hide their own swatch and group under Time in the appearance editor
+  // the stacked clock and the big-digit panels ride under the Digital Clock's colour (see theme_alias
+  // in C), so they hide their own swatch and group under Digital Clock in the appearance editor
   { label: 'Stacked Clock', value: 78, sizes: ['2x2'], themeHidden: true },
   { label: 'Big Hour', value: 53, sizes: ['2x2'], themeHidden: true },
   { label: 'Big Minutes', value: 54, sizes: ['2x2'], themeHidden: true },
@@ -106,9 +106,8 @@ const MODULE_BASE = [
   { label: 'Year Progress', value: 57, sizes: ['1x2', '2x2', '1x4'], themeHidden: true },
   { label: 'Month Grid', value: 49, sizes: ['2x4'] },
   { label: 'Next Alarm', value: 56, sizes: ['1x2', '2x2'] },
-  // the four calendar panels share one colour set (see theme_alias in C): Next Event owns it and
+  // the three calendar panels share one colour set (see theme_alias in C): Next Event owns it and
   // the others borrow it so they group under one "Calendar" swatch in the appearance editor
-  // themeRows grows to list all four as each panel lands
   {
     label: 'Next Event',
     value: 40,
@@ -318,8 +317,8 @@ const MODULE_BASE = [
   },
   { label: 'Status', value: 52, sizes: ['1x2'], themeHidden: true },
   { label: 'Battery Battery', value: 76, sizes: ['1x2'], themeHidden: true },
-  // the phone's battery comes from the Pebble app's Phone plugin, so it reads -- with plugins off.
-  // its own rows come first, since the layout builder takes a size's picture from the first match
+  // the phone's battery comes from the Pebble app's Phone plugin, so it reads PLUGINS OFF with plugins
+  // off. its own rows come first, since the layout builder takes a size's picture from the first match
   {
     label: 'Phone Battery',
     value: 75,
@@ -330,7 +329,8 @@ const MODULE_BASE = [
     ],
   },
   // what the phone is playing comes from the Pebble app's music plugin. the art fills the tile's height,
-  // so it only has a header on a round watch's 2x4
+  // so it only has a header on a round watch: on the 2x4, and on a 1x4 at the top or bottom, which
+  // always keeps its own
   {
     label: 'Now Playing',
     value: 77,
@@ -350,8 +350,8 @@ const MODULE_BASE = [
     ],
   },
   { label: 'Quiet Time', value: 34, sizes: ['1x2'], themeHidden: true },
-  // "Weather Now" (module 27) is built in C but intentionally left out of the builder until it
-  // is ready to ship so it is not selectable in the layout builder yet
+  // "Weather Now" (module 27) is built in C but is not ready to ship, so it is left out of this
+  // list and the layout builder does not offer it
 ];
 
 const MODULE_OPTIONS = MODULE_BASE.map(function (option) {
@@ -418,9 +418,9 @@ const config = [
         type: 'text',
         defaultValue: 'Build up to five layouts, then pick which one the watch shows by day, at night, and during Quiet Time. Night follows the schedule below.',
       },
-      // the three invisible stores come first on purpose. Clay builds each item in order and only
+      // the three invisible stores come first. Clay builds each item in order and only
       // attaches it after setting its value, so a store declared after the builder does not exist
-      // yet when the builder initialises and goes looking for it.
+      // yet when the builder initializes and goes looking for it
       //
       // invisible store for the layout library: the five layouts and which one has each job. lives
       // here so its value saves and restores with the rest of the settings, since the config

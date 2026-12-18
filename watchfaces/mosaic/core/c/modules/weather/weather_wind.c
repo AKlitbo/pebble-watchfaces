@@ -1,3 +1,8 @@
+/**
+ * @file weather_wind.c
+ * @brief The wind speed, as a stat panel whose icon is an arrow or the compass letters.
+ * @ingroup mosaic_mod_weather
+ */
 #include "weather_wind.h"
 #include "weather_forecast_common.h"
 #include "mosaic/draw/stat_panel.h"

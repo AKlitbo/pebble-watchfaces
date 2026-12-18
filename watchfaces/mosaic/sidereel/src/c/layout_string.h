@@ -4,9 +4,8 @@
  *
  * One block per entry joined with semicolons, each "module,row,col,w,h". It is the same format
  * gridlock uses, so a layout means the same thing on both faces, but this grid is narrower: one
- * column four rows tall, with the hour pointer across the middle. col and w are therefore read
- * and thrown away, and a tall block is pulled back to one side of the pointer rather than
- * allowed to straddle it.
+ * column, with the hour pointer across the middle row. col and w are therefore read and thrown
+ * away, and a block that would touch the pointer's row is dropped.
  *
  * @ingroup watchface-sidereel
  */
@@ -23,9 +22,9 @@
 /** @brief One placed panel. */
 typedef struct
 {
-    uint8_t module;  /**< A gridlock ModuleType */
-    uint8_t row;     /**< Its top row, 0 to GRID_ROWS-1 */
-    uint8_t height;  /**< 1 for a short panel, 2 for a tall one */
+    uint8_t module;  ///< a gridlock ModuleType
+    uint8_t row;     ///< its top row, 0 to GRID_ROWS-1
+    uint8_t height;  ///< 1 for a short panel, 2 for a tall one
 } SidereelBlock;
 
 /**

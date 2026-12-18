@@ -6,9 +6,9 @@
  * watch in the field holds its data under that exact number. Keeping them all here (rather than
  * scattered as literals) is what stops a new one from silently colliding with an existing one.
  *
- * The range is split by convention: settings blobs sit in a low band, store snapshots in a high
+ * The range is split by convention: settings blobs sit in a low band and store snapshots in a high
  * one, so the two groups grow toward each other with plenty of room between. The framework's stores
- * don't know their own key, the face hands it to each one through its config.
+ * don't know their own key, so the face hands it to each one through its config.
  *
  * @ingroup watchface-sidereel
  */
@@ -27,12 +27,12 @@
 // to append
 #define SIDEREEL_CUSTOM_COLORS_LEN 250
 #define SIDEREEL_CUSTOM_FLAGS_LEN  160
-// the most the joined string takes on the long text channel. sidereel_get_custom_colors writes each
-// half up to its whole buffer with a bar between them, and the end of the text after
+/// the most the joined string takes on the long text channel. sidereel_get_custom_colors writes each
+/// half up to its whole buffer with a bar between them, and the end of the text after
 #define SIDEREEL_CUSTOM_COLORS_CAP (SIDEREEL_CUSTOM_COLORS_LEN + 1 + SIDEREEL_CUSTOM_FLAGS_LEN + 1)
 
-// the Goal Met Vibe rides its own key: the two rhythm strings come to 187 bytes, which the main
-// blob has no room for beside the layout and the place name
+/// the Goal Met Vibe rides its own key: the two rhythm strings come to 187 bytes, which the main
+/// blob has no room for beside the layout and the place name
 #define SIDEREEL_GOAL_VIBE_KEY 4
 
 // the night and Quiet Time layouts each ride their own key. both would fit beside each other

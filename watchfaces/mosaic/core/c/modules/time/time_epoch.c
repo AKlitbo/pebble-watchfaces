@@ -1,7 +1,11 @@
+/**
+ * @file time_epoch.c
+ * @brief The Unix time, read off the time store so it moves on the minute.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_epoch.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "mosaic/draw/metrics.h"
 #include "io/stores/time_store.h"
 #include <time.h>
 #include <stdio.h>

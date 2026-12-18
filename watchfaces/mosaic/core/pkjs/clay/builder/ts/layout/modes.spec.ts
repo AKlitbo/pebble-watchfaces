@@ -2,7 +2,7 @@
  * Specs for the layout library.
  *
  * The cases worth pinning are the ones that lose someone's work without saying anything: a store
- * that fails to read leaving four blank grids, an upgrade that does not find the layout already on
+ * that fails to read leaving blank grids, an upgrade that does not find the layout already on
  * the watch, and an assignment pointing at a layout that is not there.
  *
  * @vitest-environment jsdom

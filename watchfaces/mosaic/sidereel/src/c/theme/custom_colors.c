@@ -28,11 +28,10 @@
  * @{
  */
 
-// leads the string so it can be told from an empty or unrecognised one
-#define CUSTOM_FORMAT_MARKER '~'
+#define CUSTOM_FORMAT_MARKER '~' ///< leads the string so it can be told from an empty or unrecognized one
 
-// a ~4 string writes a module id from 64 up as this and one more char, for ids 64 to 127. a ~3
-// string never holds it, so there it stays a junk id. keep in step with ID_ESCAPE in the JS encoder
+/// a ~4 string writes a module id from 64 up as this and one more char, for ids 64 to 127. a ~3
+/// string never holds it, so there it stays a junk id. keep in step with ID_ESCAPE in the JS encoder
 #define CUSTOM_ID_ESCAPE '!'
 
 // the url-safe base64 alphabet, one symbol per 64-colour palette index. keep in step with the
@@ -88,7 +87,7 @@ const SettingsSchema sidereel_custom_theme_schema = {
  * @brief Turns one character into its palette index.
  *
  * @param ch The character.
- * @return 0 to 63, or -1 when it names no colour (the "." sentinel or any junk stays mono).
+ * @return 0 to 63, or -1 when it names no colour (the "." marker or any junk stays mono).
  */
 static int color_index(char ch)
 {
@@ -147,7 +146,13 @@ static bool read_channel(char ch, GColor *out)
     return true;
 }
 
-/** @brief Spreads a packed flags byte, handed in as its two 6-bit halves, across a module. */
+/**
+ * @brief Spreads a packed flags byte, handed in as its two 6-bit halves, across a module.
+ *
+ * @param id The panel's module id.
+ * @param low The byte's low 6 bits. Below 0 counts as none set.
+ * @param high The bits above those, the same way.
+ */
 static void unpack_flags(uint8_t id, int low, int high)
 {
     if (low < 0)
@@ -162,7 +167,13 @@ static void unpack_flags(uint8_t id, int low, int high)
     s_flags[id] = (uint8_t)((low & 63) | ((high & 63) << 6));
 }
 
-/** @brief strnlen, which the SDK does not carry. */
+/**
+ * @brief strnlen, which the SDK does not carry.
+ *
+ * @param blob The characters.
+ * @param cap The most of them to look at.
+ * @return The length, or cap when they have no end by then.
+ */
 static size_t bounded_len(const char *blob, size_t cap)
 {
     for (size_t i = 0; i < cap; i++)
@@ -176,7 +187,14 @@ static size_t bounded_len(const char *blob, size_t cap)
     return cap;
 }
 
-/** @brief Offset of a character within a bounded run, or the length when it is not there. */
+/**
+ * @brief Finds a character within a bounded run.
+ *
+ * @param blob The characters.
+ * @param len How many of them to search.
+ * @param ch The character to find.
+ * @return Its offset, or len when it is not there.
+ */
 static size_t bounded_find(const char *blob, size_t len, char ch)
 {
     for (size_t i = 0; i < len; i++)
@@ -361,7 +379,7 @@ void sidereel_get_custom_colors(char *out, size_t n)
     size_t colors_len = bounded_len(s_theme.colors, sizeof(s_theme.colors));
     size_t flags_len = bounded_len(s_flags_blob.flags, sizeof(s_flags_blob.flags));
 
-    // nothing stored yet, so send the sentinel rather than an empty string: the framework drops
+    // nothing stored yet, so send the marker rather than an empty string: the framework drops
     // an empty cstring instead of storing it, so "" could never say "cleared"
     if (colors_len == 0)
     {

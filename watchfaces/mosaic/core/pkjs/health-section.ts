@@ -106,5 +106,3 @@ export function healthSection(options: { hrv?: boolean } = {}): ClayConfigItem {
     ],
   };
 }
-
-export default { healthSection };

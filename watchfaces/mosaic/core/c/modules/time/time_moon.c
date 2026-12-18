@@ -1,3 +1,8 @@
+/**
+ * @file time_moon.c
+ * @brief The moon panel: the phase as a picture, with how lit it is. The 2x2 adds the phase's name.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_moon.h"
 #include "mosaic/draw/grid_helpers.h"

@@ -1,12 +1,12 @@
 /**
  * @file grid_shim.c
- * @brief The clock and time zone shapes the shared panel bodies ask their face for.
+ * @brief The names the shared code calls that this face answers in its own way.
  *
  * A panel body calls back into its face for the handful of things it cannot work out on its own.
  * The goals, units and week start come straight off this face's settings, so those live in
- * settings_schema.c beside the fields they read. What is left here is the pair this face genuinely
- * shapes differently: it holds its time zone in its own field, and it writes the clock through its
- * own formatter.
+ * settings_schema.c beside the fields they read. What is left here is the time zone, which this
+ * face holds in its own field, the clock, which it writes through its own formatter, and what the
+ * shared layout switch asks for.
  *
  * @ingroup watchface-sidereel
  */
@@ -17,9 +17,6 @@
 #include "reel/reel.h"
 #include "ui/engine/engine.h"
 #include "clock/zone_setting.h"
-
-#include <stdlib.h>
-#include <string.h>
 
 /**
  * @addtogroup watchface-sidereel

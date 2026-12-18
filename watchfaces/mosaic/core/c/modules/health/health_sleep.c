@@ -1,3 +1,8 @@
+/**
+ * @file health_sleep.c
+ * @brief The sleep panel and its goal bar, from last night's sleep.
+ * @ingroup mosaic_mod_health
+ */
 #include "health_sleep.h"
 #include "clock/duration.h"
 #include "mosaic/draw/stat_panel.h"

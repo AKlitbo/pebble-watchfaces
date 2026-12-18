@@ -265,7 +265,6 @@
 :root .tb-hint,
 :root .lb-assign-lbl,
 :root .tb-chip-lbl,
-:root .row-note,
 :root .sz-noshot {
   color: var(--mo-ink-muted);
 }

@@ -1,6 +1,10 @@
+/**
+ * @file composite_datetime.c
+ * @brief The digital clock: the 1x4 bar, the 2x2 block, and a round watch's stacked clock.
+ * @ingroup mosaic_mod_composite
+ */
 #include "engine/grid_engine.h"
 #include "composite_datetime.h"
-#include "mosaic/draw/common.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/icons.h"
 #include "io/stores/time_store.h"
@@ -80,7 +84,7 @@ static void draw_bar(GridCtx *gctx)
     int gap = 0; // Teko font has ~3px built-in right padding, so 0 gap = 3px visual gap
     int total_w = ts.w + gap + am_w;
 
-    // right block the big clock, vertically centered visually
+    // right block the big clock, vertically centred visually
     // nudged an extra 1px left to ensure exactly 4px visual padding from the right edge
     GRect time_rect = grid_anchor(gctx, GSize(total_w, 42), GAlignRight, -PANEL_PAD - 1, -16);
     int date_x = gctx->body.origin.x + 17;
@@ -130,7 +134,7 @@ static void draw_bar(GridCtx *gctx)
 
         const FontMetric *vm = metric_for(FONT_TEKO_54);
         const FontMetric *tm = metric_for(FONT_STM_12);
-        // align to the bottom baseline of the big text, exactly like gh_stat_1x2
+        // its foot goes a pixel above the big text's
         am_rect.origin.y = time_rect.origin.y + vm->top_pad + vm->cap_h - (tm->top_pad + tm->cap_h) - 1;
 #if defined(PBL_ROUND)
         am_rect.origin = GPoint(side - am_w / 2, gctx->body.origin.y + BAR_AM_TOP);
@@ -180,17 +184,6 @@ static uint32_t link_mark(void)
                                                      : RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF);
 }
 
-/**
- * @brief Draws a mark in the corner of the top or bottom time panel, level with the foot of the digits and as
- * close to the ring as its own lines let it go.
- *
- * @param gctx The grid context.
- * @param res The mark.
- * @param ink The digits' first line with ink on it.
- * @param right True for the right corner.
- */
-static void corner_mark(GridCtx *gctx, uint32_t res, int ink, bool right);
-
 // draws an icon by its own pixels, with a corner of them at a point. the corner is the right or the left one,
 // and the bottom or the top one
 static void draw_mark(GridCtx *gctx, uint32_t res, GPoint corner, bool from_right, bool from_bottom)
@@ -202,6 +195,15 @@ static void draw_mark(GridCtx *gctx, uint32_t res, GPoint corner, bool from_righ
     icon_draw_rect(gctx, res, GRect(x, y, size.w, size.h));
 }
 
+/**
+ * @brief Draws a mark in the corner of the top or bottom time panel, level with the foot of the digits and as
+ * close to the ring as its own lines let it go.
+ *
+ * @param gctx The grid context.
+ * @param res The mark.
+ * @param ink The digits' first line with ink on it.
+ * @param right True for the right corner.
+ */
 static void corner_mark(GridCtx *gctx, uint32_t res, int ink, bool right)
 {
     GSize size = icon_size(res);
@@ -219,6 +221,8 @@ static void corner_mark(GridCtx *gctx, uint32_t res, int ink, bool right)
  *
  * The digits sit along the wide edge with the Bluetooth icon and the am/pm either side of them, and
  * the date goes past them, where the ring has narrowed.
+ *
+ * @param gctx The grid context.
  */
 static void draw_cap(GridCtx *gctx)
 {

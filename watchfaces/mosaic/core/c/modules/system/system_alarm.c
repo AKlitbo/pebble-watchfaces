@@ -20,8 +20,8 @@
 #include <stdio.h>
 #include <time.h>
 
-// how far ahead the 2x2 bar spans: a full window out the bar reads empty, filling as the alarm
-// nears and topping out right as it goes off
+/// how far ahead the 2x2 bar spans: a full window out the bar reads empty, filling as the alarm
+/// nears and topping out right as it goes off
 #define ALARM_WINDOW_S (12 * 60 * 60)
 
 static void system_alarm_body(GridCtx *gctx)

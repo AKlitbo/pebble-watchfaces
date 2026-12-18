@@ -1,3 +1,8 @@
+/**
+ * @file weather_temperature.c
+ * @brief The current temperature, as a stat panel.
+ * @ingroup mosaic_mod_weather
+ */
 #include "weather_temperature.h"
 #include "weather_forecast_common.h"
 #include "mosaic/draw/stat_panel.h"

@@ -19,7 +19,13 @@ export const BLOCK_SIZES: Array<{ w: number; h: number; label: string; key: Size
   { w: 4, h: 2, label: 'Wide Big', key: '2x4' },
 ];
 
-/** The size key ("1x2" and friends) for a block's size, or null when none matches. */
+/**
+ * The size key for a block's size.
+ *
+ * @param w How many columns it covers.
+ * @param h How many rows.
+ * @return The key, such as "1x2", or null when no size matches.
+ */
 export function sizeKey(w: number, h: number): SizeKey | null {
   for (let i = 0; i < BLOCK_SIZES.length; i++) {
     if (BLOCK_SIZES[i].w === w && BLOCK_SIZES[i].h === h) {
@@ -30,7 +36,12 @@ export function sizeKey(w: number, h: number): SizeKey | null {
   return null;
 }
 
-/** A row by column map of which block index covers each cell, null for empty. */
+/**
+ * A row by column map of which block index covers each cell, null for empty.
+ *
+ * @param blocks The placed blocks.
+ * @return The map, read as grid[row][col].
+ */
 export function occupancyGrid(blocks: Block[]): Array<Array<number | null>> {
   const grid: Array<Array<number | null>> = [];
 
@@ -55,8 +66,16 @@ export function occupancyGrid(blocks: Block[]): Array<Array<number | null>> {
 
 /**
  * Whether a block of this size can sit at row/col without falling off the
- * grid, starting mid row, or covering another block. ignoreIdx treats one
- * placed block as empty, which is how a move ignores the block being moved.
+ * grid, starting mid row, or covering another block. ignoreIdx is how a move
+ * ignores the block being moved.
+ *
+ * @param blocks The placed blocks.
+ * @param row The top row it would take.
+ * @param col The left column.
+ * @param w How many columns it covers.
+ * @param h How many rows.
+ * @param ignoreIdx The index of a placed block to treat as empty.
+ * @return True when it fits.
  */
 export function canPlace(
   blocks: Block[],
@@ -95,6 +114,11 @@ export function canPlace(
  * Snaps a raw drop cell to where a block of this size would actually land.
  * Half width blocks start at column 0 or 2, full width ones at 0, and the
  * row is pulled up so the block stays on the grid.
+ *
+ * @param target The cell under the pointer.
+ * @param w How many columns the block covers.
+ * @param h How many rows.
+ * @return The cell its top left goes in. It can still be taken, which canPlace checks.
  */
 export function snapDrop(target: { r: number; c: number }, w: number, h: number): { row: number; col: number } {
   let col = target.c < 2 ? 0 : 2;

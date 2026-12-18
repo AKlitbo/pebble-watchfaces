@@ -19,24 +19,24 @@
 
 enum
 {
-    FONT_TEKO_96,   // biggest night digits, fills a 2x2 with two glyphs
-    FONT_TEKO_88,   // night digits, fills the wider "HH:MM" in a 2x4
-    FONT_TEKO_72,   // big-digit night panels fallback (digits and colon)
-    FONT_TEKO_54,   // 1x4 clock readout
-    FONT_TEKO_46,   // clock readout
-    FONT_STM_14,    // Share Tech Mono date banner
-    FONT_TEKO_26,   // standard 1x2 / stat value
-    FONT_TEKO_22,   // tightest shrink fallback
-    FONT_TEKO_24,   // one step below TEKO_26 (1x2 time shrink)
-    FONT_TEKO_34,   // big stat values (heartrate / steps)
-    FONT_STM_12,    // Share Tech Mono caption / AM-PM unit
-    FONT_TEKO_18,   // Now Playing 2x4 artist, and its title when Teko 24 is too wide
+    FONT_TEKO_96,   ///< biggest night digits, fills a 2x2 with two glyphs
+    FONT_TEKO_88,   ///< night digits, fills the wider "HH:MM" in a 2x4
+    FONT_TEKO_72,   ///< big-digit night panels fallback (digits and colon)
+    FONT_TEKO_54,   ///< 1x4 clock readout
+    FONT_TEKO_46,   ///< clock readout
+    FONT_STM_14,    ///< Share Tech Mono date banner
+    FONT_TEKO_26,   ///< standard 1x2 / stat value
+    FONT_TEKO_22,   ///< tightest shrink fallback
+    FONT_TEKO_24,   ///< one step below TEKO_26 (1x2 time shrink)
+    FONT_TEKO_34,   ///< big stat values (heartrate / steps)
+    FONT_STM_12,    ///< Share Tech Mono caption / AM-PM unit
+    FONT_TEKO_18,   ///< Now Playing 2x4 artist, and its title when Teko 24 is too wide
 #if defined(PBL_ROUND)
-    FONT_TEKO_80,   // the hour or the minutes alone in a round watch's corner
-    FONT_TEKO_64,   // a big panel's number in the middle of a round watch
-    FONT_TEKO_42,   // a long number there, or a shorter one in a corner
+    FONT_TEKO_80,   ///< the hour or the minutes alone in a round watch's corner
+    FONT_TEKO_64,   ///< a big panel's number in the middle of a round watch
+    FONT_TEKO_42,   ///< a long number there, or a shorter one in a corner
 #endif
-    FONT_HEADER,    // panel header label (user-selectable, swapped at runtime)
+    FONT_HEADER,    ///< panel header label (user-selectable, swapped at runtime)
     FONT_COUNT
 };
 

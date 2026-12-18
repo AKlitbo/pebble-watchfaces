@@ -1,12 +1,14 @@
+/**
+ * @file time_progress.c
+ * @brief The year, day, hour, and week progress panels, which all draw through progress_draw.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_progress.h"
 #include "clock/progress.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "mosaic/draw/common.h"
 #include "mosaic/draw/icons.h"
-#include "mosaic/draw/metrics.h"
 #include "io/stores/time_store.h"
-#include "ui/fonts.h"
 #include "clock/date.h"
 #include "settings_schema.h"
 #include <stdio.h>

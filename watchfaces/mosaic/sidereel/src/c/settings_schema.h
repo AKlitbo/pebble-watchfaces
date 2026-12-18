@@ -3,8 +3,8 @@
  * @brief sidereel's settings schema and its face-only reads.
  *
  * It sits at version 1 with no migration behind it. The shared fields go through
- * settings_u8/settings_str as usual. The colour slots and the two widget choices are face-only,
- * so they get named accessors here instead.
+ * settings_u8/settings_str as usual. The face colours, the layouts, and the other settings the
+ * framework has no entry for get named accessors here instead.
  *
  * @ingroup watchface-sidereel
  */
@@ -34,29 +34,53 @@ const SettingsSchema *sidereel_settings_schema(void);
  */
 const char *sidereel_layout(void);
 
-/** @brief Which layout is being drawn, as a LayoutRole. */
+/**
+ * @brief Which layout is being drawn.
+ *
+ * @return A Role.
+ */
 uint8_t sidereel_active_layout_role(void);
 
 /**
  * @brief Pick which layout the face draws from. In memory only, so no stored layout moves.
  *
- * @param role A LayoutRole. Anything out of range is ignored and the current one stays.
+ * @param role A Role. Anything out of range is ignored and the current one stays.
  */
 void sidereel_set_active_layout_role(uint8_t role);
 
-/** @brief What the night swap is following, as a NightSchedMode. */
+/**
+ * @brief What the night swap is following.
+ *
+ * @return A NightSchedMode.
+ */
 uint8_t sidereel_night_mode(void);
 
-/** @brief The minute of the day the night window opens, from the user's own setting. */
+/**
+ * @brief When the night window opens, from the user's own setting.
+ *
+ * @return Minutes past midnight, on the half hour.
+ */
 int sidereel_night_start_min(void);
 
-/** @brief And the minute it closes. */
+/**
+ * @brief And when it closes.
+ *
+ * @return Minutes past midnight, on the half hour.
+ */
 int sidereel_night_end_min(void);
 
-/** @brief Whether there is a night layout worth switching to, rather than an empty or junk one. */
+/**
+ * @brief Whether there is a night layout worth switching to, rather than an empty or junk one.
+ *
+ * @return True when the night layout names at least one real panel.
+ */
 bool sidereel_night_layout_set(void);
 
-/** @brief And whether there is a Quiet Time one, on the same test. */
+/**
+ * @brief And whether there is a Quiet Time one, on the same test.
+ *
+ * @return True when the Quiet Time layout names at least one real panel.
+ */
 bool sidereel_quiet_layout_set(void);
 
 /**
@@ -69,7 +93,7 @@ const char *sidereel_timezone_1(void);
 /**
  * @brief The panel style pick, which is the corner radius every panel is framed with.
  *
- * @return A PANEL_STYLE_ choice.
+ * @return An index into the panel_styles table.
  */
 uint8_t sidereel_panel_style(void);
 
@@ -130,35 +154,22 @@ GColor sidereel_reel_ink(void);
  */
 void sidereel_set_layout(const char *layout);
 
-/**
- * @brief Sets the panel style in memory only (it is not saved). The dev harness uses this to
- * shoot the same layout square and rounded.
- *
- * @param style A PANEL_STYLE_ choice.
- */
-void sidereel_set_panel_style(uint8_t style);
-
-/**
- * @brief Sets the four face colours and their switch in memory only (they are not saved). The
- * dev harness uses this to paint the reel and the pointer without a config push.
- *
- * @param on True to paint these over whichever theme is running.
- * @param pointer The pennant fill.
- * @param pointer_ink The hour digits and status glyphs on it.
- * @param reel The reel panel and the perforated strip.
- * @param reel_ink The minute digits.
- */
-void sidereel_set_face_colors(bool on, GColor pointer, GColor pointer_ink, GColor reel, GColor reel_ink);
-
 // --- what the shared panel bodies ask their face for ---
 // declared under the names those files already call, so a panel from core needs no edit. the
 // units and week start come straight off this face's own settings, the same as gridlock answers
-// them. the goals are the framework's, read by setting id. only the clock and time zone shapes are
-// face-specific, and those live in engine/grid_shim.c
-/** @brief Which HRV bursts count. Sidereel has no HRV, so this is always the default, not while walking. */
+// them. the goals are the framework's, read by setting id. the clock and time zone ones live in
+// engine/grid_shim.c
+/**
+ * @brief Which HRV bursts count. Sidereel has no HRV, so there is no setting behind it.
+ *
+ * @return Always 0, which is HRV_COUNT_NOT_WALKING.
+ */
 uint8_t gridlock_hrv_count(void);
-uint8_t gridlock_wind_unit(void);
-/** @brief How the weather panels show the wind's direction, a WindShow. */
+/**
+ * @brief How the weather panels show the wind's direction.
+ *
+ * @return A WindShow.
+ */
 uint8_t gridlock_wind_show(void);
 uint8_t gridlock_week_start(void);
 bool gridlock_distance_in_miles(void);

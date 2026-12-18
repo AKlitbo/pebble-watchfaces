@@ -64,13 +64,25 @@ bool mosaic_places_module(uint8_t type);
  */
 uint8_t gridlock_night_mode(void);
 
-/** @brief The minute of the day the night window opens, from the user's own setting. */
+/**
+ * @brief When the night window opens, from the user's own setting.
+ *
+ * @return Minutes past midnight, on the half hour.
+ */
 int gridlock_night_start_min(void);
 
-/** @brief And the minute it closes. */
+/**
+ * @brief And when it closes.
+ *
+ * @return Minutes past midnight, on the half hour.
+ */
 int gridlock_night_end_min(void);
 
-/** @brief Whether there is a night layout worth switching to, rather than an empty or junk one. */
+/**
+ * @brief Whether there is a night layout worth switching to, rather than an empty or junk one.
+ *
+ * @return True when the night layout names at least one real panel.
+ */
 bool gridlock_night_layout_set(void);
 
 /**
@@ -88,41 +100,26 @@ void gridlock_mark_system_dirty(void);
  */
 void gridlock_before_rebuild(void);
 
-/** @brief And whether there is a Quiet Time one, on the same test. */
+/**
+ * @brief And whether there is a Quiet Time one, on the same test.
+ *
+ * @return True when the Quiet Time layout names at least one real panel.
+ */
 bool gridlock_quiet_layout_set(void);
 
-/** @brief Which layout is being drawn, as a LayoutRole. */
+/**
+ * @brief Which layout is being drawn.
+ *
+ * @return A Role.
+ */
 uint8_t gridlock_active_layout_role(void);
 
 /**
  * @brief Pick which layout the face draws from. In memory only, so no stored layout moves.
  *
- * @param role A LayoutRole. Anything out of range is ignored and the current one stays.
+ * @param role A Role. Anything out of range is ignored and the current one stays.
  */
 void gridlock_set_active_layout_role(uint8_t role);
-
-/**
- * @brief Sets the night layout in memory only (it is not saved). The dev harness uses this to
- * force one without going through the config page.
- *
- * @param layout A LAYOUT wire string.
- */
-void gridlock_set_night_layout(const char *layout);
-
-/**
- * @brief Sets the Quiet Time layout in memory only (it is not saved), for the dev harness.
- *
- * @param layout A LAYOUT wire string.
- */
-void gridlock_set_quiet_layout(const char *layout);
-
-/**
- * @brief Sets the night schedule mode in memory only (it is not saved). The dev harness pins this
- * off so a fixture with real sun times cannot flip a screenshot half way through.
- *
- * @param mode A NightSchedMode.
- */
-void gridlock_set_night_mode(uint8_t mode);
 
 /**
  * @brief One module's custom colours, plus a flag per channel saying whether it was set.
@@ -176,13 +173,25 @@ bool gridlock_module_borderless(uint8_t module, ModuleSize size);
  * the framework's, read with goals_steps(settings_u8(SETTING_GOAL_STEPS)) and the like.
  * @{
  */
-/** @brief Which HRV bursts count for the main reading, as an HrvCount: not walking, only still, or any. */
+/**
+ * @brief Which HRV bursts count for the main reading: not walking, only still, or any.
+ *
+ * @return An HrvCount.
+ */
 uint8_t gridlock_hrv_count(void);
 
-/** @brief The most the wrist may move for an HRV burst to be still, in milli-g a sample. */
+/**
+ * @brief The most the wrist may move for an HRV burst to be still.
+ *
+ * @return The limit, in milli-g a sample.
+ */
 int gridlock_hrv_still_mg(void);
 
-/** @brief The steps through an HRV burst that make it a walk. */
+/**
+ * @brief The steps through an HRV burst that make it a walk.
+ *
+ * @return The step count.
+ */
 int gridlock_hrv_walk_steps(void);
 
 /**
@@ -192,13 +201,16 @@ int gridlock_hrv_walk_steps(void);
  */
 int gridlock_hrv_settle_gaps(void);
 
-uint8_t gridlock_wind_unit(void);
-/** @brief How the weather panels show the wind's direction, a WindShow. */
+/**
+ * @brief How the weather panels show the wind's direction.
+ *
+ * @return A WindShow.
+ */
 uint8_t gridlock_wind_show(void);
-/// Number of Analog Face styles (0 classic round, then the rectangular and round dials)
+/// number of Analog Face styles (0 classic round, then the rectangular and round dials)
 #define GRIDLOCK_ANALOG_STYLE_COUNT 9
-uint8_t gridlock_analog_style(void); ///< Analog Face Style pick (0 classic round, 1 to 6 other dials)
-/// Panel Style pick (0 Classic, 1 Rounded). Indexes the panel_styles table the grid engine frames with
+uint8_t gridlock_analog_style(void); ///< Analog Face Style pick (0 classic round, 1 to 8 the other dials)
+/// Panel Style pick (0 Classic, 1 Rounded). indexes the panel_styles table the grid engine frames with
 uint8_t gridlock_panel_style(void);
 /**
  * @brief The Header Font pick, which font the panel headers draw with.
@@ -207,27 +219,27 @@ uint8_t gridlock_panel_style(void);
  */
 uint8_t gridlock_header_font(void);
 uint8_t gridlock_hourly_vibe(void); ///< VibeChoice buzzed at the top of each hour (VIBE_NONE is off)
-uint8_t gridlock_week_start(void); ///< First day of the week for the calendar panels (0 Sunday, 1 Monday)
-int gridlock_stock_poll_min(void); ///< Minutes between stock quote requests
-int gridlock_calendar_poll_min(void); ///< Minutes between agenda requests
+uint8_t gridlock_week_start(void); ///< first day of the week for the calendar panels (0 Sunday, 1 Monday)
+int gridlock_stock_poll_min(void); ///< minutes between stock quote requests
+int gridlock_calendar_poll_min(void); ///< minutes between agenda requests
 
 /**
  * @brief Which event reminders fire. The buzz pattern for each is a separate setting.
  */
 typedef enum
 {
-    CAL_VIBE_MODE_NONE       = 0, ///< No event reminders
+    CAL_VIBE_MODE_NONE       = 0, ///< no event reminders
     CAL_VIBE_MODE_15_5_START = 1, ///< 15 min, 5 min, and on start
     CAL_VIBE_MODE_5_START    = 2, ///< 5 min and on start
-    CAL_VIBE_MODE_START      = 3, ///< On start only
+    CAL_VIBE_MODE_START      = 3, ///< on start only
     CAL_VIBE_MODE_COUNT
 } CalendarVibeMode;
 
-uint8_t gridlock_calendar_vibe_mode(void);  ///< Which event reminders fire (a CalendarVibeMode)
+uint8_t gridlock_calendar_vibe_mode(void);  ///< which event reminders fire (a CalendarVibeMode)
 uint8_t gridlock_calendar_vibe_15min(void); ///< VibeChoice for the 15-min-before reminder
 uint8_t gridlock_calendar_vibe_5min(void);  ///< VibeChoice for the 5-min-before reminder
 uint8_t gridlock_calendar_vibe_start(void); ///< VibeChoice for the on-start reminder
-bool gridlock_distance_in_miles(void); ///< True when the Distance panel shows miles
+bool gridlock_distance_in_miles(void); ///< true when the Distance panel shows miles
 
 /**
  * @brief Turns a km/h wind speed into whatever unit the user picked in the config.
@@ -283,7 +295,7 @@ int16_t gridlock_time_zone_offset_minutes(uint8_t index);
  * @param index Which alternate zone to read. There is one, so this is 0.
  * @return The name, or "" when there is none. Never NULL.
  */
-const char* gridlock_time_zone_name(uint8_t index);
+const char *gridlock_time_zone_name(uint8_t index);
 
 /**
  * @brief Writes a clock time in whatever 12/24 hour style the user picked.
@@ -309,44 +321,12 @@ bool gridlock_format_clock(char *out, size_t n, int hour24, int minute);
 bool gridlock_clock_is_24h(void);
 
 /**
- * @brief Sets the theme in memory only (it is not saved). The dev preview uses this to
- * force a theme without going through the config page.
- *
- * @param theme A GridlockTheme value.
- */
-void gridlock_set_theme(uint8_t theme);
-
-/**
- * @brief Sets the temperature unit in memory only (it is not saved). The dev harness uses this so
- * the seeded (Fahrenheit) fixtures render with the right unit without a config push.
- *
- * @param unit 0 for Celsius, 1 for Fahrenheit.
- */
-void gridlock_set_temperature_unit(uint8_t unit);
-
-/**
- * @brief Sets the analog face style in memory only (it is not saved). The dev harness uses this
- * to flip the Analog Clock dial without going through the config page.
- *
- * @param style An APPEARANCE_ANALOG_STYLE value (0 to GRIDLOCK_ANALOG_STYLE_COUNT - 1).
- */
-void gridlock_set_analog_style(uint8_t style);
-
-/**
  * @brief Sets the layout in memory only (it is not saved). The dev harness uses this to
  * force a layout without going through the config page.
  *
- * @param layout A LAYOUT wire string ("type,lt,lb,rt,rb;...").
+ * @param layout A LAYOUT wire string ("module,row,col,w,h;...").
  */
 void gridlock_set_layout(const char *layout);
-
-/**
- * @brief Sets the Time Zone 1 offset string in memory only (it is not saved). The dev
- * harness uses this so the panel header can read a generic name for screenshots.
- *
- * @param value An "offset,name" string (e.g. "0,Time Zone 1").
- */
-void gridlock_set_time_zone_1(const char *value);
 
 /**
  * @brief Sets the custom colours string in memory only (it is not saved). The long text channel
@@ -370,13 +350,5 @@ void gridlock_set_custom_colors(const char *value);
  * @param n Size of out.
  */
 void gridlock_get_custom_colors(char *out, size_t n);
-
-/**
- * @brief Sets the time format in memory only (it is not saved). The dev harness uses this
- * to force a clock format without going through the config page.
- *
- * @param format A TimeFormat value.
- */
-void gridlock_set_time_format(uint8_t format);
 
 /** @} */

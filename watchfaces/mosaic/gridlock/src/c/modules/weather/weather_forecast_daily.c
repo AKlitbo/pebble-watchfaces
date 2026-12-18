@@ -1,6 +1,6 @@
 /**
  * @file weather_forecast_daily.c
- * @brief The 7-day forecast row. Reads the daily strip from the weather store, turns each
+ * @brief The daily forecast row. Reads the daily strip from the weather store, turns each
  * column's weekday index into a short name, and hands the strip to the shared drawer. The
  * temperature shown is the day's high.
  * @ingroup gridlock_mod_weather
@@ -11,7 +11,6 @@
 #include "io/stores/weather_store.h"
 #include "clock/weekday.h"
 #include <stdio.h>
-#include <string.h>
 
 static void daily_body(GridCtx *gctx)
 {

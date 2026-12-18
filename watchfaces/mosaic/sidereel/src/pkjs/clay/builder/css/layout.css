@@ -1,8 +1,8 @@
 /* the layout builder, painted in the same gridlock palette as the appearance editor from the
    --mo-* colours in controls.css: card panels behind 2px line borders, inset wells, the accent
-   for the one signal colour, and a mono voice throughout. the popups here (Import/Export Layout and Saved
-   Layouts) share their markup with the theme editor's via ts/shared, so .lb-panel and
-   .lb-io-* deliberately mirror .tb-pick and .tb-io-* in theme.css.
+   for the one signal colour, and a mono voice throughout. the Import / Export popup here
+   shares its markup with the theme editor's via ts/shared, so .lb-panel and
+   .lb-io-* match .tb-pick and .tb-io-* in theme.css.
    standing constraint: colour, border, border-radius and font only. the drag and drop
    measures the grid's real box, so never touch padding/flex/gap/width on the bezel, grid,
    cells, blocks or the ghost. the palette tiles live in palette.css and are never measured.
@@ -287,8 +287,8 @@
   padding: 0px;
 }
 
-/* the layout tabs: one per layout in the library, marked with the sun and moon for whichever two
-   are in use. same voice as the drawer's size tabs but their own class, so drag.ts's handlers
+/* the layout tabs: one per layout in the library, marked with a sun, a moon, or a crossed
+   circle for the jobs it has. same voice as the drawer's size tabs but their own class, so drag.ts's handlers
    cannot pick them up by accident */
 .lb-ltabs {
   display: flex;
@@ -306,7 +306,7 @@
   font-size: 11px;
 }
 
-/* which layout the watch shows by day, and which after dark */
+/* which layout the watch shows by day, after dark, and during Quiet Time */
 .lb-assign {
   display: flex;
   gap: 8px;

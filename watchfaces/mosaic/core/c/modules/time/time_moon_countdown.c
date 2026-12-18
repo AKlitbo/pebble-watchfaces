@@ -1,3 +1,8 @@
+/**
+ * @file time_moon_countdown.c
+ * @brief The days to the next full or new moon, whichever comes first, with that phase's picture.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_moon_countdown.h"
 #include "mosaic/draw/grid_helpers.h"

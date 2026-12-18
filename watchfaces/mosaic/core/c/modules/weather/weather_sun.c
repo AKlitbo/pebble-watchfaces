@@ -1,3 +1,8 @@
+/**
+ * @file weather_sun.c
+ * @brief The sunrise and sunset times, each as a stat panel.
+ * @ingroup mosaic_mod_weather
+ */
 #include "weather_sun.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/weather_store.h"

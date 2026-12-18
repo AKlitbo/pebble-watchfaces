@@ -13,11 +13,12 @@ import { weatherSection } from '../../../core/pkjs/weather-section';
 import { hourlyVibeItem } from '../../../core/pkjs/clock-rows';
 import { headerFontItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
 
-// base list. icon/colour get merged in from module-meta below so the builders read one source.
+// base list. icon/colour get merged in from module-meta below so the builders read one source
 //
 // the panels this face carries, each keeping gridlock's value, sizes and theme grouping so the
-// two agree on what a number means. the ones this face has no cell for (anything 1x4 or 2x4, and
-// the stock, calendar and analog panels) are absent rather than reshaped
+// two agree on what a number means. the ones this face leaves out (anything that only comes in
+// 1x4 or 2x4, and the clock, connection, Quiet Time, Status, calendar, stock, and HRV panels) are
+// absent rather than reshaped
 const MODULE_BASE = [
   { label: 'Empty', value: 0, sizes: [] },
   { label: 'Time Zone 1', value: 19, sizes: ['1x2'], themeLabel: 'Alternate Time' },
@@ -260,10 +261,10 @@ const MODULE_OPTIONS = MODULE_BASE.map(function (option) {
   return merged;
 });
 
-/** A Clay colour swatch row. Sunlight is off so the grid shows the colours as the watch paints them. */
 // the face colours and their reset only do anything with Set Face Colours Yourself on
 const FACE_COLORS_ON = { key: 'APPEARANCE_FACE_COLORS', in: [true] };
 
+/** A Clay colour swatch row. Sunlight is off so the grid shows the colours as the watch paints them. */
 function color(messageKey: string, label: string, description: string, def: number): ClayConfigItem {
   return {
     type: 'color',
@@ -352,9 +353,9 @@ const config = [
         type: 'text',
         defaultValue: 'Build up to five layouts. Panels sit in the two rows above the hour pointer and the two below, since the reel owns the rest of the screen. Day is the one you normally see. Night takes over on the schedule below, and Quiet Time takes over whenever the watch is on Quiet Time.',
       },
-      // the three stores come first on purpose. Clay builds each item in order and only attaches
+      // the three stores come first. Clay builds each item in order and only attaches
       // it after setting its value, so a store declared after the builder does not exist yet when
-      // the builder initialises and goes looking for it.
+      // the builder initializes and goes looking for it
       //
       // the library holds every layout and which of them has which job. the watch never reads it
       {

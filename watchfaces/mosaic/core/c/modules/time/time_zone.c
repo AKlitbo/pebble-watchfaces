@@ -1,7 +1,11 @@
+/**
+ * @file time_zone.c
+ * @brief The clock for the wearer's second time zone, with the place's name as its header.
+ * @ingroup mosaic_mod_time
+ */
 #include "engine/grid_engine.h"
 #include "time_zone.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "io/stores/time_store.h"
 #include "settings_schema.h"
 #include "dev/dev.h"
 #include <pebble.h>
@@ -51,7 +55,7 @@ static void time_zone_1_body(GridCtx *gctx)
 
 static char s_tz_label[13];
 
-static const char* time_zone_1_get_label(ModuleSize size)
+static const char *time_zone_1_get_label(ModuleSize size)
 {
     (void)size;
     const char *name = gridlock_time_zone_name(0);
@@ -60,7 +64,10 @@ static const char* time_zone_1_get_label(ModuleSize size)
     while (i < 12 && name[i] != '\0' && name[i] != ',')
     {
         char c = name[i];
-        if (c >= 'a' && c <= 'z') c -= 32;
+        if (c >= 'a' && c <= 'z')
+        {
+            c -= 32;
+        }
         s_tz_label[i] = c;
         i++;
     }

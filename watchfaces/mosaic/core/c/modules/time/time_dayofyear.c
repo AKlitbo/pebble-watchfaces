@@ -1,3 +1,8 @@
+/**
+ * @file time_dayofyear.c
+ * @brief The day of the year, with the year's length after it.
+ * @ingroup mosaic_mod_time
+ */
 #include "time_dayofyear.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/time_store.h"
