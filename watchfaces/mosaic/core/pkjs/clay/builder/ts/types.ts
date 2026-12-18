@@ -17,6 +17,8 @@ export interface ThemeRow {
   size: string;
   thumb?: string;
   alwaysHeaderless?: boolean;
+  /** Has a header on a round watch all the same, so its switch shows there. */
+  roundHeader?: boolean;
   /**
    * Shows the shot with no header or border toggles. A panel drawn in two swatches' colours sits
    * under both, and its toggles stay under the swatch that owns its flags, so the two rows never

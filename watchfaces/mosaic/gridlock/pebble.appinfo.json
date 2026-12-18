@@ -172,24 +172,14 @@
           "gabbro"
         ]
       },
-      { "type": "bitmap", "name": "ANALOG_S0_TALL", "file": "analog/ANALOG_S0_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S0_SHORT", "file": "analog/ANALOG_S0_SHORT.png" },
-      { "type": "bitmap", "name": "ANALOG_S1_TALL", "file": "analog/ANALOG_S1_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S1_SHORT", "file": "analog/ANALOG_S1_SHORT.png" },
-      { "type": "bitmap", "name": "ANALOG_S2_TALL", "file": "analog/ANALOG_S2_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S2_SHORT", "file": "analog/ANALOG_S2_SHORT.png" },
-      { "type": "bitmap", "name": "ANALOG_S3_TALL", "file": "analog/ANALOG_S3_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S3_SHORT", "file": "analog/ANALOG_S3_SHORT.png" },
-      { "type": "bitmap", "name": "ANALOG_S4_TALL", "file": "analog/ANALOG_S4_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S4_SHORT", "file": "analog/ANALOG_S4_SHORT.png" },
-      { "type": "bitmap", "name": "ANALOG_S5_TALL", "file": "analog/ANALOG_S5_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S5_SHORT", "file": "analog/ANALOG_S5_SHORT.png" },
-      { "type": "bitmap", "name": "ANALOG_S6_TALL", "file": "analog/ANALOG_S6_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S6_SHORT", "file": "analog/ANALOG_S6_SHORT.png" },
-      { "type": "bitmap", "name": "ANALOG_S7_TALL", "file": "analog/ANALOG_S7_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S7_SHORT", "file": "analog/ANALOG_S7_SHORT.png" },
-      { "type": "bitmap", "name": "ANALOG_S8_TALL", "file": "analog/ANALOG_S8_TALL.png" },
-      { "type": "bitmap", "name": "ANALOG_S8_SHORT", "file": "analog/ANALOG_S8_SHORT.png" },
+      {
+        "type": "raw",
+        "name": "ANALOG_DIALS",
+        "file": "data/dials.g.bin",
+        "targetPlatforms": [
+          "emery"
+        ]
+      },
       { "type": "bitmap", "name": "ICON_WEATHER_NOW_CLEAR", "file": "icons/weather-now-clear.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_CLEAR", "file": "icons/weather-now-night-clear.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_NOW_CLOUDY", "file": "icons/weather-now-cloudy.png" },
@@ -322,9 +312,7 @@
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON", "file": "icons/connection-bluetooth-on.png" },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF", "file": "icons/connection-bluetooth-off.png" },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON_LG", "file": "icons/connection-bluetooth-on-lg.png", "targetPlatforms": ["gabbro"] },
-      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON_SM", "file": "icons/connection-bluetooth-on-sm.png" },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF_LG", "file": "icons/connection-bluetooth-off-lg.png", "targetPlatforms": ["gabbro"] },
-      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF_SM", "file": "icons/connection-bluetooth-off-sm.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_0", "file": "icons/time-moon-0.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_1", "file": "icons/time-moon-1.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_2", "file": "icons/time-moon-2.png" },

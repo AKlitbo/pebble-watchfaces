@@ -16,4 +16,17 @@ static const StatPanel1x2 pressure_desc = {
     .font = FONT_TEKO_26,
 };
 
-STAT_PANEL_1X2(weather_pressure, "PRESSURE", SZ_1x2, FEATURE_WEATHER, 0, &pressure_desc);
+static void weather_pressure_body(GridCtx *gctx)
+{
+#if defined(PBL_ROUND)
+    gctx->unit_at = UNIT_PAST; // a corner gives HPA its own line, which leaves the number the whole width
+#endif
+    stat_panel_draw_1x2(gctx, &pressure_desc);
+}
+
+const ModuleDef mod_weather_pressure_def = {
+    .label = "PRESSURE",
+    .sizes = SZ_1x2,
+    .features = FEATURE_WEATHER,
+    .body = weather_pressure_body
+};

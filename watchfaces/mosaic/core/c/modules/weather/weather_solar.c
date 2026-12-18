@@ -90,6 +90,11 @@ static void draw_countdown_tile(GridCtx *gctx)
 
 // --- 2x2: the sun on an arc ---
 
+#define ARC_FOOT 4 ///< the empty lines under the times at the dome's feet
+#define ARC_COUNT_UP 38 ///< from the dome's foot up to the bigger countdown's text box there
+#define ARC_SUN 10 ///< kept over the dome on a round watch, for the sun's rays at noon
+#define ARC_SIDE 9 ///< kept outside its feet, for the same rays at sunrise and sunset
+
 // eight little rays around the sun so it reads as a sun and not just a dot
 static void draw_sun(GridCtx *gctx, GPoint c, int disc_r, int ray_r)
 {
@@ -130,8 +135,21 @@ static void draw_arc_panel(GridCtx *gctx)
     // the dome sits above a flat baseline, leaving a strip at the bottom for the rise/set
     // times. its radius comes from the width so it spans most of the panel, pulled in a
     // couple of px each side so the feet do not crowd the corner times
-    int baseline_y = body.origin.y + height - 16;
     int radius = (width - (PANEL_PAD + 4) * 2) / 2;
+#if defined(PBL_ROUND)
+    // the times sit 3px off the panel's foot and the dome takes the height over them. it all goes in the middle
+    // of what the ring leaves, rather than of the body
+    body.origin.y += ARC_FOOT - 2;
+    radius = height - 16 + ARC_FOOT - 2 - ARC_SUN;
+    int left_at = 0;
+    int right_at = 0;
+    grid_span(gctx, body.origin.y + height / 2, body.origin.y + height - ARC_FOOT, &left_at, &right_at);
+    body.origin.x = (left_at + right_at - width) / 2;
+    // low in the watch or with no header there is more height than width, so the width is what holds the dome in
+    int widest = (right_at - left_at) / 2 - ARC_SIDE;
+    radius = radius > widest ? widest : radius;
+#endif
+    int baseline_y = body.origin.y + height - 16;
     GPoint centre = GPoint(body.origin.x + width / 2, baseline_y);
     GRect arc_rect = GRect(centre.x - radius, centre.y - radius, radius * 2, radius * 2);
 
@@ -179,6 +197,18 @@ static void draw_arc_panel(GridCtx *gctx)
     FontId count_font = (strlen(count) >= 7) ? FONT_TEKO_22 : FONT_TEKO_24;
 
     int count_y = centre.y - 28;
+#if defined(PBL_ROUND)
+    // the taller dome has room for a bigger one when its top corners clear the dome, 3px inside its line
+    int count_w = graphics_text_layout_get_content_size(count, fonts_get(FONT_TEKO_34), GRect(0, 0, 200, 40), GTextOverflowModeFill,
+                                                        GTextAlignmentLeft).w;
+    int lift = ARC_COUNT_UP - 12; // the bigger one's first line with ink on it, up from the dome's foot
+    int inside = radius - 2 - 3;
+    if (lift < inside && (count_w / 2) * (count_w / 2) + lift * lift <= inside * inside)
+    {
+        count_font = FONT_TEKO_34;
+        count_y = centre.y - ARC_COUNT_UP;
+    }
+#endif
     draw_text(gctx, count, count_font, gctx->color_value,
               GRect(body.origin.x, count_y, width, 26), GTextAlignmentCenter);
 
@@ -217,11 +247,7 @@ static const char *solar_label(ModuleSize size)
 // --- dispatch ---
 
 #if defined(PBL_ROUND)
-#define DOME_W 94      ///< the dome's box in a top quarter, the width it has on a square watch
-#define DOME_FOOT_H 16 ///< the strip under the dome that holds the two times
-
-// the dome stands on a baseline, which only a top quarter has room for along its wide edge. a bottom one
-// is widest at its top, so it lists the countdown and the two times
+// the dome needs a panel as wide at its top as its foot, so a quarter lists the countdown and the two times
 static void draw_sun_quarter(GridCtx *gctx)
 {
     SolarTimes s = read_solar();
@@ -240,7 +266,7 @@ static void draw_sun_quarter(GridCtx *gctx)
     char up[16];
     char down[16];
     snprintf(up, sizeof(up), "RISE %s", rise);
-    snprintf(down, sizeof(down), "SET %s", set);
+    snprintf(down, sizeof(down), "SET  %s", set); // two spaces, so its time lines up under the one above
 
     const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = count }, { .kind = GH_ROW_LINE, .text = up }, { .kind = GH_ROW_LINE, .text = down } };
     gh_quarter(gctx, rows, ARRAY_LENGTH(rows), 0, is_sunrise ? &ICON_SUNRISE.res : &ICON_SUNSET.res, 1, NULL);
@@ -256,22 +282,9 @@ static void draw_dispatch(GridCtx *gctx)
             break;
         case MSIZE_2x2:
 #if defined(PBL_ROUND)
-            if (gctx->narrow && !gctx->flat_below)
-            {
-                draw_sun_quarter(gctx);
-                break;
-            }
             if (gctx->narrow)
             {
-                // the dome's top corners are empty, so its box can run out over the ring there
-                GridCtx dome = *gctx;
-                int near_end = gctx->body.origin.y + gctx->body.size.h;
-                int left = 0;
-                int right = 0;
-                grid_span(gctx, near_end - DOME_FOOT_H, near_end, &left, &right);
-                dome.body.size.w = right - left < DOME_W ? right - left : DOME_W;
-                dome.body.origin.x = gctx->spine_right ? right - dome.body.size.w : left;
-                draw_arc_panel(&dome);
+                draw_sun_quarter(gctx);
                 break;
             }
 #endif
@@ -296,5 +309,6 @@ const ModuleDef mod_weather_solar_def = {
     // reads the weather rise/set times and the clock (its countdown and sun progress move each
     // minute) so it must repaint on both hubs
     .features = FEATURE_WEATHER | FEATURE_TIME,
-    .body = weather_solar_body
+    .body = weather_solar_body,
+    .own_quarter = true,
 };

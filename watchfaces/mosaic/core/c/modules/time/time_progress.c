@@ -26,6 +26,14 @@ static void progress_draw(GridCtx *gctx, int pct, const char *line1, const char 
         break;
     case MSIZE_2x2:
         snprintf(val, sizeof(val), "%d%%", pct);
+#if defined(PBL_ROUND)
+        // the header already names the period, and one caption leaves the ring room for a bigger percent
+        if (gctx->narrow)
+        {
+            line1 = line2;
+            line2 = NULL;
+        }
+#endif
         gh_stat_2x2(gctx, val, line1, line2, icon, pct);
         break;
     case MSIZE_1x4:

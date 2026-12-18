@@ -40,12 +40,13 @@ static void weather_hilo_body(GridCtx *gctx)
     weather_fmt_temp(lo, sizeof(lo), weather_store_temp_min(), "%d");
 
 #if defined(PBL_ROUND)
-    // both numbers and both arrows are wider than a corner, so there the numbers share a slash
+    // both numbers and both arrows are wider than a corner, so there the numbers share a slash and the
+    // thermometer takes the room the arrows leave
     if (gctx->narrow)
     {
         char both[18];
         snprintf(both, sizeof(both), "%s/%s", hi, lo);
-        gh_stat_1x2(gctx, both, NULL, HILO_FONT, NULL);
+        gh_stat_1x2(gctx, both, NULL, HILO_FONT, &ICON_THERMOMETER);
         return;
     }
 #endif
@@ -60,6 +61,12 @@ static void weather_hilo_body(GridCtx *gctx)
     int centre = gctx->body.size.w / 2;
 
     int hi_group = up_w + HILO_GAP + hi_w;
+#if defined(PBL_ROUND)
+    // the pair goes against the middle of the watch like every other reading there. 4 is 3 clear of the border,
+    // and a digit's own blank edge takes 1 more off the right
+    int lo_group = dn_w + HILO_GAP + lo_w;
+    centre = gctx->spine_right ? gctx->body.size.w - 4 + 1 - lo_group - HILO_SEP / 2 : 4 + hi_group + HILO_SEP / 2;
+#endif
     int hi_start = centre - HILO_SEP / 2 - hi_group;
     if (hi_start < PANEL_PAD)
     {

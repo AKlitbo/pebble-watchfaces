@@ -15,6 +15,9 @@
     "vibrant": {
       "script": "core/tools/vibrant/generate-vibrant.ts",
       "after": "clay"
+    },
+    "dials": {
+      "script": "core/tools/dials/generate-dials.ts"
     }
   }
 }

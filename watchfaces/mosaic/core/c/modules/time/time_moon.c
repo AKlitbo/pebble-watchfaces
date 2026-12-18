@@ -44,28 +44,23 @@ static void time_moon_body(GridCtx *gctx)
         // the % on the left, the moon glyph vertically centred on the right. the full disc
         // reads better centred than pinned to the bottom like a normal stat icon
 #if defined(PBL_ROUND)
-        if (gctx->narrow || gctx->spine_right)
-        {
-            gh_stat_1x2(gctx, pct, NULL, FONT_TEKO_26, &glyph);
-            return;
-        }
-#endif
+        gh_stat_1x2(gctx, pct, NULL, FONT_TEKO_26, &glyph);
+#else
         gh_value_left(gctx, pct, FONT_TEKO_26, gctx->body.size.w - PANEL_PAD, 30, PANEL_PAD);
 
         GSize msz = icon_size(glyph.res);
         GRect mdst = grid_anchor(gctx, msz, GAlignRight, -EDGE_PAD(gctx) + 2, 0);
         icon_draw_rect(gctx, glyph.res, mdst);
+#endif
     }
     else if (gctx->size == MSIZE_2x2)
     {
 #if defined(PBL_ROUND)
         if (gctx->narrow)
         {
-            char words[24];
-            snprintf(words, sizeof(words), "%s %s", moon_phase_name(now), pct);
-            const GhRow row = { .kind = GH_ROW_LINE, .text = words };
+            const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = pct }, { .kind = GH_ROW_LINE, .text = moon_phase_name(now) } };
             const uint32_t moons[] = { s_moon_lg_res[idx], glyph.res };
-            gh_quarter(gctx, &row, 1, 0, moons, ARRAY_LENGTH(moons), NULL);
+            gh_quarter(gctx, rows, ARRAY_LENGTH(rows), 0, moons, ARRAY_LENGTH(moons), NULL);
             return;
         }
 #endif

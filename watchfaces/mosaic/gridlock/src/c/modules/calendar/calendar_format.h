@@ -63,6 +63,17 @@ void cal_draw_text(GridCtx *gctx, const char *text, FontId font, GColor color, G
 void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y);
 
 /**
+ * @brief Draws the next few events as agenda rows, in the middle of the lines they are given.
+ *
+ * @param gctx The grid context.
+ * @param rows The most events to draw.
+ * @param from The first line they can use.
+ * @param to The line after the last.
+ * @param now The time to look from.
+ */
+void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now);
+
+/**
  * @brief The event at a place in the agenda once anything already over is skipped, or NULL when
  * there are not that many left.
  *
@@ -81,8 +92,8 @@ const CalendarEvent *cal_upcoming(uint8_t index, time_t now);
 /**
  * @brief Draws agenda rows at the top or bottom of a round watch, out from the panel's wide edge.
  *
- * The days, times, and titles keep one column each down the rows, set by the narrowest row, and each title
- * runs as far as the ring lets its own row go.
+ * Each row starts with its day in a filled badge and runs from the ring on one side to the ring on the other, so
+ * the badges follow it round. The next event is brighter, and a calendar goes in the dome past the rows.
  *
  * @param gctx The grid context.
  * @param out How far the rows start from the wide edge.

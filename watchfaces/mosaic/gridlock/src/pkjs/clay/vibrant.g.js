@@ -78,4 +78,5 @@ module.exports = {
   75: "Electric Blue",
   76: "Green",
   77: "Shocking Pink",
+  78: "Vivid Cerulean",
 };

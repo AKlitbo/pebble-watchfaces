@@ -39,6 +39,13 @@ static Window *s_window;
 // TODO: tune on a Pebble Time 2, the only watch that reports beat gaps
 #define HRV_PERIOD_SEC 300
 
+// the health store's heart rate records, which a watch with no sensor has nothing to put in
+#if defined(PBL_PLATFORM_GABBRO)
+#define HEART_PART(part) NULL
+#else
+#define HEART_PART(part) part
+#endif
+
 /**
  * @brief How often to sample for HRV, which is not at all unless an HRV panel is on a layout.
  *
@@ -312,7 +319,7 @@ static void init(void)
         // naming it only with BPM Today placed would leave a BPM Today added later empty until the
         // face next launched, since a settings save does not start the store again
         // the HRV rules go in with the start, since a relaunch puts the last reading back up by them
-        health_store_init((HealthConfig){.live = true, .hr_history = HEALTH_HR_HISTORY, .hr_day = HEALTH_HR_DAY,
+        health_store_init((HealthConfig){.live = true, .hr_history = HEART_PART(HEALTH_HR_HISTORY), .hr_day = HEART_PART(HEALTH_HR_DAY),
                                          .step_history = HEALTH_STEP_HISTORY, .sleep = true, .active = true,
                                          .calories = true, .distance = true, .hrv_period_sec = hrv_period(),
                                          .hrv_still_mg = (uint16_t)gridlock_hrv_still_mg(),

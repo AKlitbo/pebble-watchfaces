@@ -18,7 +18,7 @@
 // TODO: re-tune for the taller body when gctx->headerless
 #if defined(PBL_ROUND)
 #define TREND_SIZE 9 ///< the trend triangle's box
-#define TREND_GAP 4  ///< between it and the percent
+#define TREND_GAP 3  ///< between it and the percent
 
 // the same three rows in a quarter, with the triangle on the side of the percent the ring is on
 static void draw_quarter(GridCtx *gctx, const StockSlot *slot, const char *ticker, const char *price)
@@ -32,8 +32,10 @@ static void draw_quarter(GridCtx *gctx, const StockSlot *slot, const char *ticke
         trend = stock_trend_color(gctx, slot->change_pct);
     }
 
+    // the triangle says which way, so the sign stays off
+    const char *percent = pct[0] == '+' || pct[0] == '-' ? pct + 1 : pct;
     const GhRow rows[] = { { .kind = GH_ROW_MONO, .text = ticker }, { .kind = GH_ROW_VALUE, .text = price },
-                           { .kind = GH_ROW_SMALL, .text = pct, .color = &trend } };
+                           { .kind = GH_ROW_SMALL, .text = percent, .color = &trend, .beside = TREND_SIZE } };
     GRect placed[ARRAY_LENGTH(rows)];
     gh_quarter(gctx, rows, ARRAY_LENGTH(rows), 0, NULL, 0, placed);
     if (live && slot->change_pct != 0)

@@ -16,6 +16,7 @@
 #include "mosaic/draw/value_sides.g.h"
 #endif
 #include "settings_schema.h"
+#include "theme/theme.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -752,8 +753,9 @@ static bool row_parts(const GhRow *row, const InkFont *ink, RowParts *parts)
         tail += *tail == ' ' ? 1 : 0;
         bool splits = strlen(tail) <= ROW_TAIL_MAX && strcspn(tail, "0123456789") == strlen(tail);
 
+        // the number itself has to draw whole too, since the biggest font has no minus
         if (strcspn(row->text, "0123456789") == strlen(row->text) || digits >= sizeof(parts->number) ||
-            (!splits && row->text[strspn(row->text, ink->glyphs)]))
+            strspn(row->text, ink->glyphs) < (splits ? digits : strlen(row->text)))
         {
             return false;
         }
@@ -1536,7 +1538,7 @@ void gh_centre_line(GridCtx *gctx, const char *text, GColor color, int top)
 
 // in the middle of the watch the two share the height, each in the middle of its half, at the biggest size they
 // both fit, with their icons in one column out by the ring and a dotted line between them
-static void middle_pair(GridCtx *gctx, const GhPairRow rows[2])
+void gh_quarter_pair(GridCtx *gctx, const GhPairRow rows[2])
 {
     int first = gctx->flat_below ? 1 : gctx->body.origin.y;
     int last = gctx->flat_below ? gctx->body.origin.y + gctx->body.size.h : gctx->bounds.size.h - 1;
@@ -1569,11 +1571,11 @@ static void middle_pair(GridCtx *gctx, const GhPairRow rows[2])
     }
 
     int ink_h = picks[0].ink.ink_h;
+    int line = (first + last) / 2;
     for (int row = 0; row < 2; row++)
     {
-        // each in the middle of its half, either side of the line
-        int half = (last - first) / 2;
-        int top = first + row * half + (half - ink_h) / 2;
+        // each in the middle of its side of the line. an odd pixel goes on the outside of both
+        int top = row == 0 ? line - ink_h - (line - first - ink_h) / 2 : line + 1 + (last - line - 1 - ink_h) / 2;
         draw_row(gctx, &readings[row], &picks[row], top);
 
         GSize art = spec_art(rows[row].icon, rows[row].letters);
@@ -1581,7 +1583,7 @@ static void middle_pair(GridCtx *gctx, const GhPairRow rows[2])
         draw_spec(gctx, rows[row].icon, rows[row].letters, x + (column - art.w) / 2, top + (ink_h - art.h) / 2);
     }
 
-    gh_dotted_across(gctx, (first + last) / 2);
+    gh_dotted_across(gctx, line);
 }
 
 void gh_dotted_across(GridCtx *gctx, int y)
@@ -1605,65 +1607,121 @@ void gh_dotted_across(GridCtx *gctx, int y)
     }
 }
 
-void gh_quarter_pair(GridCtx *gctx, const GhPairRow rows[2])
+void gh_dotted_down(GridCtx *gctx, int x, int from, int to)
 {
-    if (gctx->level)
+    if (gctx->borderless)
     {
-        middle_pair(gctx, rows);
         return;
     }
 
-    // with the header out on the ring the rows close up, so the far one's icon clears it
-    const int first_out = ROW_EDGE;
-    const int pitch = gctx->rim ? 27 : 30;
-    const int value_h = 17;
-    const int value_in = 9; // the empty lines over Teko 26's digits
-    const int icon_w = 18;  // the column the icons are centred in
-    int widths[2];
-    int units[2];
-    int widest = 0;
-
-    for (int row = 0; row < 2; row++)
+    graphics_context_set_stroke_color(gctx->ctx, gctx->color_accent);
+    for (int y = from; y < to; y += 2)
     {
-        units[row] = trailing_width(rows[row].unit);
-        widths[row] = graphics_text_layout_get_content_size(rows[row].value, fonts_get(FONT_TEKO_26), GRect(0, 0, 1000, 30),
-                                                            GTextOverflowModeFill, GTextAlignmentLeft).w;
-        widest = widths[row] + units[row] > widest ? widths[row] + units[row] : widest;
+        int left = 0;
+        int right = 0;
+        grid_span(gctx, y, y + 1, &left, &right);
+        if (x > left - RING_CLEAR && x < right + RING_CLEAR - 1)
+        {
+            graphics_draw_pixel(gctx->ctx, GPoint(x, y));
+        }
     }
+}
 
-    for (int row = 0; row < 2; row++)
+// halfway from one channel to another, with an odd step going toward the second
+static int halfway(int from, int to)
+{
+    return (from + to + (to > from)) / 2;
+}
+
+static GColor halfway_to(GColor color, GColor end)
+{
+    color.r = halfway(color.r, end.r);
+    color.g = halfway(color.g, end.g);
+    color.b = halfway(color.b, end.b);
+    return color;
+}
+
+GColor gh_lit(GColor color)
+{
+    return halfway_to(color, gcolor_legible_over(theme_background(settings_u8(SETTING_THEME))));
+}
+
+GColor gh_dimmed(GColor color)
+{
+    GColor under = theme_background(settings_u8(SETTING_THEME));
+    color.r = (color.r * 2 + under.r) / 3;
+    color.g = (color.g * 2 + under.g) / 3;
+    color.b = (color.b * 2 + under.b) / 3;
+    return color;
+}
+
+GColor gh_band(GColor color)
+{
+    GColor under = theme_background(settings_u8(SETTING_THEME));
+    GColor band = gh_dimmed(color);
+
+    // a pale colour is still too bright for words there, so it goes further
+    bool reads = gcolor_equal(gcolor_legible_over(band), gcolor_legible_over(under));
+    return reads ? band : halfway_to(color, under);
+}
+
+#define BLOCK_GAP 3     ///< between everything a corner stacks, and from its wide edge to the nearest
+#define BLOCK_LABEL_H 8 ///< Share Tech Mono 12's capitals
+#define BLOCK_VALUE_H 17 ///< Teko 26's digits
+#define BLOCK_H (BLOCK_LABEL_H + BLOCK_GAP + BLOCK_VALUE_H)
+#define BLOCK_RIM_CLEAR 3 ///< kept between the dotted line and what rides the ring, on top of the line's own gap
+
+static void corner_block(GridCtx *gctx, const GhBlock *block, int top)
+{
+    const InkFont small = { .teko = 0 };
+    const InkFont big = { .teko = 26 };
+    int end = gctx->bounds.size.w;
+    int label_w = trailing_width(block->label);
+    int unit_w = block->unit ? TRAIL_GAP + trailing_width(block->unit) : 0;
+    int value_w = graphics_text_layout_get_content_size(block->value, fonts_get(FONT_TEKO_26), GRect(0, 0, 1000, 30),
+                                                        GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int label_y = top + (block->label_under ? BLOCK_VALUE_H + BLOCK_GAP : 0);
+    int value_y = top + (block->label_under ? 0 : BLOCK_LABEL_H + BLOCK_GAP);
+
+    // each box starts higher than its first line with ink on it
+    int label_x = spine_x(gctx, 0, end, label_w, text_side(block->label, &small, false), text_side(block->label, &small, true));
+    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
+    graphics_draw_text(gctx->ctx, block->label, fonts_get(FONT_STM_12), GRect(label_x, label_y - 4, label_w + 2, 16),
+                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+
+    int value_x = spine_x(gctx, 0, end, value_w + unit_w, text_side(block->value, &big, false),
+                          unit_w ? text_side(block->unit, &small, true) : text_side(block->value, &big, true));
+    if (unit_w)
     {
-        // the rows read downwards, so the second is the near one above the middle of the watch
-        bool near_row = gctx->flat_below == (row == 1);
-        int y = gh_out(gctx, first_out + (near_row ? 0 : pitch), value_h);
-        const InkFont ink = { .teko = 26 };
-        int spine = gctx->spine_right ? gctx->bounds.size.w - SPINE_PAD : SPINE_PAD;
-        int x = spine_x(gctx, 0, gctx->bounds.size.w, widths[row] + units[row], text_side(rows[row].value, &ink, false),
-                        units[row] ? 0 : text_side(rows[row].value, &ink, true));
-
-        graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-        graphics_draw_text(gctx->ctx, rows[row].value, fonts_get(FONT_TEKO_26), GRect(x, y - value_in, widths[row] + 2, 30),
+        graphics_draw_text(gctx->ctx, block->unit, fonts_get(FONT_STM_12),
+                           GRect(value_x + value_w + TRAIL_GAP, value_y + BLOCK_VALUE_H - 12, unit_w + 1, 14),
                            GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-        if (units[row])
-        {
-            graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-            graphics_draw_text(gctx->ctx, rows[row].unit, fonts_get(FONT_STM_12),
-                               GRect(x + widths[row] + TRAIL_GAP, y + value_h - 12, units[row], 14),
-                               GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-        }
-
-        // both icons share one column past the wider reading, so they line up whatever the numbers are
-        uint32_t res = icon_corner_res(rows[row].icon);
-        GSize art = spec_art(res, rows[row].letters);
-        int column = gctx->spine_right ? spine - widest - PANEL_PAD - icon_w : spine + widest + PANEL_PAD;
-        int icon_x = column + (icon_w - art.w) / 2;
-        if (rows[row].letters)
-        {
-            // letters start by the reading instead, since three of them are wider than the column
-            icon_x = gctx->spine_right ? spine - widest - ROW_GAP - art.w : spine + widest + ROW_GAP;
-        }
-        draw_spec(gctx, res, rows[row].letters, icon_x, y + (value_h - art.h) / 2);
     }
+    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
+    graphics_draw_text(gctx->ctx, block->value, fonts_get(FONT_TEKO_26), GRect(value_x, value_y - 9, value_w + 2, 30),
+                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+
+    if (block->icon)
+    {
+        uint32_t res = icon_corner_res(block->icon);
+        GSize art = icon_size(res);
+        int icon_x = gctx->spine_right ? value_x - ROW_GAP - art.w : value_x + value_w + unit_w + ROW_GAP;
+        icon_draw_rect(gctx, res, GRect(icon_x, value_y + (BLOCK_VALUE_H - art.h) / 2, art.w, art.h));
+    }
+}
+
+void gh_corner_blocks(GridCtx *gctx, const GhBlock blocks[2])
+{
+    // both are the same height, so the dotted line is in the middle of the stack
+    int stack = BLOCK_H * 2 + BLOCK_GAP * 2 + 1;
+    int top = gctx->flat_below ? gctx->bounds.size.h - 1 - BLOCK_GAP - stack : 1 + BLOCK_GAP;
+
+    corner_block(gctx, &blocks[0], top);
+    corner_block(gctx, &blocks[1], top + stack - BLOCK_H);
+
+    gctx->rim += BLOCK_RIM_CLEAR;
+    gh_dotted_across(gctx, top + BLOCK_H + BLOCK_GAP);
+    gctx->rim -= BLOCK_RIM_CLEAR;
 }
 
 #define QUARTER_GAUGE_H 10 ///< a gauge's height where it lies flat

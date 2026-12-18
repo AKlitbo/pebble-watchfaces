@@ -4,7 +4,8 @@
  *   2x2  the goal-panel look: the event time up top (big, with a small grey am/pm like the
  *        clock), the title and place below, a date icon bottom-right, and a bar that fills as
  *        the event approaches.
- *   1x4  a single thin line: a grey day code, the accent time, then the title.
+ *   1x4  a single thin line: a grey day code, the accent time, then the title. with no header there
+ *        is room for the event after it too.
  * @ingroup gridlock_mod_calendar
  */
 #include "engine/grid_engine.h"
@@ -24,6 +25,8 @@
 // the 1x4 line height (centred in the short body) and the gap between its segments
 #define LINE_H 18
 #define SEG_GAP 6
+
+#define PAIR_OUT 4 ///< the two events' gap from the wide edge at the top or bottom of a round watch
 
 // --- 2x2 ---
 
@@ -77,8 +80,23 @@ static int text_width(const char *text, FontId font)
 
 static void draw_1x4(GridCtx *gctx, const CalendarEvent *event)
 {
+    time_t now = time(NULL);
+    if (gctx->headerless && cal_upcoming(1, now))
+    {
 #if defined(PBL_ROUND)
-    // the ring leaves no room for one line of it at the top or bottom, so when goes over what
+        if (gctx->narrow)
+        {
+            cal_draw_cap_rows(gctx, PAIR_OUT, 2, now);
+            return;
+        }
+#endif
+        cal_draw_agenda_rows(gctx, 2, 1, gctx->bounds.size.h - 1, now);
+        return;
+    }
+
+#if defined(PBL_ROUND)
+    // the ring leaves no room for one line of it at the top or bottom, so the title takes the line by the
+    // wide edge, which gives it the most width, and when goes past it
     if (gctx->narrow)
     {
         char when[16];
@@ -90,10 +108,12 @@ static void draw_1x4(GridCtx *gctx, const CalendarEvent *event)
             cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
         }
         snprintf(when, sizeof(when), "%s %s", day, time_buf);
-        int near_line = gh_out(gctx, 6, 8);
-        int far_line = gh_out(gctx, 20, 8);
-        gh_centre_line(gctx, when, gctx->color_subtitle, gctx->flat_below ? far_line : near_line);
-        gh_centre_line(gctx, event->title, gctx->color_value, gctx->flat_below ? near_line : far_line);
+        // a title's tails hang under its line, so it keeps a pixel more from a border below it
+        int edge = gctx->flat_below ? 4 : 3;
+        int near_line = gh_out(gctx, edge, 8);
+        int far_line = gh_out(gctx, edge + 14, 8);
+        gh_centre_line(gctx, when, gctx->color_subtitle, far_line);
+        gh_centre_line(gctx, event->title, gctx->color_value, near_line);
         return;
     }
 #endif

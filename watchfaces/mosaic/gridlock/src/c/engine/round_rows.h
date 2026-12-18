@@ -40,30 +40,18 @@ int round_reach(int y);
 int round_reach_at(int radius, int y);
 
 /**
- * @brief The narrowest reach over a run of lines, which is what fits on all of them.
- *
- * The ring only narrows away from the middle, so the two ends of the run settle it.
- *
- * @param y0 The first line.
- * @param y1 The line after the last.
- * @return The smaller of the two ends' reaches.
- */
-int round_reach_over(int y0, int y1);
-
-/**
  * @brief Finds where a panel sits down the screen.
  *
- * All five rows fill the ring, the top and bottom ones taller than the rest. A reading in a top
- * corner then hangs lower, where the ring is wider. A layout using fewer rows gets even ones in the
- * middle of the screen, clear of the narrow ends.
+ * The five rows fill the ring, the top and bottom ones taller than the rest. A reading in a top
+ * corner then hangs lower, where the ring is wider. A row left empty stays empty, so a panel is
+ * always drawn for the spot it was placed in and the settings page can show it as it will look.
  *
- * @param used How many rows the layout uses, counting any gap between them.
- * @param row The panel's first row, counted from the first one used.
+ * @param row The panel's first row, from 0 at the top.
  * @param rows How many rows the panel covers.
  * @param height Filled with the panel's height.
  * @return The panel's first line.
  */
-int round_row_top(int used, int row, int rows, int *height);
+int round_row_top(int row, int rows, int *height);
 
 /**
  * @brief Whether a panel's header runs along the ring rather than across the panel.
@@ -71,12 +59,11 @@ int round_row_top(int used, int row, int rows, int *height);
  * Only a panel at the very top or bottom has enough of the ring for a label. The header goes where the
  * panel is too thin for a reading, which leaves the whole of its wide edge for one.
  *
- * @param used How many rows the layout uses.
- * @param row The panel's first row, counted from the first one used.
+ * @param row The panel's first row, from 0 at the top.
  * @param rows How many rows the panel covers.
  * @return True when the header follows the ring.
  */
-bool round_header_curves(int used, int row, int rows);
+bool round_header_curves(int row, int rows);
 
 /**
  * @brief Whether a panel with a straight header wears it along its bottom edge.
@@ -84,12 +71,11 @@ bool round_header_curves(int used, int row, int rows);
  * Headers face the wide clock, so a panel above it has its header underneath. With no wide clock
  * they face the middle of the screen. Either way the strip lands on the panel's wider edge.
  *
- * @param used How many rows the layout uses.
- * @param row The panel's first row, counted from the first one used.
+ * @param row The panel's first row, from 0 at the top.
  * @param rows How many rows the panel covers.
  * @param clock_row The wide clock's row, or -1 when the layout has none.
  * @return True when the header goes at the bottom.
  */
-bool round_header_below(int used, int row, int rows, int clock_row);
+bool round_header_below(int row, int rows, int clock_row);
 
 /** @} */

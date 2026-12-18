@@ -188,64 +188,311 @@ static void forecast_row_draw_stacked(GridCtx *gctx, const char labels[][FORECAS
 
     forecast_row_draw_tight(gctx, top, labels, cells, top_count);
     forecast_row_draw_tight(gctx, bottom, labels + 4, cells + 4, bottom_count);
+
+#if defined(PBL_ROUND)
+    // the round rows stand well apart, so a dotted line parts them the same as the columns
+    if (!gctx->borderless && bottom_count > 0)
+    {
+        gh_dotted_across(gctx, body.origin.y + top_h);
+    }
+#endif
 }
 
 #if defined(PBL_ROUND)
-#define CAP_CELL_W 48       ///< one column at the top or bottom of the watch
-#define CAP_CELL_TIGHT_W 40 ///< one column in a single row there, where the ring is narrower still
-#define CAP_CELL_H 20       ///< a label over a temperature
-#define CAP_ROW_GAP 12      ///< between two rows of columns
+#define CAP_EDGE 3     ///< from the panel's wide edge to the first thing on it
+#define CAP_PAD 4      ///< either side of a dotted line
+#define CAP_ICON_GAP 3 ///< between a temperature and its sky
+#define CAP_LABEL_H 8  ///< Share Tech Mono 12's capitals
 
-// one row of columns centred on the watch, each a label over its temperature with the sky beside them
-static void cap_row(GridCtx *gctx, int top, const char labels[][FORECAST_LABEL_LEN], const ForecastCell *cells,
-                    int count, int cell_w, const char *degree)
+/** @brief A font the caps use, with where its own pixels sit in its text box. */
+typedef struct
 {
-    const int ink_in = 3; // the empty lines over a capital in its text box
-    int x = gctx->bounds.size.w / 2 - cell_w * count / 2;
+    FontId font;
+    int8_t ink_top; ///< the empty lines over a digit
+    int8_t ink_h;   ///< how tall a digit is
+} CapFont;
 
-    for (int i = 0; i < count; i++, x += cell_w)
-    {
-        char temp[12];
-        weather_fmt_temp(temp, sizeof(temp), cells[i].temp, degree);
-        uint32_t res = forecast_small_icon(cells[i].code);
-        GSize is = icon_size(res);
-        IconMargins trim = icon_margins(res);
-        int art_w = is.w - trim.e - trim.w;
-        int art_h = is.h - trim.n - trim.s;
-        int text_w = graphics_text_layout_get_content_size("100", fonts_get(FONT_STM_12), GRect(0, 0, 100, 14),
-                                                           GTextOverflowModeFill, GTextAlignmentLeft).w;
-        text_w += cell_w == CAP_CELL_W ? 6 : 0; // the degree sign
-        int left = x + (cell_w - text_w - 3 - 14) / 2;
+static const CapFont s_cap_label = { FONT_STM_12, 4, CAP_LABEL_H };
 
-        graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-        graphics_draw_text(gctx->ctx, labels[i], fonts_get(FONT_STM_12), GRect(left, top - ink_in, text_w + 6, 14),
-                           GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-        graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-        graphics_draw_text(gctx->ctx, temp, fonts_get(FONT_STM_12), GRect(left, top + 12 - ink_in, text_w + 6, 14),
-                           GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-        icon_draw_rect(gctx, res, GRect(left + text_w + 3 + (14 - art_w) / 2 - trim.w,
-                                        top + (CAP_CELL_H - art_h) / 2 - trim.n, is.w, is.h));
-    }
+static int cap_text_w(const char *text, FontId font)
+{
+    return graphics_text_layout_get_content_size(text, fonts_get(font), GRect(0, 0, 1000, 40), GTextOverflowModeFill,
+                                                 GTextAlignmentLeft).w;
 }
 
-// at the top or bottom of the watch the ring takes a column, so a tall forecast shows seven, with three
-// by the narrow end and four by the wide one, and a short one shows three
-static void forecast_cap(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], const ForecastCell *cells, uint8_t count)
+// draws a word with its own pixels starting on a line
+static void cap_text(GridCtx *gctx, const char *text, const CapFont *font, GColor color, int x, int top)
 {
-    const int edge = gctx->size == MSIZE_1x4 ? 4 : 6;
-    int near_row = gh_out(gctx, edge, CAP_CELL_H);
-    if (gctx->size == MSIZE_1x4)
+    graphics_context_set_text_color(gctx->ctx, color);
+    graphics_draw_text(gctx->ctx, text, fonts_get(font->font), GRect(x, top - font->ink_top, 100, 40), GTextOverflowModeFill,
+                       GTextAlignmentLeft, NULL);
+}
+
+static GSize cap_art(uint8_t code)
+{
+    uint32_t res = forecast_small_icon(code);
+    GSize is = icon_size(res);
+    IconMargins trim = icon_margins(res);
+    return GSize(is.w - trim.e - trim.w, is.h - trim.n - trim.s);
+}
+
+static void cap_sky(GridCtx *gctx, uint8_t code, int x, int top)
+{
+    uint32_t res = forecast_small_icon(code);
+    GSize is = icon_size(res);
+    IconMargins trim = icon_margins(res);
+    icon_draw_rect(gctx, res, GRect(x - trim.w, top - trim.n, is.w, is.h));
+}
+
+// whether something this wide clears the ring on its lines, with the 3 pixels everything keeps
+static bool cap_clears(const GridCtx *gctx, int x, int width, int top, int height)
+{
+    int left = 0;
+    int right = 0;
+    grid_span(gctx, top, top + height, &left, &right);
+    return x > left && x + width < right;
+}
+
+// how far out from the wide edge something in the middle of the watch can go before it meets the ring
+static int cap_furthest(const GridCtx *gctx, int from, int width, int height)
+{
+    int x = (gctx->bounds.size.w - width) / 2;
+    int out = from;
+    while (cap_clears(gctx, x, width, gh_out(gctx, out + 1, height) - 2, height + 4))
     {
-        cap_row(gctx, near_row, labels, cells, count < 3 ? count : 3, CAP_CELL_TIGHT_W, "%d");
-        return;
+        out++;
+    }
+    return out;
+}
+
+#define CAP_COLUMNS 3 ///< how many columns a single row has there
+
+/** @brief Where one column of a single row goes. */
+typedef struct
+{
+    char  temp[12];
+    int   temp_w;
+    int   temp_x;
+    GSize art;
+    GPoint sky;
+} CapColumn;
+
+// places the three columns at one pair of sizes: the middle one centred on the watch, and the others against
+// the dotted lines either side of it with their skies out by the ring. false when something meets the ring
+static bool cap_place(GridCtx *gctx, CapColumn *columns, int count, const CapFont *middle, const CapFont *outer, int lines[2])
+{
+    int middle_w = 0;
+    for (int index = 0; index < count; index++)
+    {
+        columns[index].temp_w = cap_text_w(columns[index].temp, index == 1 ? middle->font : outer->font);
+        middle_w = index == 1 ? columns[index].temp_w + CAP_ICON_GAP + columns[index].art.w : middle_w;
+    }
+    int room = middle_w + CAP_PAD * 2;
+    lines[0] = (gctx->bounds.size.w - room) / 2 - 1;
+    lines[1] = lines[0] + room + 1;
+
+    bool fits = true;
+    for (int index = 0; index < count; index++)
+    {
+        CapColumn *column = &columns[index];
+        const CapFont *font = index == 1 ? middle : outer;
+        int top = gh_out(gctx, CAP_EDGE, font->ink_h);
+        column->temp_x = index == 0 ? lines[0] - CAP_PAD - column->temp_w : lines[index - 1] + 1 + CAP_PAD;
+        column->sky = GPoint(index == 0 ? column->temp_x - CAP_ICON_GAP - column->art.w : column->temp_x + column->temp_w + CAP_ICON_GAP,
+                             top + (font->ink_h - column->art.h) / 2);
+        if (!cap_clears(gctx, column->sky.x, column->art.w, column->sky.y, column->art.h))
+        {
+            // down on the edge the ring is at its furthest
+            column->sky.y = gh_out(gctx, CAP_EDGE, column->art.h);
+            fits = fits && cap_clears(gctx, column->sky.x, column->art.w, column->sky.y, column->art.h);
+        }
+    }
+    return fits;
+}
+
+// the short panel: three columns parted by dotted lines, with their labels on one line
+static void cap_single(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], const ForecastCell *cells, int count)
+{
+    static const CapFont sizes[][2] = {
+        { { FONT_TEKO_24, 9, 15 }, { FONT_TEKO_22, 8, 14 } },
+        { { FONT_TEKO_22, 8, 14 }, { FONT_TEKO_18, 7, 11 } },
+        { { FONT_TEKO_18, 7, 11 }, { FONT_TEKO_18, 7, 11 } },
+    };
+    CapColumn columns[CAP_COLUMNS];
+    int lines[2] = { 0, 0 };
+    count = count < CAP_COLUMNS ? count : CAP_COLUMNS;
+    for (int index = 0; index < count; index++)
+    {
+        weather_fmt_temp(columns[index].temp, sizeof(columns[index].temp), cells[index].temp, "%d°");
+        columns[index].art = cap_art(cells[index].code);
     }
 
-    int far_row = gh_out(gctx, edge + CAP_CELL_H + CAP_ROW_GAP, CAP_CELL_H);
-    int first = gctx->flat_below ? 3 : 4; // the upper row's columns
-    int shown = count < 7 ? count : 7;
-    int upper = shown < first ? shown : first;
-    cap_row(gctx, gctx->flat_below ? far_row : near_row, labels, cells, upper, CAP_CELL_W, "%d°");
-    cap_row(gctx, gctx->flat_below ? near_row : far_row, labels + upper, cells + upper, shown - upper, CAP_CELL_W, "%d°");
+    size_t size = 0;
+    while (!cap_place(gctx, columns, count, &sizes[size][0], &sizes[size][1], lines) && size < ARRAY_LENGTH(sizes) - 1)
+    {
+        size++;
+    }
+
+    // the middle temperature is the tallest, so a line clear of it is clear of the others
+    int label_top = gh_out(gctx, CAP_EDGE + sizes[size][0].ink_h + CAP_PAD, CAP_LABEL_H);
+    for (int index = 0; index < count; index++)
+    {
+        const CapColumn *column = &columns[index];
+        const CapFont *font = &sizes[size][index == 1 ? 0 : 1];
+        cap_text(gctx, column->temp, font, gctx->color_value, column->temp_x, gh_out(gctx, CAP_EDGE, font->ink_h));
+        cap_sky(gctx, cells[index].code, column->sky.x, column->sky.y);
+
+        int label_w = cap_text_w(labels[index], s_cap_label.font);
+        int x = lines[1] + 1 + CAP_PAD;
+        if (index < 2)
+        {
+            x = index == 0 ? lines[0] - CAP_PAD - label_w + 1 : (gctx->bounds.size.w - label_w) / 2;
+        }
+        cap_text(gctx, labels[index], &s_cap_label, gctx->color_subtitle, x, label_top);
+    }
+
+    gh_dotted_down(gctx, lines[0], 1, gctx->bounds.size.h - 1);
+    gh_dotted_down(gctx, lines[1], 1, gctx->bounds.size.h - 1);
+}
+
+#define CAP_NEAR 4        ///< how many columns the row by the wide edge has
+#define CAP_FAR 3         ///< and the one past it
+#define CAP_LABEL_PITCH 4 ///< between a label and its temperature
+#define CAP_TIGHT 3       ///< either side of a dotted line, where the four columns need the room
+#define CAP_ROW_IN 5      ///< over and under the near row
+
+/** @brief One cell of the tall panel: a label over a temperature with the sky beside them. */
+typedef struct
+{
+    char  temp[12];
+    int   text_w; ///< the wider of the label and the temperature
+    GSize art;
+    int   width;  ///< the two with the gap between them
+} CapCell;
+
+// where one row's cells go. the dotted lines are even about the middle of the watch, and the end cells sit
+// against theirs so they keep the furthest from the ring
+typedef struct
+{
+    int columns;
+    int first; ///< the first dotted line
+    int pitch; ///< from one to the next
+} CapRow;
+
+static CapRow cap_row(const GridCtx *gctx, const CapCell *cells, int count, int columns)
+{
+    int inner = 0;
+    for (int index = 1; index < columns - 1 && index < count; index++)
+    {
+        inner = cells[index].width > inner ? cells[index].width : inner;
+    }
+    int pitch = inner + CAP_TIGHT * 2 + 1;
+    return (CapRow){ .columns = columns, .first = gctx->bounds.size.w / 2 - pitch * (columns - 2) / 2, .pitch = pitch };
+}
+
+static int cap_cell_x(const CapRow *row, const CapCell *cell, int column)
+{
+    if (column == 0)
+    {
+        return row->first - CAP_TIGHT - cell->width;
+    }
+    int left = row->first + row->pitch * (column - 1) + 1;
+    bool last = column == row->columns - 1;
+    return left + (last ? CAP_TIGHT : (row->pitch - 1 - cell->width) / 2);
+}
+
+// the tall panel: four columns along the wide edge and three past it, in a dotted grid
+static void cap_stacked(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], const ForecastCell *cells, int count)
+{
+    static const CapFont sizes[] = { { FONT_STM_14, 4, 10 }, { FONT_STM_12, 4, 8 } };
+    CapCell drawn[CAP_NEAR + CAP_FAR];
+    int shown = count < CAP_NEAR + CAP_FAR ? count : CAP_NEAR + CAP_FAR;
+    int upper = gctx->flat_below ? CAP_FAR : CAP_NEAR; // the upper row's columns
+    upper = shown < upper ? shown : upper;
+    int near_from = gctx->flat_below ? upper : 0; // the near row's first cell, and how many it has
+    int near_count = gctx->flat_below ? shown - upper : upper;
+
+    // the bigger temperatures, unless a long one would put an end of the near row into the ring
+    const CapFont *font = NULL;
+    CapRow near = { 0 };
+    int block_h = 0;
+    bool fits = false;
+    for (size_t size = 0; size < ARRAY_LENGTH(sizes) && !fits; size++)
+    {
+        font = &sizes[size];
+        block_h = CAP_LABEL_H + CAP_LABEL_PITCH + font->ink_h;
+        for (int index = 0; index < shown; index++)
+        {
+            CapCell *cell = &drawn[index];
+            weather_fmt_temp(cell->temp, sizeof(cell->temp), cells[index].temp, "%d°");
+            int temp_w = cap_text_w(cell->temp, font->font);
+            int label_w = cap_text_w(labels[index], s_cap_label.font);
+            cell->text_w = temp_w > label_w ? temp_w : label_w;
+            cell->art = cap_art(cells[index].code);
+            cell->width = cell->text_w + CAP_ICON_GAP + cell->art.w;
+        }
+
+        near = cap_row(gctx, drawn + near_from, near_count, CAP_NEAR);
+        fits = true;
+        for (int column = 0; column < near_count; column += CAP_NEAR - 1)
+        {
+            const CapCell *cell = &drawn[near_from + column];
+            fits = fits && cap_clears(gctx, cap_cell_x(&near, cell, column), cell->width, gh_out(gctx, CAP_ROW_IN, block_h), block_h);
+        }
+    }
+    CapRow far = cap_row(gctx, drawn + (gctx->flat_below ? 0 : upper), shown - near_count, CAP_FAR);
+
+    int line_out = CAP_ROW_IN * 2 + block_h;
+    for (int index = 0; index < shown; index++)
+    {
+        const CapCell *cell = &drawn[index];
+        bool in_far = (index < upper) == gctx->flat_below;
+        const CapRow *row = in_far ? &far : &near;
+        int column = index < upper ? index : index - upper;
+        int x = cap_cell_x(row, cell, column);
+        int out = in_far ? line_out + 1 + CAP_PAD : CAP_ROW_IN;
+        bool middle = in_far && column == 1;
+        // the far row's end cells keep by the line, and the middle one goes halfway up to the ring
+        out = middle ? (out + cap_furthest(gctx, out, cell->width, block_h)) / 2 : out;
+        int top = gh_out(gctx, out, block_h);
+
+        // the far row's left sky goes out by the ring. both its end ones move toward the line until they clear it
+        bool sky_first = in_far && column == 0;
+        int text_x = sky_first ? x + cell->art.w + CAP_ICON_GAP : x;
+        int sky_x = sky_first ? x : x + cell->text_w + CAP_ICON_GAP;
+        int sky_y = top + (block_h - cell->art.h) / 2;
+        int moves = in_far && !middle ? (block_h - cell->art.h) / 2 : 0;
+        for (; moves > 0 && !cap_clears(gctx, sky_x, cell->art.w, sky_y, cell->art.h); moves--)
+        {
+            sky_y += gctx->flat_below ? 1 : -1;
+        }
+        cap_text(gctx, labels[index], &s_cap_label, gctx->color_subtitle, text_x, top);
+        cap_text(gctx, cell->temp, font, gctx->color_value, text_x, top + CAP_LABEL_H + CAP_LABEL_PITCH);
+        cap_sky(gctx, cells[index].code, sky_x, sky_y);
+    }
+
+    int line = gh_out(gctx, line_out, 1);
+    int bottom = gctx->bounds.size.h - 1;
+    for (int column = 0; column < CAP_NEAR - 1; column++)
+    {
+        gh_dotted_down(gctx, near.first + near.pitch * column, gctx->flat_below ? line + 2 : 1, gctx->flat_below ? bottom : line);
+    }
+    for (int column = 0; column < CAP_FAR - 1; column++)
+    {
+        gh_dotted_down(gctx, far.first + far.pitch * column, gctx->flat_below ? 1 : line + 2, gctx->flat_below ? line : bottom);
+    }
+    gh_dotted_across(gctx, line);
+}
+
+// at the top or bottom of the watch the ring takes a column, so a tall forecast shows seven and a short one three
+static void forecast_cap(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], const ForecastCell *cells, uint8_t count)
+{
+    if (gctx->size == MSIZE_1x4)
+    {
+        cap_single(gctx, labels, cells, count);
+        return;
+    }
+    cap_stacked(gctx, labels, cells, count);
 }
 #endif
 

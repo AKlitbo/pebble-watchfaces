@@ -3,7 +3,8 @@
  * @brief The Timeline panel, drawn at three sizes around one free/busy strip that buckets the next
  * few hours into cells (accent-filled where an event overlaps, shaded at its real offset in the
  * hour). This is the one family that reads an event's end time, not just its start.
- *   1x4  the strip with the next event named underneath.
+ *   1x4  the strip with the next event named underneath, and the one after it when there is no header.
+ *        the top and bottom of a round watch keep to one, since the ring leaves no width for another title.
  *   2x4  the Agenda list with the eight-hour strip on top.
  *   2x2  the next event's time and title with a short four-hour strip below.
  * @ingroup gridlock_mod_calendar
@@ -25,6 +26,8 @@
 #define NEXT_HOURS 4
 #define BAR_H 10
 
+#define CAPTION_PITCH 13 ///< from one 1x4 caption to the next
+
 // gap between the day code, time, and title as they flow across the 1x4 caption
 #define CAPTION_GAP 5
 
@@ -35,16 +38,21 @@ static int caption_seg_width(const char *text)
                GRect(0, 0, 1000, 14), GTextOverflowModeFill, GTextAlignmentLeft).w;
 }
 
+/** @brief The busy piece of an hour, in minutes, from the first one any event covers to the end of the last. */
+typedef struct
+{
+    uint8_t from;
+    uint8_t to; ///< The same as from in a free hour
+} BusyHour;
+
 /**
- * @brief Draws the free/busy strip: `hours` hourly cells across `area`, each outlined, with any busy
- * time shaded at its real offset in the hour. All-day events are skipped since they would blanket
+ * @brief Works out when each of the coming hours is busy. All-day events are skipped since they would blanket
  * every hour and leave the strip solid and meaningless.
  *
- * @param gctx The grid context (for the colours and the graphics context).
- * @param area The rect to lay the cells across.
- * @param hours How many hours to span, starting at the top of the current hour.
+ * @param busy Filled with the busy piece of each hour.
+ * @param hours How many hours to look at, starting at the top of the current hour.
  */
-static void draw_timeline(GridCtx *gctx, GRect area, int hours)
+static void find_busy(BusyHour *busy, int hours)
 {
     const CalendarStrip *strip = calendar_store_strip();
 
@@ -67,49 +75,54 @@ static void draw_timeline(GridCtx *gctx, GRect area, int hours)
         }
     }
 
+    for (int hour = 0; hour < hours; hour++)
+    {
+        // from the first minute any event covers to the last, so overlapping events count once and the block
+        // sits where the event does. a 4:30 start shades the right half of its hour rather than the left
+        int from = 60;
+        int to = 0;
+        for (int i = 0; i < span_count; i++)
+        {
+            int start = spans[i].from - hour * 60;
+            int end = spans[i].to - hour * 60;
+            start = start < 0 ? 0 : start;
+            end = end > 60 ? 60 : end;
+            if (start < end)
+            {
+                from = start < from ? start : from;
+                to = end > to ? end : to;
+            }
+        }
+        busy[hour] = from < to ? (BusyHour){ .from = from, .to = to } : (BusyHour){ 0, 0 };
+    }
+}
+
+/**
+ * @brief Draws the free/busy strip: `hours` hourly cells across `area`, each outlined, with any busy
+ * time shaded at its real offset in the hour.
+ *
+ * @param gctx The grid context (for the colours and the graphics context).
+ * @param area The rect to lay the cells across.
+ * @param hours How many hours to span, starting at the top of the current hour.
+ */
+static void draw_timeline(GridCtx *gctx, GRect area, int hours)
+{
+    BusyHour busy[FREEBUSY_HOURS];
+    find_busy(busy, hours);
+
     int gap = 1;
     int cell_w = (area.size.w - gap * (hours - 1)) / hours;
 
     for (int hour = 0; hour < hours; hour++)
     {
-        // mark the minutes any event covers in this hour, so overlapping events count once and a
-        // short meeting fills only its share of the cell
-        bool covered[60] = {0};
-        for (int i = 0; i < span_count; i++)
-        {
-            int from = spans[i].from - hour * 60;
-            int to = spans[i].to - hour * 60;
-            for (int minute = from < 0 ? 0 : from; minute < to && minute < 60; minute++)
-            {
-                covered[minute] = true;
-            }
-        }
-
-        // the busy span within the hour: the first and last minute any event covers. filling that
-        // range (not just from the left) puts the block where the event actually sits, so a 4:30
-        // start shades the right half of the hour instead of the left
-        int first_busy = -1;
-        int last_busy = -1;
-        for (int minute = 0; minute < 60; minute++)
-        {
-            if (covered[minute])
-            {
-                if (first_busy < 0)
-                {
-                    first_busy = minute;
-                }
-                last_busy = minute;
-            }
-        }
-
         GRect cell = GRect(area.origin.x + hour * (cell_w + gap), area.origin.y, cell_w, area.size.h);
         graphics_context_set_stroke_color(gctx->ctx, gctx->color_subtitle);
         graphics_draw_rect(gctx->ctx, cell);
 
-        if (first_busy >= 0)
+        if (busy[hour].to > busy[hour].from)
         {
-            int fill_x = (cell_w * first_busy) / 60;
-            int fill_w = (cell_w * (last_busy + 1)) / 60 - fill_x;
+            int fill_x = (cell_w * busy[hour].from) / 60;
+            int fill_w = (cell_w * busy[hour].to) / 60 - fill_x;
             if (fill_w < 1)
             {
                 fill_w = 1; // a sliver so even a few busy minutes still register
@@ -124,11 +137,11 @@ static void draw_timeline(GridCtx *gctx, GRect area, int hours)
 // --- 1x4: the strip with the next event named underneath ---
 
 #if defined(PBL_ROUND)
-#define CAP_OUT 5        ///< the strip's gap from the panel's wide edge at the top or bottom of the watch
-#define CAP_STRIP_W 200  ///< the strip's width in a tall panel there
-#define CAP_STRIP_SHORT_W 150 ///< and in a short one
-#define CAP_LIST_GAP 7   ///< between the strip and the events
-#define CAP_ROWS 3       ///< how many events fit past it
+#define CAP_OUT 3        ///< the strip's gap from the panel's wide edge at the top or bottom of the watch
+#define CAP_STRIP_SHORT_W 150 ///< its width there
+#define CAP_STRIP_RIM_W 136   ///< and inside a header on the ring
+#define CAP_LIST_OUT 4   ///< a tall panel's events' gap from its wide edge, the same as the Agenda's
+#define CAP_ROWS 3       ///< how many of them fit inside its strip under a header, and one more fits without it
 
 // the strip lies along the wide edge, in the middle of the watch
 static void draw_cap_strip(GridCtx *gctx, int width)
@@ -137,39 +150,49 @@ static void draw_cap_strip(GridCtx *gctx, int width)
     draw_timeline(gctx, GRect(x, gh_out(gctx, CAP_OUT, BAR_H), width, BAR_H), FREEBUSY_HOURS);
 }
 
-// the short panel has one line past the strip. the strip already says when, so the line leaves out the day
+#define CAP_LINE_PITCH 12 ///< from one small line to the next, which leaves 4 between their capitals
+
+// the short panel names the next event past the strip, with its time on a line of its own past that, so the
+// title gets the wider line. the strip already says when, so the time leaves out the day
 static void draw_cap_1x4(GridCtx *gctx)
 {
     const CalendarEvent *next = cal_upcoming(0, time(NULL));
-    char line[CAL_TITLE_LEN + 12];
+    int title_out = CAP_OUT + BAR_H + 4;
+    draw_cap_strip(gctx, gctx->rim ? CAP_STRIP_RIM_W : CAP_STRIP_SHORT_W);
     if (!next)
     {
-        snprintf(line, sizeof(line), "Nothing Scheduled");
+        gh_centre_line(gctx, "Nothing Scheduled", gctx->color_subtitle, gh_out(gctx, title_out, 8));
+        return;
     }
-    else if (next->all_day)
-    {
-        snprintf(line, sizeof(line), "%s", next->title);
-    }
-    else
+
+    gh_centre_line(gctx, next->title, gctx->color_value, gh_out(gctx, title_out, 8));
+    if (!next->all_day)
     {
         char time_buf[12];
         cal_fmt_time(time_buf, sizeof(time_buf), next->start, false);
-        snprintf(line, sizeof(line), "%s %s", time_buf, next->title);
+        gh_centre_line(gctx, time_buf, gctx->color_subtitle, gh_out(gctx, title_out + CAP_LINE_PITCH, 8));
     }
-    draw_cap_strip(gctx, CAP_STRIP_SHORT_W);
-    gh_centre_line(gctx, line, next ? gctx->color_value : gctx->color_subtitle, gh_out(gctx, CAP_OUT + BAR_H + 4, 8));
 }
 
+// the tall panel's strip rides the ring, which leaves the events the whole width of the wide edge
 static void draw_cap_2x4(GridCtx *gctx)
 {
+    BusyHour busy[FREEBUSY_HOURS];
+    RimSpan spans[FREEBUSY_HOURS];
+    find_busy(busy, FREEBUSY_HOURS);
+    for (int hour = 0; hour < FREEBUSY_HOURS; hour++)
+    {
+        spans[hour] = (RimSpan){ .from = busy[hour].from, .to = busy[hour].to };
+    }
+    grid_rim_strip(gctx, spans, FREEBUSY_HOURS);
+
     time_t now = time(NULL);
-    draw_cap_strip(gctx, CAP_STRIP_W);
     if (!cal_upcoming(0, now))
     {
-        gh_centre_line(gctx, "Nothing Scheduled", gctx->color_subtitle, gh_out(gctx, CAP_OUT + BAR_H + CAP_LIST_GAP * 2, 8));
+        gh_centre_line(gctx, "Nothing Scheduled", gctx->color_subtitle, gh_out(gctx, CAP_LIST_OUT + 16, 8));
         return;
     }
-    cal_draw_cap_rows(gctx, CAP_OUT + BAR_H + CAP_LIST_GAP, CAP_ROWS, now);
+    cal_draw_cap_rows(gctx, CAP_LIST_OUT, CAP_ROWS + gctx->headerless, now);
 }
 #endif
 
@@ -180,38 +203,43 @@ static void draw_1x4(GridCtx *gctx)
     GRect bar = GRect(body.origin.x + PANEL_PAD, body.origin.y + 2, body.size.w - PANEL_PAD * 2, BAR_H);
     draw_timeline(gctx, bar, FREEBUSY_HOURS);
 
-    // name the next event under the strip, or say the window is clear
+    // name the next event or two under the strip, or say the window is clear
     GRect caption_rect = GRect(bar.origin.x, bar.origin.y + BAR_H, bar.size.w, 14);
-    const CalendarEvent *next = cal_upcoming(0, time(NULL));
-    if (next)
+    time_t now = time(NULL);
+    if (!cal_upcoming(0, now))
     {
+        cal_draw_text(gctx, "Nothing Scheduled", FONT_STM_12, gctx->color_subtitle, caption_rect,
+                      GTextAlignmentLeft);
+        return;
+    }
+
+    int lines = gctx->headerless ? 2 : 1;
+    for (int line = 0; line < lines && cal_upcoming(line, now); line++)
+    {
+        const CalendarEvent *event = cal_upcoming(line, now);
         // colour the parts like the Next Event 1x4: a grey day code, the accent time, then the
         // title in the value colour so the event name reads in the vibrant colour
         int x = caption_rect.origin.x;
         int right = caption_rect.origin.x + caption_rect.size.w;
 
         char day_code[4];
-        cal_fmt_day_code(day_code, sizeof(day_code), next->start);
+        cal_fmt_day_code(day_code, sizeof(day_code), event->start);
         cal_draw_text(gctx, day_code, FONT_STM_12, gctx->color_subtitle,
                       GRect(x, caption_rect.origin.y, right - x, caption_rect.size.h), GTextAlignmentLeft);
         x += caption_seg_width(day_code) + CAPTION_GAP;
 
-        if (!next->all_day)
+        if (!event->all_day)
         {
             char time_buf[12];
-            cal_fmt_time(time_buf, sizeof(time_buf), next->start, false);
+            cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
             cal_draw_text(gctx, time_buf, FONT_STM_12, gctx->color_accent,
                           GRect(x, caption_rect.origin.y, right - x, caption_rect.size.h), GTextAlignmentLeft);
             x += caption_seg_width(time_buf) + CAPTION_GAP;
         }
 
-        cal_draw_text(gctx, next->title, FONT_STM_12, gctx->color_value,
+        cal_draw_text(gctx, event->title, FONT_STM_12, gctx->color_value,
                       GRect(x, caption_rect.origin.y, right - x, caption_rect.size.h), GTextAlignmentLeft);
-    }
-    else
-    {
-        cal_draw_text(gctx, "Nothing Scheduled", FONT_STM_12, gctx->color_subtitle, caption_rect,
-                      GTextAlignmentLeft);
+        caption_rect.origin.y += CAPTION_PITCH;
     }
 }
 
@@ -222,7 +250,10 @@ static void draw_2x4(GridCtx *gctx)
     GRect body = gctx->body;
     time_t now = time(NULL);
 
-    GRect bar = GRect(body.origin.x + PANEL_PAD, body.origin.y + 2, body.size.w - PANEL_PAD * 2, BAR_H);
+    // a round watch keeps the same 3 from a border everywhere, so the strip sits as far in as it does in the
+    // panels at the top and bottom of the watch
+    const int strip_in = PBL_IF_ROUND_ELSE(3, 2);
+    GRect bar = GRect(body.origin.x + PANEL_PAD, body.origin.y + strip_in, body.size.w - PANEL_PAD * 2, BAR_H);
     draw_timeline(gctx, bar, FREEBUSY_HOURS);
 
     int list_top = bar.origin.y + BAR_H + 4;

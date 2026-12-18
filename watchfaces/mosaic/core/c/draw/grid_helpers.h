@@ -254,13 +254,58 @@ typedef struct
 } GhPairRow;
 
 /**
- * @brief Stacks two readings in a big panel of a round watch, against the middle of it, with the icons that
- * say what they are beside them.
+ * @brief Stacks two readings in a big panel in the middle of a round watch, with the icons that say what they
+ * are beside them.
  *
  * @param gctx The grid context.
  * @param rows The two readings, the upper one first.
  */
 void gh_quarter_pair(GridCtx *gctx, const GhPairRow rows[2]);
+
+/**
+ * @brief A colour two thirds of the way from the theme's background, for a part that has yet to fill.
+ *
+ * @param color The full colour.
+ * @return The dimmer one.
+ */
+GColor gh_dimmed(GColor color);
+
+/**
+ * @brief A colour halfway to white, or to black in a light theme, for the one thing in a panel that stands out.
+ *
+ * @param color The full colour.
+ * @return The brighter one.
+ */
+GColor gh_lit(GColor color);
+
+/**
+ * @brief A colour taken toward the theme's background until words read on it, for a band behind them.
+ *
+ * @param color The full colour.
+ * @return The band's colour. White words read on it, or black ones in a light theme.
+ */
+GColor gh_band(GColor color);
+
+/** @brief One of the two readings a corner of the watch stacks. */
+typedef struct
+{
+    const char *label; ///< What it is, in capitals
+    const char *value; ///< The reading
+    const char *unit;  ///< A small unit after it, or NULL
+    uint32_t icon;     ///< An icon on the ring's side of the reading, or 0
+    bool label_under;  ///< Whether the label goes under the reading rather than over it
+} GhBlock;
+
+/**
+ * @brief Stacks two readings with their labels in a big panel at the top or bottom of a round watch, against
+ * the middle of it, with a dotted line between them.
+ *
+ * Draw what rides the ring first, since the dotted line stops short of it.
+ *
+ * @param gctx The grid context.
+ * @param blocks The two readings, the upper one first.
+ */
+void gh_corner_blocks(GridCtx *gctx, const GhBlock blocks[2]);
 
 /**
  * @brief Draws a dotted line across a panel on a round watch, from its border on one side to the other.
@@ -269,6 +314,17 @@ void gh_quarter_pair(GridCtx *gctx, const GhPairRow rows[2]);
  * @param y The line to draw it on.
  */
 void gh_dotted_across(GridCtx *gctx, int y);
+
+/**
+ * @brief Draws a dotted line down a panel of a round watch, from border to border or as far as the ring or a
+ * header on it leaves. A panel with no border gets none.
+ *
+ * @param gctx The grid context.
+ * @param x The column.
+ * @param from The first line.
+ * @param to The line after the last.
+ */
+void gh_dotted_down(GridCtx *gctx, int x, int from, int to);
 
 /**
  * @brief Draws a small panel's reading on a round watch at the biggest size that fits, with no icon, for a

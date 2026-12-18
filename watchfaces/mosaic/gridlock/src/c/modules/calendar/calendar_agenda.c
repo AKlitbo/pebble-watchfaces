@@ -11,8 +11,8 @@
 #include "io/stores/calendar_store.h"
 
 #if defined(PBL_ROUND)
-#define CAP_OUT 6  ///< the rows' gap from the panel's wide edge at the top or bottom of the watch
-#define CAP_ROWS 4 ///< how many rows fit there
+#define CAP_OUT 4  ///< the rows' gap from the panel's wide edge at the top or bottom of the watch
+#define CAP_ROWS 4 ///< how many rows fit there under a header, and one more fits without it
 #endif
 
 static void calendar_agenda_body(GridCtx *gctx)
@@ -37,13 +37,18 @@ static void calendar_agenda_body(GridCtx *gctx)
 #if defined(PBL_ROUND)
     if (gctx->narrow)
     {
-        cal_draw_cap_rows(gctx, CAP_OUT, CAP_ROWS, now);
+        cal_draw_cap_rows(gctx, CAP_OUT, CAP_ROWS + gctx->headerless, now);
         return;
     }
 #endif
 
     int rows = body.size.h / CAL_ROW_H; // however many rows fit the body
-
+#if defined(PBL_ROUND)
+    // the rows sit in the middle of the lines between the header and the far border
+    int from = gctx->headerless || gctx->flat_below ? 1 : body.origin.y;
+    int to = !gctx->headerless && gctx->flat_below ? body.origin.y + body.size.h : gctx->bounds.size.h - 1;
+    cal_draw_agenda_rows(gctx, rows, from, to, now);
+#else
     for (int i = 0; i < rows; i++)
     {
         const CalendarEvent *event = cal_upcoming(i, now);
@@ -53,6 +58,7 @@ static void calendar_agenda_body(GridCtx *gctx)
         }
         cal_draw_agenda_row(gctx, event, body, body.origin.y + i * CAL_ROW_H);
     }
+#endif
 }
 
 const ModuleDef mod_calendar_agenda_def = {

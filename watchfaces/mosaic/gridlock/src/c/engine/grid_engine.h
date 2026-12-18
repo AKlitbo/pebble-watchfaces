@@ -129,6 +129,63 @@ typedef struct
 void grid_rim_strip(GridCtx *gctx, const RimSpan *spans, int cells);
 
 /**
+ * @brief Draws two bars end to end along the ring, each filling from its own left, for a panel with two levels.
+ *
+ * @param gctx The grid context, whose accent the left one wears. Its rim grows by what the bars take.
+ * @param other The context whose accent the right one wears.
+ * @param pct How full the left one is, from 0 to 100.
+ * @param other_pct How full the right one is.
+ */
+void grid_rim_pair(GridCtx *gctx, const GridCtx *other, int pct, int other_pct);
+
+/**
+ * @brief Finds evenly spaced points along the ring in a corner of the watch, for a row of marks that rides it
+ * the way a bar does. The rim grows by what the marks take, so a reading drawn after keeps inside them.
+ *
+ * @param gctx The grid context.
+ * @param points Filled with the middle of each mark, from the left.
+ * @param count How many there are, at least two.
+ * @param radius How far a mark reaches from its middle.
+ */
+void grid_rim_points(GridCtx *gctx, GPoint *points, int count, int radius);
+
+/**
+ * @brief Draws a thin line along the ring at the top or bottom of the watch with a dot part way round it, from
+ * the left. The line is bright up to the dot and dim past it. The rim grows by what they take.
+ *
+ * @param gctx The grid context.
+ * @param pct How far round the dot is, from 0 to 100, or -1 for a dim line with no dot.
+ * @param dim The colour past the dot.
+ * @param dot The dot's colour.
+ */
+void grid_rim_track(GridCtx *gctx, int pct, GColor dim, GColor dot);
+
+/**
+ * @brief Draws a word along the ring, inside the header, in a full width panel at the top or bottom of the
+ * watch. Only one a panel, since its picture is kept for the next repaint.
+ *
+ * @param gctx The grid context.
+ * @param text What it says, in capitals.
+ * @param along How far round from the middle of the watch its middle goes, in pixels. Below zero is left.
+ * @param lead Room kept before it for a mark, which counts as part of the word.
+ * @param ink Its colour.
+ * @return Where the mark starts, in the same pixels.
+ */
+int grid_rim_word(GridCtx *gctx, const char *text, int along, int lead, GColor ink);
+
+/**
+ * @brief Draws blocks standing along the same line as grid_rim_word, each turned to face the way a letter there
+ * would.
+ *
+ * @param gctx The grid context.
+ * @param blocks The blocks, with x along the line from the start and y up from the letters' feet.
+ * @param count How many there are.
+ * @param along Where the first one's x of 0 is, as grid_rim_word counts it.
+ * @param ink Their colour.
+ */
+void grid_rim_blocks(GridCtx *gctx, const GRect *blocks, int count, int along, GColor ink);
+
+/**
  * @brief Which readings are alike enough to draw at one size when their panels sit side by side.
  */
 typedef enum {

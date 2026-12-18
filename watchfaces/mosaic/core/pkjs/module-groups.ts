@@ -11,6 +11,7 @@ import type { ModuleGroup } from './types';
 
 const moduleGroups: Record<string, ModuleGroup> = {
   'Digital Clock':     'Clock',
+  'Stacked Clock':     'Clock',
   'Big Hour':          'Clock',
   'Big Minutes':       'Clock',
   'Big Time':          'Clock',

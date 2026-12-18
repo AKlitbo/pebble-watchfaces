@@ -165,8 +165,6 @@
       { "type": "bitmap", "name": "ICON_SYSTEM_ALARM", "file": "icons/system-alarm.png" },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON", "file": "icons/connection-bluetooth-on.png" },
       { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF", "file": "icons/connection-bluetooth-off.png" },
-      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON_SM", "file": "icons/connection-bluetooth-on-sm.png" },
-      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF_SM", "file": "icons/connection-bluetooth-off-sm.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_0", "file": "icons/time-moon-0.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_1", "file": "icons/time-moon-1.png" },
       { "type": "bitmap", "name": "ICON_TIME_MOON_2", "file": "icons/time-moon-2.png" },

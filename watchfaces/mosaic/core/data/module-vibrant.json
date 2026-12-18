@@ -76,5 +76,6 @@
   "MOD_HEALTH_HR_DAY": { "alias": "MOD_HEALTH_HEARTRATE" },
   "MOD_SYSTEM_PHONE_BATTERY": { "color": "Electric Blue" },
   "MOD_SYSTEM_BATTERY_PAIR": { "alias": "MOD_SYSTEM_BATTERY" },
-  "MOD_MUSIC_NOW_PLAYING": { "color": "Shocking Pink" }
+  "MOD_MUSIC_NOW_PLAYING": { "color": "Shocking Pink" },
+  "MOD_TIME_STACKED": { "alias": "MOD_COMPOSITE_DATETIME" }
 }

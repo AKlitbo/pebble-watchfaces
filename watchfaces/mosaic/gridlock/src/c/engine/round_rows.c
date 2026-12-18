@@ -6,7 +6,6 @@
 #include "engine/round_rows.h"
 
 #define ROUND_TOP (ROUND_MID - ROUND_RING) ///< The ring's first line
-#define ROW_EVEN 48                        ///< A row's height when the layout leaves rows empty
 
 // five rows and their four gaps come to the ring's own height
 static const uint8_t s_row_h[ROUND_ROWS] = {56, 42, 42, 42, 56};
@@ -39,22 +38,8 @@ int round_reach_at(int radius, int y)
     return root / 2;
 }
 
-int round_reach_over(int y0, int y1)
+int round_row_top(int row, int rows, int *height)
 {
-    int first = round_reach(y0);
-    int last = round_reach(y1 - 1);
-    return first < last ? first : last;
-}
-
-int round_row_top(int used, int row, int rows, int *height)
-{
-    if (used < ROUND_ROWS)
-    {
-        int total = used * ROW_EVEN + (used - 1) * ROUND_GAP;
-        *height = rows * ROW_EVEN + (rows - 1) * ROUND_GAP;
-        return ROUND_MID - total / 2 + row * (ROW_EVEN + ROUND_GAP);
-    }
-
     int top = ROUND_TOP;
     for (int above = 0; above < row; above++)
     {
@@ -69,16 +54,16 @@ int round_row_top(int used, int row, int rows, int *height)
     return top;
 }
 
-bool round_header_curves(int used, int row, int rows)
+bool round_header_curves(int row, int rows)
 {
-    return used == ROUND_ROWS && (row == 0 || row + rows == used);
+    return row == 0 || row + rows == ROUND_ROWS;
 }
 
-bool round_header_below(int used, int row, int rows, int clock_row)
+bool round_header_below(int row, int rows, int clock_row)
 {
     if (clock_row >= 0)
     {
         return row + rows <= clock_row;
     }
-    return (row + rows) * 2 < used;
+    return (row + rows) * 2 < ROUND_ROWS;
 }

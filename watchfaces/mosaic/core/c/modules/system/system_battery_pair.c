@@ -66,14 +66,6 @@ static void pair_half(GridCtx *gctx, int x0, int w, void (*glyph)(GridCtx *, GRe
 {
     int tw = battery_text_w(text, font);
     int left = x0 + (w - (GLYPH_W + GLYPH_GAP + tw)) / 2;
-#if defined(PBL_ROUND)
-    // a corner's halves are too narrow for a glyph each. the watch is on the left, as elsewhere
-    if (gctx->narrow)
-    {
-        gh_value_left(gctx, text, font, tw + 2, BATTERY_VALUE_H, x0 + (w - tw) / 2);
-        return;
-    }
-#endif
 
     GRect slot = GRect(gctx->body.origin.x + left, gctx->body.origin.y + (gctx->body.size.h - GLYPH_H) / 2,
                        GLYPH_W, GLYPH_H);
@@ -81,6 +73,61 @@ static void pair_half(GridCtx *gctx, int x0, int w, void (*glyph)(GridCtx *, GRe
 
     gh_value_left(gctx, text, font, tw + 2, BATTERY_VALUE_H, left + GLYPH_W + GLYPH_GAP);
 }
+
+#if defined(PBL_ROUND)
+#define CORNER_RULE_GAP 4 ///< either side of the rule in a corner
+#define CORNER_OUT 3      ///< from a corner's wide edge to the numbers
+#define CORNER_PAD 4      ///< from the cell's side by the middle of the watch to the numbers
+
+// a corner has no width for a glyph with each number, so the two levels ride the ring as a gauge in two halves
+// and the numbers go by the wide edge, the watch's on the left in both
+static void pair_corner(GridCtx *gctx, GridCtx *phone, const char *watch_text, const char *phone_text)
+{
+    // each size with where its digits sit in their text box
+    static const struct
+    {
+        FontId  font;
+        uint8_t ink_top;
+        uint8_t ink_h;
+    } sizes[] = { { FONT_TEKO_26, 9, 17 }, { FONT_TEKO_24, 9, 15 }, { FONT_TEKO_22, 8, 14 }, { FONT_TEKO_18, 7, 11 } };
+
+    int phone_level = phone_store_battery();
+    grid_rim_pair(gctx, phone, clamp_int(system_store_battery(), 0, 100), phone_level > 0 ? phone_level : 0);
+
+    // the biggest size both fit at inside the gauge
+    int size = 0;
+    int watch_w = 0;
+    int width = 0;
+    int top = 0;
+    int start = 0;
+    for (;; size++)
+    {
+        int left = 0;
+        int right = 0;
+        int height = sizes[size].ink_h;
+        top = gctx->flat_below ? gctx->bounds.size.h - 1 - CORNER_OUT - height : 1 + CORNER_OUT;
+        watch_w = battery_text_w(watch_text, sizes[size].font);
+        width = watch_w + CORNER_RULE_GAP * 2 + 1 + battery_text_w(phone_text, sizes[size].font);
+        start = gctx->spine_right ? gctx->bounds.size.w - CORNER_PAD - width : CORNER_PAD;
+        grid_span(gctx, top, top + height, &left, &right);
+        if ((start >= left && start + width <= right) || size == ARRAY_LENGTH(sizes) - 1)
+        {
+            break;
+        }
+    }
+
+    int rule = start + watch_w + CORNER_RULE_GAP;
+    int box_y = top - sizes[size].ink_top;
+    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
+    graphics_draw_text(gctx->ctx, watch_text, fonts_get(sizes[size].font), GRect(start, box_y, watch_w + 2, 40),
+                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    graphics_context_set_text_color(gctx->ctx, phone->color_value);
+    graphics_draw_text(gctx->ctx, phone_text, fonts_get(sizes[size].font), GRect(rule + 1 + CORNER_RULE_GAP, box_y, width, 40),
+                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    graphics_context_set_stroke_color(gctx->ctx, gctx->color_subtitle);
+    graphics_draw_line(gctx->ctx, GPoint(rule, top), GPoint(rule, top + sizes[size].ink_h - 1));
+}
+#endif
 
 /**
  * @brief The 1x2: the watch's half on the left, the phone's on the right, and a rule between them.
@@ -92,6 +139,14 @@ static void pair_half(GridCtx *gctx, int x0, int w, void (*glyph)(GridCtx *, GRe
  */
 static void pair_1x2(GridCtx *gctx, GridCtx *phone, const char *watch_text, const char *phone_text)
 {
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        pair_corner(gctx, phone, watch_text, phone_text);
+        return;
+    }
+#endif
+
     int half = gctx->body.size.w / 2;
 
     // Teko 26 keeps both numbers as big as the other 1x2 values. a full battery's three digits can

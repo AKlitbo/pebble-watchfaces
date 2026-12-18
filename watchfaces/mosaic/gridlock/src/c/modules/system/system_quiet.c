@@ -18,7 +18,7 @@ static void system_quiet_body(GridCtx *gctx)
 #if defined(PBL_ROUND)
     // the header and the word say it between them, as the Bluetooth panel does
     (void)icon;
-    gh_stat_1x2(gctx, quiet ? "ON" : "OFF", NULL, FONT_TEKO_26, NULL);
+    gh_word_1x2(gctx, quiet ? "ON" : "OFF");
 #else
     gh_stat_1x2(gctx, quiet ? "ON" : "OFF", NULL, FONT_TEKO_26, &icon);
 #endif

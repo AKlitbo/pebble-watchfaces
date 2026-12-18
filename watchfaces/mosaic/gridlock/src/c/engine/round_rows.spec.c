@@ -43,24 +43,16 @@ void test_round_reach_is_nothing_outside_the_ring(void)
     TEST_ASSERT_EQUAL_INT(0, round_reach(259));
 }
 
-/** @brief A panel's room is its narrowest line, so a reading never runs over the ring at one end. */
-void test_round_reach_over_takes_the_narrow_end(void)
-{
-    int result = round_reach_over(25, 45);
-
-    TEST_ASSERT_EQUAL_INT(round_reach(25), result);
-}
-
 /** @brief The five rows end on the ring's last line, or the bottom panel would be cut or leave a gap. */
 void test_round_row_top_fills_the_ring_with_five_rows(void)
 {
     int height = 0;
 
-    int first = round_row_top(5, 0, 1, &height);
+    int first = round_row_top(0, 1, &height);
     TEST_ASSERT_EQUAL_INT(3, first);
     TEST_ASSERT_EQUAL_INT(56, height);
 
-    int last = round_row_top(5, 4, 1, &height);
+    int last = round_row_top(4, 1, &height);
     TEST_ASSERT_EQUAL_INT(257, last + height);
 }
 
@@ -69,21 +61,10 @@ void test_round_row_top_gives_a_tall_panel_the_gap_it_crosses(void)
 {
     int height = 0;
 
-    int top = round_row_top(5, 1, 2, &height);
+    int top = round_row_top(1, 2, &height);
 
     TEST_ASSERT_EQUAL_INT(63, top);
     TEST_ASSERT_EQUAL_INT(88, height);
-}
-
-/** @brief Three rows sit in the middle of the screen, where the ring is wide, not up against its top. */
-void test_round_row_top_centres_a_short_layout(void)
-{
-    int height = 0;
-
-    int top = round_row_top(3, 0, 3, &height);
-
-    TEST_ASSERT_EQUAL_INT(54, top);
-    TEST_ASSERT_EQUAL_INT(152, height);
 }
 
 /** @brief The inside of a header is a smaller circle. Measured on the ring, a reading would run under the label. */
@@ -97,33 +78,26 @@ void test_round_reach_at_is_narrower_for_a_smaller_circle(void)
 /** @brief Only the top and bottom panels have the ring for a label. One in the middle would lose its name. */
 void test_round_header_curves_at_the_top_and_bottom(void)
 {
-    TEST_ASSERT_TRUE(round_header_curves(5, 0, 1));
-    TEST_ASSERT_TRUE(round_header_curves(5, 3, 2));
-    TEST_ASSERT_FALSE(round_header_curves(5, 1, 2));
-    TEST_ASSERT_FALSE(round_header_curves(5, 3, 1));
-}
-
-/** @brief A short layout stays clear of the ring's ends, so its headers have nothing to follow. */
-void test_round_header_curves_not_in_a_short_layout(void)
-{
-    TEST_ASSERT_FALSE(round_header_curves(3, 0, 1));
-    TEST_ASSERT_FALSE(round_header_curves(3, 2, 1));
+    TEST_ASSERT_TRUE(round_header_curves(0, 1));
+    TEST_ASSERT_TRUE(round_header_curves(3, 2));
+    TEST_ASSERT_FALSE(round_header_curves(1, 2));
+    TEST_ASSERT_FALSE(round_header_curves(3, 1));
 }
 
 /** @brief A header faces the wide clock from both sides, the way the first sketches had it. */
 void test_round_header_below_faces_the_clock(void)
 {
-    TEST_ASSERT_TRUE(round_header_below(5, 0, 2, 3));
-    TEST_ASSERT_TRUE(round_header_below(5, 2, 1, 3));
-    TEST_ASSERT_FALSE(round_header_below(5, 4, 1, 3));
+    TEST_ASSERT_TRUE(round_header_below(0, 2, 3));
+    TEST_ASSERT_TRUE(round_header_below(2, 1, 3));
+    TEST_ASSERT_FALSE(round_header_below(4, 1, 3));
 }
 
 /** @brief With no wide clock the headers face the middle, so none is squeezed against the narrow end. */
 void test_round_header_below_faces_the_middle_without_a_clock(void)
 {
-    TEST_ASSERT_TRUE(round_header_below(5, 0, 2, -1));
-    TEST_ASSERT_FALSE(round_header_below(5, 2, 1, -1));
-    TEST_ASSERT_FALSE(round_header_below(5, 3, 2, -1));
+    TEST_ASSERT_TRUE(round_header_below(0, 2, -1));
+    TEST_ASSERT_FALSE(round_header_below(2, 1, -1));
+    TEST_ASSERT_FALSE(round_header_below(3, 2, -1));
 }
 
 int main(void)
@@ -132,13 +106,10 @@ int main(void)
     RUN_TEST(test_round_reach_is_the_radius_across_the_middle);
     RUN_TEST(test_round_reach_is_the_same_above_and_below);
     RUN_TEST(test_round_reach_is_nothing_outside_the_ring);
-    RUN_TEST(test_round_reach_over_takes_the_narrow_end);
     RUN_TEST(test_round_row_top_fills_the_ring_with_five_rows);
     RUN_TEST(test_round_row_top_gives_a_tall_panel_the_gap_it_crosses);
-    RUN_TEST(test_round_row_top_centres_a_short_layout);
     RUN_TEST(test_round_reach_at_is_narrower_for_a_smaller_circle);
     RUN_TEST(test_round_header_curves_at_the_top_and_bottom);
-    RUN_TEST(test_round_header_curves_not_in_a_short_layout);
     RUN_TEST(test_round_header_below_faces_the_clock);
     RUN_TEST(test_round_header_below_faces_the_middle_without_a_clock);
     return UNITY_END();

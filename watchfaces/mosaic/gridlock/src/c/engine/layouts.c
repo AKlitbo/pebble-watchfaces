@@ -59,54 +59,23 @@ static ModuleSize block_msize(uint8_t w, uint8_t h)
     return tall ? MSIZE_2x2 : MSIZE_1x2;
 }
 
-#if defined(PBL_ROUND)
-// the panels that read the heart rate sensor, which the Pebble Round 2 does not have. HEART_PANELS in
-// core/pkjs/clay/builder/ts/layout/watch.ts keeps the same ones out of the palette
-static bool reads_heart_sensor(uint8_t module)
-{
-    switch (module)
-    {
-        case MOD_HEALTH_HEARTRATE:
-        case MOD_HEALTH_HR_GRAPH:
-        case MOD_HEALTH_HR_DAY:
-        case MOD_HEALTH_HRV:
-        case MOD_HEALTH_HRV_TREND:
-        case MOD_HEALTH_HEART:
-        case MOD_HEALTH_HRV_NIGHT:
-        case MOD_HEALTH_HRV_HISTORY:
-        case MOD_HEALTH_HRV_STATES:
-        case MOD_HEALTH_HRV_DAY:
-        case MOD_HEALTH_HRV_TUNING:
-            return true;
-        default:
-            return false;
-    }
-}
-#endif
-
 // whether a block actually reaches the screen. a module placed at a footprint it does not allow
 // is dropped, so a broken string can never draw a module at a size it was not built for
 static bool block_is_drawable(const GridlockBlock *block)
 {
-#if defined(PBL_ROUND)
-    if (reads_heart_sensor(block->module))
-    {
-        return false;
-    }
-#endif
     return module_allows_size(block->module, block_msize(block->w, block->h));
 }
 
 #if defined(PBL_ROUND)
-// the wide clock's row counted from the first one used, or -1 without one. every header turns to face it
-static int clock_row(uint8_t blocks, int top)
+// the wide clock's row, or -1 without one. every header turns to face it
+static int clock_row(uint8_t blocks)
 {
     for (uint8_t i = 0; i < blocks; i++)
     {
         const GridlockBlock *block = gridlock_block(i);
         if (block->module == MOD_COMPOSITE_DATETIME && block->w >= 4 && block_is_drawable(block))
         {
-            return block->row - top;
+            return block->row;
         }
     }
     return -1;
@@ -144,10 +113,11 @@ uint8_t layouts_build(ResolvedSlot *out, uint8_t max)
         return 0; // an empty layout draws nothing
     }
 
-    int used = bottom - top;
 #if defined(PBL_ROUND)
-    int clock = clock_row(n, top);
+    // a panel stays in the row it was placed in, since each row of a round watch has its own shape
+    int clock = clock_row(n);
 #else
+    int used = bottom - top;
     int total = used * ROW_UNIT + (used - 1) * ROW_GAP;
     int base_y = (SCREEN_H - total) / 2;
     if (base_y < MARGIN)
@@ -177,7 +147,7 @@ uint8_t layouts_build(ResolvedSlot *out, uint8_t max)
         int x = right_col ? COL_R : COL_L;
 #if defined(PBL_ROUND)
         int h = 0;
-        int y = round_row_top(used, block->row - top, block->h, &h);
+        int y = round_row_top(block->row, block->h, &h);
 #else
         int y = base_y + (block->row - top) * (ROW_UNIT + ROW_GAP);
         int h = block->h * ROW_UNIT + (block->h - 1) * ROW_GAP;
@@ -188,8 +158,8 @@ uint8_t layouts_build(ResolvedSlot *out, uint8_t max)
             .msize = msize,
             .module = block->module,
 #if defined(PBL_ROUND)
-            .header_below = round_header_below(used, block->row - top, block->h, clock),
-            .header_curves = round_header_curves(used, block->row - top, block->h),
+            .header_below = round_header_below(block->row, block->h, clock),
+            .header_curves = round_header_curves(block->row, block->h),
 #endif
         };
     }

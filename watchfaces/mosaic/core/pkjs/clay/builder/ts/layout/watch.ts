@@ -1,9 +1,10 @@
 /**
  * The panels a watch can't show. The Pebble Round 2 has no heart rate sensor, so its palette and its
- * Custom Colours leave the heart rate and HRV panels out.
+ * Custom Colours leave the heart rate and HRV panels out. The Stacked Clock is only drawn for a round
+ * watch, so the Pebble Time 2 leaves that one out.
  *
- * reads_heart_sensor in gridlock's layouts.c lists the same panels, so one saved from a Pebble Time 2
- * is left off the round watch rather than drawn with no reading in it.
+ * module_def in gridlock's catalog.c leaves out the same panels, so one saved from the other watch is
+ * left off rather than drawn with nothing in it.
  *
  * This is a Clay builder piece. esbuild bundles it into the component's initialize, which runs in
  * the config webview, so it sticks to browser APIs.
@@ -24,6 +25,9 @@ export const HEART_PANELS = [
   'HRV Tuning',
 ];
 
+/** The panels only drawn for a round watch. */
+export const ROUND_PANELS = ['Stacked Clock'];
+
 /** What Clay puts on the page about the watch it was opened from. */
 interface PageWindow {
   clayMeta?: { activeWatchInfo?: { platform?: string } | null };
@@ -41,22 +45,25 @@ export function watchPlatform(): string {
 }
 
 /**
- * Takes out the panels a watch has no sensor for, along with their rows under another panel's colours.
+ * Takes out the panels a watch can't show, along with their rows under another panel's colours, and gives a
+ * panel that only has a header on a round watch its header switch there.
  *
- * An unknown watch keeps everything, so a wearer's heart rate panels never go missing on a guess.
+ * An unknown watch keeps everything, so a wearer's panels never go missing on a guess.
  *
  * @param panels The panels, as the page lists them.
  * @param platform The watch's platform, or empty when it is not known.
  * @return The panels to offer. The list itself is left as it was.
  */
-export function panelsFor<Panel extends { label: string; themeRows?: Array<{ thumb?: string }> }>(panels: Panel[], platform: string): Panel[] {
-  if (platform !== 'gabbro') {
+export function panelsFor<Panel extends { label: string; themeRows?: Array<{ thumb?: string; alwaysHeaderless?: boolean; roundHeader?: boolean }> }>(panels: Panel[], platform: string): Panel[] {
+  if (!platform) {
     return panels;
   }
 
+  const missing = platform === 'gabbro' ? HEART_PANELS : ROUND_PANELS;
+
   return panels
     .filter(function (panel) {
-      return HEART_PANELS.indexOf(panel.label) < 0;
+      return missing.indexOf(panel.label) < 0;
     })
     .map(function (panel) {
       if (!panel.themeRows) {
@@ -64,9 +71,14 @@ export function panelsFor<Panel extends { label: string; themeRows?: Array<{ thu
       }
 
       return Object.assign({}, panel, {
-        themeRows: panel.themeRows.filter(function (row) {
-          return HEART_PANELS.indexOf(row.thumb || '') < 0;
-        }),
+        themeRows: panel.themeRows
+          .filter(function (row) {
+            return missing.indexOf(row.thumb || '') < 0;
+          })
+          .map(function (row) {
+            // a panel with no header on a square watch can have one on a round one, and then its switch shows
+            return platform === 'gabbro' && row.roundHeader ? Object.assign({}, row, { alwaysHeaderless: false }) : row;
+          }),
       });
     });
 }

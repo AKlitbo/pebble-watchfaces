@@ -1281,23 +1281,24 @@ module.exports = {
         return meta && meta.activeWatchInfo && meta.activeWatchInfo.platform || "";
       }
       function panelsFor(panels, platform) {
-        if (platform !== "gabbro") {
+        if (!platform) {
           return panels;
         }
+        const missing = platform === "gabbro" ? HEART_PANELS : ROUND_PANELS;
         return panels.filter(function(panel) {
-          return HEART_PANELS.indexOf(panel.label) < 0;
+          return missing.indexOf(panel.label) < 0;
         }).map(function(panel) {
           if (!panel.themeRows) {
             return panel;
           }
           return Object.assign({}, panel, {
             themeRows: panel.themeRows.filter(function(row) {
-              return HEART_PANELS.indexOf(row.thumb || "") < 0;
+              return missing.indexOf(row.thumb || "") < 0;
             })
           });
         });
       }
-      var HEART_PANELS;
+      var HEART_PANELS, ROUND_PANELS;
       var init_watch = __esm({
         "core/pkjs/clay/builder/ts/layout/watch.ts"() {
           HEART_PANELS = [
@@ -1313,6 +1314,7 @@ module.exports = {
             "HRV Today",
             "HRV Tuning"
           ];
+          ROUND_PANELS = ["Stacked Clock"];
         }
       });
 

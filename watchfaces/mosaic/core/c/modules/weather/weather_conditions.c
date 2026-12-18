@@ -6,6 +6,26 @@
 #include "mosaic/draw/common.h"
 #include "io/stores/weather_store.h"
 #include "settings_schema.h"
+#include <stdio.h>
+
+#if defined(PBL_ROUND)
+// at the top or bottom of the watch the humidity rides the ring as a gauge and the wind has the wide edge. compass
+// letters go in the wind's label, and an arrow goes beside its speed
+static void draw_corner(GridCtx *gctx, const char *hum, const char *speed, const IconSpec *wind)
+{
+    char label[12];
+    snprintf(label, sizeof(label), wind->letters ? "WIND %s" : "WIND", wind->letters);
+
+    int level = weather_store_humidity();
+    grid_rim_bar(gctx, level > 0 ? level : 0, 10);
+
+    const GhBlock hum_block = { .label = "HUM", .value = hum, .label_under = !gctx->flat_below };
+    const GhBlock wind_block = { .label = label, .value = speed, .unit = gridlock_wind_unit_label(),
+                                 .icon = wind->letters ? 0 : wind->res };
+    const GhBlock blocks[2] = { gctx->flat_below ? hum_block : wind_block, gctx->flat_below ? wind_block : hum_block };
+    gh_corner_blocks(gctx, blocks);
+}
+#endif
 
 // TODO: re-tune for the taller body when gctx->headerless
 static void weather_conditions_body(GridCtx *gctx)
@@ -24,6 +44,11 @@ static void weather_conditions_body(GridCtx *gctx)
     IconSpec wind = icon_wind_spec(weather_store_wind_dir(), gridlock_wind_show());
 
 #if defined(PBL_ROUND)
+    if (gctx->narrow && !gctx->level)
+    {
+        draw_corner(gctx, hum_val, wind_val, &wind);
+        return;
+    }
     if (gctx->narrow)
     {
         const GhPairRow rows[2] = { { hum_val, NULL, ICON_HUMIDITY.res, NULL },

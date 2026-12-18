@@ -60,4 +60,19 @@ static const StatPanelDesc sleep_desc = {
 };
 
 STAT_PANEL_GOAL(health_sleep, "SLEEP", SZ_1x2 | SZ_2x2, FEATURE_HEALTH, 0, &sleep_desc);
-STAT_PANEL_GOAL_BAR(health_sleep_goal, "SLEEP GOAL", FEATURE_HEALTH, MOD_HEALTH_SLEEP, &sleep_desc);
+static void health_sleep_goal_body(GridCtx *gctx)
+{
+#if defined(PBL_ROUND)
+    gctx->unit_at = UNIT_PAST; // a corner gives HRS its own line, which leaves the time the whole width
+#endif
+    stat_panel_draw_goal_bar(gctx, &sleep_desc);
+}
+
+// shares the sleep panel's colours
+const ModuleDef mod_health_sleep_goal_def = {
+    .label = "SLEEP GOAL",
+    .sizes = SZ_1x2 | SZ_1x4,
+    .features = FEATURE_HEALTH,
+    .theme_alias = MOD_HEALTH_SLEEP,
+    .body = health_sleep_goal_body
+};

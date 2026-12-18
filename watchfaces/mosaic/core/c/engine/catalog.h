@@ -97,6 +97,7 @@ typedef enum
     MOD_SYSTEM_PHONE_BATTERY,
     MOD_SYSTEM_BATTERY_PAIR,
     MOD_MUSIC_NOW_PLAYING,
+    MOD_TIME_STACKED,
     MOD_TYPE_COUNT
 } ModuleType;
 
@@ -186,6 +187,7 @@ typedef struct
     ModuleFeature features;               ///< Which hubs this module reads from, as a bitmask
     void (*body)(GridCtx *gctx);          ///< Paints the area under the header, or the whole tile when headerless
     uint8_t headerless_sizes;             ///< Bitmask of sizes always drawn with no header (0 means none)
+    uint8_t curved_sizes;                 ///< Those of them that keep it at the top or bottom of a round watch, where it follows the ring
     uint8_t theme_alias;                  ///< Borrow this module's colours (0 means use its own)
     bool        own_quarter;              ///< Keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line
     void (*cleanup)(void);                ///< Free what the module holds (NULL means nothing to free)

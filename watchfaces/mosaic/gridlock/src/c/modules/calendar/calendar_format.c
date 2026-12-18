@@ -6,8 +6,10 @@
  */
 #include "calendar_format.h"
 #include "settings_schema.h"
+#include "theme/theme.h"
 #include "clock/weekday.h"
 #include "mosaic/draw/grid_helpers.h"
+#include "mosaic/draw/icons.h"
 #include "mosaic/draw/metrics.h"
 #include "draw/fonts.h"
 
@@ -121,12 +123,43 @@ void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, 
                   GRect(this_title_x, y, title_w, CAL_ROW_H), GTextAlignmentLeft);
 }
 
+#define ROW_INK_TOP 4 ///< the empty lines over a row's capitals
+#define ROW_INK_H 10  ///< how tall a row's capitals are
+
+// how many of the events still to come there are, up to a limit
+static int count_upcoming(int limit, time_t now)
+{
+    int shown = 0;
+    while (shown < limit && cal_upcoming(shown, now))
+    {
+        shown++;
+    }
+    return shown;
+}
+
+void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now)
+{
+    int shown = count_upcoming(rows, now);
+    int top = from + (to - from - (shown - 1) * CAL_ROW_H - ROW_INK_H) / 2 - ROW_INK_TOP;
+    for (int row = 0; row < shown; row++)
+    {
+        cal_draw_agenda_row(gctx, cal_upcoming(row, now), gctx->body, top + row * CAL_ROW_H);
+    }
+}
+
 #if defined(PBL_ROUND)
-#define CAP_PITCH 16   ///< from one row to the next
-#define CAP_TEXT_H 8   ///< Share Tech Mono 12's capitals
-#define CAP_TEXT_IN 3  ///< the empty lines over them in their text box
-#define CAP_DAY_W 18   ///< the day code's column
-#define CAP_TIME_W 40  ///< the time's column, wide enough for "12:32p"
+#define CAP_PITCH 14    ///< from one row to the next
+#define CAP_BADGE_W 16  ///< the day's badge
+#define CAP_BADGE_H 10  ///< which is the row's height
+#define CAP_TEXT_IN 3   ///< the empty lines over the capitals in their text box, less the one they sit in from the badge
+#define CAP_WORD_GAP 3  ///< between the badge, the time, and the title
+#define CAP_RING_PAD 3  ///< by the ring on the left, on top of its own gap
+
+static int cap_text_w(const char *text)
+{
+    return graphics_text_layout_get_content_size(text, fonts_get(FONT_STM_12), GRect(0, 0, 1000, 14), GTextOverflowModeFill,
+                                                 GTextAlignmentLeft).w;
+}
 
 static void cap_text(GridCtx *gctx, const char *text, GColor color, int x, int right, int top)
 {
@@ -137,39 +170,46 @@ static void cap_text(GridCtx *gctx, const char *text, GColor color, int x, int r
 
 void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
 {
-    int block = (rows - 1) * CAP_PITCH + CAP_TEXT_H;
+    int shown = count_upcoming(rows, now);
+    int block = (shown - 1) * CAP_PITCH + CAP_BADGE_H;
     int top = gh_out(gctx, out, block);
-    int x = 0;
-    int right = 0;
-    grid_span(gctx, top, top + block, &x, &right);
-    x += EDGE_PAD(gctx);
 
-    for (int row = 0; row < rows; row++)
+    // the calendar goes in the middle of the dome the rows leave
+    uint32_t art = icon_corner_res(ICON_DATE_TIME.res);
+    GSize size = icon_size(art);
+    int free_from = gctx->flat_below ? gctx->rim : top + block;
+    int free_to = gctx->flat_below ? top : gctx->bounds.size.h - gctx->rim;
+    icon_draw_rect(gctx, art, GRect((gctx->bounds.size.w - size.w) / 2, (free_from + free_to - size.h) / 2, size.w, size.h));
+
+    for (int row = 0; row < shown; row++)
     {
         const CalendarEvent *event = cal_upcoming(row, now);
-        if (!event)
-        {
-            break;
-        }
-
         int y = top + row * CAP_PITCH;
         int left = 0;
-        grid_span(gctx, y, y + CAP_TEXT_H, &left, &right);
+        int right = 0;
+        // each row starts and ends by the ring on its own lines, so the badges follow it round
+        grid_span(gctx, y, y + CAP_BADGE_H, &left, &right);
+        left += CAP_RING_PAD;
         right -= PANEL_PAD;
+
+        // the next event is the bright one
+        GColor badge = row == 0 ? gh_lit(gctx->color_accent) : gctx->color_accent;
+        graphics_context_set_fill_color(gctx->ctx, badge);
+        graphics_fill_rect(gctx->ctx, GRect(left, y, CAP_BADGE_W, CAP_BADGE_H), 0, GCornerNone);
 
         char day_code[4];
         cal_fmt_day_code(day_code, sizeof(day_code), event->start);
-        cap_text(gctx, day_code, gctx->color_subtitle, x, right, y);
+        cap_text(gctx, day_code, theme_background(settings_u8(SETTING_THEME)), left + (CAP_BADGE_W - cap_text_w(day_code) + 1) / 2, right, y);
 
-        int title_x = x + CAP_DAY_W;
+        int x = left + CAP_BADGE_W + CAP_WORD_GAP;
         if (!event->all_day)
         {
             char time_buf[12];
             cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
-            cap_text(gctx, time_buf, gctx->color_accent, title_x, right, y);
-            title_x += CAP_TIME_W;
+            cap_text(gctx, time_buf, badge, x, right, y);
+            x += cap_text_w(time_buf) + CAP_WORD_GAP;
         }
-        cap_text(gctx, event->title, gctx->color_value, title_x, right, y);
+        cap_text(gctx, event->title, row == 0 ? gh_lit(gctx->color_value) : gctx->color_value, x, right, y);
     }
 }
 #endif

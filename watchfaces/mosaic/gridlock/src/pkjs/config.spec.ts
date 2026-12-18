@@ -596,8 +596,8 @@ describe('layout panels against the watch catalogue', () => {
    * and not the other is either a blank tile on a Round 2 or one its palette never offers.
    */
   test('the round watch skips the same heart panels the palette leaves out', () => {
-    const layouts = fs.readFileSync(path.resolve(import.meta.dirname, '../c/engine/layouts.c'), 'utf8');
-    const check = /reads_heart_sensor\(uint8_t module\)\s*\{([\s\S]*?)return true;/.exec(layouts);
+    const catalog = fs.readFileSync(path.resolve(import.meta.dirname, '../c/engine/catalog.c'), 'utf8');
+    const check = /#if !defined\(PBL_PLATFORM_GABBRO\)([\s\S]*?)#endif/.exec(catalog);
     const skipped = [...(check ? check[1] : '').matchAll(/case (MOD_\w+):/g)].map((match) => match[1]);
 
     const result = placeable.filter((module) => skipped.includes(ids[module.value])).map((module) => module.label);

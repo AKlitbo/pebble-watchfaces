@@ -24,6 +24,7 @@ const MODULE_BASE = [
     themeRows: [
       { size: '1x4', thumb: 'Digital Clock', alwaysHeaderless: true },
       { size: '2x2', thumb: 'Time + Date' },
+      { size: '2x2', thumb: 'Stacked Clock' },
       { size: '2x2', thumb: 'Big Hour' },
       { size: '2x2', thumb: 'Big Minutes' },
       { size: '2x4', thumb: 'Big Time' },
@@ -31,6 +32,7 @@ const MODULE_BASE = [
   },
   // the big-digit night panels all ride under the Digital Clock's colour (see theme_alias in
   // C) so they hide their own swatch and group under Time in the appearance editor
+  { label: 'Stacked Clock', value: 78, sizes: ['2x2'], themeHidden: true },
   { label: 'Big Hour', value: 53, sizes: ['2x2'], themeHidden: true },
   { label: 'Big Minutes', value: 54, sizes: ['2x2'], themeHidden: true },
   { label: 'Big Time', value: 55, sizes: ['2x4'], themeHidden: true },
@@ -328,14 +330,14 @@ const MODULE_BASE = [
     ],
   },
   // what the phone is playing comes from the Pebble app's music plugin. the art fills the tile's height,
-  // so it never has a header
+  // so it only has a header on a round watch's 2x4
   {
     label: 'Now Playing',
     value: 77,
     sizes: ['1x4', '2x4'],
     themeRows: [
       { size: '1x4', thumb: 'Now Playing', alwaysHeaderless: true },
-      { size: '2x4', thumb: 'Now Playing', alwaysHeaderless: true },
+      { size: '2x4', thumb: 'Now Playing', alwaysHeaderless: true, roundHeader: true },
     ],
   },
   {
@@ -483,7 +485,8 @@ const config = [
       },
       headerFontItem(),
       panelStyleItem(),
-      select('APPEARANCE_ANALOG_STYLE', 'Analog Clock Style', [
+      // the Pebble Round 2 has one dial, whose marks follow the panel's edges
+      { ...select('APPEARANCE_ANALOG_STYLE', 'Analog Clock Style', [
         { label: 'Classic (Round)', value: 0 },
         { label: 'Square Frame', value: 1 },
         { label: 'Starburst', value: 2 },
@@ -493,7 +496,7 @@ const config = [
         { label: 'Dots', value: 6 },
         { label: 'Roman', value: 7 },
         { label: 'Grid', value: 8 },
-      ], 0, 'The dial on the Analog Clock panel.'),
+      ], 0, 'The dial on the Analog Clock panel.'), capabilities: ['NOT_PLATFORM_GABBRO'] },
     ],
   },
   // --- Clock ---

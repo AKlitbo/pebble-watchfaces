@@ -89,10 +89,24 @@ const ModuleDef *module_def(ModuleType type)
 {
     switch (type)
     {
+#if !defined(PBL_PLATFORM_GABBRO)
+        // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
+        // app. HEART_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps the same ones out of the palette
+        case MOD_HEALTH_HEARTRATE: return &mod_health_heartrate_def;
+        case MOD_HEALTH_HR_GRAPH: return &mod_health_hr_graph_def;
+        case MOD_HEALTH_HRV: return &mod_health_hrv_def;
+        case MOD_HEALTH_HRV_TREND: return &mod_health_hrv_trend_def;
+        case MOD_HEALTH_HEART: return &mod_health_heart_def;
+        case MOD_HEALTH_HRV_NIGHT: return &mod_health_hrv_night_def;
+        case MOD_HEALTH_HRV_HISTORY: return &mod_health_hrv_history_def;
+        case MOD_HEALTH_HRV_STATES: return &mod_health_hrv_states_def;
+        case MOD_HEALTH_HRV_DAY: return &mod_health_hrv_day_def;
+        case MOD_HEALTH_HRV_TUNING: return &mod_health_hrv_tuning_def;
+        case MOD_HEALTH_HR_DAY: return &mod_health_hr_day_def;
+#endif
         case MOD_SYSTEM_BATTERY: return &mod_system_battery_def;
         case MOD_SYSTEM_ALARM: return &mod_system_alarm_def;
         case MOD_WEATHER_TEMPERATURE: return &mod_weather_temperature_def;
-        case MOD_HEALTH_HEARTRATE: return &mod_health_heartrate_def;
         case MOD_HEALTH_STEPS: return &mod_health_steps_def;
         case MOD_HEALTH_DISTANCE: return &mod_health_distance_def;
         case MOD_HEALTH_CALORIES: return &mod_health_calories_def;
@@ -121,7 +135,6 @@ const ModuleDef *module_def(ModuleType type)
         case MOD_STOCK_QUOTE: return &mod_stock_quote_def;
         case MOD_STOCK_WATCHLIST: return &mod_stock_watchlist_def;
         case MOD_SYSTEM_CONNECTION: return &mod_system_connection_def;
-        case MOD_HEALTH_HR_GRAPH: return &mod_health_hr_graph_def;
         case MOD_TIME_MOON: return &mod_time_moon_def;
         case MOD_SYSTEM_QUIET: return &mod_system_quiet_def;
         case MOD_WEATHER_FEELS_LIKE: return &mod_weather_feels_like_def;
@@ -149,19 +162,15 @@ const ModuleDef *module_def(ModuleType type)
         case MOD_HEALTH_CALORIES_GOAL: return &mod_health_calories_goal_def;
         case MOD_HEALTH_SLEEP_GOAL: return &mod_health_sleep_goal_def;
         case MOD_HEALTH_ACTIVITY_GOAL: return &mod_health_activity_goal_def;
-        case MOD_HEALTH_HRV: return &mod_health_hrv_def;
-        case MOD_HEALTH_HRV_TREND: return &mod_health_hrv_trend_def;
-        case MOD_HEALTH_HEART: return &mod_health_heart_def;
-        case MOD_HEALTH_HRV_NIGHT: return &mod_health_hrv_night_def;
-        case MOD_HEALTH_HRV_HISTORY: return &mod_health_hrv_history_def;
-        case MOD_HEALTH_HRV_STATES: return &mod_health_hrv_states_def;
-        case MOD_HEALTH_HRV_DAY: return &mod_health_hrv_day_def;
-        case MOD_HEALTH_HRV_TUNING: return &mod_health_hrv_tuning_def;
-        case MOD_HEALTH_HR_DAY: return &mod_health_hr_day_def;
         case MOD_SYSTEM_STATUS: return &mod_system_status_def;
         case MOD_SYSTEM_PHONE_BATTERY: return &mod_system_phone_battery_def;
         case MOD_SYSTEM_BATTERY_PAIR: return &mod_system_battery_pair_def;
         case MOD_MUSIC_NOW_PLAYING: return &mod_music_now_playing_def;
+#if defined(PBL_ROUND)
+        // only drawn for a round watch. ROUND_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps it out of
+        // the palette anywhere else
+        case MOD_TIME_STACKED: return &mod_time_stacked_def;
+#endif
         case MOD_TIME_HOUR_BIG: return &mod_time_hour_big_def;
         case MOD_TIME_MIN_BIG: return &mod_time_min_big_def;
         case MOD_TIME_BIGCLOCK: return &mod_time_bigclock_def;
