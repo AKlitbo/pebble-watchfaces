@@ -91,20 +91,6 @@ bool sidereel_quiet_layout_set(void);
 const char *sidereel_timezone_1(void);
 
 /**
- * @brief The panel style pick, which is the corner radius every panel is framed with.
- *
- * @return An index into the panel_styles table.
- */
-uint8_t sidereel_panel_style(void);
-
-/**
- * @brief The header font pick, which font the panel headers draw with.
- *
- * @return An index into the header_fonts table.
- */
-uint8_t sidereel_header_font(void);
-
-/**
  * @brief Whether the four colours below paint over the running theme's chrome.
  *
  * @return True to use them, false to leave every theme as it comes.

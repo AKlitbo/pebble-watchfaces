@@ -19,6 +19,8 @@
  */
 #include "custom_colors.h"
 
+#include "mosaic/engine/panel_engine.h"
+
 #include "persist_keys.h"
 
 #include <string.h>
@@ -57,7 +59,7 @@ static SidereelCustomTheme s_theme;
 static SidereelCustomFlags s_flags_blob;
 
 // the decoded tables, and whether they are up to date with the blobs
-static SidereelCustomColor s_custom[MOD_TYPE_COUNT];
+static MosaicCustomColor s_custom[MOD_TYPE_COUNT];
 static uint8_t s_flags[MOD_TYPE_COUNT];
 static bool s_parsed;
 
@@ -266,7 +268,7 @@ static void ensure_parsed(void)
             continue;
         }
 
-        SidereelCustomColor color = {0};
+        MosaicCustomColor color = {0};
         color.accent_set = read_channel(rec[0], &color.accent);
         color.value_set = read_channel(rec[1], &color.value);
         color.icon_set = read_channel(rec[2], &color.icon);
@@ -295,19 +297,19 @@ static void ensure_parsed(void)
     }
 }
 
-SidereelCustomColor sidereel_custom_color(uint8_t module)
+MosaicCustomColor mosaic_custom_color(uint8_t module)
 {
     ensure_parsed();
 
     if (module >= MOD_TYPE_COUNT)
     {
-        return (SidereelCustomColor){0};
+        return (MosaicCustomColor){0};
     }
 
     return s_custom[module];
 }
 
-bool sidereel_module_headerless(uint8_t module, ModuleSize size)
+bool mosaic_headerless(uint8_t module, ModuleSize size)
 {
     ensure_parsed();
 
@@ -319,7 +321,7 @@ bool sidereel_module_headerless(uint8_t module, ModuleSize size)
     return (s_flags[module] & (1u << size)) != 0;
 }
 
-bool sidereel_module_borderless(uint8_t module, ModuleSize size)
+bool mosaic_borderless(uint8_t module, ModuleSize size)
 {
     ensure_parsed();
 

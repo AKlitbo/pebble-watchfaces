@@ -15,7 +15,7 @@
 #include "draw/sprockets.h"
 #include "draw/text.h"
 #include "mosaic/draw/header_fonts.h"
-#include "engine/panel.h"
+#include "engine/grid_engine.h"
 #include "layout_string.h"
 #include "io/stores/system_store.h"
 #include "io/stores/time_store.h"
@@ -53,15 +53,8 @@ static GPath *s_pennant;
 // held so a colour change can re-tint the window under the slots as well as the slots themselves
 static Window *s_window;
 
-/** @brief One drawn cell: which module it holds and what footprint it has. */
-typedef struct
-{
-    uint8_t module;
-    uint8_t size;  ///< a ModuleSize
-} ResolvedCell;
-
 // resolved once per build so each slot's data pointer has somewhere stable to point
-static ResolvedCell s_cells[CELL_COUNT];
+static PanelSlot s_cells[PANEL_SLOTS_MAX];
 
 /**
  * @brief Register one custom font, saying so when it does not load.
@@ -91,7 +84,7 @@ static uint8_t s_header_choice = 0xFF;
 
 void sidereel_apply_header_font(void)
 {
-    uint8_t choice = sidereel_header_font();
+    uint8_t choice = mosaic_header_font();
     if (choice == s_header_choice)
     {
         return;
@@ -236,20 +229,6 @@ static void draw_pennant(GContext *ctx, GRect bounds, const void *data)
     }
 }
 
-/**
- * @brief A panel cell: hands its chosen module the cell and lets the shared chrome draw it.
- *
- * @param ctx The graphics context.
- * @param bounds The slot bounds (the cell).
- * @param data Points at the cell's entry in s_cells.
- */
-static void draw_cell(GContext *ctx, GRect bounds, const void *data)
-{
-    const ResolvedCell *cell = data;
-
-    panel_draw(ctx, bounds, (ModuleType)cell->module, (ModuleSize)cell->size);
-}
-
 // a module's store dependencies as engine repaint tags. an empty cell still needs a non-zero tag,
 // or it would repaint on every frame of a scroll
 static uint32_t tags_for(ModuleFeature features)
@@ -295,18 +274,21 @@ uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds)
     // one slot per placed block. the parser has already dropped anything that would not fit, so
     // whatever is left here can be laid out without further checking
     uint8_t placed = sidereel_block_count();
+    panel_engine_begin(s_cells);
 
     for (uint8_t i = 0; i < placed && index < max - 1; i++)
     {
         SidereelBlock block = sidereel_block(i);
 
-        s_cells[i].module = block.module;
-        s_cells[i].size = block.height >= 2 ? MSIZE_2x2 : MSIZE_1x2;
+        s_cells[i] = (PanelSlot){
+            .frame = GRect(CELL_X, ROW_TOP(block.row), CELL_W, block.height >= 2 ? CELL_H_2X : CELL_H),
+            .msize = block.height >= 2 ? MSIZE_2x2 : MSIZE_1x2,
+            .module = block.module,
+        };
 
         out[index++] = (EngineSlot){
-            .frame = GRect(CELL_X, ROW_TOP(block.row), CELL_W,
-                           block.height >= 2 ? CELL_H_2X : CELL_H),
-            .draw = draw_cell,
+            .frame = s_cells[i].frame,
+            .draw = panel_draw,
             .data = &s_cells[i],
             .tags = tags_for(module_def(s_cells[i].module)->features),
         };
@@ -332,7 +314,8 @@ void sidereel_apply_theme(void)
 
 void sidereel_teardown(void)
 {
-    panel_cleanup();
+    panel_engine_cleanup();
+    modules_cleanup();
 
     s_window = NULL;
 

@@ -9,8 +9,8 @@
  *
  * What it may reach back into is fixed and short:
  *
- * - `engine/grid_engine.h`, the face's `GridCtx`, which is what a panel body is handed, and
- *   `grid_ctx_use_colors_of`, which paints a context in another panel's colours
+ * - `engine/grid_engine.h`, which brings the face's font slots and the shared `GridCtx` a panel body is handed
+ * - `engine/ring.h`, how big the face's ring is on a round watch and where its panels end
  * - `draw/fonts.h`, the face's font slot names, so a body can ask for a size by name
  * - `theme/theme.h`, the face's `Palette`, whose panel channels this tier draws with
  * - `settings_schema.h`, the goals, units and week start a body reads, and which panels the layouts
@@ -31,8 +31,8 @@
  * @defgroup mosaic_engine Engine
  * @ingroup family-mosaic
  *
- * The panel engine both faces sit on: the context a body draws into and the catalogue that maps an
- * id to the body which draws it.
+ * The panel engine both faces sit on: the context a body draws into, the border and header around it, the ring a
+ * round watch's panels follow, and the catalogue that maps an id to the body which draws it.
  */
 
 /**

@@ -180,7 +180,7 @@ static void receive_custom_colors(const char *value)
  */
 static void apply_header_font(void)
 {
-    uint8_t choice = gridlock_header_font();
+    uint8_t choice = mosaic_header_font();
     if (choice == s_header_choice)
     {
         return;
@@ -446,7 +446,7 @@ static void deinit(void)
     // the album art is a bitmap the music store holds
     music_store_deinit();
     engine_deinit();
-    gridlock_engine_cleanup();
+    panel_engine_cleanup();
     modules_cleanup();
     fonts_unload_all();
     window_destroy(s_window);

@@ -130,53 +130,6 @@ uint8_t gridlock_active_layout_role(void);
 void gridlock_set_active_layout_role(uint8_t role);
 
 /**
- * @brief One module's custom colours, plus a flag per channel saying whether it was set.
- *
- * A channel the user never picked keeps its flag false so the engine leaves it mono. The
- * subtitle caption follows the accent unless its own colour is set.
- */
-typedef struct
-{
-    uint8_t accent_set : 1, value_set : 1, icon_set : 1, subtitle_set : 1;
-    GColor  accent, value, icon, subtitle;
-} GridlockCustomColor;
-
-/**
- * @brief The custom colours chosen for a module type on the config page.
- *
- * Only meaningful under THEME_CUSTOM. Reads from the companion colour key.
- *
- * @param module The module type (a ModuleType value).
- * @return The module's colours and which channels were set.
- */
-GridlockCustomColor gridlock_custom_color(uint8_t module);
-
-/**
- * @brief Whether a module's header strip should be hidden (the no-header variant).
- *
- * Per module type and size, set from the "Header" toggle in the module appearance editor so a
- * module placed at two sizes can keep its header on one and drop it on the other. Read in
- * every theme (unlike the custom colours, which only apply under THEME_CUSTOM).
- *
- * @param module The module type (a ModuleType value).
- * @param size The placement size to read the flag for.
- * @return True to draw the module without its header.
- */
-bool gridlock_module_headerless(uint8_t module, ModuleSize size);
-
-/**
- * @brief Whether a module's outer border should be hidden (the frameless variant).
- *
- * Per module type and size, set from the "Border" toggle in the module appearance editor. Read
- * in every theme (unlike the custom colours, which only apply under THEME_CUSTOM).
- *
- * @param module The module type (a ModuleType value).
- * @param size The placement size to read the flag for.
- * @return True to draw the module without its outer outline.
- */
-bool gridlock_module_borderless(uint8_t module, ModuleSize size);
-
-/**
  * @brief The face's own settings, with a menu choice turned into its real value. The daily goals are
  * the framework's, read with goals_steps(settings_u8(SETTING_GOAL_STEPS)) and the like.
  * @{
@@ -218,14 +171,7 @@ uint8_t gridlock_wind_show(void);
 /// number of Analog Face styles (0 classic round, then the rectangular and round dials)
 #define GRIDLOCK_ANALOG_STYLE_COUNT 9
 uint8_t gridlock_analog_style(void); ///< Analog Face Style pick (0 classic round, 1 to 8 the other dials)
-/// Panel Style pick (0 Classic, 1 Rounded). indexes the panel_styles table the grid engine frames with
-uint8_t gridlock_panel_style(void);
-/**
- * @brief The Header Font pick, which font the panel headers draw with.
- *
- * @return An index into the header_fonts table.
- */
-uint8_t gridlock_header_font(void);
+
 uint8_t gridlock_hourly_vibe(void); ///< VibeChoice buzzed at the top of each hour (VIBE_NONE is off)
 uint8_t gridlock_week_start(void); ///< first day of the week for the calendar panels (0 Sunday, 1 Monday)
 

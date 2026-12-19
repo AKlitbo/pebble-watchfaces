@@ -1,23 +1,25 @@
 /**
  * @file round_rows.spec.c
- * @brief Host tests for where Gridlock's rows sit on a round screen.
+ * @brief Host tests for where a face's rows sit on a round screen.
  *
  * Every panel takes its width from these sums, so a reach that comes out too wide draws a reading
  * over the ring and one too narrow throws room away. Worth pinning are the ring's widest and
- * narrowest lines, that the five rows fill it exactly, and which way a header faces.
+ * narrowest lines, that the five rows fill it exactly, and which way a header faces. The numbers are for
+ * Gridlock's ring. Built against Sidereel's ring.h, only the smaller ring's rows are checked.
  *
- * Run from the unit's folder, with the framework's Unity:
- *   cc -std=c11 -Wall -Wextra -I<framework>/tests/c/spec/unity -Igridlock/src/c \
- *      gridlock/src/c/engine/round_rows.spec.c gridlock/src/c/engine/round_rows.c \
+ * Run from the unit's folder, with the framework's Unity, once with each face's src/c:
+ *   cc -std=c11 -Wall -Wextra -I<framework>/tests/c/spec/unity -Igridlock/src/c -I<folder holding mosaic, a link to core/c> \
+ *      core/c/engine/round_rows.spec.c core/c/engine/round_rows.c \
  *      <framework>/tests/c/spec/unity/unity.c && ./a.out
  */
 #include "unity.h"
 
-#include "engine/round_rows.h"
+#include "mosaic/engine/round_rows.h"
 
 void setUp(void) {}
 void tearDown(void) {}
 
+#if ROUND_RING == 127
 /** @brief The middle line reaches the whole radius, or every wide panel would stop short of the ring. */
 void test_round_reach_is_the_radius_across_the_middle(void)
 {
@@ -99,10 +101,26 @@ void test_round_header_below_faces_the_middle_without_a_clock(void)
     TEST_ASSERT_FALSE(round_header_below(2, 1, -1));
     TEST_ASSERT_FALSE(round_header_below(3, 2, -1));
 }
+#else
+/** @brief A smaller ring's lost height comes off the middle row. Off the others, its panels would be cut short. */
+void test_round_row_top_shortens_the_middle_row_on_a_smaller_ring(void)
+{
+    int height = 0;
+
+    int top = round_row_top(2, 1, &height);
+    TEST_ASSERT_EQUAL_INT(113, top);
+    TEST_ASSERT_EQUAL_INT(34, height);
+
+    int last = round_row_top(4, 1, &height);
+    TEST_ASSERT_EQUAL_INT(197, last);
+    TEST_ASSERT_EQUAL_INT(56, height);
+}
+#endif
 
 int main(void)
 {
     UNITY_BEGIN();
+#if ROUND_RING == 127
     RUN_TEST(test_round_reach_is_the_radius_across_the_middle);
     RUN_TEST(test_round_reach_is_the_same_above_and_below);
     RUN_TEST(test_round_reach_is_nothing_outside_the_ring);
@@ -112,5 +130,8 @@ int main(void)
     RUN_TEST(test_round_header_curves_at_the_top_and_bottom);
     RUN_TEST(test_round_header_below_faces_the_clock);
     RUN_TEST(test_round_header_below_faces_the_middle_without_a_clock);
+#else
+    RUN_TEST(test_round_row_top_shortens_the_middle_row_on_a_smaller_ring);
+#endif
     return UNITY_END();
 }

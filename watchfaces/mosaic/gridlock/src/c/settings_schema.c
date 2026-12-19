@@ -771,7 +771,7 @@ void gridlock_set_active_layout_role(uint8_t role)
 static const char s_color_alphabet[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-static GridlockCustomColor s_custom[MOD_TYPE_COUNT];
+static MosaicCustomColor s_custom[MOD_TYPE_COUNT];
 // one packed byte of per-size flags per module: bit s is "hide header" for size s, and bit 4+s
 // is "hide border". kept packed (rather than a bool per size) to stay small in RAM
 static uint8_t s_flags[MOD_TYPE_COUNT];
@@ -943,7 +943,7 @@ static void ensure_custom_parsed(void)
             continue;
         }
 
-        GridlockCustomColor color = {0};
+        MosaicCustomColor color = {0};
         color.accent_set   = read_channel(rec[0], &color.accent);
         color.value_set    = read_channel(rec[1], &color.value);
         color.icon_set     = read_channel(rec[2], &color.icon);
@@ -972,17 +972,17 @@ static void ensure_custom_parsed(void)
     }
 }
 
-GridlockCustomColor gridlock_custom_color(uint8_t module)
+MosaicCustomColor mosaic_custom_color(uint8_t module)
 {
     ensure_custom_parsed();
     if (module < MOD_TYPE_COUNT)
     {
         return s_custom[module];
     }
-    return (GridlockCustomColor){0};
+    return (MosaicCustomColor){0};
 }
 
-bool gridlock_module_headerless(uint8_t module, ModuleSize size)
+bool mosaic_headerless(uint8_t module, ModuleSize size)
 {
     ensure_custom_parsed();
     if (module < MOD_TYPE_COUNT && size < MSIZE_COUNT)
@@ -992,7 +992,7 @@ bool gridlock_module_headerless(uint8_t module, ModuleSize size)
     return false;
 }
 
-bool gridlock_module_borderless(uint8_t module, ModuleSize size)
+bool mosaic_borderless(uint8_t module, ModuleSize size)
 {
     ensure_custom_parsed();
     if (module < MOD_TYPE_COUNT && size < MSIZE_COUNT)
@@ -1047,12 +1047,12 @@ uint8_t gridlock_analog_style(void)
     return s_analog.style;
 }
 
-uint8_t gridlock_panel_style(void)
+uint8_t mosaic_panel_style(void)
 {
     return s_core.panel_style;
 }
 
-uint8_t gridlock_header_font(void)
+uint8_t mosaic_header_font(void)
 {
     return s_core.header_font;
 }

@@ -23,43 +23,6 @@
  */
 
 /**
- * @brief One panel's custom colours, plus a flag per channel saying whether it was set.
- *
- * A channel the user never picked keeps its flag clear so the panel leaves it mono.
- */
-typedef struct
-{
-    uint8_t accent_set : 1, value_set : 1, icon_set : 1, subtitle_set : 1;
-    GColor  accent, value, icon, subtitle;
-} SidereelCustomColor;
-
-/**
- * @brief The custom colours chosen for a panel.
- *
- * @param module The module type.
- * @return Its colours and which channels were set.
- */
-SidereelCustomColor sidereel_custom_color(uint8_t module);
-
-/**
- * @brief Whether a panel should drop its header strip at a given size.
- *
- * @param module The module type.
- * @param size The placement size.
- * @return True to draw it without a header.
- */
-bool sidereel_module_headerless(uint8_t module, ModuleSize size);
-
-/**
- * @brief Whether a panel should drop its outer border at a given size.
- *
- * @param module The module type.
- * @param size The placement size.
- * @return True to draw it without a border.
- */
-bool sidereel_module_borderless(uint8_t module, ModuleSize size);
-
-/**
  * @brief Store a freshly arrived combined string, splitting it across the two blobs.
  *
  * Wired to appmessage_set_long_text as its receiver.

@@ -18,12 +18,12 @@
 #include "settings_schema.h"
 
 #if defined(PBL_ROUND)
-#include "engine/round_rows.h"
+#include "mosaic/engine/round_rows.h"
 
-#define COL_W (ROUND_RING - ROUND_GAP / 2)      ///< 125
+#define COL_W (ROUND_RING - ROUND_INNER)        ///< 125
 #define FULL_W (ROUND_RING * 2)                 ///< 254
 #define COL_L (ROUND_MID - ROUND_RING)          ///< 3
-#define COL_R (ROUND_MID + ROUND_GAP / 2)       ///< 132
+#define COL_R (ROUND_MID + ROUND_INNER)         ///< 132
 #else
 #define SCREEN_W 200
 #define SCREEN_H 228
@@ -82,7 +82,7 @@ static int clock_row(uint8_t blocks)
 }
 #endif
 
-uint8_t layouts_build(ResolvedSlot *out, uint8_t max)
+uint8_t layouts_build(PanelSlot *out, uint8_t max)
 {
     uint8_t n = gridlock_block_count();
 
@@ -153,7 +153,7 @@ uint8_t layouts_build(ResolvedSlot *out, uint8_t max)
         int h = block->h * ROW_UNIT + (block->h - 1) * ROW_GAP;
 #endif
 
-        out[count++] = (ResolvedSlot){
+        out[count++] = (PanelSlot){
             .frame = GRect(x, y, w, h),
             .msize = msize,
             .module = block->module,

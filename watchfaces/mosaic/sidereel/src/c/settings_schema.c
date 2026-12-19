@@ -402,12 +402,12 @@ const char *sidereel_timezone_1(void)
     return s_settings.time_zone_1;
 }
 
-uint8_t sidereel_panel_style(void)
+uint8_t mosaic_panel_style(void)
 {
     return s_settings.panel_style;
 }
 
-uint8_t sidereel_header_font(void)
+uint8_t mosaic_header_font(void)
 {
     return s_settings.header_font;
 }

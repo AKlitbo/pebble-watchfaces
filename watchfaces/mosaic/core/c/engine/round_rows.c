@@ -1,14 +1,17 @@
 /**
  * @file round_rows.c
- * @brief The sums behind Gridlock's round grid. See round_rows.h.
- * @ingroup gridlock_engine
+ * @brief The sums behind a mosaic face's round grid. See round_rows.h.
+ * @ingroup family-mosaic
  */
-#include "engine/round_rows.h"
+#include "mosaic/engine/round_rows.h"
 
 #define ROUND_TOP (ROUND_MID - ROUND_RING) ///< the ring's first line
 
-// five rows and their four gaps come to the ring's own height
-static const uint8_t s_row_h[ROUND_ROWS] = {56, 42, 42, 42, 56};
+#define END_H 56  ///< the top and bottom rows
+#define SIDE_H 42 ///< the ones beside the middle
+#define MID_H (ROUND_RING * 2 - END_H * 2 - SIDE_H * 2 - ROUND_GAP * 4) ///< what they and the gaps leave
+
+static const uint8_t s_row_h[ROUND_ROWS] = {END_H, SIDE_H, MID_H, SIDE_H, END_H};
 
 int round_reach(int y)
 {
@@ -59,11 +62,11 @@ bool round_header_curves(int row, int rows)
     return row == 0 || row + rows == ROUND_ROWS;
 }
 
-bool round_header_below(int row, int rows, int clock_row)
+bool round_header_below(int row, int rows, int bar_row)
 {
-    if (clock_row >= 0)
+    if (bar_row >= 0)
     {
-        return row + rows <= clock_row;
+        return row + rows <= bar_row;
     }
     return (row + rows) * 2 < ROUND_ROWS;
 }
