@@ -202,7 +202,6 @@
       { "type": "bitmap", "name": "ICON_HEALTH_STEPS", "file": "icons/health-steps.png" },
       { "type": "bitmap", "name": "ICON_HEALTH_CALORIES", "file": "icons/health-calories.png" },
       { "type": "bitmap", "name": "ICON_HEALTH_DISTANCE", "file": "icons/health-distance.png" },
-      { "type": "bitmap", "name": "ICON_TIME_GLOBE", "file": "icons/time-globe.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_HUMIDITY", "file": "icons/weather-humidity.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_WIND", "file": "icons/weather-wind.png" },
       { "type": "bitmap", "name": "ICON_WEATHER_WIND_N", "file": "icons/weather-wind-n.png" },
@@ -360,27 +359,12 @@
       },
       {
         "type": "font",
-        "name": "FONT_TEKO_96",
-        "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:]"
-      },
-      {
-        "type": "font",
-        "name": "FONT_TEKO_88",
-        "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:]"
-      },
-      {
-        "type": "font",
-        "name": "FONT_TEKO_72",
-        "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:.,'@-]"
-      },
-      {
-        "type": "font",
         "name": "FONT_TEKO_54",
         "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:@APMHhm .,'-]"
+        "characterRegex": "[0-9:@APMHhm .,'-]",
+        "targetPlatforms": [
+          "gabbro"
+        ]
       },
       {
         "type": "font",
@@ -406,22 +390,7 @@
         "type": "font",
         "name": "FONT_TEKO_46",
         "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:@APMHhm .,'-]"
-      },
-      {
-        "type": "font",
-        "name": "FONT_TEKO_80",
-        "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:]",
-        "targetPlatforms": [
-          "gabbro"
-        ]
-      },
-      {
-        "type": "font",
-        "name": "FONT_TEKO_64",
-        "file": "fonts/Teko-SemiBold.ttf",
-        "characterRegex": "[0-9:.,'@-]",
+        "characterRegex": "[0-9:@APMHhm .,'-]",
         "targetPlatforms": [
           "gabbro"
         ]

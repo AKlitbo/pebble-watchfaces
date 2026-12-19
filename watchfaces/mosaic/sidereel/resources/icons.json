@@ -53,7 +53,6 @@
   "health-steps":                     { "svg": "uxwing/steps-icon",                  "size": [14, 14] },
   "health-calories":                  { "svg": "uxwing/burn-fire-icon",              "size": [12, 17] },
   "health-distance":                  { "svg": "uxwing/road-route-map-icon",         "size": [14, 14] },
-  "time-globe":                       { "svg": "uxwing/globe-network-icon",          "size": [20, 20] },
 
   "weather-humidity":                 { "svg": "weather-icons/svg/wi-humidity",                 "size": [24, 24] },
   "weather-wind":                     { "svg": "weather-icons/svg/wi-strong-wind",              "size": [24, 24] },

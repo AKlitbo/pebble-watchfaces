@@ -60,7 +60,7 @@ static PanelSlot s_cells[PANEL_SLOTS_MAX];
  *
  * fonts_get quietly hands back a system font for a slot that holds nothing, which is the right
  * behaviour on the screen but hides the cause: the face just renders one line in the wrong
- * typeface. This face loads thirteen cuts and they come out of the same heap the bitmaps do, so a
+ * typeface. This face loads up to twelve cuts and they come out of the same heap the bitmaps do, so a
  * later one failing is a real possibility worth hearing about.
  *
  * @param id The slot to register under.
@@ -98,21 +98,13 @@ static void load_fonts(void)
 {
     load_font(FONT_CLOCK_56, RESOURCE_ID_FONT_CLOCK_56);
 
-    // the whole set the shared panels name. on a square watch Teko 46 and up are only drawn by clock panels
-    // this face leaves out
 #if defined(PBL_ROUND)
-    // a big panel beside the middle of a round watch has the height for numbers this size
-    load_font(FONT_TEKO_80, RESOURCE_ID_FONT_TEKO_80);
-    load_font(FONT_TEKO_64, RESOURCE_ID_FONT_TEKO_64);
-    load_font(FONT_TEKO_42, RESOURCE_ID_FONT_TEKO_42);
-    load_font(FONT_TEKO_18, RESOURCE_ID_FONT_TEKO_18);
-#else
-    load_font(FONT_TEKO_96, RESOURCE_ID_FONT_TEKO_96);
-    load_font(FONT_TEKO_88, RESOURCE_ID_FONT_TEKO_88);
-#endif
-    load_font(FONT_TEKO_72, RESOURCE_ID_FONT_TEKO_72);
+    // the sizes a panel's number can take in the corners of a round watch
     load_font(FONT_TEKO_54, RESOURCE_ID_FONT_TEKO_54);
     load_font(FONT_TEKO_46, RESOURCE_ID_FONT_TEKO_46);
+    load_font(FONT_TEKO_42, RESOURCE_ID_FONT_TEKO_42);
+    load_font(FONT_TEKO_18, RESOURCE_ID_FONT_TEKO_18);
+#endif
     load_font(FONT_TEKO_34, RESOURCE_ID_FONT_TEKO_34);
     load_font(FONT_TEKO_26, RESOURCE_ID_FONT_TEKO_26);
     load_font(FONT_TEKO_24, RESOURCE_ID_FONT_TEKO_24);
