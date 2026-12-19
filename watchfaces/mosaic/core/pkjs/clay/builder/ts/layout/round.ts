@@ -20,6 +20,8 @@ export interface RoundPanels {
   at: Record<string, Record<string, string>>;
   /** Where the picture of the bare face starts, for a face that draws more than its panels. */
   face?: string;
+  /** The bare face on the square watch, as a data URL, for the same faces. square.ts draws it. */
+  square?: string;
 }
 
 /** The ring a face's panels follow, in the watch's own pixels. Its ring.h has the same two numbers. */
@@ -150,14 +152,14 @@ export function pictureAt(grid: RoundGrid, strip: string, row: number, col: numb
 export function addRoundPictures(root: HTMLElement, grid: RoundGrid, panels: RoundPanels): void {
   const style = document.createElement('style');
 
-  style.textContent = '.lb-round-pic,.lb-round-face .lb-grid,.lb-round-face .lb-pic{background:#000 url(' + panels.image + ') no-repeat;background-size:' + panels.width + 'px ' + panels.height + 'px}';
+  style.textContent = '.lb-round-pic,.lb-round.lb-face .lb-grid,.lb-round.lb-face .lb-pic{background:#000 url(' + panels.image + ') no-repeat;background-size:' + panels.width + 'px ' + panels.height + 'px}';
 
   // the bare face goes under the panels, so what the face draws itself looks as it does on the watch
   if (panels.face) {
     const corner = panels.face.split(',').map(Number);
 
-    style.textContent += '.lb-round-face .lb-grid,.lb-round-face .lb-pic{background-position:' + -corner[0] + 'px ' + -corner[1] + 'px}';
-    root.classList.add('lb-round-face');
+    style.textContent += '.lb-round.lb-face .lb-grid,.lb-round.lb-face .lb-pic{background-position:' + -corner[0] + 'px ' + -corner[1] + 'px}';
+    root.classList.add('lb-face');
   }
 
   root.appendChild(style);

@@ -13,6 +13,8 @@
  * A face that draws more than its panels, such as Sidereel's reel, also keeps a face.png there: the watch with no
  * panels on it, which the page puts under them.
  *
+ * That face keeps the same picture of the square watch in resources/face-square.png, which goes in the file as it is.
+ *
  * Re-run after changing a strip:
  *   paf gen <face> round-panels
  */
@@ -45,6 +47,8 @@ interface RoundPanels {
   at: Record<string, Record<string, string>>;
   /** Where the picture of the bare face starts, for a face that has one. */
   face?: string;
+  /** The bare face on the square watch, as a data URL. */
+  square?: string;
 }
 
 /** The picture of the bare face, beside the strips. */
@@ -135,12 +139,19 @@ async function layOut(face: string): Promise<Sheet> {
   return { pixels, width, height, at, face: bare };
 }
 
+/** The bare face on the square watch as a data URL, or undefined for a face with no picture of it. */
+function squarePicture(face: string): string | undefined {
+  const file = path.join(faceDir(face), 'resources', 'face-square.png');
+
+  return fs.existsSync(file) ? 'data:image/png;base64,' + fs.readFileSync(file, 'base64') : undefined;
+}
+
 /** Packs a face's strips for the page. Every pixel is kept as it was. */
 async function buildPanels(face: string): Promise<RoundPanels> {
   const { pixels, width, height, at, face: bare } = await layOut(face);
   const image = await sharp(pixels, { raw: { width, height, channels: CHANNELS } }).webp({ lossless: true, effort: 6 }).toBuffer();
 
-  return { image: 'data:image/webp;base64,' + image.toString('base64'), width, height, at, face: bare };
+  return { image: 'data:image/webp;base64,' + image.toString('base64'), width, height, at, face: bare, square: squarePicture(face) };
 }
 
 /** Writes a face's image, or nothing for a face with no strips. */
@@ -170,5 +181,5 @@ if (isMainScript(import.meta)) {
   void main(face);
 }
 
-export { layOut, outPath, placeStrips, stripsDir };
+export { layOut, outPath, placeStrips, squarePicture, stripsDir };
 export type { RoundPanels };

@@ -104,6 +104,15 @@
   overflow: hidden;
 }
 
+.lb-square .lb-row-pic {
+  height: 68px;
+}
+
+.lb-square .lb-pic {
+  box-sizing: border-box;
+  transform: scale(0.225);
+}
+
 .lb-round .lb-row-pic {
   width: 64px;
   border-radius: 50%;
@@ -294,20 +303,20 @@
 }
 
 /* the picture of the bare face already has them */
-.lb-round-face .lb-cell.reel,
-.lb-round-face .lb-cell.pointer {
+.lb-face .lb-cell.reel,
+.lb-face .lb-cell.pointer {
   background: none;
   border: 0;
 }
 
-.lb-round-face .lb-grid,
-.lb-round-face .lb-pic {
+.lb-round.lb-face .lb-grid,
+.lb-round.lb-face .lb-pic {
   image-rendering: pixelated;
 }
 
 /* the panels' pictures are square, so the rim of the bare face goes over them too */
-.lb-round-face .lb-grid::after,
-.lb-round-face .lb-pic::after {
+.lb-round.lb-face .lb-grid::after,
+.lb-round.lb-face .lb-pic::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -315,6 +324,16 @@
   -webkit-mask-image: radial-gradient(circle, transparent 124px, #000 124px);
   mask-image: radial-gradient(circle, transparent 124px, #000 124px);
   pointer-events: none;
+}
+
+/* square.ts has the rest of this one, since its sums follow each face's own numbers */
+.lb-square .lb-grid {
+  box-sizing: border-box;
+}
+
+.lb-square .lb-block {
+  box-shadow: none;
+  padding: 0;
 }
 
 .lb-round .lb-block {

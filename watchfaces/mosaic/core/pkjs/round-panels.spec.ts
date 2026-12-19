@@ -28,6 +28,13 @@ describe('withRoundPanels', () => {
     expect(builder(result).roundPanels?.image).toBe(PICTURES.image);
   });
 
+  /** The square watch's own picture is a few KB, so it is the only part the other page takes. */
+  test.each(['emery', undefined])('gives a face with one its square picture for %s', (platform) => {
+    const result = withRoundPanels(page(), { ...PICTURES, square: 'data:image/png;base64,AA' }, platform);
+
+    expect(builder(result)).toEqual({ type: 'layoutBuilder', squareFace: 'data:image/png;base64,AA' });
+  });
+
   /** A phone that can't say which watch it has gets the smaller page, which works on both. */
   test.each(['emery', undefined])('leaves the page as it is for %s', (platform) => {
     const result = withRoundPanels(page(), PICTURES, platform);

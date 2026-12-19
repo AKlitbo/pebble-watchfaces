@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 import { listFaceNames } from '../../../paf/tools/shared/faces.ts';
-import { layOut, outPath, placeStrips, stripsDir } from './generate-round-panels';
+import { layOut, outPath, placeStrips, squarePicture, stripsDir } from './generate-round-panels';
 import type { RoundPanels } from './generate-round-panels';
 
 describe('placeStrips', () => {
@@ -37,6 +37,7 @@ describe('the committed image', () => {
 
     expect(result.at).toEqual(committed.at);
     expect(result.face).toBe(committed.face);
+    expect(squarePicture(face)).toBe(committed.square);
     expect(result.pixels.equals(pictures)).toBe(true);
   });
 });

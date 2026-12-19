@@ -10,6 +10,8 @@
 import { GRID_ROWS, GRID_COLS, occupancyGrid, sizeKey } from './grid';
 import { addRoundPictures, fillRoundVisual, roundCellAt, roundGrid, roundSize } from './round';
 import type { RoundPanels, RoundRing } from './round';
+import { addSquareFace, squareCellAt, squareSize } from './square';
+import type { SquareField } from './square';
 import { buildModuleList, modInfo, thumbFor, fillBlockVisual } from './visuals';
 import { createDragEngine } from './drag';
 import { EMPTY_LAYOUT, serializeLayout } from './wire';
@@ -45,6 +47,8 @@ export interface BuilderFace {
   layouts: Record<string, string>;
   /** The face on a round watch: the starters by the same ids, and the ring its panels follow. */
   round: { layouts: Record<string, string>; ring: RoundRing };
+  /** Where the panels sit on the square watch, for a face whose grid is drawn over its own picture. */
+  square?: SquareField;
   parse(layout: string): Block[];
   canPlace(blocks: Block[], row: number, col: number, w: number, h: number, ignoreIdx?: number): boolean;
   snapDrop(target: { r: number; c: number }, w: number, h: number): { row: number; col: number };
@@ -80,6 +84,23 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
 
   if (ROUND) {
     addRoundPictures(root, RING, ROUND);
+  }
+
+  // the bare face on the square watch, for a face that draws more than its panels
+  const picture = (cfg as { squareFace?: string }).squareFace;
+  const SQUARE = !ROUND && picture ? face.square : undefined;
+
+  if (SQUARE && picture) {
+    addSquareFace(root, SQUARE, picture);
+  }
+
+  /** The cell under a point on a grid drawn as the watch itself, or undefined to let the drag engine work it out. */
+  function watchCellAt(): ((x: number, y: number) => { r: number; c: number }) | undefined {
+    if (ROUND) {
+      return (x, y) => roundCellAt(RING, x, y);
+    }
+
+    return SQUARE ? (x, y) => squareCellAt(SQUARE, x, y) : undefined;
   }
 
   const hidden = root.querySelector('.lb-value') as HTMLInputElement;
@@ -339,9 +360,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     geometry: {
       canPlace: face.canPlace,
       snapDrop: face.snapDrop,
-      cellAt: ROUND ? function (x, y) {
-        return roundCellAt(RING, x, y);
-      } : undefined,
+      cellAt: watchCellAt(),
     },
     getBlocks: function () {
       return blocks;
@@ -354,6 +373,12 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
       return thumbFor(THUMBS, MODULES, value, key);
     },
     drawGhost: function (ghost, dragged) {
+      if (SQUARE) {
+        fillBlockVisual(ghost, thumbFor(THUMBS, MODULES, dragged.value, sizeKey(dragged.w, dragged.h)), modInfo(MODULES, dragged.value), dragged.w);
+        Object.assign(ghost.style, squareSize(SQUARE, dragged.h));
+        return true;
+      }
+
       const strip = stripFor(dragged.value, sizeKey(dragged.w, dragged.h));
 
       if (!strip) {
@@ -455,7 +480,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
           // text with no panels in it, such as a colours string pasted here, would empty the grid.
           // the popup stays open and says why. a blank box clears the grid
           if (parsed.length === 0 && text.trim() !== '' && text.trim() !== EMPTY_LAYOUT) {
-            showImportNote(panel, 'lb-io-note', 'lb-io-btns', 'No panels found in that text, so your layout is unchanged.');
+            showImportNote(panel, 'lb-io-note', 'lb-io-btns', 'That text has no layout in it, so yours has not changed.');
             return;
           }
 

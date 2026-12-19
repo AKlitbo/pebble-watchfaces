@@ -2,7 +2,8 @@
  * Gives the layout builder the round watch's panel pictures, as a feature each face hands its own pictures.
  *
  * The pictures can come to a few hundred KB, so they only go on the page when it opens for a Pebble Round 2. Any other
- * watch gets the page without them, and the builder draws its square grid.
+ * watch gets the page without them, and the builder draws its square grid, over a picture of the bare face for a face
+ * that has one.
  */
 import type { Feature } from '../../paf/ts/pkjs/feature';
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
@@ -17,13 +18,12 @@ import type { RoundPanels } from './clay/builder/ts/layout/round';
  * @return The same page.
  */
 export function withRoundPanels(config: ClayConfigItem[], pictures: RoundPanels, platform: string | undefined): ClayConfigItem[] {
-  if (platform !== 'gabbro') {
-    return config;
-  }
+  const { square, ...round } = pictures;
+  const added = platform === 'gabbro' ? { roundPanels: round } : { squareFace: square };
 
   config.forEach((item) => {
     if (item.type === 'layoutBuilder') {
-      Object.assign(item, { roundPanels: pictures });
+      Object.assign(item, added);
     }
 
     if (Array.isArray(item.items)) {
