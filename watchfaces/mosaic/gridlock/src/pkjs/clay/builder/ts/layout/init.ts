@@ -19,7 +19,7 @@ export function init(this: ClayComponentInstance): void {
     sizes: BLOCK_SIZES,
     starters: STARTERS,
     layouts: LAYOUT_PRESETS,
-    roundLayouts: ROUND_PRESETS,
+    round: { layouts: ROUND_PRESETS, grid: { top: 3, middle: 42, left: 128 } },
     empty: EMPTY_LAYOUT,
     serialize: serializeLayout,
     parse: parseLayoutString,

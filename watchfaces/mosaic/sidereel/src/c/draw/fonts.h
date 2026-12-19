@@ -37,6 +37,12 @@ enum
     FONT_TEKO_34,   ///< big stat values (heartrate / steps)
     FONT_STM_12,    ///< Share Tech Mono caption / AM-PM unit
     FONT_HEADER,    ///< panel header label (user-selectable, swapped at runtime)
+#if defined(PBL_ROUND)
+    FONT_TEKO_80,   ///< the biggest number in a big panel beside the middle of a round watch
+    FONT_TEKO_64,   ///< one step below TEKO_72 there
+    FONT_TEKO_42,   ///< a long number there, or a shorter one in a corner
+    FONT_TEKO_18,   ///< the smallest second reading there
+#endif
     FONT_COUNT
 };
 

@@ -9,7 +9,7 @@
 
 import { GRID_ROWS, GRID_COLS } from './grid';
 import { addRoundPictures, fillRoundVisual, roundCellAt, roundSize } from './round';
-import type { RoundPanels } from './round';
+import type { RoundGrid, RoundPanels } from './round';
 import { buildModuleList, modInfo, thumbFor, fillBlockVisual } from './visuals';
 import { createDragEngine } from './drag';
 import { ALL_ICON, PALETTE_GROUPS } from './palette-groups';
@@ -42,8 +42,8 @@ export interface BuilderFace {
   starters: Starter[];
   /** The starter layouts by id. */
   layouts: Record<string, string>;
-  /** The starters for a round watch, by the same ids, for a face that has one. */
-  roundLayouts?: Record<string, string>;
+  /** The face on a round watch: the starters by the same ids, and the ring its panels follow. */
+  round: { layouts: Record<string, string>; grid: RoundGrid };
   /** The layout string for a grid with nothing on it. */
   empty: string;
   serialize(blocks: Block[]): string;
@@ -81,9 +81,10 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
 
   // only a page opened for a round watch has these, and then the grid is drawn as that watch
   const ROUND = (cfg as { roundPanels?: RoundPanels }).roundPanels;
+  const RING = face.round.grid;
 
   if (ROUND) {
-    addRoundPictures(root, ROUND);
+    addRoundPictures(root, RING, ROUND);
   }
 
   const hidden = root.querySelector('.lb-value') as HTMLInputElement;
@@ -246,7 +247,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     el.style.gridColumn = b.col + 1 + ' / span ' + b.w;
 
     if (strip) {
-      fillRoundVisual(el, strip, b);
+      fillRoundVisual(el, RING, strip, b);
     } else {
       // a round watch has no picture of a panel it can't show, so that one is drawn as its icon and name
       fillBlockVisual(el, ROUND ? null : thumbFor(THUMBS, MODULES, b.module, key), modInfo(MODULES, b.module), b.w);
@@ -346,7 +347,9 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
       sizeKey: face.sizeKey,
       canPlace: face.canPlace,
       snapDrop: face.snapDrop,
-      cellAt: ROUND ? roundCellAt : undefined,
+      cellAt: ROUND ? function (x, y) {
+        return roundCellAt(RING, x, y);
+      } : undefined,
     },
     getBlocks: function () {
       return blocks;
@@ -365,10 +368,12 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
         return false;
       }
 
-      // the panel as it looks in the second row, where the ring leaves it nearly whole
-      const size = roundSize(dragged.w, dragged.h);
+      // the panel as it looks in the second row, where the ring leaves it nearly whole, or the nearest spot the
+      // face lets it go, since a strip has no picture of it anywhere else
+      const spot = face.snapDrop({ r: 1, c: 2 }, dragged.w, dragged.h);
+      const size = roundSize(RING, spot.row, dragged.w, dragged.h);
 
-      fillRoundVisual(ghost, strip, { row: 1, col: 2, w: dragged.w, h: dragged.h });
+      fillRoundVisual(ghost, RING, strip, { row: spot.row, col: spot.col, w: dragged.w, h: dragged.h });
       ghost.style.width = size.width + 'px';
       ghost.style.height = size.height + 'px';
       return true;
@@ -408,7 +413,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     });
   }
 
-  const layouts = (ROUND && face.roundLayouts) || face.layouts;
+  const layouts = ROUND ? face.round.layouts : face.layouts;
   const startersHost = root.querySelector('.lb-starters') as HTMLElement;
 
   face.starters.forEach(function (starter) {

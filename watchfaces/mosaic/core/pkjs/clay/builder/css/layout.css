@@ -230,16 +230,16 @@
 }
 
 /* a round watch at its own size, one page pixel to one of the watch's. round.ts has the same numbers, for
-   finding the cell under the pointer */
+   finding the cell under the pointer, and sets the ones that differ by face */
 .lb-round .lb-grid,
 .lb-round .lb-pic {
   width: 260px;
   height: 260px;
   box-sizing: border-box;
-  grid-template-columns: repeat(4, 62px);
-  grid-template-rows: 56px 42px 42px 42px 56px;
+  grid-template-columns: repeat(2, var(--lb-left)) repeat(2, var(--lb-right));
+  grid-template-rows: 56px 42px var(--lb-middle) 42px 56px;
   gap: 4px;
-  padding: 3px 0;
+  padding: var(--lb-top) 0;
   border-radius: 50%;
 }
 
@@ -291,6 +291,30 @@
   position: relative;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   touch-action: none;
+}
+
+/* the picture of the bare face already has them */
+.lb-round-face .lb-cell.reel,
+.lb-round-face .lb-cell.pointer {
+  background: none;
+  border: 0;
+}
+
+.lb-round-face .lb-grid,
+.lb-round-face .lb-pic {
+  image-rendering: pixelated;
+}
+
+/* the panels' pictures are square, so the rim of the bare face goes over them too */
+.lb-round-face .lb-grid::after,
+.lb-round-face .lb-pic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  -webkit-mask-image: radial-gradient(circle, transparent 124px, #000 124px);
+  mask-image: radial-gradient(circle, transparent 124px, #000 124px);
+  pointer-events: none;
 }
 
 .lb-round .lb-block {

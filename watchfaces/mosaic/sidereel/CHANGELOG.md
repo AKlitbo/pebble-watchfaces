@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added support for the Pebble Round 2. The day track runs around the rim, the panels follow its curve, and the layout builder shows your layout as the round watch draws it.
 - Added a theme to each layout, so the night or Quiet Time one can look different from the day one.
 - Added Undo to the layout builder, which brings your layout back after Clear, a starter layout, or an import.
 

@@ -61,18 +61,22 @@ const ModuleDef *module_def(ModuleType type)
 {
     switch (type)
     {
+#if !defined(PBL_PLATFORM_GABBRO)
+        // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
+        // app. HEART_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps the same ones out of the palette
+        case MOD_HEALTH_HEARTRATE: return &mod_health_heartrate_def;
+        case MOD_HEALTH_HR_GRAPH: return &mod_health_hr_graph_def;
+#endif
         case MOD_SYSTEM_BATTERY: return &mod_system_battery_def;
         case MOD_SYSTEM_ALARM: return &mod_system_alarm_def;
         case MOD_SYSTEM_PHONE_BATTERY: return &mod_system_phone_battery_def;
         case MOD_SYSTEM_BATTERY_PAIR: return &mod_system_battery_pair_def;
 
-        case MOD_HEALTH_HEARTRATE: return &mod_health_heartrate_def;
         case MOD_HEALTH_STEPS: return &mod_health_steps_def;
         case MOD_HEALTH_DISTANCE: return &mod_health_distance_def;
         case MOD_HEALTH_CALORIES: return &mod_health_calories_def;
         case MOD_HEALTH_SLEEP: return &mod_health_sleep_def;
         case MOD_HEALTH_ACTIVITY: return &mod_health_activity_def;
-        case MOD_HEALTH_HR_GRAPH: return &mod_health_hr_graph_def;
         case MOD_HEALTH_STEPS_GRAPH: return &mod_health_steps_graph_def;
 
         case MOD_TIME_BEATS: return &mod_time_beats_def;

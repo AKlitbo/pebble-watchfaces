@@ -10,6 +10,9 @@
  *
  * The strips are named like the panel's thumbnail, and module-meta.ts turns that name into the panel's label.
  *
+ * A face that draws more than its panels, such as Sidereel's reel, also keeps a face.png there: the watch with no
+ * panels on it, which the page puts under them.
+ *
  * Re-run after changing a strip:
  *   paf gen <face> round-panels
  */
@@ -40,7 +43,12 @@ interface RoundPanels {
   width: number;
   height: number;
   at: Record<string, Record<string, string>>;
+  /** Where the picture of the bare face starts, for a face that has one. */
+  face?: string;
 }
+
+/** The picture of the bare face, beside the strips. */
+const FACE_PICTURE = 'face.png';
 
 /** Where a face keeps its strips. A face without the folder has none. */
 function stripsDir(face: string): string {
@@ -78,6 +86,7 @@ interface Sheet {
   width: number;
   height: number;
   at: RoundPanels['at'];
+  face?: string;
 }
 
 /** Lays a face's strips out on one sheet. */
@@ -97,10 +106,22 @@ async function layOut(face: string): Promise<Sheet> {
   }));
   const { placed, height } = placeStrips(strips);
   const at: RoundPanels['at'] = {};
+  let bare: string | undefined;
   const width = COLUMNS * STRIP_W;
   const pixels = Buffer.alloc(width * height * CHANNELS);
 
   placed.forEach(({ file, x, y }, index) => {
+    for (let row = 0; row < strips[index].height; row++) {
+      const from = row * STRIP_W * CHANNELS;
+
+      strips[index].data.copy(pixels, ((y + row) * width + x) * CHANNELS, from, from + STRIP_W * CHANNELS);
+    }
+
+    if (file === FACE_PICTURE) {
+      bare = `${x},${y}`;
+      return;
+    }
+
     const [, slug, size] = /^(.+)-(\dx\d)\.png$/.exec(file) || [];
     const label = labels.get(slug);
 
@@ -109,23 +130,17 @@ async function layOut(face: string): Promise<Sheet> {
     }
 
     (at[label] = at[label] || {})[size] = `${x},${y}`;
-
-    for (let row = 0; row < strips[index].height; row++) {
-      const from = row * STRIP_W * CHANNELS;
-
-      strips[index].data.copy(pixels, ((y + row) * width + x) * CHANNELS, from, from + STRIP_W * CHANNELS);
-    }
   });
 
-  return { pixels, width, height, at };
+  return { pixels, width, height, at, face: bare };
 }
 
 /** Packs a face's strips for the page. Every pixel is kept as it was. */
 async function buildPanels(face: string): Promise<RoundPanels> {
-  const { pixels, width, height, at } = await layOut(face);
+  const { pixels, width, height, at, face: bare } = await layOut(face);
   const image = await sharp(pixels, { raw: { width, height, channels: CHANNELS } }).webp({ lossless: true, effort: 6 }).toBuffer();
 
-  return { image: 'data:image/webp;base64,' + image.toString('base64'), width, height, at };
+  return { image: 'data:image/webp;base64,' + image.toString('base64'), width, height, at, face: bare };
 }
 
 /** Writes a face's image, or nothing for a face with no strips. */

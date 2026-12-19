@@ -1,6 +1,6 @@
 /**
  * @file layout.h
- * @brief Spatial map for sidereel (200x228), and the face's setup/build/teardown API.
+ * @brief Spatial map for sidereel, and the face's setup/build/teardown API.
  *
  * The screen splits vertically: a field on the left carrying up to four placed panels and the hour
  * pennant, a reel of minutes on the right, and a perforated strip joining them. Everything here is
@@ -12,6 +12,9 @@
 #include <pebble.h>
 
 #include "ui/engine/engine.h"
+#if defined(PBL_ROUND)
+#include "mosaic/engine/round_rows.h"
+#endif
 
 /**
  * @defgroup watchface-sidereel Sidereel Watchface
@@ -19,6 +22,73 @@
  * @{
  */
 
+#if defined(PBL_ROUND)
+// --- Screen ---
+#define SCREEN_W 260
+#define SCREEN_H 260
+#define CENTRE_Y (SCREEN_H / 2)  ///< 130, the line the pennant tip and the centred minute share
+
+// --- Day track ---
+// the rim is the axis, with midnight at the top. it is counted in minutes of the day rather than in pixels
+#define BAND_THICK     5
+#define BAND_PERIMETER 1440
+#define BAND_MARK_HALF 8 ///< half the width of the now marker, which comes to about 4px of the rim
+
+// --- Columns ---
+// the panels keep to the ring inside the track and end at their inner edge, and the film runs from there to the
+// rim. its right edge is cut to the ring by the day track, which is painted over it
+#define FIELD_W    (ROUND_MID - ROUND_INNER + 2)       ///< 134, two pixels past the panels
+#define SPROCKET_X FIELD_W
+#define SPROCKET_W 18
+#define REEL_X     (SPROCKET_X + SPROCKET_W)           ///< 152
+#define REEL_W     (ROUND_MID + ROUND_RING - REEL_X)   ///< 101
+#define REEL_TEXT_W 86 ///< the digits centre in this much of it, so they sit in the widest part of the curve
+
+#define LEFT_FIELD     GRect(0, 0, FIELD_W, SCREEN_H)
+/// from half a hole above the screen, so the holes either side of the middle line up with the pointer's own
+#define SPROCKET_STRIP GRect(SPROCKET_X, -HOLE_PITCH / 2, SPROCKET_W, SCREEN_H + HOLE_PITCH)
+#define REEL_PANEL     GRect(REEL_X, 0, REEL_W, SCREEN_H)
+#define HOLE_PITCH     20
+
+// --- Reel rows ---
+// both neighbours sit fully on screen, and the next ones out show their inner half
+#define REEL_ROW_H      60
+#define REEL_CENTRE_TOP (CENTRE_Y - REEL_ROW_H / 2)  ///< 100
+
+// how many rows either side of the centre get drawn. six rows covers both ends of the scroll
+// offset, and the layer clips whatever hangs off
+#define REEL_ROW_FIRST (-3)
+#define REEL_ROW_LAST  2
+
+// --- Highlight ---
+// the same height as the pointer, so the two read as one bar across the face. it runs to the ring
+#define HIGHLIGHT_H 40
+#define HIGHLIGHT   GRect(REEL_X, CENTRE_Y - HIGHLIGHT_H / 2, REEL_W, HIGHLIGHT_H)
+
+// --- Pennant ---
+#define PENNANT_H        HIGHLIGHT_H
+#define PENNANT_TOP      (CENTRE_Y - PENNANT_H / 2)  ///< 110
+#define PENNANT_FRAME    GRect(0, PENNANT_TOP, REEL_X + 7, PENNANT_H)
+#define PENNANT_X        8   ///< its tail, which clears the day track along its whole height
+#define PENNANT_SHOULDER 138 ///< where the taper starts
+#define PENNANT_NOSE_X   47  ///< where the solid nose starts, which is the far side of the screened band below
+
+/// the hour is centred across the solid nose, from the end of the screened band to where the taper starts
+#define PENNANT_TEXT GRect(PENNANT_NOSE_X + 1, -2, PENNANT_SHOULDER - PENNANT_NOSE_X, PENNANT_H)
+
+// the tail reads as a length of film leader: a perforation column, then a screened band
+#define PENNANT_PERF GRect(PENNANT_X, 0, 17, PENNANT_H)
+#define PENNANT_TAIL GRect(PENNANT_X + 17, 1, PENNANT_NOSE_X - (PENNANT_X + 17), PENNANT_H - 2)
+
+// the two status glyphs stack down the pointer, on the screened band and clear of the perforations
+#define PENNANT_BT    GRect(28, 3, 14, 14)
+#define PENNANT_QUIET GRect(28, PENNANT_H - 16, 14, 14)
+
+// --- Panel cells ---
+// the rows come from mosaic/engine/round_rows.h, and the pointer runs across the middle one
+#define CELL_X (ROUND_MID - ROUND_RING)   ///< 7
+#define CELL_W (ROUND_RING - ROUND_INNER) ///< 125, which ends two pixels past the middle of the watch
+#else
 // --- Screen ---
 #define SCREEN_W 200
 #define SCREEN_H 228
@@ -46,6 +116,9 @@
 #define LEFT_FIELD     GRect(0, 0, FIELD_W, SCREEN_H)
 #define SPROCKET_STRIP GRect(SPROCKET_X, 0, SPROCKET_W, SCREEN_H)
 #define REEL_PANEL     GRect(REEL_X, 0, REEL_W, SCREEN_H)
+
+#define REEL_TEXT_W REEL_W ///< the digits centre in the whole of it
+#define HOLE_PITCH  (SCREEN_H / 12) ///< 19. twelve holes fill the screen exactly, so none is cut short at either end
 
 // --- Reel rows ---
 // at 56 the centred row spans 86..142, both neighbours sit fully on screen, and the next ones
@@ -75,6 +148,9 @@
 #define PENNANT_TOP   (CENTRE_Y - PENNANT_H / 2)  ///< 92
 #define PENNANT_FRAME GRect(0, PENNANT_TOP, REEL_X + 7, PENNANT_H)
 
+#define PENNANT_X        CELL_X            ///< its tail, flush with the panels above and below it
+#define PENNANT_SHOULDER (CELL_X + CELL_W) ///< where the taper starts, the edge those panels end on
+
 #define PENNANT_NOSE_X 46 ///< where the solid nose starts, which is the far side of the screened band below
 
 /// the hour is centred across the solid nose, from the end of the screened band to where the
@@ -82,7 +158,7 @@
 /// the span starts a pixel in because the drawn nose does too, and it is lifted a couple of
 /// pixels so the hour reads level with the minute beside it
 #define PENNANT_TEXT \
-    GRect(PENNANT_NOSE_X + 1, -2, (CELL_X + CELL_W) - PENNANT_NOSE_X, PENNANT_H)
+    GRect(PENNANT_NOSE_X + 1, -2, PENNANT_SHOULDER - PENNANT_NOSE_X, PENNANT_H)
 
 // the tail reads as a length of film leader: a perforation column punched through the trailing
 // edge, then a screened band, with the nose left solid so the hour keeps its weight
@@ -116,6 +192,7 @@
 // the bottom region clears the pennant by 2px, the same gap the top region keeps from the band.
 // a stacked pair or a 2x2 ends on row 220, which leaves 2px clear of the track at 223
 #define REGION_BOTTOM_Y (PENNANT_TOP + PENNANT_H + 2)  ///< 138
+#endif
 
 /// the grid the drag builder writes into is the whole watch, the same four by five gridlock uses.
 /// the reel owns columns 2 and 3 and the hour pointer owns row 2, so panels live in rows 0 and 1
@@ -129,6 +206,7 @@
 /// how long the LAYOUT wire string can get. four records of "mm,r,c,w,h;" fits inside this
 #define SIDEREEL_LAYOUT_LEN 64
 
+#if !defined(PBL_ROUND)
 /**
  * @brief The top of a grid row, in screen coordinates.
  *
@@ -142,6 +220,7 @@
     ((row) < POINTER_ROW                                                      \
         ? REGION_TOP_Y + (row) * (CELL_H + CELL_GAP)                          \
         : REGION_BOTTOM_Y + ((row) - POINTER_ROW - 1) * (CELL_H + CELL_GAP))
+#endif
 
 // --- Repaint tags ---
 // every slot must carry a non-zero tag: the engine repaints a tagless slot on every

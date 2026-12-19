@@ -26,6 +26,13 @@
 #include "theme/custom_colors.h"
 #include "ui/engine/engine.h"
 
+// the health store's heart rate records, which a watch with no sensor has nothing to put in
+#if defined(PBL_PLATFORM_GABBRO)
+#define HEART_PART(part) NULL
+#else
+#define HEART_PART(part) part
+#endif
+
 static Window *s_window;
 
 /**
@@ -123,7 +130,7 @@ static void init(void)
         // minute, so they are only on because a cell can actually show them
         health_store_init((HealthConfig){.live = true, .calories = true,
                                          .sleep = true, .active = true,
-                                         .hr_history = HEALTH_HR_HISTORY, .step_history = HEALTH_STEP_HISTORY, .distance = true,
+                                         .hr_history = HEART_PART(HEALTH_HR_HISTORY), .step_history = HEALTH_STEP_HISTORY, .distance = true,
                                          .persist_key = HEALTH_STORE_KEY}, NULL);
         time_store_init(time_cfg(), NULL);
         // the health store reads its totals without calling back, so the goal buzz takes its first

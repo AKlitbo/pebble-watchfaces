@@ -88,3 +88,24 @@ describe('layout assignments', () => {
     expect(result).toHaveLength(12);
   });
 });
+
+describe('on a round watch', () => {
+  /**
+   * Sidereel's panels only go on the left, and a big one can't start on the second row, so a strip is blank
+   * everywhere else. A picture taken from there puts nothing under the finger.
+   */
+  test.each([['1x2', '2,0,0,2,1', '0px -56px', '42px'], ['2x2', '2,0,0,2,2', '0px 0px', '102px']])('a dragged %s panel shows a spot it can go in', (size, layout, position, height) => {
+    const roundPanels = { image: 'data:image/webp;base64,AA', width: 520, height: 400, at: { Battery: { [size]: '0,0' } } };
+    const { ctx, root } = mount(component, { moduleOptions: moduleOptionsFixture, moduleThumbnails: {}, roundPanels: roundPanels });
+
+    ctx.initialize();
+    ctx.set(layout);
+    root.querySelector('.lb-block').dispatchEvent(new MouseEvent('pointerdown', { clientX: 5, clientY: 5, bubbles: true }));
+    document.dispatchEvent(new MouseEvent('pointermove', { clientX: 100, clientY: 100, bubbles: true }));
+    const result = document.querySelector<HTMLElement>('.lb-ghost').style;
+
+    expect(result.backgroundPosition).toBe(position);
+    expect(result.height).toBe(height);
+    document.dispatchEvent(new MouseEvent('pointerup', { clientX: 100, clientY: 100, bubbles: true }));
+  });
+});

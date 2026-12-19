@@ -36,6 +36,7 @@ describe('the committed image', () => {
     const result = await layOut(face);
 
     expect(result.at).toEqual(committed.at);
+    expect(result.face).toBe(committed.face);
     expect(result.pixels.equals(pictures)).toBe(true);
   });
 });

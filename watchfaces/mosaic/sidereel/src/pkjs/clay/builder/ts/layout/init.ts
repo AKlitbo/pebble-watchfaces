@@ -8,7 +8,7 @@
 
 import { BLOCK_SIZES, REEL_COL, isBlocked, sizeKey, canPlace, snapDrop, occupancyGrid } from './geometry';
 import { serializeLayout, parseLayoutString, EMPTY_LAYOUT } from './codec';
-import { LAYOUT_PRESETS, STARTERS } from './presets';
+import { LAYOUT_PRESETS, ROUND_PRESETS, STARTERS } from './presets';
 import { buildLayoutEditor } from '../../../../../../../core/pkjs/clay/builder/ts/layout/builder';
 import type { ClayComponentInstance } from '../../../../../../../core/pkjs/clay/builder/ts/types';
 
@@ -28,6 +28,7 @@ export function init(this: ClayComponentInstance): void {
     sizes: BLOCK_SIZES,
     starters: STARTERS,
     layouts: LAYOUT_PRESETS,
+    round: { layouts: ROUND_PRESETS, grid: { top: 7, middle: 34, left: 132 } },
     empty: EMPTY_LAYOUT,
     serialize: serializeLayout,
     parse: parseLayoutString,

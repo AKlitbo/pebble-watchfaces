@@ -33,19 +33,18 @@
 
 // the pennant outline in the layer's own coordinates: a rectangular body with a triangular tip
 // whose apex sits on the layer's mid-line, which is CENTRE_Y once the layer is placed. the body
-// runs to CELL_X + CELL_W so the taper starts on the same edge the panels above and below end on
+// runs to PENNANT_SHOULDER, where the taper starts
 //
 // the left edge is named one pixel out because gpath_draw_filled insets its edges by a pixel, so
-// CELL_X - 1 is what actually paints from CELL_X and lines the pointer up with the panels above
-// and below it. the perforation column starts on CELL_X for the same reason: filling from a pixel
-// further out left the four rows above that column standing proud of the rest of the edge
+// PENNANT_X - 1 is what actually paints from PENNANT_X. the perforation column starts on PENNANT_X to match,
+// since filling it from a pixel further out leaves its rows standing proud of the rest of the edge
 static const GPathInfo PENNANT_PATH = {
     .num_points = 5,
-    .points = (GPoint[]){{CELL_X - 1, 0},
-                         {CELL_X + CELL_W, 0},
-                         {125, PENNANT_H / 2},
-                         {CELL_X + CELL_W, PENNANT_H - 1},
-                         {CELL_X - 1, PENNANT_H - 1}},
+    .points = (GPoint[]){{PENNANT_X - 1, 0},
+                         {PENNANT_SHOULDER, 0},
+                         {REEL_X + 5, PENNANT_H / 2},
+                         {PENNANT_SHOULDER, PENNANT_H - 1},
+                         {PENNANT_X - 1, PENNANT_H - 1}},
 };
 
 static GPath *s_pennant;
@@ -99,10 +98,18 @@ static void load_fonts(void)
 {
     load_font(FONT_CLOCK_56, RESOURCE_ID_FONT_CLOCK_56);
 
-    // the whole set the shared panels name. Teko 46 and up are only drawn by clock panels this face
-    // leaves out
+    // the whole set the shared panels name. on a square watch Teko 46 and up are only drawn by clock panels
+    // this face leaves out
+#if defined(PBL_ROUND)
+    // a big panel beside the middle of a round watch has the height for numbers this size
+    load_font(FONT_TEKO_80, RESOURCE_ID_FONT_TEKO_80);
+    load_font(FONT_TEKO_64, RESOURCE_ID_FONT_TEKO_64);
+    load_font(FONT_TEKO_42, RESOURCE_ID_FONT_TEKO_42);
+    load_font(FONT_TEKO_18, RESOURCE_ID_FONT_TEKO_18);
+#else
     load_font(FONT_TEKO_96, RESOURCE_ID_FONT_TEKO_96);
     load_font(FONT_TEKO_88, RESOURCE_ID_FONT_TEKO_88);
+#endif
     load_font(FONT_TEKO_72, RESOURCE_ID_FONT_TEKO_72);
     load_font(FONT_TEKO_54, RESOURCE_ID_FONT_TEKO_54);
     load_font(FONT_TEKO_46, RESOURCE_ID_FONT_TEKO_46);
@@ -256,6 +263,26 @@ void sidereel_setup(Window *window)
     s_pennant = gpath_create(&PENNANT_PATH);
 }
 
+/** @brief Works out where a placed block is drawn. */
+static PanelSlot resolve_cell(SidereelBlock block)
+{
+    PanelSlot slot = {
+        .msize = block.height >= 2 ? MSIZE_2x2 : MSIZE_1x2,
+        .module = block.module,
+    };
+
+#if defined(PBL_ROUND)
+    int height = 0;
+    int top = round_row_top(block.row, block.height, &height);
+    slot.frame = GRect(CELL_X, top, CELL_W, height);
+    slot.header_below = round_header_below(block.row, block.height, POINTER_ROW);
+    slot.header_curves = round_header_curves(block.row, block.height);
+#else
+    slot.frame = GRect(CELL_X, ROW_TOP(block.row), CELL_W, block.height >= 2 ? CELL_H_2X : CELL_H);
+#endif
+    return slot;
+}
+
 uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds)
 {
     uint8_t index = 0;
@@ -280,11 +307,7 @@ uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds)
     {
         SidereelBlock block = sidereel_block(i);
 
-        s_cells[i] = (PanelSlot){
-            .frame = GRect(CELL_X, ROW_TOP(block.row), CELL_W, block.height >= 2 ? CELL_H_2X : CELL_H),
-            .msize = block.height >= 2 ? MSIZE_2x2 : MSIZE_1x2,
-            .module = block.module,
-        };
+        s_cells[i] = resolve_cell(block);
 
         out[index++] = (EngineSlot){
             .frame = s_cells[i].frame,

@@ -3,7 +3,7 @@
  * Custom Colours leave the heart rate and HRV panels out. The Stacked Clock is only drawn for a round
  * watch, so the Pebble Time 2 leaves that one out.
  *
- * module_def in gridlock's catalog.c leaves out the same panels, so one saved from the other watch is
+ * module_def in each face's catalog.c leaves out the same panels, so one saved from the other watch is
  * left off rather than drawn with nothing in it.
  *
  * This is a Clay builder piece. esbuild bundles it into the component's initialize, which runs in

@@ -14,6 +14,9 @@
  * where nobody looks for it. Checking every placeable panel against the group list catches a new
  * panel added without one.
  *
+ * The page and the round watch each leave the heart panels out on their own. A panel on one list and not the
+ * other is either a blank tile on a Round 2 or one its palette never offers, so the two are read side by side.
+ *
  * The family core builds the Weather Location section and the time zone row, but the face places
  * them. Weather Location belongs after Weather, and the time zone in Clock, since the clock reads it
  * whatever the weather source.
@@ -28,6 +31,7 @@ import { describe, test, expect } from 'vitest';
 import config from './config';
 import { pageKeys, layoutModules, sectionHolding } from '../../../core/pkjs/testing/page-keys';
 import { PALETTE_GROUPS } from '../../../core/pkjs/clay/builder/ts/layout/palette-groups';
+import { HEART_PANELS } from '../../../core/pkjs/clay/builder/ts/layout/watch';
 import { allItems } from '../../../paf/ts/clay/rows';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 
@@ -83,6 +87,19 @@ describe('layout palette groups', () => {
     const result = layoutModules(config);
 
     expect(result.length).toBeGreaterThan(20);
+  });
+});
+
+describe('panels on a round watch', () => {
+  /** The Pebble Round 2 has no heart rate sensor, so a panel only one side leaves out is a blank tile there. */
+  test('the watch skips the same heart panels the palette leaves out', () => {
+    const catalog = fs.readFileSync(path.resolve(import.meta.dirname, '../c/engine/catalog.c'), 'utf8');
+    const check = /#if !defined\(PBL_PLATFORM_GABBRO\)([\s\S]*?)#endif/.exec(catalog);
+
+    const result = [...(check ? check[1] : '').matchAll(/case (MOD_\w+):/g)].map((match) => match[1]);
+
+    expect(layoutModules(config).map((module) => module.label).filter((label) => HEART_PANELS.includes(label))).toEqual(['Heart Rate', 'HR Graph']);
+    expect(result).toEqual(['MOD_HEALTH_HEARTRATE', 'MOD_HEALTH_HR_GRAPH']);
   });
 });
 

@@ -13,9 +13,7 @@
  * @{
  */
 
-// one hole every PITCH pixels. twelve of them divide the 228px screen exactly, so the row needs
-// no partial hole at either end and stays put whatever the reel is doing
-#define HOLE_PITCH  (SCREEN_H / 12)  ///< 19
+// one hole every HOLE_PITCH pixels, from layout.h. the row stays put whatever the reel is doing
 #define HOLE_W      8
 #define HOLE_H      10
 #define HOLE_RADIUS 2

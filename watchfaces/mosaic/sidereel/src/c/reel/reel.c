@@ -139,7 +139,7 @@ void reel_draw(GContext *ctx, GRect bounds, const void *data)
         // the digits sit 2px above the row's true middle: Teko's descender space makes a
         // dead-centred cap look low against the highlight band
         int top = REEL_CENTRE_TOP + REEL_ROW_H * row + s_offset - 2;
-        side_draw_centred(ctx, digits, FONT_CLOCK_56, GRect(0, top, bounds.size.w, REEL_ROW_H));
+        side_draw_centred(ctx, digits, FONT_CLOCK_56, GRect(0, top, REEL_TEXT_W, REEL_ROW_H));
     }
 }
 

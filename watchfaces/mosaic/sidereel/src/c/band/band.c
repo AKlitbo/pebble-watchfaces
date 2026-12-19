@@ -2,10 +2,10 @@
  * @file band.c
  * @brief Maps the day onto the screen's outline and paints it.
  *
- * The outline breaks into five straight runs rather than four, because the track opens at the
+ * A square outline breaks into five straight runs rather than four, because the track opens at the
  * middle of the top edge so midnight sits at twelve o'clock the way it would on a dial. Every
  * run knows where it starts along the perimeter and which way it travels, so painting a stretch
- * of the day is the same overlap sum five times over.
+ * of the day is the same overlap sum five times over. On a round watch the rim is one arc.
  *
  * @ingroup watchface-sidereel
  */
@@ -21,6 +21,34 @@
  * @{
  */
 
+#if defined(PBL_ROUND)
+/// how far past the edge of the screen the rim is painted, since a soft edge on the screen shows what is under it
+#define RIM_OVER 4
+
+/// where the film beside the panels starts and ends round the rim. the few pixels either side of straight up and
+/// down are the panels' own
+#define FILM_FROM DEG_TO_TRIGANGLE(1)
+#define FILM_TO   DEG_TO_TRIGANGLE(179)
+
+/** @brief Fills a piece of the rim to a depth in from the edge of the screen. */
+static void fill_rim(GContext *ctx, int depth, int32_t from, int32_t to)
+{
+    graphics_fill_radial(ctx, GRect(-RIM_OVER, -RIM_OVER, SCREEN_W + RIM_OVER * 2, SCREEN_H + RIM_OVER * 2),
+                         GOvalScaleModeFitCircle, depth + RIM_OVER, from, to);
+}
+
+/**
+ * @brief Fill a stretch of the rim in the current fill colour.
+ *
+ * @param ctx The graphics context.
+ * @param from Where the stretch opens along the perimeter.
+ * @param to Where it closes.
+ */
+static void fill_span(GContext *ctx, int from, int to)
+{
+    fill_rim(ctx, BAND_THICK, from * TRIG_MAX_ANGLE / BAND_PERIMETER, to * TRIG_MAX_ANGLE / BAND_PERIMETER);
+}
+#else
 /** @brief One straight stretch of the outline. */
 typedef struct
 {
@@ -98,6 +126,8 @@ static void fill_span(GContext *ctx, int from, int to)
     }
 }
 
+#endif
+
 /**
  * @brief Fill a stretch that may hang off either end of the perimeter.
  *
@@ -132,6 +162,12 @@ void band_draw(GContext *ctx, GRect bounds, const Chrome *chrome)
     int rise = weather_store_sunrise();
     int set = weather_store_sunset();
     bool has_sun = rise >= 0 && set >= 0;
+
+#if defined(PBL_ROUND)
+    // the film is painted square, so it is cut to the ring here, with the gap the panels keep from the track
+    graphics_context_set_fill_color(ctx, chrome->background);
+    fill_rim(ctx, ROUND_MID - ROUND_RING, FILM_FROM, FILM_TO);
+#endif
 
     // with no sun reading the honest answer is one flat colour, and dim is what the rest of the
     // face already uses to say it has nothing. painting it all night would claim the sun never rose

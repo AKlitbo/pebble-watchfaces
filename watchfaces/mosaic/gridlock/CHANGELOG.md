@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added support for the Pebble Round 2. The panels follow the curve of the watch, and the layout builder shows your layout as the round watch draws it.
 - Added a theme to each layout, so the night or Quiet Time one can look different from the day one.
 
 ### Changed

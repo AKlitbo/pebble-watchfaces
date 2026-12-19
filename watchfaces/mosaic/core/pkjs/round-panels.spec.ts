@@ -5,8 +5,10 @@
  * get them, and a Round 2 without them falls back to a square grid that shows its layout wrong.
  */
 import { describe, expect, test } from 'vitest';
-import type { ClayConfigItem } from '../../../paf/ts/clay/types';
+import type { ClayConfigItem } from '../../paf/ts/clay/types';
 import { withRoundPanels } from './round-panels';
+
+const PICTURES = { image: 'data:image/webp;base64,AA', width: 520, height: 400, at: {} };
 
 /** A page with the builder inside a section, as the face's own has it. */
 function page(): ClayConfigItem[] {
@@ -21,14 +23,14 @@ function builder(config: ClayConfigItem[]): { roundPanels?: { image: string } } 
 describe('withRoundPanels', () => {
   /** The builder sits inside a section, so a look at the top level alone would never find it. */
   test('gives the builder its pictures on a Round 2', () => {
-    const result = withRoundPanels(page(), 'gabbro');
+    const result = withRoundPanels(page(), PICTURES, 'gabbro');
 
-    expect(builder(result).roundPanels?.image).toMatch(/^data:image\/webp;base64,/);
+    expect(builder(result).roundPanels?.image).toBe(PICTURES.image);
   });
 
   /** A phone that can't say which watch it has gets the smaller page, which works on both. */
   test.each(['emery', undefined])('leaves the page as it is for %s', (platform) => {
-    const result = withRoundPanels(page(), platform);
+    const result = withRoundPanels(page(), PICTURES, platform);
 
     expect(result).toEqual(page());
   });
