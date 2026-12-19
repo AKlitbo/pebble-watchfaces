@@ -5,7 +5,7 @@
  * The page and the round watch each leave the heart panels out on their own. A panel on one list and not the
  * other is either a blank tile on a Round 2 or one its palette never offers, so the two are read side by side.
  *
- * The four face colours paint nothing until Set Face Colours Yourself is on, so they and their reset
+ * The four face colours paint nothing until Custom Face Colours is on, so they and their reset
  * hide with it off.
  */
 

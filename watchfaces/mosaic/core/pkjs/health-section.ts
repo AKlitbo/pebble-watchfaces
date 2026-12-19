@@ -28,13 +28,14 @@ import {
 
 // the family's own Goal Met Vibration picks, offered after the framework's None, Short, Long, and
 // Double. each value is a comma list of milliseconds the watch buzzes straight through, so the tune
-// lives here in the config rather than in the watch binary
+// lives here in the config rather than in the watch binary. the numerals are the tunes' own names, so they stay in
+// this order and the gaps between them are right
 const FANFARES: ClayOption[] = [
-  { label: 'Fanfare 7', value: '50,50,50,50,50,50,250,150,250,150,250,150,100,100,100,100,600' },
-  { label: 'Fanfare 8', value: '50,60,50,60,50,60,300,180,300,180,300,180,110,110,110,110,700' },
-  { label: 'Fanfare 10', value: '60,50,60,50,60,50,350,250,350,250,350,250,120,100,120,100,800' },
-  { label: 'Fanfare 12', value: '70,60,70,60,70,60,400,200,400,200,400,200,150,100,150,100,900' },
-  { label: 'Fanfare 13', value: '40,40,40,40,40,40,200,100,200,100,200,100,80,80,80,80,500' },
+  { label: 'Fanfare VII', value: '50,50,50,50,50,50,250,150,250,150,250,150,100,100,100,100,600' },
+  { label: 'Fanfare VIII', value: '50,60,50,60,50,60,300,180,300,180,300,180,110,110,110,110,700' },
+  { label: 'Fanfare X', value: '60,50,60,50,60,50,350,250,350,250,350,250,120,100,120,100,800' },
+  { label: 'Fanfare XII', value: '70,60,70,60,70,60,400,200,400,200,400,200,150,100,150,100,900' },
+  { label: 'Fanfare XIII', value: '40,40,40,40,40,40,200,100,200,100,200,100,80,80,80,80,500' },
 ];
 
 // the Pebble Round 2 has no heart rate sensor, so the rows that set one up stay off its page
@@ -61,10 +62,10 @@ function hrvItems(): ClayConfigItem[] {
       { label: 'Not While Walking', value: 0 },
       { label: 'Only When Still', value: 1 },
       { label: 'Any Time', value: 2 },
-    ], 0, 'Which readings the HRV panels count. Readings taken while walking run high, so Not While Walking leaves them out.'),
-    select('HEALTH_HRV_STILL', 'Still Up To', HRV_STILL, 3, "The most your wrist can move during a reading for it to count as still. The HRV Tuning panel shows each reading's movement, so you can set this from your own numbers."),
-    select('HEALTH_HRV_WALK', 'Walking From', HRV_WALK, 1, "How many steps during a reading make it a walk, since wrist movement alone looks the same for typing and walking. The HRV Tuning panel shows each reading's steps."),
-    select('HEALTH_HRV_SETTLE', 'Skip at Start', HRV_SETTLE, HRV_SETTLE_DEFAULT, "How many gaps between heartbeats each reading leaves out at the start while the sensor settles. The HRV Tuning panel's KEPT column shows the share of gaps each reading kept."),
+    ], 0, 'Which readings count toward your HRV. Walking makes it read high, so Not While Walking is a good place to start.'),
+    select('HEALTH_HRV_STILL', 'Still Up To', HRV_STILL, 3, 'How much your wrist can move and still count as still. A higher number lets more readings in. The HRV Tuning panel shows the movement in each of yours.'),
+    select('HEALTH_HRV_WALK', 'Walking From', HRV_WALK, 1, 'How many steps during a reading count as walking, since typing moves your wrist too. The HRV Tuning panel shows the steps in each of yours.'),
+    select('HEALTH_HRV_SETTLE', 'Skip at Start', HRV_SETTLE, HRV_SETTLE_DEFAULT, 'How many gaps between heartbeats to skip while the sensor settles. Raise it if your readings start out uneven. KEPT on the HRV Tuning panel shows how much of each reading counted.'),
   ];
 
   return rows.map((row) => ({ ...row, capabilities: HEART_WATCHES }));
@@ -88,7 +89,7 @@ export function healthSection(options: { hrv?: boolean } = {}): ClayConfigItem {
         { label: 'Steps', value: 0 },
         { label: 'Miles', value: 1 },
         { label: 'Kilometres', value: 2 },
-      ], 0, 'Your step count, or the distance you walked today.'),
+      ], 0, 'Whether the Steps panel shows your step count or the distance you walked.'),
       distanceGoalRow(),
       distanceUnitRow({ description: 'The unit on the Distance and Distance Goal panels.' }),
       calorieGoalRow(),
@@ -96,10 +97,10 @@ export function healthSection(options: { hrv?: boolean } = {}): ClayConfigItem {
       sleepHeading(),
       sleepGoalRow(),
       heartHeading(HEART_WATCHES),
-      heartRateLimitRow({ description: 'The top of the bar on the 2x2 Heart Rate panel.', capabilities: HEART_WATCHES }),
+      heartRateLimitRow({ description: 'The heart rate that fills the bar on the 2x2 Heart Rate panel.', capabilities: HEART_WATCHES }),
       ...(options.hrv ? hrvItems() : []),
       ...goalAlertRows({
-        description: 'The watch buzzes the first time each day you reach your step, distance, calorie, or activity goal. The fanfares are longer rhythms, and Custom plays your own.',
+        description: 'Vibrates once a day for each step, distance, calorie, and activity goal you reach. The fanfares are longer rhythms, and Custom plays your own.',
         vibePicks: FANFARES,
         custom: true,
       }),

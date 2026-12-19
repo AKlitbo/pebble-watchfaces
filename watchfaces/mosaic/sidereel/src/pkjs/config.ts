@@ -15,7 +15,7 @@ import { headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/
 
 const MODULE_OPTIONS = moduleOptions(moduleMeta, thumbnailSizes, vibrantByType);
 
-// the face colours and their reset only do anything with Set Face Colours Yourself on
+// the face colours and their reset only do anything with Custom Face Colours on
 const FACE_COLORS_ON = { key: 'APPEARANCE_FACE_COLORS', in: [true] };
 
 /** A Clay colour swatch row. Sunlight is off so the grid shows the colours as the watch paints them. */
@@ -41,7 +41,7 @@ const config = [
       heading('Sidereel Settings'),
       {
         type: 'text',
-        defaultValue: 'A reel of minutes read by an hour pointer. Build your layouts first. The sections below set up what your panels show.',
+        defaultValue: 'Set up your layouts first, then the reel, clock, and data sources below. Tap Save & Apply to Watch at the bottom when you are done.',
       },
     ],
   },
@@ -54,21 +54,21 @@ const config = [
       // the four below paint over whichever theme is running rather than belonging to Custom, so
       // a mono face can carry a red pointer. the switch is what keeps the presets intact until
       // you ask for it, since there is no one default that suits all four themes
-      toggle('APPEARANCE_FACE_COLORS', 'Set Face Colours Yourself',
-        'Paint the reel and the hour pointer with four colours of your own, whichever theme is picked. Off, each theme keeps its own.', false),
+      toggle('APPEARANCE_FACE_COLORS', 'Custom Face Colours',
+        'Your own colours for the reel and the hour pointer, over any theme. Off, each theme uses its own.', false),
       { ...color('APPEARANCE_POINTER_COLOR', 'Pointer Colour',
-        'The hour pointer on the left.', 0xFF0000), visibleWhen: FACE_COLORS_ON },
+        'The background of the hour pointer.', 0xFF0000), visibleWhen: FACE_COLORS_ON },
       { ...color('APPEARANCE_POINTER_INK', 'Pointer Text Colour',
-        'The hour and the status glyphs sitting on the pointer.', 0xFFFFFF), visibleWhen: FACE_COLORS_ON },
+        'The hour and the status icons on the pointer.', 0xFFFFFF), visibleWhen: FACE_COLORS_ON },
       { ...color('APPEARANCE_REEL_COLOR', 'Reel Colour',
-        'The reel of minutes on the right, and the run of sprocket holes beside it.', 0xFFFFFF), visibleWhen: FACE_COLORS_ON },
+        'The background of the minutes and the film holes beside them.', 0xFFFFFF), visibleWhen: FACE_COLORS_ON },
       { ...color('APPEARANCE_REEL_INK', 'Reel Text Colour',
         'The minutes on the reel.', 0x000000), visibleWhen: FACE_COLORS_ON },
       {
         type: 'resetButton',
         id: 'resetFaceColors',
         defaultValue: 'Reset Face Colours',
-        description: 'Puts the four colours above back to their starting values.',
+        description: 'Puts the four face colours back to their defaults.',
         resetKeys: ['APPEARANCE_POINTER_COLOR', 'APPEARANCE_POINTER_INK', 'APPEARANCE_REEL_COLOR', 'APPEARANCE_REEL_INK'],
         visibleWhen: FACE_COLORS_ON,
       },
@@ -76,11 +76,19 @@ const config = [
       headerFontItem(),
       panelStyleItem(),
       // this face draws its own status glyphs in the hour pointer rather than carrying gridlock's
-      // Quiet Time panel, so the toggle for one lives here beside the rest of the look
+      // Connection and Quiet Time panels, so the toggles for both live here with the rest of the look
+      toggle('CONNECTION_BLUETOOTH_ICON', 'Show Connection Icon',
+        'A Bluetooth icon on the hour pointer, crossed out when the phone disconnects.', true),
       toggle('APPEARANCE_QUIET_TIME_ICON', 'Show Quiet Time Icon',
-        'Show a muted-speaker glyph in the hour pointer while Quiet Time is on.', false),
+        'A speaker on the hour pointer, muted during Quiet Time.', false),
+    ],
+  },
+  {
+    type: 'section',
+    items: [
+      heading('Animation'),
       toggle('APPEARANCE_REDUCE_MOTION', 'Reduce Motion',
-        'Show each new minute straight away rather than scrolling the reel to it.', false),
+        'Jumps straight to each new minute instead of scrolling the reel.', false),
     ],
   },
   clockSection({ dateFormat: '%b %d', weekStartHelp: 'The first day of the week for the Weekday Dots panel.' }),
@@ -88,9 +96,7 @@ const config = [
   // straight under Weather, since every row in it only feeds the weather
   locationSection(),
   healthSection(),
-  // the other half of the pointer's status pair, kept with the connection settings it reports on
-  bluetoothSection(toggle('CONNECTION_BLUETOOTH_ICON', 'Show Connection Icon',
-    'Show a bluetooth glyph in the hour pointer, lit while the phone is connected and slashed when it drops.', true)),
+  bluetoothSection(),
 
   {
     type: 'submit',

@@ -51,12 +51,18 @@
   padding: 12px;
   flex-shrink: 0;
   background: var(--mo-panel);
-  border-bottom: 1px solid var(--mo-line);
+  border-top: 1px solid var(--mo-line);
 }
 
-.tb-bar-bottom {
-  border-bottom: none;
-  border-top: 1px solid var(--mo-line);
+/* a row of the sweeps that change every panel at once, at the foot of the legend */
+.tb-bulk {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tb-legend-grid + .tb-bulk {
+  margin-top: 14px;
 }
 
 /* the bare bar-btn is Done. ghost is Reset and the bulk sweeps. io is Import/Export */
@@ -109,14 +115,16 @@
   line-height: 1.3;
 }
 
+/* a card like the panels under it */
 .tb-legend {
   flex-shrink: 0;
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--mo-line);
+  margin: 12px 12px 0;
+  padding: 12px;
+  background: var(--mo-card);
 }
 
 .tb-legend-ttl {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--mo-ink);
   margin-bottom: 8px;
@@ -160,7 +168,7 @@
   line-height: 1.45;
 }
 
-/* the whole top-to-list region scrolls as one, so the legend and bulk bar float away with it */
+/* the legend and the list scroll as one, so the list gets the whole screen */
 .tb-scroll {
   flex: 1;
   overflow-y: auto;

@@ -307,7 +307,7 @@ export function buildLayoutList(root: HTMLElement, library: LayoutLibrary, opts:
     const copyButton = button('lb-btn', 'Copy', function () {
       copy(index);
     });
-    const removeButton = button('lb-btn lb-btn-remove', removing ? 'Tap Again' : 'Remove', function () {
+    const removeButton = button('lb-btn lb-btn-remove', removing ? 'Confirm Remove' : 'Remove', function () {
       remove(index);
     });
 
@@ -351,7 +351,7 @@ export function buildLayoutList(root: HTMLElement, library: LayoutLibrary, opts:
   nightNote.setAttribute('style', CALLOUT_BOX + ' margin: 10px 0 12px;');
   nightBadge.setAttribute('style', CALLOUT_BADGE);
   nightBadge.textContent = '!';
-  nightWords.textContent = 'Your Night layout only shows once Swap Day & Night Layouts is on, below the grid.';
+  nightWords.textContent = 'To use your Night layout, change Swap Day & Night Layouts from Never. It is below the grid.';
   nightNote.appendChild(nightBadge);
   nightNote.appendChild(nightWords);
   nightNote.hidden = true;

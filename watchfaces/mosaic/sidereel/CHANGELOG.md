@@ -9,13 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Added support for the Pebble Round 2. The day track runs around the rim, the panels follow its curve, and the layout builder shows your layout as the round watch draws it.
+- Added 120 min to the Activity Goal, and 120, 130, and 140 bpm to the Heart Rate Limit.
 - Added a theme to each layout, so the night or Quiet Time one can look different from the day one.
 - Added Undo to the layout builder, which brings your layout back after Clear, a starter layout, or an import.
 
 ### Changed
 
 - Changed your saved layouts to a list, each with a picture, a name, and buttons to copy or remove it. The Theme setting moved there from Appearance.
-- Changed the settings page to be easier to read, with bigger text, fewer boxes, new icons for the panel groups, and each panel's name under its picture. Layout now comes first.
+- Changed the settings page to be easier to read, with clearer wording, bigger text, fewer boxes, new icons for the panel groups, and each panel's name under its picture. Layout now comes first.
+- Moved Reduce Motion to its own Animation section, and Show Connection Icon to Appearance.
 - Dropped OpenWeatherMap and WeatherAPI.com as weather sources. The Weather Enhanced plugin offers both, and the settings page points to it.
 
 ### Fixed

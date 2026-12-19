@@ -37,7 +37,7 @@ export default {
     'Clay custom component for per-module appearance: colours plus header and',
     'border on/off toggles.',
     '',
-    'Shows an "Edit Panel Colours and Headers" button. Tapping it opens a full screen',
+    'Shows an "Edit Panel Colours & Headers" button. Tapping it opens a full screen',
     'editor that lists every module with four colour swatches (accent, value,',
     'icon, sub) and per size Header/Border toggles. Tapping a swatch opens the',
     '64 colour Pebble palette. A channel left alone stays mono (a striped',

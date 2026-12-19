@@ -216,7 +216,7 @@ describe('editor sheet', () => {
 
     ctx.set('~3Cw...|CB.');
     root.querySelector<HTMLElement>('.tb-edit-btn').click();
-    barButton('Import/Export').click();
+    barButton('Import / Export').click();
     document.querySelector<HTMLTextAreaElement>('.tb-io-textarea').value = '2,0,0,2,1;3,0,2,2,1';
 
     document.querySelector<HTMLElement>('.tb-pick .tb-io-btn.primary').click();
@@ -239,13 +239,13 @@ describe('editor sheet', () => {
 
 describe('bulk bar', () => {
   /** A bulk sweep missing one size row leaves that panel out of step with the sweep label. */
-  test('All Borders Off then On round trips back to "0"', () => {
+  test('Hide All Borders then Show round trips back to "0"', () => {
     const { ctx } = openEditor();
 
-    barButton('All Borders Off').click();
+    barButton('Hide All Borders').click();
     const afterOff = ctx.get();
 
-    barButton('All Borders On').click();
+    barButton('Show All Borders').click();
     const afterOn = ctx.get();
 
     expect(afterOff).toContain('|');

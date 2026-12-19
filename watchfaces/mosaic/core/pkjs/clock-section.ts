@@ -34,7 +34,7 @@ export function clockSection(options: { dateFormat: string; weekStartHelp: strin
         { label: 'Monday', value: 1 },
       ], 0, options.weekStartHelp),
       timeZoneItem(),
-      select('CLOCK_HOURLY_VIBE', 'Hourly Vibration', VIBE_OPTIONS, 0, 'The watch buzzes on the hour, except during Quiet Time.'),
+      select('CLOCK_HOURLY_VIBE', 'Hourly Vibration', VIBE_OPTIONS, 0, 'Vibrates at the top of each hour, except during Quiet Time.'),
     ],
   };
 }

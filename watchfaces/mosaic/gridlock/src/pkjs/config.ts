@@ -43,7 +43,7 @@ const config = [
       heading('Gridlock Settings'),
       {
         type: 'text',
-        defaultValue: 'Build your layouts first. The sections below set up what your panels show.',
+        defaultValue: 'Set up your layouts first, then the look, clock, and data sources below. Tap Save & Apply to Watch at the bottom when you are done.',
       },
     ],
   },
@@ -69,7 +69,7 @@ const config = [
         { label: 'Dots', value: 6 },
         { label: 'Roman', value: 7 },
         { label: 'Grid', value: 8 },
-      ], 0, 'The dial on the Analog Clock panel.'), capabilities: ['NOT_PLATFORM_GABBRO'] },
+      ], 0, 'The dial style on the Analog Clock panel.'), capabilities: ['NOT_PLATFORM_GABBRO'] },
     ],
   },
   clockSection({
@@ -87,10 +87,10 @@ const config = [
       // the page adds where the events come from, or how to get a calendar plugin, under the marked row
       {
         type: 'text',
-        defaultValue: 'The Next Event, Agenda, and Timeline panels show your events from a calendar plugin in the Pebble app.',
+        defaultValue: 'The Next Event, Agenda, and Timeline panels show events from a calendar plugin in the Pebble app.',
         pluginSourceRows: 'calendar',
       },
-      select('CALENDAR_VIBE_MODE', 'Event Reminders', CALENDAR_VIBE_MODE_OPTIONS, 0, 'The watch buzzes before a timed event while a calendar panel is on your layout, and stays quiet during Quiet Time.'),
+      select('CALENDAR_VIBE_MODE', 'Event Reminders', CALENDAR_VIBE_MODE_OPTIONS, 0, 'Vibrates before timed events while a calendar panel is on your Day, Night, or Quiet Time layout. Stays quiet during Quiet Time.'),
       // each pattern shows only under the reminder modes that fire it
       { ...select('CALENDAR_VIBE_15MIN', '15-Minute Reminder', VIBE_TYPE_OPTIONS, 1), visibleWhen: { key: 'CALENDAR_VIBE_MODE', in: [1] } },
       { ...select('CALENDAR_VIBE_5MIN', '5-Minute Reminder', VIBE_TYPE_OPTIONS, 3), visibleWhen: { key: 'CALENDAR_VIBE_MODE', in: [1, 2] } },
@@ -105,7 +105,7 @@ const config = [
       heading('Stocks'),
       {
         type: 'text',
-        defaultValue: 'The Stock and Watchlist panels show your quotes from a stock plugin in the Pebble app.',
+        defaultValue: 'The Stock and Watchlist panels show quotes from a stock plugin in the Pebble app.',
         pluginSourceRows: 'stocks',
       },
     ],

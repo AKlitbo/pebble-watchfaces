@@ -44,12 +44,18 @@ Open Sidereel's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Set Face Colours Yourself | Paints the pointer and the reel in your own colours, over any theme. Off by default. |
+| Custom Face Colours | Paints the pointer and the reel in your own colours, over any theme. Off by default. |
 | Pointer Colour, Pointer Text Colour, Reel Colour, and Reel Text Colour | The four face colours. A red pointer with white text and a white reel with black minutes by default, which Reset Face Colours puts back. |
-| Edit Panel Colours and Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
+| Edit Panel Colours & Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
 | Header Font | From eight. Share Tech Mono by default. |
 | Panel Style | Square, the default, or Rounded. |
+| Show Connection Icon | A bluetooth glyph on the pointer, slashed when the phone drops. On by default. |
 | Show Quiet Time Icon | A speaker on the pointer, muted during Quiet Time. Off by default. |
+
+### Animation
+
+| Setting | What It Does |
+| :-- | :-- |
 | Reduce Motion | Steps the reel to each new minute rather than scrolling it. Off by default. |
 
 ### Clock
@@ -90,9 +96,9 @@ Open Sidereel's settings in the Pebble app.
 | Distance Goal | 2 to 20 km, 5 km by default. |
 | Distance Unit | Kilometres, the default, or miles. |
 | Calorie Goal | 500 to 3,000 kcal, 2,000 by default. |
-| Activity Goal | 15 to 90 active minutes, 30 by default. |
+| Activity Goal | 15 to 120 active minutes, 30 by default. |
 | Sleep Goal | 6 to 10 hours, 8 by default. |
-| Heart Rate Limit | The top of the 2×2 Heart Rate panel's bar, 150 to 200 bpm. 180 by default. |
+| Heart Rate Limit | The top of the 2×2 Heart Rate panel's bar, 120 to 200 bpm. 180 by default. |
 | Goal Met Vibration | Buzzes the first time each day you reach a step, distance, calorie, or activity goal. Short, Long, Double, one of five fanfares, or Custom. None by default. |
 | Custom Vibration Pattern | Your own buzz, as on and off times in milliseconds separated by commas, starting with a buzz. |
 
@@ -100,7 +106,6 @@ Open Sidereel's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Show Connection Icon | A bluetooth glyph on the pointer, slashed when the phone drops. On by default. |
 | Vibrate on Connect and Vibrate on Disconnect | A Short, Long, or Double buzz when the phone reconnects or drops. None by default. |
 
 ## Permissions
@@ -148,7 +153,7 @@ The settings page offers these to start from, shown here in the Vibrant theme. C
 
 ## Themes
 
-Mono (White on Black) is the classic look, and Mono (Black on White) flips it. Vibrant colours each panel by what it shows and gives the pointer its red. Custom uses the colours you set under Edit Panel Colours and Headers.
+Mono (White on Black) is the classic look, and Mono (Black on White) flips it. Vibrant colours each panel by what it shows and gives the pointer its red. Custom uses the colours you set under Edit Panel Colours & Headers.
 
 ## Weather Sources
 

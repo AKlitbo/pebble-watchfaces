@@ -30,7 +30,7 @@ export function layoutSection(options: { startLayout: string; panels: object[]; 
       heading('Layout'),
       {
         type: 'text',
-        defaultValue: 'Build up to five layouts, each with its own theme, then pick which one the watch shows by day, at night, and during Quiet Time. Night follows the schedule below.',
+        defaultValue: 'Create up to five layouts, each with its own theme, and assign them to Day, Night, or Quiet Time.',
       },
       // the stores come first. Clay builds each item in order and only attaches it after setting its value, so
       // a store declared after the builder does not exist yet when the builder goes looking for it

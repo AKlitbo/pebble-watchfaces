@@ -50,7 +50,7 @@ Open Gridlock's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Edit Panel Colours and Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
+| Edit Panel Colours & Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
 | Header Font | From eight. Share Tech Mono by default. |
 | Panel Style | Square, the default, or Rounded. |
 | Analog Clock Style | The Analog Clock's dial, from nine. Classic (Round) by default. |
@@ -98,9 +98,9 @@ Open Gridlock's settings in the Pebble app.
 | Distance Goal | 2 to 20 km, 5 km by default. |
 | Distance Unit | Kilometres, the default, or miles. |
 | Calorie Goal | 500 to 3,000 kcal, 2,000 by default. |
-| Activity Goal | 15 to 90 active minutes, 30 by default. |
+| Activity Goal | 15 to 120 active minutes, 30 by default. |
 | Sleep Goal | 6 to 10 hours, 8 by default. |
-| Heart Rate Limit | The top of the 2×2 Heart Rate panel's bar, 150 to 200 bpm. 180 by default. |
+| Heart Rate Limit | The top of the 2×2 Heart Rate panel's bar, 120 to 200 bpm. 180 by default. |
 | HRV Readings | Which readings the HRV panels count: Not While Walking, the default, Only When Still, or Any Time. Readings taken while walking run high. |
 | Still Up To | How much your wrist can move for a reading to count as still, 30 to 200. 60 by default. |
 | Walking From | How many steps during a reading make it a walk, 5 to 30. 10 by default. |
@@ -193,7 +193,7 @@ A few more layouts built from the panels below.
 
 ## Themes
 
-Mono (White on Black) is the classic look, and Mono (Black on White) flips it. Vibrant colours each panel by what it shows. Custom uses the colours you set under Edit Panel Colours and Headers.
+Mono (White on Black) is the classic look, and Mono (Black on White) flips it. Vibrant colours each panel by what it shows. Custom uses the colours you set under Edit Panel Colours & Headers.
 
 | Themes | Header Fonts | Panel Styles | Analog Dials |
 | :-: | :-: | :-: | :-: |

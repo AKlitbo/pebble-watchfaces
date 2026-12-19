@@ -32,7 +32,7 @@ export function weatherSection(): ClayConfigItem {
       heading('Weather'),
       select('WEATHER_PROVIDER', 'Data Source', [
         { label: 'Open-Meteo (Free, No Key)', value: 'openmeteo' },
-      ], 'openmeteo', 'Where the phone gets the weather. For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin and pick Pebble App: Preferred Source.'),
+      ], 'openmeteo', 'Where the weather comes from. For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin in the Pebble app, then pick Pebble App: Preferred Source.'),
       {
         ...select('WEATHER_TEMPERATURE_UNIT', 'Temperature Unit', [
           { label: 'Celsius (°C)', value: 0 },
@@ -43,8 +43,8 @@ export function weatherSection(): ClayConfigItem {
       { ...select('WEATHER_WIND_UNIT', 'Wind Speed Unit', WIND_UNIT_OPTIONS, 0), ...HIDES },
       // the watch draws the direction itself, so this shows whatever the weather comes from
       select('WEATHER_WIND_DIRECTION', 'Wind Direction', [
-        { label: 'Arrow, Where Wind Comes From', value: 0 },
-        { label: 'Arrow, Where Wind Is Going', value: 1 },
+        { label: 'Arrow (Blowing From)', value: 0 },
+        { label: 'Arrow (Blowing Toward)', value: 1 },
         { label: 'Compass Letters', value: 2 },
       ], 0),
     ],

@@ -33,7 +33,7 @@ export function headerFontItem(): ClayConfigItem {
     type: 'select',
     messageKey: 'APPEARANCE_HEADER_FONT',
     label: 'Header Font',
-    description: 'The font for the header at the top of each panel.',
+    description: 'The font on the panel headers.',
     defaultValue: 0,
     options: [
       { label: 'Share Tech Mono (Default)', value: 0 },
@@ -58,10 +58,10 @@ export function panelStyleItem(): ClayConfigItem {
     type: 'select',
     messageKey: 'APPEARANCE_PANEL_STYLE',
     label: 'Panel Style',
-    description: 'Square or rounded corners on every panel.',
+    description: 'The corners on every panel.',
     defaultValue: 0,
     options: [
-      { label: 'Classic (Default)', value: 0 },
+      { label: 'Square (Default)', value: 0 },
       { label: 'Rounded', value: 1 },
     ],
   };

@@ -33,13 +33,13 @@ app.startPebbleApp({
   // builder's warnings end by linking the suggested plugin
   pluginTexts: {
     calendar: {
-      source: "Calendar panels show the events from the Pebble app's calendar plugin. Calendar Enhanced + iCal adds your iCal feeds.",
-      noPlugin: 'Calendar panels need a calendar plugin. The Pebble app has one built in, and Calendar Enhanced + iCal adds your iCal feeds. {panel} lists both.',
+      source: 'To add your own iCal feeds, install the Calendar Enhanced + iCal plugin.',
+      noPlugin: 'Turn on the calendar plugin built into the Pebble app, or install Calendar Enhanced + iCal to add your own iCal feeds. {panel} lists both.',
       suggested: 'calendar-ical',
     },
     stocks: {
-      source: "Stock panels show the first four tickers of your stock plugin's watchlist. Stocks + Crypto adds crypto, your own Finnhub, Twelve Data, or Alpha Vantage key, and the market's state.",
-      noPlugin: 'Stock panels need a stock plugin, such as Stocks + Crypto. {panel} links it.',
+      source: "They show the first four tickers on that plugin's watchlist. Stocks + Crypto adds crypto, market status, and your own Finnhub, Twelve Data, or Alpha Vantage key.",
+      noPlugin: 'Install a stock plugin, such as Stocks + Crypto, to fill these panels. {panel} links it.',
       suggested: 'stocks-crypto',
     },
   },

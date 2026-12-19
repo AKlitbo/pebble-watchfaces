@@ -27,9 +27,9 @@ export function locationSection(): ClayConfigItem {
     type: 'section',
     items: [
       { ...heading('Weather Location'), ...HIDES },
-      { ...toggle('LOCATION_USE_GPS', 'Use Phone GPS', 'The phone looks up where you are for the weather.', true), ...HIDES },
+      { ...toggle('LOCATION_USE_GPS', 'Use Phone GPS', 'Gets the weather for wherever you are.', true), ...HIDES },
       {
-        ...toggle('LOCATION_GPS_FALLBACK', 'Fall Back to Manual Location', 'When GPS cannot find you, the phone uses the city below.', true),
+        ...toggle('LOCATION_GPS_FALLBACK', 'Fall Back to Manual Location', 'Uses the city below when GPS cannot find you.', true),
         ...HIDES,
         visibleWhen: { key: 'LOCATION_USE_GPS', in: [true] },
       },
@@ -58,7 +58,7 @@ export function timeZoneItem(): ClayConfigItem {
     messageKey: 'CLOCK_TIMEZONE_1',
     timeZone: true,
     label: 'Alternate Time Zone',
-    description: 'The time on the Time Zone 1 panel. Search a city or a zone such as Europe/London, or type UTC or an offset like UTC+05:30.',
+    description: 'Shown on the Time Zone 1 panel. Search a city or a zone such as Europe/London, or type an offset such as UTC+05:30.',
     attributes: {
       placeholder: 'e.g. Phoenix, UTC, or Europe/London',
     },

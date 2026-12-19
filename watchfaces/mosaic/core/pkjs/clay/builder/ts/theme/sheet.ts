@@ -88,7 +88,7 @@ export function createSheet(env: SheetEnv): { open(): void } {
         // a stray paste can read as no colours at all, and applying it would wipe every panel.
         // the popup stays open and says why
         if (!env.applyImport(text)) {
-          showImportNote(panel, 'tb-io-note', 'tb-io-btns', 'No colours found in that text, so your panels are unchanged.');
+          showImportNote(panel, 'tb-io-note', 'tb-io-btns', 'That text has no panel colours in it, so yours have not changed.');
           return;
         }
 
@@ -108,14 +108,14 @@ export function createSheet(env: SheetEnv): { open(): void } {
     env.onDone();
   }
 
-  // the bulk row under the legend: flip every module's border or header in one tap. each
+  // the bulk row at the foot of the legend: flip every module's border or header in one tap. each
   // button toggles both ways and its label says what the next tap does (All Borders
   // On/Off). the flags are per size so the sweep covers every module at every size it
   // supports
   function buildBulkBar(): HTMLElement {
     const bar = document.createElement('div');
 
-    bar.className = 'tb-bar';
+    bar.className = 'tb-bulk';
 
     function mapFor(which: string): FlagMap {
       return which === 'header' ? env.getHeaderless() : env.getBorderless();
@@ -174,8 +174,8 @@ export function createSheet(env: SheetEnv): { open(): void } {
 
       const paint = function () {
         button.textContent = anyStillOn(which)
-          ? 'All ' + label + ' Off'
-          : 'All ' + label + ' On';
+          ? 'Hide All ' + label
+          : 'Show All ' + label;
       };
 
       paint();
@@ -197,11 +197,11 @@ export function createSheet(env: SheetEnv): { open(): void } {
   }
 
   // the colour sweep above the border and header sweeps: one picker that sets a channel on
-  // every panel at once. it gets a bar of its own so the three labels never squeeze on a phone
+  // every panel at once. it gets a row of its own so the three labels never squeeze on a phone
   function buildColourBar(): HTMLElement {
     const bar = document.createElement('div');
 
-    bar.className = 'tb-bar';
+    bar.className = 'tb-bulk';
 
     const button = document.createElement('button');
 
@@ -217,10 +217,10 @@ export function createSheet(env: SheetEnv): { open(): void } {
   }
 
   // the Reset / Import-Export / Done bar pinned at the bottom of the sheet
-  function buildBar(isBottom: boolean): HTMLElement {
+  function buildBar(): HTMLElement {
     const bar = document.createElement('div');
 
-    bar.className = 'tb-bar' + (isBottom ? ' tb-bar-bottom' : '');
+    bar.className = 'tb-bar';
 
     const resetButton = document.createElement('button');
 
@@ -258,7 +258,7 @@ export function createSheet(env: SheetEnv): { open(): void } {
 
     ioButton.type = 'button';
     ioButton.className = 'tb-bar-btn io';
-    ioButton.textContent = 'Import/Export';
+    ioButton.textContent = 'Import / Export';
     ioButton.addEventListener('click', openIO);
     bar.appendChild(ioButton);
 
@@ -288,32 +288,34 @@ export function createSheet(env: SheetEnv): { open(): void } {
       '<div class="tb-legend-ttl">What each control changes</div>' +
       '<div class="tb-legend-grid">' +
       '<div class="tb-lg-term"><span class="tb-lg-dot empty"></span>H / B</div>' +
-      '<div class="tb-lg-desc">shows or hides the header strip or the panel outline at each size. Green is shown, grey is hidden</div>' +
+      '<div class="tb-lg-desc">the header (H) and border (B) at each size. Green is shown, grey is hidden</div>' +
       '<div class="tb-lg-term"><span class="tb-lg-dot"></span>Accent</div>' +
-      '<div class="tb-lg-desc">the header bar, border, and progress bar, the same at every size</div>' +
+      '<div class="tb-lg-desc">the header bar, border, and progress bar, at every size</div>' +
       '<div class="tb-lg-term"><span class="tb-lg-dot"></span>Value</div>' +
-      '<div class="tb-lg-desc">the big number or readout</div>' +
+      '<div class="tb-lg-desc">the main number or reading</div>' +
       '<div class="tb-lg-term"><span class="tb-lg-dot"></span>Icon</div>' +
-      '<div class="tb-lg-desc">the icon</div>' +
+      '<div class="tb-lg-desc">the picture beside it, such as weather or battery</div>' +
       '<div class="tb-lg-term"><span class="tb-lg-dot"></span>Sub</div>' +
       '<div class="tb-lg-desc">the small caption line, such as OF 10,000</div>' +
       '</div>';
+
+    // the sweeps change every panel at once, so they share the legend's card rather than a panel's
+    legend.appendChild(buildColourBar());
+    legend.appendChild(buildBulkBar());
 
     editorList = document.createElement('div');
     editorList.className = 'tb-list';
     renderList();
 
-    // the legend and the bulk sweep bars and the list all scroll together so the visible
+    // the legend and the list scroll together so the visible
     // list area stays as tall as possible on a small screen. only the footer stays pinned
     const scroller = document.createElement('div');
 
     scroller.className = 'tb-scroll';
     scroller.appendChild(legend);
-    scroller.appendChild(buildColourBar());
-    scroller.appendChild(buildBulkBar());
     scroller.appendChild(editorList);
     panel.appendChild(scroller);
-    panel.appendChild(buildBar(true));
+    panel.appendChild(buildBar());
 
     // the sheet covers the whole screen so stop the page behind it scrolling
     document.documentElement.style.overflow = 'hidden';

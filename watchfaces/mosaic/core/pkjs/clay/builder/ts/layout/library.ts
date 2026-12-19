@@ -35,8 +35,8 @@ export const THEME_DAY = 31;
 
 /** The themes in the order the picker shows them. The values line up with theme.h on the watch. */
 export const THEMES = [
-  { value: 0, name: 'Mono, White on Black' },
-  { value: 3, name: 'Mono, Black on White' },
+  { value: 0, name: 'Mono (White on Black)' },
+  { value: 3, name: 'Mono (Black on White)' },
   { value: 1, name: 'Vibrant' },
   { value: 2, name: 'Custom' },
 ];
