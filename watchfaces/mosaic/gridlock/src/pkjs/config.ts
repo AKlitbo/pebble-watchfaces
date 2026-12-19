@@ -374,8 +374,8 @@ const CALENDAR_VIBE_MODE_OPTIONS: ClayOption[] = [
 ];
 
 // the sections follow how a wearer sets the face up. build the layout, give it a look, set the
-// clock, then make each kind of panel work. the sources that need a key, a link, or symbols come
-// ahead of Health, whose defaults work untouched
+// clock, then make each kind of panel work. the panels that need a plugin come ahead of Health, whose
+// defaults work untouched
 const config = [
   // intro lives in its own section like every other heading so it picks up the same
   // .section > .component padding. at the top level it misses that and the title bar sits cramped
@@ -427,39 +427,11 @@ const config = [
     type: 'section',
     items: [
       heading('Calendar'),
-      // the lead line holds for either source, so the Calendar Source select the plugin define adds
-      // goes straight under it. the iCal line, the link, and the refresh interval only mean
-      // something for an iCal link, so they hide while the events come from a Pebble app plugin
+      // the page adds where the events come from, or how to get a calendar plugin, under the marked row
       {
         type: 'text',
-        defaultValue: 'Add a Next Event, Agenda, or Timeline panel to your layout to see your events.',
-      },
-      {
-        type: 'text',
-        defaultValue: 'Paste your private iCal link below.',
-        pluginSourceHides: 'CALENDAR_SOURCE',
-      },
-      {
-        type: 'input',
-        messageKey: 'CALENDAR_ICS_URL',
-        label: 'iCal Link',
-        pluginSourceHides: 'CALENDAR_SOURCE',
-        description: "Your calendar's private iCal (.ics) address. Google Calendar has it under Settings and sharing, Integrate calendar, Secret address in iCal format. In iCloud, share the calendar as Public, and in Outlook, publish it. Anyone with the link can read your calendar.",
-        attributes: {
-          placeholder: 'https://.../calendar.ics',
-          maxlength: 512,
-        },
-      },
-      {
-        ...select('CALENDAR_POLL', 'Refresh Interval', [
-          { label: '5 min', value: 0 },
-          { label: '10 min', value: 1 },
-          { label: '15 min', value: 2 },
-          { label: '20 min', value: 3 },
-          { label: '30 min', value: 4 },
-          { label: '1 hour', value: 5 },
-        ], 4, 'How often the phone downloads your calendar. More often uses more battery.'),
-        pluginSourceHides: 'CALENDAR_SOURCE',
+        defaultValue: 'The Next Event, Agenda, and Timeline panels show your events from a calendar plugin in the Pebble app.',
+        pluginSourceRows: 'calendar',
       },
       select('CALENDAR_VIBE_MODE', 'Event Reminders', CALENDAR_VIBE_MODE_OPTIONS, 0, 'The watch buzzes before a timed event while a calendar panel is on your layout, and stays quiet during Quiet Time.'),
       // each pattern shows only under the reminder modes that fire it
@@ -469,63 +441,15 @@ const config = [
     ],
   },
   // --- Stocks ---
+  // the tickers live in the plugin, so the page only says where the quotes come from, under the marked row
   {
     type: 'section',
     items: [
       heading('Stocks'),
       {
         type: 'text',
-        defaultValue: 'Add a Stock or Watchlist panel to your layout, then pick where its quotes come from.',
-      },
-      select('STOCK_PROVIDER', 'Data Source', [
-        { label: 'Yahoo (Real-Time, No Key)', value: 'yahoo' },
-        { label: 'Finnhub (Real-Time, Free Key)', value: 'finnhub' },
-        { label: 'Twelve Data (Free Key)', value: 'twelvedata' },
-        { label: 'Alpha Vantage (End-of-Day, Free Key)', value: 'alphavantage' },
-      ], 'yahoo', "Yahoo needs no key, but it is an unofficial feed that can break without warning. Finnhub is real-time for US stocks. Twelve Data covers US markets on a free key, and 20+ markets on a paid plan. Alpha Vantage's free key only fetches the day's close."),
-      {
-        type: 'input',
-        messageKey: 'STOCK_API_KEY',
-        label: 'API Key',
-        description: 'Paste the free key from the source you picked.',
-        attributes: {
-          placeholder: 'Your API key',
-          maxlength: 64,
-        },
-        pluginSourceHides: 'STOCK_PROVIDER',
-        // hidden only for a source known to need no key, so a blank or unknown choice still shows it
-        visibleWhen: { key: 'STOCK_PROVIDER', notIn: ['yahoo'] },
-      },
-      {
-        type: 'toggle',
-        messageKey: 'STOCK_PAID_PLAN',
-        label: 'Paid Plan',
-        description: 'Turn on if your key is on a paid plan. Gridlock then fetches at the Refresh Interval below instead of waiting out the free plan limits.',
-        defaultValue: false,
-        pluginSourceHides: 'STOCK_PROVIDER',
-        visibleWhen: { key: 'STOCK_PROVIDER', notIn: ['yahoo'] },
-      },
-      {
-        type: 'input',
-        messageKey: 'STOCK_SYMBOLS',
-        label: 'Symbols',
-        pluginSourceHides: 'STOCK_PROVIDER',
-        description: 'One symbol for the Stock panel, or up to four separated by commas for the Watchlist.',
-        attributes: {
-          placeholder: 'AAPL, MSFT, TSLA, NVDA',
-          maxlength: 64,
-        },
-      },
-      {
-        ...select('STOCK_POLL', 'Refresh Interval', [
-          { label: '1 min', value: 0 },
-          { label: '5 min', value: 1 },
-          { label: '10 min', value: 2 },
-          { label: '15 min', value: 3 },
-          { label: '20 min', value: 4 },
-          { label: '30 min', value: 5 },
-        ], 5, 'How often the phone fetches new quotes. More often uses more battery. On a free key, Twelve Data waits at least 15 minutes and slows down after hours, and Alpha Vantage fetches the close once a day.'),
-        pluginSourceHides: 'STOCK_PROVIDER',
+        defaultValue: 'The Stock and Watchlist panels show your quotes from a stock plugin in the Pebble app.',
+        pluginSourceRows: 'stocks',
       },
     ],
   },

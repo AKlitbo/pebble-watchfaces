@@ -81,20 +81,38 @@ static bool hrv_keep_all(void)
            mosaic_places_module(MOD_HEALTH_HRV_TUNING);
 }
 
+/// how often the watch asks the phone for quotes and for the agenda, in minutes. the plugins send each change
+/// by themselves, so these only catch one that went missing
+#define QUOTES_POLL_MIN 60
+#define CALENDAR_POLL_MIN 30
+
 static bool s_music_live;    ///< whether the music store was last started live
+static bool s_stock_live;    ///< whether the stock store was last started live
+static bool s_calendar_live; ///< whether the calendar store was last started live
 static bool s_stores_seeded; ///< whether dev mode seeded every store, which a save leaves alone
 
 /**
- * @brief Starts the music store live only while a Now Playing panel is on any layout, and again when
- * a save adds the first one or takes the last one off.
+ * @brief Whether a calendar panel is on any layout.
  *
- * The phone sends every change of track, so a live store with nothing showing it would wake the
- * watch for each one. A store started not live tells the phone so, and the phone stops sending. The
- * phone store follows its own panels the same way, in mosaic/phone_gate.h.
- *
- * @param first True at launch, when the store starts whatever it was before.
+ * @return True with a Next Event, Agenda, or Timeline panel placed.
  */
-static void apply_music_rules(bool first)
+static bool calendar_placed(void)
+{
+    return mosaic_places_module(MOD_CALENDAR_COUNTDOWN) || mosaic_places_module(MOD_CALENDAR_AGENDA) ||
+           mosaic_places_module(MOD_CALENDAR_FREEBUSY);
+}
+
+/**
+ * @brief Starts the music, stock, and calendar stores live only while a panel that shows them is on any
+ * layout, and again when a save adds the first one or takes the last one off.
+ *
+ * All three come from plugins, and the phone sends every change, so a live store with nothing showing it
+ * would wake the watch for each one. A music or stock store started not live tells the phone so, and the
+ * phone stops sending. The phone store follows its own panels the same way, in mosaic/phone_gate.h.
+ *
+ * @param first True at launch, when the stores start whatever they were before.
+ */
+static void apply_feed_rules(bool first)
 {
     if (s_stores_seeded)
     {
@@ -106,6 +124,21 @@ static void apply_music_rules(bool first)
     {
         s_music_live = music_live;
         music_store_init((MusicConfig){.live = music_live}, NULL);
+    }
+
+    bool stock_live = mosaic_places_module(MOD_STOCK_QUOTE) || mosaic_places_module(MOD_STOCK_WATCHLIST);
+    if (first || stock_live != s_stock_live)
+    {
+        s_stock_live = stock_live;
+        stock_store_init((StockConfig){.live = stock_live, .poll_min = QUOTES_POLL_MIN, .persist_key = STOCK_STORE_KEY}, NULL);
+    }
+
+    bool calendar_live = calendar_placed();
+    if (first || calendar_live != s_calendar_live)
+    {
+        s_calendar_live = calendar_live;
+        calendar_store_init((CalendarConfig){.live = calendar_live, .poll_min = CALENDAR_POLL_MIN,
+                                             .persist_key = CALENDAR_STORE_KEY}, NULL);
     }
 }
 
@@ -206,16 +239,13 @@ static void apply_look(void)
  */
 static void on_settings_changed(bool time_or_date_changed)
 {
+    // a panel that a plugin feeds may have been placed or taken off, which starts or stops the phone's
+    // updates for it. a store that starts puts its saved reading back, so it goes ahead of the redraw
+    phone_gate_settings_changed();
+    apply_feed_rules(false);
     apply_look();
     engine_rebuild();
 
-    // the stock and calendar poll intervals may have changed, so move each next poll onto the new one
-    stock_store_reconfigure((StockConfig){.live = true, .poll_min = gridlock_stock_poll_min()});
-    calendar_store_reconfigure((CalendarConfig){.live = true, .poll_min = gridlock_calendar_poll_min()});
-    // a phone battery or Now Playing panel may have been placed or taken off, which starts or stops
-    // the phone's updates for it
-    phone_gate_settings_changed();
-    apply_music_rules(false);
     // an HRV panel may have been placed or taken off, which turns the sampling on or off
     apply_hrv_rules();
     health_store_set_hrv_period(hrv_period());
@@ -227,9 +257,7 @@ static void on_settings_changed(bool time_or_date_changed)
 // never buzzes for an event already past the mark. vibe_choice stays silent during quiet time
 static void calendar_vibe(void)
 {
-    if (!mosaic_places_module(MOD_CALENDAR_COUNTDOWN) &&
-        !mosaic_places_module(MOD_CALENDAR_AGENDA) &&
-        !mosaic_places_module(MOD_CALENDAR_FREEBUSY))
+    if (!calendar_placed())
     {
         return;
     }
@@ -338,10 +366,9 @@ static void init(void)
     if (!s_stores_seeded)
     {
         system_store_init((SystemConfig){.live = true, .vibe = vibe_bt_transition}, NULL);
-        // the phone's battery and its music, from the Pebble app's plugins. each hears the phone come
-        // and go through the live system store above, and clears its reading while the phone is away
+        // the phone's battery, from the Pebble app's plugin. it hears the phone come and go through the
+        // live system store above, and clears its reading while the phone is away
         phone_gate_start();
-        apply_music_rules(true);
         // the health graphs and the sleep, active time, and calories panels read these. the heart rate
         // day is named whatever is placed, so its log read runs at every launch, after the paint.
         // naming it only with BPM Today placed would leave a BPM Today added later empty until the
@@ -363,10 +390,8 @@ static void init(void)
         // look here. it waits for the time store, since it files each goal under the day
         vibe_goal();
         weather_store_init((WeatherConfig){.live = true, .poll_min = 30, .persist_key = WEATHER_STORE_KEY}, NULL);
-        // the poll interval comes from the config (Finnhub only, see the Clay note)
-        stock_store_init((StockConfig){.live = true, .poll_min = gridlock_stock_poll_min(), .persist_key = STOCK_STORE_KEY}, NULL);
-        // the calendar polls the phone for a fresh agenda on its own interval, same as stocks
-        calendar_store_init((CalendarConfig){.live = true, .poll_min = gridlock_calendar_poll_min(), .persist_key = CALENDAR_STORE_KEY}, NULL);
+        // the music, the quotes, and the agenda, each from a plugin and only with a panel to show it
+        apply_feed_rules(true);
         // no location_store: Gridlock shows no coordinates
     }
 

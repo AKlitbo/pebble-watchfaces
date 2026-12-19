@@ -9,6 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Changed the settings page to be easier to read, with bigger text, fewer boxes, new icons for the panel groups, and each panel's name under its picture.
+- Changed the calendar panels to read only from the Pebble app's calendar plugin, so they need plugins turned on. The iCal link setting is gone.
+- Changed the stock panels to read only from a stock plugin, such as Stocks + Crypto, so they need plugins turned on. The stock source, key, and symbol settings are gone.
+- Dropped OpenWeatherMap and WeatherAPI.com as weather sources. The Weather Enhanced plugin offers both, and the settings page points to it.
+
+### Notes
+
+- If you used an iCal link, paste it into the Calendar Enhanced + iCal plugin to keep those events on your calendar panels. The Plugins This Face Supports panel on the settings page links it. Until a calendar plugin reaches the face, the calendar panels keep the events they already had, and those drop off as they pass. The link you had saved in the face is cleared the next time you save your settings.
+- If you used the stock panels, install the Stocks + Crypto plugin and enter your symbols, and any key, in its settings. Until then the first slot reads NO PLUGIN.
+- If your weather came from OpenWeatherMap or WeatherAPI.com, it comes from Open-Meteo after this update. To keep your source, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source as the Data Source. The key you had saved in the face is cleared the next time you save your settings.
 
 ## [1.11.0] - 2026-12-18
 

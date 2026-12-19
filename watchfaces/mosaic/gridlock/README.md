@@ -23,9 +23,9 @@ A grid watchface for the Pebble Time 2 that you fill with the panels you want. I
 Gridlock comes as a watchface (`gridlock-face-emery-<version>.pbw`), which is the one on the appstore, and a watchapp (`gridlock-app-emery-<version>.pbw`) that lives in the launcher. They share a UUID, so only one can be on the watch at a time. Both run on the Pebble Time 2 (Emery) only, with watch firmware 4.44.3 or later.
 
 1. **Install Gridlock.** Get it from the Pebble app store, or download the file you want from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
-2. **Turn Plugins On** for the weather, the calendar, or stocks from a plugin, or for the Phone Battery, Battery Battery, and Now Playing panels. In the Pebble app, go to Settings, Plugins, and turn on Plugins / permissions preview. Everything else works with plugins off.
+2. **Turn Plugins On** for the calendar, stock, Phone Battery, Battery Battery, and Now Playing panels, or for the weather from a plugin. In the Pebble app, go to Settings, Plugins, and turn on Plugins / permissions preview. Everything else works with plugins off.
 3. **Build Your Layout.** Open Gridlock's settings in the Pebble app, pick a starter layout or drag panels onto the watch, and save.
-4. **Fill In What Your Panels Need.** A calendar panel needs your iCal link or a calendar plugin, and a stock panel needs your symbols or a stock plugin. The weather works with nothing filled in.
+4. **Fill In What Your Panels Need.** A calendar panel needs a calendar plugin, and a stock panel needs a stock plugin with your tickers in it. The weather works with nothing filled in.
 
 ## Configuration
 
@@ -67,8 +67,7 @@ Open Gridlock's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Data Source | Where the weather comes from, as [Weather Sources](#weather-sources) covers. Open-Meteo by default, or the plugin on a new install while one serves the weather. |
-| API Key | Your OpenWeatherMap or WeatherAPI.com key. Each source keeps its own. |
+| Data Source | Open-Meteo or Pebble App: Preferred Source, as [Weather Sources](#weather-sources) covers. It shows only while a weather plugin is on offer, and then the plugin is the default on a new install. |
 | Temperature Unit | Celsius, the default, or Fahrenheit. |
 | Wind Speed Unit | km/h, the default, mph, knots, or m/s. |
 | Wind Direction | An arrow pointing where the wind comes from, the default, an arrow pointing where it is going, or the compass letters, such as NW. |
@@ -85,21 +84,8 @@ Open Gridlock's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Calendar Source | iCal Link or Pebble App: Preferred Source, shown only while a calendar plugin is on offer. The plugin by default, unless you saved an iCal link. |
-| iCal Link | Your calendar's private iCal (`.ics`) address. |
-| Refresh Interval | How often the phone downloads your calendar, 5 minutes to 1 hour. 30 minutes by default. |
 | Event Reminders | Buzzes before a timed event while a calendar panel is placed, at 15 minutes, 5 minutes, and the start, at 5 minutes and the start, or at the start only. None by default, and quiet during Quiet Time. |
 | 15-Minute Reminder, 5-Minute Reminder, and Start Reminder | The buzz for each reminder. Short, Double, and Long by default. |
-
-### Stocks
-
-| Setting | What It Does |
-| :-- | :-- |
-| Data Source | Where the quotes come from, as [Stock Sources](#stock-sources) covers. Yahoo by default, or the plugin on a new install while a stock plugin is installed. |
-| API Key | Your key for the source, hidden for Yahoo. Each source keeps its own. |
-| Paid Plan | Turn it on for a paid key, so Gridlock fetches on your Refresh Interval rather than the free plan's limits. Off by default. |
-| Symbols | One symbol for the Stock panel, or up to four separated by commas for the Watchlist. |
-| Refresh Interval | 1 to 30 minutes, 30 by default. |
 
 ### Health
 
@@ -135,18 +121,18 @@ The HRV Tuning panel shows each reading's movement, steps, and skip count, to he
 The Pebble app holds Gridlock to these while plugins are turned on.
 
 - **Location:** for Use Phone GPS and for a weather plugin. Without it, a plugin's weather reads No Permission. Gridlock's own sources work without it while GPS is off and a Manual Location is set.
-- **Internet:** any site, since your iCal link can be on any site. It also reaches the weather and stock sources and the searches on the settings page.
-- **Calendar:** for the phone's calendars through Pebble App: Preferred Source.
+- **Internet for `open-meteo.com`:** the weather, and the searches on the settings page.
+- **Calendar:** for the calendar panels.
 - **Read Music:** for the Now Playing panels. The Pebble app shows it as "See what music is playing".
 
 The Phone Battery panels and the stock plugins need no permission.
 
 ## Panels
 
-Sizes are rows by columns. `1×2` and `2×2` are half the screen wide, and `1×4` and `2×4` span it. Panels marked \* only work with a Pebble app plugin, as [Phone Battery and Now Playing](#phone-battery-and-now-playing) covers.
+Sizes are rows by columns. `1×2` and `2×2` are half the screen wide, and `1×4` and `2×4` span it. Panels marked \* only work with a Pebble app plugin, as [Calendar](#calendar-1), [Stocks](#stocks), and [Phone Battery and Now Playing](#phone-battery-and-now-playing) cover.
 
 > [!WARNING]
-> Gridlock does not need plugins today, apart from the panels marked \*. If plugins ever become the default in the Pebble app, its own weather, calendar, and stock sources may be removed, and those panels would need a plugin as well.
+> Outside the panels marked \*, Gridlock does not need plugins today. If the Pebble app ever makes them the default, the face's own weather may go, and the weather panels would need a plugin as well.
 
 ### Starter Layouts
 
@@ -179,8 +165,8 @@ A few more layouts built from the panels below.
 |:--:|:--:|:--:|:--:|:--:|:--:|:--:|
 | **Digital Clock**<br>![](resources/thumbnails/datetime-2x2.png) | **Big Hour**<br>![](resources/thumbnails/big-hour-2x2.png) | **Big Minutes**<br>![](resources/thumbnails/big-min-2x2.png) | **Analog Clock**<br>![](resources/thumbnails/analog-2x2.png) | **Beats**<br>![](resources/thumbnails/beats-2x2.png) | **Weather**<br>![](resources/thumbnails/weather-2x2.png) | **Conditions**<br>![](resources/thumbnails/conditions-2x2.png) |
 | **UV**<br>![](resources/thumbnails/uv-2x2.png) | **Daylight**<br>![](resources/thumbnails/daylight-2x2.png) | **Sun**<br>![](resources/thumbnails/sun-2x2.png) | **Moon**<br>![](resources/thumbnails/moon-2x2.png) | **Heart Rate**<br>![](resources/thumbnails/heartrate-2x2.png) | **HR Graph**<br>![](resources/thumbnails/hrgraph-2x2.png) | **Steps**<br>![](resources/thumbnails/steps-2x2.png) |
-| **Steps Graph**<br>![](resources/thumbnails/stepsgraph-2x2.png) | **Distance**<br>![](resources/thumbnails/distance-2x2.png) | **Calories**<br>![](resources/thumbnails/calories-2x2.png) | **Sleep**<br>![](resources/thumbnails/sleep-2x2.png) | **Activity**<br>![](resources/thumbnails/activity-2x2.png) | **Next Event**<br>![](resources/thumbnails/next-event-2x2.png) | **Timeline**<br>![](resources/thumbnails/timeline-2x2.png) |
-| **Stock**<br>![](resources/thumbnails/stock-2x2.png) | **Battery**<br>![](resources/thumbnails/battery-2x2.png) | **Next Alarm**<br>![](resources/thumbnails/alarm-2x2.png) | **Year Progress**<br>![](resources/thumbnails/year-progress-2x2.png) | **Day Progress**<br>![](resources/thumbnails/day-progress-2x2.png) | **Hour Progress**<br>![](resources/thumbnails/hour-progress-2x2.png) | **Week Progress**<br>![](resources/thumbnails/week-progress-2x2.png) |
+| **Steps Graph**<br>![](resources/thumbnails/stepsgraph-2x2.png) | **Distance**<br>![](resources/thumbnails/distance-2x2.png) | **Calories**<br>![](resources/thumbnails/calories-2x2.png) | **Sleep**<br>![](resources/thumbnails/sleep-2x2.png) | **Activity**<br>![](resources/thumbnails/activity-2x2.png) | **Next Event** \*<br>![](resources/thumbnails/next-event-2x2.png) | **Timeline** \*<br>![](resources/thumbnails/timeline-2x2.png) |
+| **Stock** \*<br>![](resources/thumbnails/stock-2x2.png) | **Battery**<br>![](resources/thumbnails/battery-2x2.png) | **Next Alarm**<br>![](resources/thumbnails/alarm-2x2.png) | **Year Progress**<br>![](resources/thumbnails/year-progress-2x2.png) | **Day Progress**<br>![](resources/thumbnails/day-progress-2x2.png) | **Hour Progress**<br>![](resources/thumbnails/hour-progress-2x2.png) | **Week Progress**<br>![](resources/thumbnails/week-progress-2x2.png) |
 | **Heart**<br>![](resources/thumbnails/heart-2x2.png) | **HRV History**<br>![](resources/thumbnails/hrv-history-2x2.png) | **Still vs Walking**<br>![](resources/thumbnails/hrv-states-2x2.png) | **Phone Battery** \*<br>![](resources/thumbnails/phone-battery-2x2.png) | | | |
 
 ### 1×4
@@ -188,7 +174,7 @@ A few more layouts built from the panels below.
 | | | |
 |:--:|:--:|:--:|
 | **Digital Clock**<br>![](resources/thumbnails/clock-1x4.png) | **Forecast (Hourly)**<br>![](resources/thumbnails/forecast-hourly-1x4.png) | **Forecast (4-Day)**<br>![](resources/thumbnails/forecast-daily-1x4.png) |
-| **Next Event**<br>![](resources/thumbnails/next-event-1x4.png) | **Timeline**<br>![](resources/thumbnails/timeline-1x4.png) | **Year Progress**<br>![](resources/thumbnails/year-progress-1x4.png) |
+| **Next Event** \*<br>![](resources/thumbnails/next-event-1x4.png) | **Timeline** \*<br>![](resources/thumbnails/timeline-1x4.png) | **Year Progress**<br>![](resources/thumbnails/year-progress-1x4.png) |
 | **Day Progress**<br>![](resources/thumbnails/day-progress-1x4.png) | **Hour Progress**<br>![](resources/thumbnails/hour-progress-1x4.png) | **Week Progress**<br>![](resources/thumbnails/week-progress-1x4.png) |
 | **Step Goal**<br>![](resources/thumbnails/step-goal-1x4.png) | **Distance Goal**<br>![](resources/thumbnails/distance-goal-1x4.png) | **Calorie Goal**<br>![](resources/thumbnails/calorie-goal-1x4.png) |
 | **Sleep Goal**<br>![](resources/thumbnails/sleep-goal-1x4.png) | **Activity Goal**<br>![](resources/thumbnails/activity-goal-1x4.png) | **HRV Today**<br>![](resources/thumbnails/hrv-day-1x4.png) |
@@ -199,7 +185,7 @@ A few more layouts built from the panels below.
 | | | |
 |:--:|:--:|:--:|
 | **Big Time**<br>![](resources/thumbnails/big-time-2x4.png) | **Forecast (Hourly)**<br>![](resources/thumbnails/forecast-hourly-2x4.png) | **Forecast (4-Day)**<br>![](resources/thumbnails/forecast-daily-2x4.png) |
-| **Agenda**<br>![](resources/thumbnails/agenda-2x4.png) | **Timeline**<br>![](resources/thumbnails/timeline-2x4.png) | **Watchlist**<br>![](resources/thumbnails/watchlist-2x4.png) |
+| **Agenda** \*<br>![](resources/thumbnails/agenda-2x4.png) | **Timeline** \*<br>![](resources/thumbnails/timeline-2x4.png) | **Watchlist** \*<br>![](resources/thumbnails/watchlist-2x4.png) |
 | **Month Grid**<br>![](resources/thumbnails/month-2x4.png) | **HRV Today**<br>![](resources/thumbnails/hrv-day-2x4.png) | **BPM Today**<br>![](resources/thumbnails/bpm-day-2x4.png) |
 | **HRV Tuning**<br>![](resources/thumbnails/hrv-tuning-2x4.png) | **Now Playing** \*<br>![](resources/thumbnails/now-playing-2x4.png) | |
 
@@ -215,39 +201,30 @@ Mono (White on Black) is the classic look, and Mono (Black on White) flips it. V
 
 - **Pebble App: Preferred Source:** the weather plugin you prefer in the Pebble app, such as its own Weather or Weather Enhanced. It needs plugins turned on.
 - **Open-Meteo:** free, with no account or key.
-- **OpenWeatherMap** and **WeatherAPI.com:** free tiers, each needing an account and an API key.
+
+For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source. The Plugins This Face Supports panel on the settings page links it.
 
 **From a Plugin.** The weather and forecasts follow the Pebble app's first weather location and its units, so Gridlock hides its own unit and location settings. The Pressure and Dew Point panels need a plugin that sends them, such as Weather Enhanced.
 
-**From a Fetch.** OpenWeatherMap's free tier has no UV index, dew point, high and low, or chance of rain, so the phone fills those from Open-Meteo. With Use Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location.
+**From Open-Meteo.** With Use Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location.
 
 **When It Refreshes.** Every 30 minutes, and straight away after you save a weather setting. The watch keeps the last good reading while a fetch fails.
 
-## Calendar Sources
+## Calendar
 
-- **iCal Link:** any calendar with a private iCal link, such as Google Calendar's secret address, a public iCloud calendar, or a published Outlook calendar. A `webcal://` link works too.
-- **Pebble App: Preferred Source:** the calendar plugin you prefer in the Pebble app. With its own Calendar plugin, that's the calendars switched on in the Pebble app's calendar settings. It needs plugins turned on.
+The Next Event, Agenda, and Timeline panels read from a calendar plugin in the Pebble app, so they need plugins turned on.
 
-> [!WARNING]
-> Anyone who has a private iCal link can read that calendar. Treat it like a password.
+- **Pebble's Calendar** reads the calendars on your phone, the ones switched on in the Pebble app's calendar settings.
+- **Calendar Enhanced + iCal** adds up to two iCal links to them. The Plugins This Face Supports panel on the settings page links it.
 
-**From an iCal Link.** The phone reads repeating events, moved and cancelled meetings, and time zones with [ical.js](https://github.com/kewisch/ical.js), and sends the watch only each event's start, end, title, and place. ical.js is under the MPL 2.0 and ships as a file of its own, as [NOTICES](../../../NOTICES.md) covers.
+## Stocks
 
-**When It Refreshes.** At your Refresh Interval, and when your phone comes back after being away. A failed download leaves the events on the watch as they were.
+The Stock and Watchlist panels read from a stock plugin in the Pebble app, so they need plugins turned on. Your tickers live in the plugin's own settings. Stock shows the first one, and Watchlist the first four.
 
-## Stock Sources
+- **Stocks + Crypto** can use your own Finnhub, Twelve Data, or Alpha Vantage key. The Plugins This Face Supports panel on the settings page links it.
+- **Pebble's Stocks** needs no key.
 
-Stock shows the first symbol, and Watchlist up to four. Each source has a free plan, and all but Yahoo need an account and an API key.
-
-- **Pebble App: Preferred Source:** a stock plugin from the Pebble app store, such as Stocks or Stocks + Crypto. Set its tickers in the plugin's own settings, and the panels show its first four.
-- **Yahoo:** real-time, no API key, and the most markets, including indices and crypto. It's an unofficial feed, so it can break without notice.
-- **Finnhub:** real-time, but its free plan covers US stocks only and shows NO ACCESS for anything else, such as `^GSPC`.
-- **Twelve Data:** US markets on a free key, and more than 20 others on a paid plan. A free key fetches no more often than every 15 minutes while the US market is open, and every 3 hours while it's shut, to stay inside its 800 calls a day.
-- **Alpha Vantage:** the day's close only. A free key fetches it on weekday evenings, New York time, to stay inside its 25 calls a day.
-
-**What Reaches the Watch.** Each slot shows the ticker, its last price, and the day's change in percent. A symbol can be outside the US, an index, or a currency pair, such as `7203.T`, `^GSPC`, `EURUSD=X`, or `BTC/USD`, where the source covers it, and the watch shows its first 11 characters. A symbol that cannot be priced shows a word such as NO SYMBOL or INVALID KEY, and a failed fetch keeps the last good price.
-
-**When It Refreshes.** At your Refresh Interval, within the limits above, and straight away after you save the source, the key, or the symbols.
+A ticker the plugin cannot fetch shows why, such as RATE LIMIT.
 
 ## Phone Battery and Now Playing
 
@@ -263,14 +240,12 @@ Now Playing shows the song your phone is playing, with its title, artist, and al
 
 **Calendar**
 
-- Gridlock reads one iCal link. The Calendar + iCal plugin merges up to two links with the phone's calendars, for use through Pebble App: Preferred Source.
 - The watch holds the next six events, from today through the next six days. Titles are cut to 24 characters and places to 16.
-- With the plugin picked and plugins turned off in the Pebble app, the calendar panels keep the events they have until plugins are back on.
+- With plugins turned off in the Pebble app, the calendar panels keep the events they have until plugins are back on.
 
 **Stocks**
 
-- With the plugin picked and plugins turned off in the Pebble app, the first slot reads NO PLUGIN until they are back on.
-- The schedule knows weekends but not market holidays, so Twelve Data and Alpha Vantage spend calls on a US holiday, still inside their free plans.
+- With plugins turned off in the Pebble app, the first slot reads NO PLUGIN until they are back on.
 
 **Phone Battery and Now Playing**
 
@@ -284,7 +259,7 @@ Now Playing shows the song your phone is playing, with its title, artist, and al
 - **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons), for the weather and the moon phases.
 - **Bluetooth Icons:** Bluetooth on and slash icons from [SVG Repo](https://www.svgrepo.com).
 - **Calendar Reading:** [ical.js](https://github.com/kewisch/ical.js) by Philipp Kewisch.
-- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather data © [OpenWeather](https://openweathermap.org). Powered by [WeatherAPI.com](https://www.weatherapi.com).
+- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
 
 The licences these come under are in [NOTICES](../../../NOTICES.md).

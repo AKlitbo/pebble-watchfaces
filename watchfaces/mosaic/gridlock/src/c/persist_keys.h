@@ -20,7 +20,7 @@
 #define GRIDLOCK_HEALTH_KEY       4
 #define GRIDLOCK_CLOCK_KEY        5
 #define GRIDLOCK_BLUETOOTH_KEY    6
-#define GRIDLOCK_STOCKS_KEY       7
+// 7 stays unused, since a watch that ran Gridlock 1 can still hold its stock settings there
 #define GRIDLOCK_CUSTOM_FLAGS_KEY 8
 #define GRIDLOCK_ANALOG_KEY       9
 #define GRIDLOCK_CALENDAR_KEY     10

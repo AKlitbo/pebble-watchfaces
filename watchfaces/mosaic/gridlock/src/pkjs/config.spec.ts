@@ -10,7 +10,7 @@
  * where nobody looks for it. Checking every placeable panel against the group list catches a new
  * panel added without one.
  *
- * Picking the Pebble app as the weather or calendar source has to take every row that only feeds the
+ * Picking the Pebble app as the weather source has to take every row that only feeds the
  * phone's own fetch off the page, and fold the Weather Location card away whole. The marks that do
  * it sit in the face and the family core, and one unmarked row added to the card leaves it on screen
  * doing nothing. Running the framework's page hook over the real page catches that here.
@@ -36,8 +36,7 @@ import type { PageModule } from '../../../core/pkjs/testing/page-keys';
 import { PALETTE_GROUPS } from '../../../core/pkjs/clay/builder/ts/layout/palette-groups';
 import { HEART_PANELS } from '../../../core/pkjs/clay/builder/ts/layout/watch';
 import { pluginSourcePage } from '../../../paf/ts/plugin-sources/page';
-import { CALENDAR_SOURCE_SELECT } from '../../../paf/ts/plugin-sources/calendar';
-import { CALENDAR_STANDARD, STOCK_STANDARD, WEATHER_STANDARD } from '../../../paf/ts/plugin-sources/standard';
+import { WEATHER_STANDARD } from '../../../paf/ts/plugin-sources/standard';
 import { allItems, conditionsOf, ruleNames } from '../../../paf/ts/clay/rows';
 import { messageKeysFrom } from '../../../paf/tools/pkjs/settings-page.ts';
 import type { ClayConfigItem, VisibilityCondition, VisibilityRule } from '../../../paf/ts/clay/types';
@@ -158,14 +157,12 @@ describe('config page date formats', () => {
   });
 });
 
-/** A phone with the Pebble app's built-in weather and calendar plugins, and a stock plugin from the app store. */
+/** A phone with the Pebble app's built-in weather plugin. */
 const BUILT_IN_PLUGINS = [
   { uuid: '00000000-0000-0000-0001-000000000002', name: 'Weather', sources: [{ category: 'weather', items: ['location'], properties: {} }] },
-  { uuid: '00000000-0000-0000-0001-000000000004', name: 'Calendar', sources: [{ category: 'calendar', items: ['event'], properties: {} }] },
-  { uuid: '77e6eeb3-340a-46f8-ba39-5e2000b6fce3', name: 'Stocks + Crypto', sources: [{ category: 'finance', items: ['stock'], properties: {} }] },
 ];
 
-/** The page as the phone opens it on a plugin build, with every page hook run over a copy. */
+/** The page as the phone opens it on a plugin build, with the weather's page hook run over a copy. */
 function pluginPage(): ClayConfigItem[] {
   const page = JSON.parse(JSON.stringify(config)) as ClayConfigItem[];
   const state = { pluginUuid: null, lastError: null, lastEmpty: false };
@@ -180,28 +177,6 @@ function pluginPage(): ClayConfigItem[] {
     standard: WEATHER_STANDARD,
     texts: {},
     movesBelow: 'LOCATION_USE_GPS',
-  });
-  pluginSourcePage(page, {
-    selectKey: 'CALENDAR_SOURCE',
-    category: 'calendar',
-    item: 'event',
-    plugins: BUILT_IN_PLUGINS,
-    messageKeys,
-    state,
-    standard: CALENDAR_STANDARD,
-    texts: {},
-    insert: { select: CALENDAR_SOURCE_SELECT, anchorKey: 'CALENDAR_ICS_URL' },
-  });
-  pluginSourcePage(page, {
-    selectKey: 'STOCK_PROVIDER',
-    category: 'finance',
-    item: 'stock',
-    plugins: BUILT_IN_PLUGINS,
-    messageKeys,
-    state,
-    standard: STOCK_STANDARD,
-    texts: {},
-    panel: true,
   });
   return page;
 }
@@ -244,63 +219,31 @@ function conditionHolds(condition: VisibilityCondition, value: unknown): boolean
 
 describe('config page with the Pebble app plugins', () => {
   /** A row left showing under the plugin does nothing, and reads as a setting the watch still uses. */
-  test('picking Preferred Source hides the key, the location rows, and the iCal rows', () => {
+  test('picking Preferred Source hides the unit and location rows', () => {
     const page = pluginPage();
 
-    const result = hiddenKeys(page, { WEATHER_PROVIDER: 'plugin', CALENDAR_SOURCE: 'plugin' });
+    const result = hiddenKeys(page, { WEATHER_PROVIDER: 'plugin' });
 
-    expect(result).toEqual(expect.arrayContaining(['WEATHER_API_KEY', 'LOCATION_USE_GPS', 'LOCATION_GPS_FALLBACK', 'LOCATION_NAME', 'CALENDAR_ICS_URL', 'CALENDAR_POLL']));
+    expect(result).toEqual(expect.arrayContaining(['WEATHER_TEMPERATURE_UNIT', 'WEATHER_WIND_UNIT', 'LOCATION_USE_GPS', 'LOCATION_GPS_FALLBACK', 'LOCATION_NAME']));
   });
 
   /** The clock reads the time zone whatever the weather source, so the plugin must never take it off the page. */
   test('picking Preferred Source keeps the alternate time zone', () => {
     const page = pluginPage();
 
-    const result = hiddenKeys(page, { WEATHER_PROVIDER: 'plugin', CALENDAR_SOURCE: 'plugin' });
+    const result = hiddenKeys(page, { WEATHER_PROVIDER: 'plugin' });
 
     expect(result).not.toContain('CLOCK_TIMEZONE_1');
   });
 
   /** Switching back has to bring every row the plugin hid, or an Open-Meteo wearer loses their city. */
-  test('switching back to Open-Meteo and the iCal link shows the rows again', () => {
+  test('switching back to Open-Meteo shows the rows again', () => {
     const page = pluginPage();
 
-    const result = hiddenKeys(page, { WEATHER_PROVIDER: 'openmeteo', CALENDAR_SOURCE: 'ical' });
+    const result = hiddenKeys(page, { WEATHER_PROVIDER: 'openmeteo' });
 
     expect(result).not.toContain('LOCATION_USE_GPS');
     expect(result).not.toContain('LOCATION_NAME');
-    expect(result).not.toContain('CALENDAR_ICS_URL');
-    expect(result).not.toContain('CALENDAR_POLL');
-  });
-
-  /** The plugin keeps its own tickers and timing and spends no key, so any of these rows left showing does nothing. */
-  test('picking Preferred Source for stocks hides the key, Paid Plan, the symbols, and the refresh interval', () => {
-    const page = pluginPage();
-
-    const result = hiddenKeys(page, { STOCK_PROVIDER: 'plugin' });
-
-    expect(result).toEqual(expect.arrayContaining(['STOCK_API_KEY', 'STOCK_PAID_PLAN', 'STOCK_SYMBOLS', 'STOCK_POLL']));
-  });
-
-  /** A Finnhub wearer has to see the key and Paid Plan, or they cannot set the key the quotes need. */
-  test('switching stocks back to Finnhub shows the key, Paid Plan, and the symbols again', () => {
-    const page = pluginPage();
-
-    const result = hiddenKeys(page, { STOCK_PROVIDER: 'finnhub' });
-
-    expect(result).not.toContain('STOCK_API_KEY');
-    expect(result).not.toContain('STOCK_PAID_PLAN');
-    expect(result).not.toContain('STOCK_SYMBOLS');
-  });
-
-  /** Yahoo takes no key, so a Paid Plan switch beside it would read as a setting that changes something. */
-  test('Yahoo hides the key and Paid Plan but keeps the symbols', () => {
-    const page = pluginPage();
-
-    const result = hiddenKeys(page, { STOCK_PROVIDER: 'yahoo' });
-
-    expect(result).toEqual(expect.arrayContaining(['STOCK_API_KEY', 'STOCK_PAID_PLAN']));
-    expect(result).not.toContain('STOCK_SYMBOLS');
   });
 
   /**
@@ -346,16 +289,15 @@ describe('config page order', () => {
   });
 });
 
-describe('config page weather key', () => {
-  /** Open-Meteo needs no key, so a key row showing for it asks the wearer for something that does nothing. */
-  test.each([
-    ['openmeteo', true],
-    ['owm', false],
-    ['weatherapi', false],
-  ])('the API Key row for %s is hidden: %s', (provider, hidden) => {
-    const result = hiddenKeys(config as ClayConfigItem[], { WEATHER_PROVIDER: provider }).includes('WEATHER_API_KEY');
+describe('config page plugin notes', () => {
+  /**
+   * The events and quotes only come from plugins, so the page's notes are the one place a wearer learns how
+   * to get them. With no row marked for a kind its note lands at the foot of the page, far from the card.
+   */
+  test.each(['calendar', 'stocks'])('one row is marked to take the %s notes', (kind) => {
+    const result = allItems(config as ClayConfigItem[]).filter((row) => row.pluginSourceRows === kind);
 
-    expect(result).toBe(hidden);
+    expect(result).toHaveLength(1);
   });
 });
 

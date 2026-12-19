@@ -967,6 +967,12 @@
           "1x4": { "id": "MSIZE_1x4", "crop": { "left": 4, "top": 94, "width": 192, "height": 40 } },
           "2x4": { "id": "MSIZE_2x4", "crop": { "left": 4, "top": 72, "width": 192, "height": 83 } }
         },
+        "leftOut": {
+          "emery": ["stacked-clock"],
+          "gabbro": [
+            "bpm-day", "heart", "heartrate", "hrgraph", "hrv", "hrv-day", "hrv-history", "hrv-night", "hrv-states", "hrv-trend", "hrv-tuning"
+          ]
+        },
         "ids": {
           "activity": "MOD_HEALTH_ACTIVITY",
           "activity-goal": "MOD_HEALTH_ACTIVITY_GOAL",

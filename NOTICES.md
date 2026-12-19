@@ -4,19 +4,7 @@ The watchfaces in this repository are under the AGPL-3.0-or-later, see [LICENSE]
 
 For who made these and what they are used for, see the Credits section of each face's README, linked from the [Watchfaces](README.md#watchfaces) table.
 
-Each face bundles only what it uses, so the notices are grouped by what ships in which `.pbw`. The Code section ships in Gridlock only, and the General section applies to every face.
-
-## Code
-
-### ical.js
-
-The phone-side calendar reader in the shared PebbleKit JS bundle. The pkjs build copies it in only for a face that turns calendars on, and Gridlock is the one face here that does, so it ships in Gridlock's `.pbw` and in no other.
-
-- **Source:** <https://github.com/kewisch/ical.js>
-- **Licence:** Mozilla Public License 2.0, published at <https://www.mozilla.org/en-US/MPL/2.0/>. The full text also ships in the package at `node_modules/ical.js/LICENSE`
-- **What Ships:** the package's own prebuilt `dist/ical.es5.min.cjs`, copied in unchanged by the pkjs build. It is not modified, patched or re-bundled, so the source that produced it is the upstream repository above, and its licence header travels inside the bundle
-
-The MPL covers ical.js and nothing else here. Section 1.10 of that licence puts it plainly: a file carrying none of its code is not a modification of it, so the rest of this project stays under the AGPL. The MPL 2.0 is compatible with the AGPL through its secondary licence provision. Keeping ical.js in a file of its own rather than mixing it into ours is deliberate, and is what section 1.7 asks of a larger work.
+Each face bundles only what it uses, so the notices are grouped by what ships in which `.pbw`. The General section applies to every face.
 
 ## Fonts
 

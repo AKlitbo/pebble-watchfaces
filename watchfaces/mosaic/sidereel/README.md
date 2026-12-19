@@ -87,7 +87,6 @@ Open Sidereel's settings in the Pebble app.
 | Setting | What It Does |
 | :-- | :-- |
 | Data Source | Where the weather comes from, as [Weather Sources](#weather-sources) covers. Open-Meteo by default, or the plugin on a new install while one serves the weather. |
-| API Key | Your OpenWeatherMap or WeatherAPI.com key. Each source keeps its own. |
 | Temperature Unit | Celsius, the default, or Fahrenheit. |
 | Wind Speed Unit | km/h, the default, mph, knots, or m/s. |
 | Wind Direction | An arrow pointing where the wind comes from, the default, an arrow pointing where it is going, or the compass letters, such as NW. |
@@ -105,7 +104,7 @@ Open Sidereel's settings in the Pebble app.
 ## Permissions
 
 - **Location:** for Use Phone GPS and for a weather plugin. Without it, a plugin's weather reads No Permission.
-- **Internet for `open-meteo.com`, `openweathermap.org`, and `weatherapi.com`:** the phone calls only your Data Source, plus Open-Meteo for what the others leave out and for the searches on the settings page.
+- **Internet for `open-meteo.com`:** the weather, and the searches on the settings page.
 
 The Phone Battery panels need no permission.
 
@@ -153,11 +152,12 @@ Mono (White on Black) is the classic look, and Mono (Black on White) flips it. V
 
 - **Pebble App: Preferred Source:** the weather plugin you prefer in the Pebble app, such as its own Weather or Weather Enhanced. It needs plugins turned on.
 - **Open-Meteo:** free, with no account or key.
-- **OpenWeatherMap** and **WeatherAPI.com:** free tiers, each needing an account and an API key.
+
+For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source. The Plugins This Face Supports panel on the settings page links it.
 
 **From a Plugin.** The weather follows the Pebble app's first weather location and its units, so Sidereel hides its own unit and location settings. The Pressure and Dew Point panels need a plugin that sends them, such as Weather Enhanced.
 
-**From a Fetch.** OpenWeatherMap's free tier has no UV index, dew point, high and low, or chance of rain, so the phone fills those from Open-Meteo. With Use Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location.
+**From Open-Meteo.** With Use Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location.
 
 **When It Refreshes.** Every 30 minutes, and straight away after you save a weather setting. The watch keeps the last good reading while a fetch fails.
 
@@ -175,7 +175,7 @@ Phone Battery and Battery Battery read your phone's battery from the Pebble app'
 - **Glyphs:** Heart, step, distance, thermometer, UV, fire, snooze, late, clock, globe, calendar, alarm, volume, and watch and phone charging icons from [UXWing](https://uxwing.com).
 - **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons), for the weather and the moon phases.
 - **Bluetooth Icons:** Bluetooth on and slash icons from [SVG Repo](https://www.svgrepo.com).
-- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather data © [OpenWeather](https://openweathermap.org). Powered by [WeatherAPI.com](https://www.weatherapi.com).
+- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
 
 The licences these come under are in [NOTICES](../../../NOTICES.md).

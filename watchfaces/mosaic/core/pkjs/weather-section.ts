@@ -5,11 +5,11 @@
  * same keys, so the rows are built once here rather than written out twice and drifting.
  *
  * Open-Meteo is the default because it needs no key, so a fresh install shows real weather
- * without anyone having to sign up for anything.
+ * without anyone having to sign up for anything. Each face's providers list adds the Pebble app plugin
+ * beside it, and with no plugin on the phone the page drops a Data Source with nothing to pick between.
  *
- * The Data Source comes first, with its key row straight under it, since the source decides
- * whether the key row shows at all. On a face built with the weather plugin, the framework's page
- * hook puts the select first anyway, so the section reads the same with the plugin or without it.
+ * The Data Source comes first. On a face built with the weather plugin, the framework's page hook puts
+ * the select first anyway, so the section reads the same with the plugin or without it.
  * The plugin's weather comes in the plugin's own units, so the unit rows hide while it is picked.
  */
 
@@ -23,7 +23,7 @@ const HIDES = { pluginSourceHides: 'WEATHER_PROVIDER' };
 /**
  * The whole section, ready to drop into the page.
  *
- * @return The Weather section with the provider picker, the key box and the units.
+ * @return The Weather section with the source picker and the units.
  */
 export function weatherSection(): ClayConfigItem {
   return {
@@ -32,22 +32,7 @@ export function weatherSection(): ClayConfigItem {
       heading('Weather'),
       select('WEATHER_PROVIDER', 'Data Source', [
         { label: 'Open-Meteo (Free, No Key)', value: 'openmeteo' },
-        { label: 'OpenWeatherMap (Needs Key)', value: 'owm' },
-        { label: 'WeatherAPI.com (Needs Key)', value: 'weatherapi' },
-      ], 'openmeteo', 'Where the phone gets the weather.'),
-      {
-        type: 'input',
-        messageKey: 'WEATHER_API_KEY',
-        label: 'API Key',
-        description: 'Paste the key from your OpenWeatherMap or WeatherAPI.com account.',
-        attributes: {
-          placeholder: 'Your API key',
-          maxlength: 64,
-        },
-        // only the two providers that take a key show it. that also hides it while the weather
-        // comes from a Pebble app plugin, and a hidden row still keeps and saves the key
-        visibleWhen: { key: 'WEATHER_PROVIDER', in: ['owm', 'weatherapi'] },
-      },
+      ], 'openmeteo', 'Where the phone gets the weather. For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin and pick Pebble App: Preferred Source.'),
       {
         ...select('WEATHER_TEMPERATURE_UNIT', 'Temperature Unit', [
           { label: 'Celsius (°C)', value: 0 },

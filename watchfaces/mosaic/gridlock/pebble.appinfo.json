@@ -15,9 +15,9 @@
     "PLUGIN_MUSIC": 1
   },
   "providers": {
-    "weather": ["plugin", "openmeteo", "owm", "weatherapi"],
-    "stocks": ["yahoo", "plugin", "finnhub", "twelvedata", "alphavantage"],
-    "calendar": ["plugin", "ical"]
+    "weather": ["plugin", "openmeteo"],
+    "stocks": ["plugin"],
+    "calendar": ["plugin"]
   },
   "capabilities": [
     "health"
@@ -58,7 +58,6 @@
     "LOCATION_NAME",
     "LOCATION_USE_GPS",
     "LOCATION_GPS_FALLBACK",
-    "WEATHER_API_KEY",
     "WEATHER_TEMPERATURE_UNIT",
     "CLOCK_DATE_FORMAT",
     "APPEARANCE_THEME",
@@ -87,12 +86,6 @@
     "HEALTH_HRV_WALK",
     "HEALTH_HRV_SETTLE",
     "CLOCK_TIMEZONE_1",
-    "STOCK_PROVIDER",
-    "STOCK_API_KEY",
-    "STOCK_SYMBOLS",
-    "STOCK_POLL",
-    "CALENDAR_ICS_URL",
-    "CALENDAR_POLL",
     "CALENDAR_VIBE_MODE",
     "CALENDAR_VIBE_15MIN",
     "CALENDAR_VIBE_5MIN",
@@ -103,8 +96,7 @@
     "LAYOUT_NIGHT_MODE",
     "LAYOUT_NIGHT_START",
     "LAYOUT_NIGHT_END",
-    "LAYOUT_QUIET",
-    "STOCK_PAID_PLAN"
+    "LAYOUT_QUIET"
   ],
   "resources": {
     "media": [

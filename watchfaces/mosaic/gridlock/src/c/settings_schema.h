@@ -220,8 +220,6 @@ uint8_t gridlock_panel_style(void);
 uint8_t gridlock_header_font(void);
 uint8_t gridlock_hourly_vibe(void); ///< VibeChoice buzzed at the top of each hour (VIBE_NONE is off)
 uint8_t gridlock_week_start(void); ///< first day of the week for the calendar panels (0 Sunday, 1 Monday)
-int gridlock_stock_poll_min(void); ///< minutes between stock quote requests
-int gridlock_calendar_poll_min(void); ///< minutes between agenda requests
 
 /**
  * @brief Which event reminders fire. The buzz pattern for each is a separate setting.

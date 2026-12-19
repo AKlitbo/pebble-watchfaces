@@ -89,9 +89,6 @@
 #define GRIDLOCK_BLUETOOTH_VERSION 1
 #define GRIDLOCK_BLUETOOTH_SIZE    4
 
-#define GRIDLOCK_STOCKS_VERSION 1
-#define GRIDLOCK_STOCKS_SIZE    2
-
 // analog face style rides its own key so the picker can grow (more dials, per-style extras)
 // without touching the core blob
 #define GRIDLOCK_ANALOG_VERSION 1
@@ -220,14 +217,6 @@ typedef struct GridlockBluetooth
 } GridlockBluetooth;
 _Static_assert(sizeof(GridlockBluetooth) == GRIDLOCK_BLUETOOTH_SIZE, "bluetooth blob size is frozen; fields append only");
 
-/** @brief Stock settings. */
-typedef struct GridlockStocks
-{
-    uint8_t version;
-    uint8_t stock_poll; ///< menu choice into s_stock_poll_min, minutes between quote requests
-} GridlockStocks;
-_Static_assert(sizeof(GridlockStocks) == GRIDLOCK_STOCKS_SIZE, "stocks blob size is frozen; fields append only");
-
 /** @brief Analog face settings: which dial an Analog Clock panel draws. */
 typedef struct GridlockAnalog
 {
@@ -236,11 +225,11 @@ typedef struct GridlockAnalog
 } GridlockAnalog;
 _Static_assert(sizeof(GridlockAnalog) == GRIDLOCK_ANALOG_SIZE, "analog blob size is frozen; fields append only");
 
-/** @brief Calendar settings: how often the watch pulls a fresh agenda from the phone. */
+/** @brief Calendar settings: the buzzes before an event. */
 typedef struct GridlockCalendar
 {
     uint8_t version;
-    uint8_t calendar_poll; ///< menu choice into s_calendar_poll_min, minutes between agenda requests
+    uint8_t spare;         ///< nothing reads it. it holds the place of a byte that saved blobs have
     uint8_t vibe_15min;    ///< VibeChoice for the 15-min-before reminder
     uint8_t vibe_5min;     ///< VibeChoice for the 5-min-before reminder
     uint8_t vibe_start;    ///< VibeChoice for the on-start reminder
@@ -262,7 +251,6 @@ static GridlockWeather   s_weather;
 static GridlockHealth    s_health;
 static GridlockClock     s_clock;
 static GridlockBluetooth s_bluetooth;
-static GridlockStocks    s_stocks;
 static GridlockAnalog    s_analog;
 static GridlockCalendar  s_calendar;
 static GridlockGoalVibe  s_goal_vibe;
@@ -277,10 +265,6 @@ static const int16_t s_hrv_walk_steps[] = {5, 10, 15, 20, 30};
 // count from 1 to 20, and 10 is its own default. the page's HRV_SETTLE_GAPS has to match this table,
 // and config.spec.ts checks the two
 static const int16_t s_hrv_settle_gaps[] = {3, 5, 8, 10, 12, 15, 20};
-// how often the watch asks the phone for fresh quotes, in minutes
-static const int16_t s_stock_poll_min[] = {1, 5, 10, 15, 20, 30};
-// how often the watch asks the phone for a fresh agenda, in minutes
-static const int16_t s_calendar_poll_min[] = {5, 10, 15, 20, 30, 60};
 
 /// face-only enum field. rides its own message key and is read straight off its owning struct
 #define FACE_ENUM(owner, member, key, count, dflt) \
@@ -371,12 +355,6 @@ static const SettingField s_bluetooth_fields[] = {
     KNOWN_BLUETOOTH_VIBE_DISCONNECT(offsetof(GridlockBluetooth, vibe_disconnect)),
 };
 
-// --- stocks (key 7) ---
-static const SettingField s_stocks_fields[] = {
-    // default choice 5 is 30 minutes
-    FACE_ENUM(GridlockStocks, stock_poll, STOCK_POLL, ARRAY_LENGTH(s_stock_poll_min), 5),
-};
-
 // --- analog face (key 9) ---
 static const SettingField s_analog_fields[] = {
     // 0 classic round (default) then four rectangular and four other round faces
@@ -385,8 +363,6 @@ static const SettingField s_analog_fields[] = {
 
 // --- calendar (key 10) ---
 static const SettingField s_calendar_fields[] = {
-    // default choice 4 is 30 minutes
-    FACE_ENUM(GridlockCalendar, calendar_poll, CALENDAR_POLL, ARRAY_LENGTH(s_calendar_poll_min), 4),
     // the mode picks which reminders fire and defaults to None so nobody gets buzzed until they
     // opt in. the per-reminder patterns keep sensible defaults for when they turn one on
     FACE_ENUM(GridlockCalendar, vibe_mode,  CALENDAR_VIBE_MODE,  CAL_VIBE_MODE_COUNT, 0),
@@ -446,16 +422,6 @@ static const SettingsSchema s_analog_schema = {
     .companion = &s_calendar_schema,
 };
 
-static const SettingsSchema s_stocks_schema = {
-    .key = GRIDLOCK_STOCKS_KEY,
-    .version = GRIDLOCK_STOCKS_VERSION,
-    SETTINGS_BLOB(s_stocks, 2),
-    .fields = s_stocks_fields,
-    .field_count = ARRAY_LENGTH(s_stocks_fields),
-    .migrate = NULL,
-    .companion = &s_analog_schema,
-};
-
 static const SettingsSchema s_bluetooth_schema = {
     .key = GRIDLOCK_BLUETOOTH_KEY,
     .version = GRIDLOCK_BLUETOOTH_VERSION,
@@ -463,7 +429,7 @@ static const SettingsSchema s_bluetooth_schema = {
     .fields = s_bluetooth_fields,
     .field_count = ARRAY_LENGTH(s_bluetooth_fields),
     .migrate = NULL,
-    .companion = &s_stocks_schema,
+    .companion = &s_analog_schema,
 };
 
 static const SettingsSchema s_clock_schema = {
@@ -1077,16 +1043,6 @@ uint8_t gridlock_hourly_vibe(void)
 uint8_t gridlock_week_start(void)
 {
     return s_clock.week_start;
-}
-
-int gridlock_stock_poll_min(void)
-{
-    return menu_value(s_stock_poll_min, ARRAY_LENGTH(s_stock_poll_min), s_stocks.stock_poll);
-}
-
-int gridlock_calendar_poll_min(void)
-{
-    return menu_value(s_calendar_poll_min, ARRAY_LENGTH(s_calendar_poll_min), s_calendar.calendar_poll);
 }
 
 uint8_t gridlock_calendar_vibe_mode(void)
