@@ -7,7 +7,7 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { LAYOUT_PRESETS, ROUND_PRESETS } from './presets';
+import { LAYOUT_PRESETS, ROUND_PRESETS, STARTERS } from './presets';
 import { serializeLayout, parseLayoutString } from './codec';
 import { canPlace, sizeKey } from './geometry';
 import clayConfig from '../../../../config';
@@ -30,11 +30,11 @@ function pagePanels(): Panel[] {
 const SETS: Array<[string, Record<string, string>, string]> = [['square', LAYOUT_PRESETS, 'emery'], ['round', ROUND_PRESETS, 'gabbro']];
 
 describe.each(SETS)('the %s presets', (_, presets, platform) => {
-  /** The buttons are the same on both watches, so a set short of one would leave a button that does nothing. */
+  /** The buttons are the same on both watches, so a set short of one would break the builder on a tap. */
   test('cover every button', () => {
     const result = Object.keys(presets).sort();
 
-    expect(result).toEqual(Object.keys(LAYOUT_PRESETS).sort());
+    expect(result).toEqual(STARTERS.map((starter) => starter.id).sort());
   });
 
   /** A preset the parser has to fix up would load differently than its author intended. */

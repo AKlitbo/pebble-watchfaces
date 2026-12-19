@@ -8,28 +8,27 @@
    the :root in front of each rule lifts it past Clay's own button rules. .platform-android button
    swaps in Clay's font and button.primary its orange, and both would otherwise win over a plain class */
 :root {
-  --mo-page: #101216; /* the page behind the cards */
-  --mo-card: #171a1f; /* a section card, a sheet row, and a popup */
-  --mo-panel: #1d2128; /* a panel set into a card: a section's title bar, the drawer, the legend */
-  --mo-inset: #14161a; /* wells, inputs, and a tab that is not picked */
-  --mo-raise: #23262c; /* the fill of a secondary button */
-  --mo-raise-press: #2c3038;
-  --mo-line: #3d434d; /* the edge of a card or a panel, which is not tappable */
-  /* the edge of anything tappable. its lowest is 3.01:1, on a tab while it is pressed, and 3.45:1 on
-     a secondary button. every card, panel, and well is 3.68:1 or better */
-  --mo-line-control: #717986;
-  --mo-ink: #eceef2;
-  --mo-ink-2: #a3a9b3; /* a tab that is not picked, and status text. 5.6:1 or better, pressed included */
-  --mo-ink-muted: #8b929c; /* hints and captions. 5.56:1 or better on the cards and wells they sit on */
+  --mo-page: #0c0e11; /* the page behind the cards */
+  --mo-card: #15181d; /* a section card, a sheet row, and a popup */
+  --mo-panel: #1b1f26; /* a panel set into a card: the palette's box and the colour sheet's bars */
+  --mo-inset: #0f1115; /* wells, inputs, and a tab that is not picked */
+  --mo-raise: #262b34; /* the fill of a secondary button */
+  --mo-raise-press: #303743;
+  --mo-line: #343a45; /* a divider or a panel's edge, which is not tappable */
+  /* the edge of a field or an outlined button. 3.27:1 or better on every fill it sits on */
+  --mo-line-control: #757e8c;
+  --mo-ink: #f4f6f9;
+  --mo-ink-2: #c9cfd9; /* a tab that is not picked, and plain text between rows */
+  --mo-ink-muted: #b4bbc7; /* help and captions. 7.5:1 or better on every card and well */
   --mo-accent: #ff6a1f; /* tap here, or this one is picked. never plain status text */
   --mo-accent-press: #e85e15;
   --mo-accent-tint: rgba(255, 106, 31, 0.2);
-  --mo-on-accent: #1a0c03;
-  --mo-danger: #c53a2c;
-  --mo-danger-press: #a82f24;
-  --mo-danger-ink: #ff7a6b; /* text that says something went wrong. 6.9:1 on a card */
-  --mo-edge: 2px; /* the drawn edge of a tab that has no border of its own */
-  --mo-mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --mo-on-accent: #140903;
+  --mo-picked: #ffb98f; /* what a row is set to, so it reads apart from the row's name */
+  --mo-danger-line: #c25a4c;
+  --mo-danger-ink: #ff9a8e; /* a button that wipes something, and text that says something went wrong */
+  --mo-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mo-mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; /* only the import box, which is code */
   /* the framework's own controls, the location search and the plugins panel, take their focus ring,
      links, and pressed rows from these, so they wear the page's orange and dark text rather than
      Clay's */
@@ -40,57 +39,30 @@
   --pf-palette-line: var(--mo-line);
 }
 
-/* ---- the font every button shares ----
-   Clay's .platform-android button sets its own font, a bold weight, and wider letters, so an Android
-   phone would show these in Clay's font while the rest of the page stays mono. the weight and
-   letter spacing are each control's own, held here so Android draws them the same as an iPhone.
-   the colour picker's two arrows keep Clay's font on both, since a mono arrow is wider and would
-   make the buttons around it grow */
+/* ---- the words on every button ----
+   Clay sets every button in capitals, and on Android with wider letters and its own bold, so each is
+   named here to read the same on both phones */
 :root .lb-btn,
 :root .lb-io-btn,
 :root .tb-io-btn,
-:root .pf-palette-all,
-:root .lb-ltab,
-:root .pf-palette-size,
-:root .pf-palette-group {
-  font-family: var(--mo-mono);
-  font-weight: 700;
-}
-
-:root .tb-edit-btn,
 :root .tb-bar-btn,
-:root .component-button button,
-:root .component-submit button {
-  font-family: var(--mo-mono);
-  font-weight: 800;
-}
-
-/* Show All takes its font from the status line around it, but the browser gives every button
-   normal letter spacing, so it keeps that like the builder's other buttons */
-:root .lb-btn,
-:root .pf-palette-all {
-  letter-spacing: normal;
+:root .pf-palette-all,
+:root .pf-palette-group,
+:root .component-button button {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 :root .lb-ltab,
 :root .pf-palette-size,
-:root .pf-palette-group {
-  letter-spacing: 0.5px;
-}
-
-:root .lb-io-btn,
-:root .tb-io-btn,
-:root .tb-bar-btn {
-  letter-spacing: 1px;
-}
-
 :root .tb-edit-btn,
-:root .component-button button {
-  letter-spacing: 1.5px;
-}
-
+:root .lb-io-btn.primary,
+:root .tb-io-btn.primary,
 :root .component-submit button {
-  letter-spacing: 2px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* ---- what every button shares ---- */
@@ -157,81 +129,66 @@
   border-color: var(--mo-accent-press);
 }
 
-/* ---- danger: wipes something, which on this page is the builder's Clear. red, so it never reads
-   as the primary ---- */
-:root .lb-btn-clear {
-  background: var(--mo-danger);
-  border-color: var(--mo-danger);
-  color: #fff;
+/* ---- the builder's tools beside the starters: outlines, so the starters stay the ones to tap. Clear wipes
+   the layout, so its outline and words are red ---- */
+:root .lb-tools .lb-btn {
+  background: none;
 }
 
-:root .lb-btn-clear:active {
-  background: var(--mo-danger-press);
-  border-color: var(--mo-danger-press);
+:root .lb-tools .lb-btn:active {
+  background: var(--mo-raise);
 }
 
-/* ---- disabled: the builder's Undo while there is nothing to undo. faded, with the edge of a card
-   rather than a control, so it does not read as something to tap ---- */
+:root .lb-tools .lb-btn-clear {
+  border-color: var(--mo-danger-line);
+  color: var(--mo-danger-ink);
+}
+
+/* ---- disabled: the builder's Undo while there is nothing to undo. faded, so it does not read as something
+   to tap ---- */
 :root .lb-btn:disabled,
 :root .lb-btn:disabled:active {
-  background: var(--mo-inset);
+  background: none;
   border-color: var(--mo-line);
   color: var(--mo-ink-muted);
+  opacity: 0.6;
   cursor: default;
 }
 
-/* ---- tabs: the layout tabs, the size tabs, and Mono | Vibrant. a row of edged cells with the
-   picked one solid, so a tab that is not picked still reads as something to tap ---- */
+/* ---- tabs: the layout tabs, the size tabs, and Mono | Vibrant. each row sits in one dark strip, so the picked
+   one is the only tab with a fill ---- */
 :root .lb-ltab,
 :root .pf-palette-size,
 :root .tb-mv-opt {
-  background: var(--mo-inset);
+  background: none;
   color: var(--mo-ink-2);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-:root .lb-ltab {
-  border-color: var(--mo-line-control);
-}
-
-/* the size tabs have no border, since one would make them taller. the edge is drawn inside instead */
-:root .pf-palette-size {
-  box-shadow: inset 0 0 0 var(--mo-edge) var(--mo-line-control);
-}
-
 :root .lb-ltab:active,
 :root .pf-palette-size:active,
 :root .tb-mv-opt:active {
-  background: var(--mo-raise-press);
+  background: var(--mo-raise);
 }
 
 :root .lb-ltab.active,
-:root .pf-palette-size.active,
 :root .tb-mv-opt.sel {
   background: var(--mo-accent);
-  border-color: var(--mo-accent);
-  box-shadow: none;
   color: var(--mo-on-accent);
 }
 
-/* Mono | Vibrant sits in a bordered strip with a divider between its two halves */
-:root .tb-mv,
-:root .tb-mv-opt + .tb-mv-opt {
-  border-color: var(--mo-line-control);
+/* the picked size runs into the box of its panels under it, with the accent along its top */
+:root .pf-palette-size.active {
+  background: var(--mo-panel);
+  box-shadow: inset 0 3px 0 var(--mo-accent);
+  color: var(--mo-ink);
 }
 
-/* the group tabs are the second row down, so the picked one is a tint and an underline, not a
-   second solid orange that competes with the size tab above it. the sides and top are drawn inside
-   the box, and the bottom is the 2px border the underline already uses */
 :root .pf-palette-group {
   background: var(--mo-inset);
-  border-bottom-color: var(--mo-line-control);
-  box-shadow:
-    inset 0 1px 0 var(--mo-line-control),
-    inset 1px 0 0 var(--mo-line-control),
-    inset -1px 0 0 var(--mo-line-control);
-  color: var(--mo-ink-2);
+  color: var(--mo-ink);
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -240,17 +197,16 @@
 }
 
 :root .pf-palette-group[aria-pressed='true'] {
-  background: var(--mo-accent-tint);
-  border-bottom-color: var(--mo-accent);
-  box-shadow:
-    inset 0 1px 0 var(--mo-accent),
-    inset 1px 0 0 var(--mo-accent),
-    inset -1px 0 0 var(--mo-accent);
-  color: #ff8a4c;
+  background: var(--mo-accent);
+  color: var(--mo-on-accent);
 }
 
 /* the count beside Show All is status, so it takes the quieter ink and leaves orange to the controls */
 :root .pf-palette-status {
+  color: var(--mo-ink-muted);
+}
+
+:root .pf-palette-tile-name {
   color: var(--mo-ink-2);
 }
 
@@ -263,10 +219,18 @@
 /* ---- text that is read, not tapped ---- */
 :root .lb-desc,
 :root .tb-hint,
-:root .lb-assign-lbl,
 :root .tb-chip-lbl,
 :root .sz-noshot {
   color: var(--mo-ink-muted);
+}
+
+/* the caption over a control */
+:root .lb-lbl,
+:root .lb-assign-lbl {
+  color: var(--mo-ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 /* an import that found nothing to apply */
@@ -284,21 +248,14 @@
   :root .tb-bar-btn.io:hover,
   :root .tb-nav-btn:hover,
   :root .pf-palette-all:hover,
-  :root .lb-ltab:hover,
   :root .component-button button:hover {
     border-color: var(--mo-accent);
   }
 
-  :root .pf-palette-size:not(.active):hover {
-    box-shadow: inset 0 0 0 var(--mo-edge) var(--mo-accent);
-  }
-
-  :root .pf-palette-group:hover {
-    border-bottom-color: var(--mo-accent);
-    box-shadow:
-      inset 0 1px 0 var(--mo-accent),
-      inset 1px 0 0 var(--mo-accent),
-      inset -1px 0 0 var(--mo-accent);
+  :root .lb-ltab:not(.active):hover,
+  :root .pf-palette-size:not(.active):hover,
+  :root .pf-palette-group:not([aria-pressed='true']):hover {
+    background: var(--mo-raise);
   }
 }
 
@@ -314,12 +271,12 @@
   outline-offset: 2px;
 }
 
-/* ---- Clay's plain text input carries no type, so the page's input rule in chrome.css misses it.
-   it has no border either, and adding one would make it taller, so its edge is drawn inside ---- */
+/* ---- Clay's plain text input carries no type, so the page's input rule in chrome.css misses it ---- */
 :root .component-input input:not([type]) {
   background: var(--mo-inset);
+  border: 1px solid var(--mo-line-control);
   border-radius: 0;
-  box-shadow: inset 0 0 0 1px var(--mo-line-control);
+  padding: 10px;
   color: var(--mo-ink);
-  font-family: var(--mo-mono);
+  font-size: 16px;
 }

@@ -77,7 +77,7 @@ export function sizeRowsFor(option: RawModule, optionByLabel: Record<string, Raw
 
 /**
  * Every module the editor lists (Empty and the themeHidden ones skipped),
- * each with its display label, icon, vibrant colour, and size rows. A module
+ * each with its display label, vibrant colour, and size rows. A module
  * only counts as always headerless when every one of its panels is (the
  * digital clock's 1x4 bar is, but its 2x2 block has a real header), so the
  * colour example keeps its header whenever any size can show one.
@@ -107,7 +107,6 @@ export function buildThemeModules(rawModules: RawModule[]): ThemeModule[] {
       // for the lookup. the forecast row survives on the hourly panel (4-day is themeHidden)
       // so it shows the hourly shot
       thumbLabel: option.label,
-      icon: option.icon || '·',
       vibrant: option.vibrant,
       sizeRows: sizeRows,
       alwaysHeaderless: sizeRows.length > 0 && sizeRows.every(function (row) {

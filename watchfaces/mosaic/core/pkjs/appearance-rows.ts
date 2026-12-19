@@ -1,12 +1,49 @@
 /**
  * Appearance rows both faces in the family put in their own Appearance sections.
  *
- * Each face lays out its Appearance section itself, since the theme and its colour rows differ. A
- * row both of them carry under the same key is built once here rather than written out twice and
- * drifting.
+ * Each face lays out its Appearance section itself, since some rows are its own. A row both of them
+ * carry under the same key is built once here rather than written out twice and drifting.
  */
 
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
+
+/**
+ * The theme picker. The values line up with the watch's own theme list.
+ *
+ * @param description What the themes do on this face.
+ * @return The Theme select, white on black by default.
+ */
+export function themeItem(description: string): ClayConfigItem {
+  return {
+    type: 'select',
+    messageKey: 'APPEARANCE_THEME',
+    label: 'Theme',
+    description: description,
+    defaultValue: 0,
+    options: [
+      { label: 'Mono (White on Black)', value: 0 },
+      { label: 'Mono (Black on White)', value: 3 },
+      { label: 'Vibrant', value: 1 },
+      { label: 'Custom', value: 2 },
+    ],
+  };
+}
+
+/**
+ * The button that opens the colour editor.
+ *
+ * @param panels The face's panels, from moduleOptions.
+ * @param thumbnails Their screenshots, by label and size.
+ * @return The colour editor's row.
+ */
+export function panelColoursItem(panels: object[], thumbnails: object): ClayConfigItem {
+  return {
+    type: 'themeBuilder',
+    messageKey: 'APPEARANCE_CUSTOM_COLORS',
+    moduleOptions: panels,
+    moduleThumbnails: thumbnails,
+  };
+}
 
 /**
  * The header font picker. The values line up with the watch's own font list.

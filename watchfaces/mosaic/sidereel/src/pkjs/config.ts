@@ -1,17 +1,17 @@
-import configBuilder from '../../../paf/ts/pkjs/config-builder';
 import moduleThumbnails from './clay/module-thumbnails.g';
 import moduleMeta from './clay/module-meta';
-import moduleGroups from '../../../core/pkjs/module-groups';
 import vibrantByType from './clay/vibrant.g';
 import layoutPresets from '../data/layout-presets.json';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
-import { nightScheduleItems } from '../../../core/pkjs/night-schedule';
-import { select, heading, toggle, VIBE_OPTIONS } from '../../../paf/ts/pkjs/config-rows';
+import { heading, toggle } from '../../../paf/ts/pkjs/config-rows';
 import { healthSection } from '../../../core/pkjs/health-section';
-import { locationSection, timeZoneItem } from '../../../core/pkjs/location-section';
+import { locationSection } from '../../../core/pkjs/location-section';
 import { weatherSection } from '../../../core/pkjs/weather-section';
-import { hourlyVibeItem } from '../../../core/pkjs/clock-rows';
-import { headerFontItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
+import { clockSection } from '../../../core/pkjs/clock-section';
+import { layoutSection } from '../../../core/pkjs/layout-section';
+import { bluetoothSection } from '../../../core/pkjs/bluetooth-section';
+import { moduleOptions } from '../../../core/pkjs/module-options';
+import { headerFontItem, panelColoursItem, panelStyleItem, themeItem } from '../../../core/pkjs/appearance-rows';
 
 // base list. icon/colour get merged in from module-meta below so the builders read one source
 //
@@ -238,28 +238,7 @@ const MODULE_BASE = [
   },
 ];
 
-const MODULE_OPTIONS = MODULE_BASE.map(function (option) {
-  const meta = moduleMeta[option.label];
-  const merged: Record<string, unknown> = {};
-
-  Object.assign(merged, option, meta);
-  // the VIBRANT colour is generated per module id (vibrant.g.js) and shared with the
-  // firmware so the theme editor's Use Vibrant button reads the same colour the watch paints
-  const vibrant = (vibrantByType as Record<string, unknown>)[option.value];
-
-  if (vibrant) {
-    merged.vibrant = vibrant;
-  }
-
-  // the palette group is the family's, shared by every face, so it comes from its own table
-  const group = moduleGroups[option.label];
-
-  if (group) {
-    merged.group = group;
-  }
-
-  return merged;
-});
+const MODULE_OPTIONS = moduleOptions(MODULE_BASE, moduleMeta, vibrantByType);
 
 // the face colours and their reset only do anything with Set Face Colours Yourself on
 const FACE_COLORS_ON = { key: 'APPEARANCE_FACE_COLORS', in: [true] };
@@ -276,6 +255,8 @@ function color(messageKey: string, label: string, description: string, def: numb
   };
 }
 
+// the sections come in the family's order: build the layout, give it a look, set the clock, then make each kind
+// of panel work
 const config = [
   // intro lives in its own section like every other heading so it picks up the same
   // .section > .component padding. at the top level it misses that and the title bar sits cramped
@@ -285,28 +266,17 @@ const config = [
       heading('Sidereel Settings'),
       {
         type: 'text',
-        defaultValue: 'A reel of minutes read by an hour pointer. Pick a theme and build your layouts first. The sections below set up what your panels show.',
+        defaultValue: 'A reel of minutes read by an hour pointer. Build your layouts and pick a theme first. The sections below set up what your panels show.',
       },
     ],
   },
+  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, thumbnails: moduleThumbnails }),
   // --- Appearance ---
   {
     type: 'section',
     items: [
       heading('Appearance'),
-      {
-        type: 'select',
-        messageKey: 'APPEARANCE_THEME',
-        label: 'Theme',
-        description: 'Vibrant colours each panel by what it shows and gives the pointer its red. Custom uses the panel colours you set in the editor below.',
-        defaultValue: 0,
-        options: [
-          { label: 'Mono (White on Black)', value: 0 },
-          { label: 'Mono (Black on White)', value: 3 },
-          { label: 'Vibrant', value: 1 },
-          { label: 'Custom', value: 2 },
-        ],
-      },
+      themeItem('Vibrant colours each panel by what it shows and gives the pointer its red. Custom uses the panel colours you set in the editor below.'),
       // the four below paint over whichever theme is running rather than belonging to Custom, so
       // a mono face can carry a red pointer. the switch is what keeps the presets intact until
       // you ask for it, since there is no one default that suits all four themes
@@ -328,12 +298,7 @@ const config = [
         resetKeys: ['APPEARANCE_POINTER_COLOR', 'APPEARANCE_POINTER_INK', 'APPEARANCE_REEL_COLOR', 'APPEARANCE_REEL_INK'],
         visibleWhen: FACE_COLORS_ON,
       },
-      {
-        type: 'themeBuilder',
-        messageKey: 'APPEARANCE_CUSTOM_COLORS',
-        moduleOptions: MODULE_OPTIONS,
-        moduleThumbnails: moduleThumbnails,
-      },
+      panelColoursItem(MODULE_OPTIONS, moduleThumbnails),
       headerFontItem(),
       panelStyleItem(),
       // this face draws its own status glyphs in the hour pointer rather than carrying gridlock's
@@ -344,88 +309,14 @@ const config = [
         'Show each new minute straight away rather than scrolling the reel to it.', false),
     ],
   },
-  // --- Layout ---
-  {
-    type: 'section',
-    items: [
-      heading('Layout'),
-      {
-        type: 'text',
-        defaultValue: 'Build up to five layouts. Panels sit in the two rows above the hour pointer and the two below, since the reel owns the rest of the screen. Day is the one you normally see. Night takes over on the schedule below, and Quiet Time takes over whenever the watch is on Quiet Time.',
-      },
-      // the three stores come first. Clay builds each item in order and only attaches
-      // it after setting its value, so a store declared after the builder does not exist yet when
-      // the builder initializes and goes looking for it
-      //
-      // the library holds every layout and which of them has which job. the watch never reads it
-      {
-        type: 'hiddenStore',
-        messageKey: 'LAYOUT_SLOTS',
-        storeClass: 'gl-library',
-        defaultValue: '',
-      },
-      // the night and Quiet Time layouts, which the builder writes from whichever library entry
-      // is assigned. these two the watch does read
-      {
-        type: 'hiddenStore',
-        messageKey: 'LAYOUT_NIGHT',
-        storeClass: 'gl-night',
-        defaultValue: '0',
-      },
-      {
-        type: 'hiddenStore',
-        messageKey: 'LAYOUT_QUIET',
-        storeClass: 'gl-quiet',
-        defaultValue: '0',
-      },
-      {
-        type: 'layoutBuilder',
-        messageKey: 'LAYOUT',
-        defaultValue: layoutPresets.default,
-        moduleOptions: MODULE_OPTIONS,
-        moduleThumbnails: moduleThumbnails,
-      },
-      ...nightScheduleItems(),
-    ],
-  },
-  // --- Bluetooth ---
-  {
-    type: 'section',
-    items: [
-      heading('Bluetooth'),
-      // the other half of the pointer's status pair, kept with the connection settings it reports on
-      toggle('CONNECTION_BLUETOOTH_ICON', 'Show Connection Icon',
-        'Show a bluetooth glyph in the hour pointer, lit while the phone is connected and slashed when it drops.', true),
-      select('CONNECTION_VIBE_CONNECT', 'Vibrate on Connect', VIBE_OPTIONS, 0),
-      select('CONNECTION_VIBE_DISCONNECT', 'Vibrate on Disconnect', VIBE_OPTIONS, 0),
-    ],
-  },
-  // --- Clock ---
-  {
-    type: 'section',
-    items: [
-      heading('Clock'),
-      // .beats is left out of the list gridlock offers: the reel reads minutes, so a beat count
-      // has nowhere to land on this face
-      select('CLOCK_TIME_FORMAT', 'Time Format', [
-        { label: 'System Default', value: 0 },
-        { label: '12-hour (08:30)', value: 1 },
-        { label: '12-hour (8:30)', value: 4 },
-        { label: '24-hour (20:30)', value: 2 },
-      ], 0),
-      select('CLOCK_DATE_FORMAT', 'Date Format', configBuilder.defaultDateOptions, '%b %d'),
-      hourlyVibeItem(),
-      select('CLOCK_WEEK_START', 'Week Starts On', [
-        { label: 'Sunday', value: 0 },
-        { label: 'Monday', value: 1 },
-      ], 0, 'The first day of the week for the Weekday Dots panel.'),
-      timeZoneItem(),
-    ],
-  },
-  healthSection(),
+  clockSection({ dateFormat: '%b %d', weekStartHelp: 'The first day of the week for the Weekday Dots panel.' }),
   weatherSection(),
   // straight under Weather, since every row in it only feeds the weather
   locationSection(),
+  healthSection(),
+  // the other half of the pointer's status pair, kept with the connection settings it reports on
+  bluetoothSection(toggle('CONNECTION_BLUETOOTH_ICON', 'Show Connection Icon',
+    'Show a bluetooth glyph in the hour pointer, lit while the phone is connected and slashed when it drops.', true)),
 
   {
     type: 'submit',

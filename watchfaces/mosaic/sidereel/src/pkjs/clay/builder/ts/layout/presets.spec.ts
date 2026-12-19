@@ -7,17 +7,17 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { LAYOUT_PRESETS } from './presets';
+import { LAYOUT_PRESETS, STARTERS } from './presets';
 import { serializeLayout, parseLayoutString } from './codec';
 import { canPlace } from './geometry';
 
 describe('LAYOUT_PRESETS', () => {
-  /** An empty table would leave the preset buttons doing nothing at all. */
+  /** A button with no layout behind it would break the builder on a tap. */
   test('ships a preset for every button, including the default', () => {
-    const result = Object.keys(LAYOUT_PRESETS);
+    const result = Object.keys(LAYOUT_PRESETS).sort();
 
     expect(result).toContain('default');
-    expect(result.length).toBeGreaterThan(1);
+    expect(result).toEqual(STARTERS.map((starter) => starter.id).sort());
   });
 
   Object.keys(LAYOUT_PRESETS).forEach((presetId) => {

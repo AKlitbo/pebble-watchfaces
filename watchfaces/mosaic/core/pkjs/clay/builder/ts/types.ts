@@ -102,7 +102,6 @@ export interface ThemeModule {
   value: number;
   label: string;
   thumbLabel: string;
-  icon: string;
   vibrant?: string;
   sizeRows: SizeRow[];
   alwaysHeaderless: boolean;

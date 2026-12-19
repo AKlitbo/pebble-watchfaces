@@ -48,8 +48,8 @@ export function createRowBuilder(env: RowEnv): { buildRow(module: ThemeModule): 
 
       toggle.textContent = letter;
       // signal green shown / muted graphite hidden
-      toggle.style.background = shown ? '#7bd88f' : '#23262c';
-      toggle.style.color = shown ? '#08210f' : '#666c76';
+      toggle.style.background = shown ? '#7bd88f' : '#262b34';
+      toggle.style.color = shown ? '#08210f' : '#b4bbc7';
     };
 
     paint();
@@ -123,16 +123,10 @@ export function createRowBuilder(env: RowEnv): { buildRow(module: ThemeModule): 
 
     row.className = 'tb-row';
 
-    // the parent line: an icon then the name then the colours shared across every size
+    // the panel's name, then the colours shared across every size
     const head = document.createElement('div');
 
     head.className = 'tb-row-head';
-
-    const icon = document.createElement('div');
-
-    icon.className = 'tb-row-ic';
-    icon.textContent = module.icon;
-    head.appendChild(icon);
 
     const name = document.createElement('div');
 
@@ -152,12 +146,6 @@ export function createRowBuilder(env: RowEnv): { buildRow(module: ThemeModule): 
 
         chip.className = 'tb-chip';
 
-        const label = document.createElement('div');
-
-        label.className = 'tb-chip-lbl';
-        label.textContent = channel.label;
-        chip.appendChild(label);
-
         const swatch = document.createElement('div');
 
         swatch.className = 'tb-swatch';
@@ -168,6 +156,13 @@ export function createRowBuilder(env: RowEnv): { buildRow(module: ThemeModule): 
           env.openPicker(module, channel.key, swatchEls);
         });
         chip.appendChild(swatch);
+
+        const label = document.createElement('div');
+
+        label.className = 'tb-chip-lbl';
+        label.textContent = channel.label;
+        chip.appendChild(label);
+
         swatchEls[channel.key] = swatch;
 
         cols.appendChild(chip);

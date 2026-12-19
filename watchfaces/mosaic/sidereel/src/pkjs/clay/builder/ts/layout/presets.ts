@@ -9,3 +9,12 @@
 import layoutPresets from '../../../../../data/layout-presets.json';
 
 export const LAYOUT_PRESETS: Record<string, string> = layoutPresets;
+
+/** The starter buttons, in the order they show. */
+export const STARTERS = [
+  { id: 'default', name: 'Default' },
+  { id: '1', name: 'Health' },
+  { id: '2', name: 'Weather' },
+  { id: '3', name: 'Solar' },
+  { id: '4', name: 'Activity' },
+];

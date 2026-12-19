@@ -1,16 +1,17 @@
-import configBuilder from '../../../paf/ts/pkjs/config-builder';
 import moduleThumbnails from './clay/module-thumbnails.g';
 import moduleMeta from './clay/module-meta';
-import moduleGroups from '../../../core/pkjs/module-groups';
 import vibrantByType from './clay/vibrant.g';
+import layoutPresets from '../data/layout-presets.json';
 import type { ClayOption } from '../../../paf/ts/clay/types';
-import { nightScheduleItems } from '../../../core/pkjs/night-schedule';
-import { select, heading, VIBE_OPTIONS } from '../../../paf/ts/pkjs/config-rows';
+import { select, heading } from '../../../paf/ts/pkjs/config-rows';
 import { healthSection } from '../../../core/pkjs/health-section';
-import { locationSection, timeZoneItem } from '../../../core/pkjs/location-section';
+import { locationSection } from '../../../core/pkjs/location-section';
 import { weatherSection } from '../../../core/pkjs/weather-section';
-import { hourlyVibeItem } from '../../../core/pkjs/clock-rows';
-import { headerFontItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
+import { clockSection } from '../../../core/pkjs/clock-section';
+import { layoutSection } from '../../../core/pkjs/layout-section';
+import { bluetoothSection } from '../../../core/pkjs/bluetooth-section';
+import { moduleOptions } from '../../../core/pkjs/module-options';
+import { headerFontItem, panelColoursItem, panelStyleItem, themeItem } from '../../../core/pkjs/appearance-rows';
 
 // base list. icon/colour get merged in from module-meta below so the builders read one source
 const MODULE_BASE = [
@@ -354,28 +355,7 @@ const MODULE_BASE = [
   // list and the layout builder does not offer it
 ];
 
-const MODULE_OPTIONS = MODULE_BASE.map(function (option) {
-  const meta = moduleMeta[option.label];
-  const merged: Record<string, unknown> = {};
-
-  Object.assign(merged, option, meta);
-  // the VIBRANT colour is generated per module id (vibrant.g.js) and shared with the
-  // firmware so the theme editor's Use Vibrant button reads the same colour the watch paints
-  const vibrant = (vibrantByType as Record<string, unknown>)[option.value];
-
-  if (vibrant) {
-    merged.vibrant = vibrant;
-  }
-
-  // the palette group is the family's, shared by every face, so it comes from its own table
-  const group = moduleGroups[option.label];
-
-  if (group) {
-    merged.group = group;
-  }
-
-  return merged;
-});
+const MODULE_OPTIONS = moduleOptions(MODULE_BASE, moduleMeta, vibrantByType);
 
 // the buzz pattern for a calendar reminder. no None here since the mode dropdown above decides
 // which reminders fire (values match VIBE_OPTIONS so they land on the same VibeChoice)
@@ -409,54 +389,7 @@ const config = [
       },
     ],
   },
-  // --- Layout ---
-  {
-    type: 'section',
-    items: [
-      heading('Layout'),
-      {
-        type: 'text',
-        defaultValue: 'Build up to five layouts, then pick which one the watch shows by day, at night, and during Quiet Time. Night follows the schedule below.',
-      },
-      // the three invisible stores come first. Clay builds each item in order and only
-      // attaches it after setting its value, so a store declared after the builder does not exist
-      // yet when the builder initializes and goes looking for it
-      //
-      // invisible store for the layout library: the five layouts and which one has each job. lives
-      // here so its value saves and restores with the rest of the settings, since the config
-      // webview will not let it keep its own localStorage. the watch never reads this key
-      {
-        type: 'hiddenStore',
-        messageKey: 'LAYOUT_SLOTS',
-        storeClass: 'gl-library',
-        defaultValue: '',
-      },
-      // and the night layout itself, which the builder writes from whichever library entry is
-      // assigned. this one the watch does read
-      {
-        type: 'hiddenStore',
-        messageKey: 'LAYOUT_NIGHT',
-        storeClass: 'gl-night',
-        defaultValue: '0',
-      },
-      // the Quiet Time layout, written the same way and read the same way. its presence is also
-      // what tells the builder to offer a Quiet Time row at all
-      {
-        type: 'hiddenStore',
-        messageKey: 'LAYOUT_QUIET',
-        storeClass: 'gl-quiet',
-        defaultValue: '0',
-      },
-      {
-        type: 'layoutBuilder',
-        messageKey: 'LAYOUT',
-        defaultValue: '2,0,0,2,2;12,0,2,2,1;13,1,2,2,1;1,2,0,4,1;3,3,0,2,2;6,3,2,2,2',
-        moduleOptions: MODULE_OPTIONS,
-        moduleThumbnails: moduleThumbnails,
-      },
-      ...nightScheduleItems(),
-    ],
-  },
+  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, thumbnails: moduleThumbnails }),
   // --- Appearance ---
   // it sits below Layout, which is safe under Clay's build order since the theme editor reads none
   // of the layout stores
@@ -464,25 +397,8 @@ const config = [
     type: 'section',
     items: [
       heading('Appearance'),
-      {
-        type: 'select',
-        messageKey: 'APPEARANCE_THEME',
-        label: 'Theme',
-        description: 'Vibrant colours each panel by what it shows. Custom uses the colours you set in the editor below.',
-        defaultValue: 0,
-        options: [
-          { label: 'Mono (White on Black)', value: 0 },
-          { label: 'Mono (Black on White)', value: 3 },
-          { label: 'Vibrant', value: 1 },
-          { label: 'Custom', value: 2 },
-        ],
-      },
-      {
-        type: 'themeBuilder',
-        messageKey: 'APPEARANCE_CUSTOM_COLORS',
-        moduleOptions: MODULE_OPTIONS,
-        moduleThumbnails: moduleThumbnails,
-      },
+      themeItem('Vibrant colours each panel by what it shows. Custom uses the colours you set in the editor below.'),
+      panelColoursItem(MODULE_OPTIONS, moduleThumbnails),
       headerFontItem(),
       panelStyleItem(),
       // the Pebble Round 2 has one dial, whose marks follow the panel's edges
@@ -499,26 +415,10 @@ const config = [
       ], 0, 'The dial on the Analog Clock panel.'), capabilities: ['NOT_PLATFORM_GABBRO'] },
     ],
   },
-  // --- Clock ---
-  {
-    type: 'section',
-    items: [
-      heading('Clock'),
-      select('CLOCK_TIME_FORMAT', 'Time Format', [
-        { label: 'System Default', value: 0 },
-        { label: '12-hour (08:30)', value: 1 },
-        { label: '12-hour (8:30)', value: 4 },
-        { label: '24-hour (20:30)', value: 2 },
-      ], 0),
-      select('CLOCK_DATE_FORMAT', 'Date Format', configBuilder.defaultDateOptions, '%a %b %d'),
-      select('CLOCK_WEEK_START', 'Week Starts On', [
-        { label: 'Sunday', value: 0 },
-        { label: 'Monday', value: 1 },
-      ], 0, 'The first day of the week on the Month Grid, Weekday Dots, and Week Progress panels.'),
-      timeZoneItem(),
-      hourlyVibeItem(),
-    ],
-  },
+  clockSection({
+    dateFormat: '%a %b %d',
+    weekStartHelp: 'The first day of the week on the Month Grid, Weekday Dots, and Week Progress panels.',
+  }),
   weatherSection(),
   // straight under Weather, so the plugin choice folds this card away right below the select that hides it
   locationSection(),
@@ -630,16 +530,7 @@ const config = [
     ],
   },
   healthSection({ hrv: true }),
-  // --- Bluetooth ---
-  {
-    type: 'section',
-    items: [
-      heading('Bluetooth'),
-      select('CONNECTION_VIBE_CONNECT', 'Vibrate on Connect', VIBE_OPTIONS, 0),
-      select('CONNECTION_VIBE_DISCONNECT', 'Vibrate on Disconnect', VIBE_OPTIONS, 0),
-    ],
-  },
-
+  bluetoothSection(),
   {
     type: 'submit',
     defaultValue: 'Save & Apply to Watch',

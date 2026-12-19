@@ -109,7 +109,7 @@ export function createSheet(env: SheetEnv): { open(): void } {
   }
 
   // the bulk row under the legend: flip every module's border or header in one tap. each
-  // button toggles both ways and its label says what the next tap does (All borders
+  // button toggles both ways and its label says what the next tap does (All Borders
   // On/Off). the flags are per size so the sweep covers every module at every size it
   // supports
   function buildBulkBar(): HTMLElement {
@@ -190,8 +190,8 @@ export function createSheet(env: SheetEnv): { open(): void } {
       return button;
     }
 
-    bar.appendChild(makeBulkButton('borders', 'border'));
-    bar.appendChild(makeBulkButton('headers', 'header'));
+    bar.appendChild(makeBulkButton('Borders', 'border'));
+    bar.appendChild(makeBulkButton('Headers', 'header'));
 
     return bar;
   }

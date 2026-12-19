@@ -9,7 +9,7 @@
  * webview, so it sticks to browser APIs.
  */
 
-import { GRID_COLS, GRID_ROWS } from './geometry';
+import { GRID_COLS, GRID_ROWS } from './grid';
 
 /** The packed pictures, from round-panels.g.js. */
 export interface RoundPanels {

@@ -1,0 +1,392 @@
+/* the layout builder, the same on every mosaic face. the --mo-* colours come from controls.css, which also
+   paints the buttons, tabs, and captions, so the rules here only set their size and place.
+   it reads from the top down: the help, the layout tabs and their jobs, the starters, the tools, the watch,
+   and the panels. the buttons go over the watch, since under it they would be in the way of a drag from the
+   panel list.
+   the drag and drop measures the grid's real box, so a change to its cells or gaps has to match what the
+   builder works out from them. the round watch's numbers are in round.ts as well */
+.lb {
+  --pf-palette-gutter: 0px;
+  user-select: none;
+}
+
+.lb-desc {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lb-lbl {
+  margin: 0 0 6px;
+}
+
+/* ---- the layout tabs: one per layout in the library, marked with a sun, a moon, or a crossed circle for the
+   jobs it has. their own class, so drag.ts's handlers cannot pick them up by accident ---- */
+.lb-ltabs {
+  display: flex;
+  margin: 0 0 14px;
+  padding: 4px;
+  background: var(--mo-inset);
+}
+
+.lb-ltab {
+  flex: 1;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 9px 2px !important;
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* which layout the watch shows by day, after dark, and during Quiet Time. the caption sits above its picker, so
+   Quiet Time gets the whole column to itself */
+.lb-assign {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.lb-assign-row {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lb-assign-sel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 6px;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+
+/* ---- the starters, three to a row, and the tools under them ---- */
+.lb-starters,
+.lb-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lb-tools {
+  margin-bottom: 18px;
+}
+
+.lb-btn {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 10px 8px !important;
+  border: 1px solid;
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.lb-starters .lb-btn {
+  width: calc((100% - 16px) / 3);
+}
+
+/* Import / Export is the long one, so each takes the room its words need and shares out the rest */
+.lb-tools .lb-btn {
+  flex: 1 1 auto;
+}
+
+/* ---- the watch ---- */
+.lb-watch {
+  display: flex;
+  justify-content: center;
+}
+
+/* the grid is the watch's screen, so it stays black whatever the page does */
+.lb-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 52px);
+  grid-template-rows: repeat(5, 45px);
+  gap: 3px;
+  padding: 5px;
+  background: #000;
+  overflow: hidden;
+}
+
+/* a round watch at its own size, one page pixel to one of the watch's. round.ts has the same numbers, for
+   finding the cell under the pointer */
+.lb-round .lb-grid {
+  width: 260px;
+  height: 260px;
+  box-sizing: border-box;
+  grid-template-columns: repeat(4, 62px);
+  grid-template-rows: 56px 42px 42px 42px 56px;
+  gap: 4px;
+  padding: 3px 0;
+  border-radius: 50%;
+}
+
+.lb-cell {
+  background: var(--mo-inset);
+  border: 1px dashed var(--mo-line);
+  transition: background 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.lb-cell.occupied {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.lb-cell.selecting {
+  background: var(--mo-accent-tint);
+  border: 1px solid var(--mo-accent);
+}
+
+/* the cells a face draws itself, such as Sidereel's reel and pointer, show but never take a drop */
+.lb-cell.blocked {
+  border-style: solid;
+  cursor: not-allowed;
+}
+
+.lb-cell.reel {
+  background: #d8d8d8;
+  border-color: #bbb;
+}
+
+.lb-cell.pointer {
+  background: #7a1f1f;
+  border-color: #a33;
+}
+
+.lb-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  text-align: center;
+  padding: 4px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  touch-action: none;
+}
+
+.lb-round .lb-block {
+  box-shadow: none;
+  padding: 0;
+  image-rendering: pixelated;
+}
+
+.lb-block:active {
+  transform: scale(0.96);
+}
+
+.lb-block-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* a panel with no picture shows its icon and name */
+.lb-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.lb-name {
+  font-size: 10px;
+  font-weight: 600;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.lb-block.big .lb-icon {
+  font-size: 26px;
+}
+
+.lb-block.big .lb-name {
+  font-size: 12px;
+}
+
+.lb-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  opacity: 0.9;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- the panels. palette.css lays the palette out, and this sets the sizes it reads at here ---- */
+.lb .pf-palette {
+  margin-top: 18px;
+}
+
+.lb .pf-palette-sizes {
+  gap: 0;
+  padding: 4px 4px 0;
+  background: var(--mo-inset);
+}
+
+.lb .pf-palette-size {
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 8px 2px 10px !important;
+  font-size: 14px;
+  line-height: 1.3;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.lb .pf-palette-box {
+  border: 0;
+  padding: 14px 10px;
+}
+
+.lb .pf-palette-groups {
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.lb .pf-palette-group {
+  gap: 8px;
+  padding: 10px 11px !important;
+  border: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  text-transform: none;
+}
+
+.lb .pf-palette-group-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lb .pf-palette-tiles {
+  gap: 14px 10px;
+}
+
+.lb .pf-palette-tile {
+  min-height: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* three across on a phone, so a name under a small picture keeps to a line or two */
+.lb .pf-palette-tile.narrow {
+  width: calc((100% - 20px) / 3);
+  max-width: 104px;
+}
+
+.lb .pf-palette-tile-name {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.lb .pf-palette-status {
+  border-top-color: var(--mo-line);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lb .pf-palette-all {
+  padding: 8px 12px !important;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+/* ---- the Import / Export popup. it shares its markup with the colour editor's through ts/shared, so .lb-panel
+   and .lb-io-* match .tb-pick and .tb-io-* in theme.css ---- */
+.lb-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(8, 9, 11, 0.8);
+  z-index: 50000;
+}
+
+.lb-panel {
+  position: fixed;
+  z-index: 50001;
+  background: var(--mo-card);
+  border: 1px solid var(--mo-line);
+  padding: 16px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.9);
+  width: 320px;
+  max-width: 92vw;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lb-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--mo-ink);
+  margin-bottom: 12px;
+}
+
+/* 16px, since an iPhone zooms the page in on a field with smaller text */
+.lb-io-textarea {
+  width: 100%;
+  height: 110px;
+  padding: 10px;
+  font-family: var(--mo-mono) !important;
+  font-size: 16px;
+  border: 1px solid var(--mo-line-control);
+  margin-bottom: 14px;
+  resize: none;
+  box-sizing: border-box;
+  background: var(--mo-inset);
+  color: var(--mo-ink);
+}
+
+/* the line saying an import found nothing, between the text box and the buttons */
+.lb-io-note {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: -4px 0 14px;
+}
+
+.lb-io-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.lb-io-btn {
+  padding: 11px 12px !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  flex: 1;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}

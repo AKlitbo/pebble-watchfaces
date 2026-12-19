@@ -13,3 +13,13 @@ import roundPresets from '../../../../../data/layout-presets-round.json';
 
 export const LAYOUT_PRESETS: Record<string, string> = layoutPresets;
 export const ROUND_PRESETS: Record<string, string> = roundPresets;
+
+/** The starter buttons, in the order they show. */
+export const STARTERS = [
+  { id: 'default', name: 'Default' },
+  { id: '1', name: 'Activity' },
+  { id: '2', name: 'Weather' },
+  { id: '3', name: 'Data' },
+  { id: '4', name: 'Sleep' },
+  { id: '5', name: 'Creator' },
+];

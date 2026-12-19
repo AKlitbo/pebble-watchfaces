@@ -203,8 +203,7 @@ export function buildModesBar(host: HTMLElement, library: LayoutLibrary, opts: M
   const nightWords = document.createElement('span');
 
   nightNote.className = 'lb-assign-note';
-  // the same side gutter as the pickers above it
-  nightNote.setAttribute('style', CALLOUT_BOX + ' margin: 0 12px 10px;');
+  nightNote.setAttribute('style', CALLOUT_BOX + ' margin: 0 0 14px;');
   nightBadge.setAttribute('style', CALLOUT_BADGE);
   nightBadge.textContent = '!';
   nightWords.textContent = 'Your Night layout only shows once Swap Day & Night Layouts is on, below the grid.';

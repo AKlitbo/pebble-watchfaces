@@ -1,44 +1,120 @@
-/* page chrome: the "gridlock / industrial" restyle of the stock Clay config page.
-   targets Clay's own chrome classes and the form elements the layout builder never creates
-   (it builds button/img/textarea/div/span and styles them via .lb-*), so bare select/input
-   rules are safe but bare button/img/textarea are not. the submit is hit by its .button
-   class, never a bare button, so the builder's .lb-btn stay put and keep their proportions.
-   padding-bottom here (not margin on the button, which collapses through its wrapper) is what
-   reliably keeps a gap under the full-width submit at the end of the page. Clay gives the body no
-   top padding at all, so padding-top here is what puts the same gap above the first section */
+/* page chrome: Clay's stock settings page in the mosaic look, the same on every face. each section is a flat
+   card under a header drawn like a panel's on the watch, a solid label and then its checker.
+   targets Clay's own chrome classes and the form elements the layout builder never creates (it builds
+   button/img/textarea/div/span and styles them via .lb-*), so bare select/input rules are safe but bare
+   button/img/textarea are not. the submit is hit by its .button class, never a bare button, so the builder's
+   .lb-btn stay put and keep their proportions.
+   padding-bottom here (not margin on the button, which collapses through its wrapper) is what reliably keeps a
+   gap under the full-width submit at the end of the page. Clay gives the body no top padding at all, so
+   padding-top here is what puts the same gap above the first section */
 body {
-  background-color: var(--mo-page) !important;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background: var(--mo-page) !important;
   padding-top: 0.7rem !important;
   padding-bottom: 40px !important;
 }
 
+/* Clay's own font is narrow and it fakes a bold on Android, so the page reads in the phone's font */
+html,
+body,
+button,
+input,
+select,
+textarea,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong {
+  font-family: var(--mo-font) !important;
+}
+
 .section {
   background: var(--mo-card) !important;
-  border: 2px solid var(--mo-line) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-}
-
-/* Clay headings are h4.component-heading. the first one is the section's title bar. square it,
-   paint it orange mono, and zero the 1rem top margin Clay puts on the first component (that gap
-   reads as dead space on the dark industrial card) */
-.component-heading {
-  color: #ff6a1f !important;
-  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace !important;
-  letter-spacing: 2px !important;
-}
-
-.component-heading:first-child {
-  background: var(--mo-panel) !important;
-  border-radius: 0 !important;
+  margin-bottom: 18px !important;
+  padding-bottom: 6px !important;
 }
 
 .section > .component:first-child {
   margin-top: 0 !important;
+}
+
+/* the line between two rows */
+.section > .component:after {
+  background: var(--mo-line) !important;
+}
+
+/* ---- section headers. Clay's titles are h4s in .component-heading, and the first one in a section is its
+   header. a subheading inside a section, such as HRV under Health, is an h5. the checker is
+   four page pixels to a pair, twice the watch's own ---- */
+.component-heading h4,
+.component-heading h5 {
+  color: var(--mo-accent);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.section > .component-heading:first-child {
+  display: flex;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+}
+
+.section > .component-heading:first-child h4 {
+  flex: none;
+  top: 0;
+  padding: 0 14px;
+  background: var(--mo-accent);
+  color: var(--mo-on-accent);
+  font-weight: 800;
+  line-height: 34px;
+}
+
+/* Clay hides the first row's :after with display none, and this is that same box */
+.section > .component-heading:first-child:after {
+  content: '';
+  display: block !important;
+  position: static !important;
+  flex: 1;
+  height: auto !important;
+  border: 2px solid var(--mo-accent);
+  border-left: 0;
+  background: repeating-conic-gradient(var(--mo-accent) 0 25%, var(--mo-card) 0 50%) 0 0 / 4px 4px !important;
+}
+
+/* ---- a row: its name, what is picked, and the line of help under it ---- */
+.component .label {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.component-select .value {
+  color: var(--mo-picked);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.component-select .value:after {
+  border-top-color: var(--mo-accent) !important;
+}
+
+.component .description {
+  color: var(--mo-ink-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.component-text {
+  color: var(--mo-ink-2);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 /* a field is something to tap, so it takes the brighter control edge from controls.css rather than
@@ -48,9 +124,9 @@ select {
   color: var(--mo-ink) !important;
   border: 1px solid var(--mo-line-control) !important;
   border-radius: 0 !important;
-  font-family: var(--mo-mono) !important;
 }
 
+/* 16px, since an iPhone zooms the page in on a field with smaller text */
 input[type='text'],
 input[type='email'],
 input[type='url'],
@@ -61,7 +137,8 @@ input[type='password'] {
   color: var(--mo-ink) !important;
   border: 1px solid var(--mo-line-control) !important;
   border-radius: 0 !important;
-  font-family: var(--mo-mono) !important;
+  padding: 10px !important;
+  font-size: 16px !important;
 }
 
 /* submit is a bare <button type=submit> in .component-submit, small + centred (min-width 12rem).
@@ -74,10 +151,11 @@ button[type='submit'] {
   min-width: 0 !important;
   box-sizing: border-box !important;
   margin: 0 !important;
-  padding: 13px !important;
-  border-width: 2px !important;
-  border-style: solid !important;
+  padding: 14px !important;
+  border: 1px solid !important;
   border-radius: 0 !important;
+  font-size: 17px !important;
+  text-transform: none !important;
 }
 
 /* padding on the submit's own wrapper is the only gap that survives (margin collapses, and
@@ -96,44 +174,41 @@ button[type='submit'] {
   min-width: 0 !important;
   box-sizing: border-box !important;
   margin: 0 !important;
-  padding: 10px 14px !important;
-  border-width: 2px !important;
-  border-style: solid !important;
+  padding: 12px 14px !important;
+  border: 1px solid !important;
   border-radius: 0 !important;
-  font-size: 12px !important;
-  text-transform: uppercase !important;
+  font-size: 15px !important;
+  text-transform: none !important;
 }
 
 /* the location search's suggestion dropdown. it ships light because it lives in the framework, which
-   stays skin-agnostic, so the gridlock palette is painted on from here instead. this sheet is
+   stays skin-agnostic, so the mosaic colours are painted on from here instead. this sheet is
    injected after the component's own style, so plain declarations are enough */
 .pf-loc-search .pf-loc-list {
-  background: var(--mo-card);
-  color: #eceef2;
-  border: 2px solid var(--mo-line);
+  background: var(--mo-panel);
+  color: var(--mo-ink);
+  border: 1px solid var(--mo-line-control);
   border-radius: 0;
 }
 
 .pf-loc-search .pf-loc-item {
-  border-bottom: 1px solid #2c3038;
+  border-bottom: 1px solid var(--mo-line);
 }
 
 .pf-loc-search .pf-loc-item:hover,
 .pf-loc-search .pf-loc-item:active {
-  background: #ff6a1f;
-  color: #1a0c03;
+  background: var(--mo-accent);
+  color: var(--mo-on-accent);
 }
 
 /* the locationsearch component carries its own callout for the "pick this city again" prompt, in
-   Clay's stock orange. paint it in the page's own orange and square the badge so it sits in the
-   industrial chrome rather than beside it */
+   Clay's stock orange, so it is painted in the page's own */
 .pf-loc-search .pf-loc-note {
-  background: rgba(255, 106, 31, 0.1) !important;
-  border-left-color: #ff6a1f !important;
+  background: var(--mo-accent-tint) !important;
+  border-left-color: var(--mo-accent) !important;
 }
 
 .pf-loc-search .pf-loc-note:before {
-  border-color: #ff6a1f !important;
-  border-radius: 0 !important;
-  color: #ff6a1f !important;
+  border-color: var(--mo-accent) !important;
+  color: var(--mo-accent) !important;
 }

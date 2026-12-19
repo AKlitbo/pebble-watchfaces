@@ -14,9 +14,9 @@
 module.exports = {
   name: "layoutBuilder",
 
-  template: "<div class=\"component lb\">  <div class=\"lb-header\">    <p class=\"lb-desc\">Pick a layout, then drag panels in to place them.<br>The gap in the middle is the hour pointer, so a tall panel sits above it or below it, never across.</p>  </div>  <div class=\"lb-modes\"></div>  <div class=\"lb-middle-wrap\">    <div class=\"lb-bezel\">      <div class=\"lb-grid\"></div>      <div class=\"lb-actions-side\">        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"default\">Default</button>        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"1\">Health</button>        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"2\">Weather</button>        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"3\">Solar</button>        <button type=\"button\" class=\"lb-btn lb-preset\" data-preset=\"4\">Activity</button>        <div class=\"lb-actions-tools\">          <button type=\"button\" class=\"lb-btn lb-btn-io\">Import / Export</button>          <button type=\"button\" class=\"lb-btn lb-btn-clear\">Clear</button>        </div>      </div>    </div>  </div>  <div class=\"lb-palette-container\"></div>  <input type=\"hidden\" class=\"lb-value\"></div>",
+  template: "<div class=\"component lb\">  <p class=\"lb-desc\"></p>  <div class=\"lb-modes\"></div>  <p class=\"lb-lbl lb-starters-lbl\">Start from</p>  <div class=\"lb-starters\"></div>  <div class=\"lb-tools\">    <button type=\"button\" class=\"lb-btn lb-btn-undo\" disabled>Undo</button>    <button type=\"button\" class=\"lb-btn lb-btn-io\">Import / Export</button>    <button type=\"button\" class=\"lb-btn lb-btn-clear\">Clear</button>  </div>  <div class=\"lb-watch\">    <div class=\"lb-grid\"></div>  </div>  <div class=\"lb-palette-container\"></div>  <input type=\"hidden\" class=\"lb-value\"></div>",
 
-  style: ".lb{padding:12px 0;user-select:none;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.lb-header{text-align:center;margin-bottom:12px}.lb-desc{font-size:11px;line-height:1.4;margin:0}.lb-middle-wrap{display:flex;justify-content:center;margin-bottom:12px;width:100%;box-sizing:border-box;padding:0 8px}.lb-bezel{background:#191c22;border-radius:0;padding:8px;border:2px solid var(--mo-line);box-shadow:0 4px 12px rgba(0,0,0,0.4);display:flex;align-items:stretch;gap:8px}.lb-actions-side{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;width:74px;box-sizing:border-box;border-left:1px solid #2c3038;padding-left:8px}.lb-actions-tools{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:6px;border-top:1px solid #2c3038}.lb-actions-side .lb-btn{line-height:1.3}.lb-actions-tools .lb-btn-io{white-space:normal}.lb-btn{padding:5px !important;margin:0 !important;box-sizing:border-box;min-width:0 !important;width:100%;border-radius:0;font-size:9px;border:1px solid;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb-grid{position:relative;display:grid;align-self:flex-start;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(5,45px);gap:3px;padding:5px;background:#000;border-radius:0;overflow:hidden}.lb-cell{background:var(--mo-inset);border:1px dashed var(--mo-line);border-radius:0;transition:background 0.12s;display:flex;align-items:center;justify-content:center;position:relative}.lb-cell.blocked{border-style:solid;cursor:not-allowed}.lb-cell.reel{background:#d8d8d8;border-color:#bbb}.lb-cell.pointer{background:#7a1f1f;border-color:#a33}.lb-cell.occupied{pointer-events:none;opacity:0}.lb-cell.selecting{background:#ff6a1f30;border:1px solid #ff6a1f}.lb-block-img{width:100%;height:100%;object-fit:contain;display:block}.lb-block{border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;text-align:center;padding:4px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);touch-action:none}.lb-block:active{transform:scale(0.96)}.lb-icon{font-size:20px;line-height:1}.lb-name{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;margin-top:2px;line-height:1.2}.lb-block.big .lb-icon{font-size:26px}.lb-block.big .lb-name{font-size:10px}.lb-ghost{position:fixed;pointer-events:none;z-index:99999;opacity:0.9;transform:translate(-50%,-50%);border-radius:0;box-shadow:0 10px 25px rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center}.lb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,9,11,0.8);z-index:50000}.lb-panel{position:fixed;z-index:50001;background:var(--mo-card);border:2px solid var(--mo-line);border-radius:0;padding:14px;box-sizing:border-box;box-shadow:0 20px 60px -20px rgba(0,0,0,0.9);min-width:240px;max-width:300px;left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;display:flex;flex-direction:column}.lb-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#ff6a1f;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;margin-bottom:10px}.lb-io-textarea{width:100%;height:100px;padding:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;border:2px solid var(--mo-line);border-radius:0;margin-bottom:12px;resize:none;box-sizing:border-box;background:var(--mo-inset);color:#eceef2}.lb-io-btns{display:flex;gap:8px;justify-content:flex-end}.lb-io-btn{padding:8px 16px !important;margin:0 !important;min-width:0 !important;flex:1;box-sizing:border-box;border-radius:0;font-size:12px;text-transform:uppercase;border:2px solid}.platform-ios .button,.platform-ios button{padding:0px}.lb-ltabs{display:flex;gap:4px;padding:0 12px;margin-bottom:8px}.lb-ltab{flex:1;min-width:0;padding:8px 4px;border:2px solid;border-radius:0;font-size:11px}.lb-assign{display:flex;gap:8px;padding:0 12px;margin-bottom:10px}.lb-assign-row{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}.lb-assign-lbl{flex-shrink:0;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}.lb-assign-sel{width:100%;box-sizing:border-box;min-width:0;padding:6px 4px;border:2px solid var(--mo-line-control);border-radius:0;background:var(--mo-inset);color:var(--mo-ink);font-family:var(--mo-mono);font-size:11px}.pf-palette{padding:0 var(--pf-palette-gutter,12px);margin-top:8px;width:100%;box-sizing:border-box}.pf-palette-sizes{display:flex;gap:4px;position:relative;z-index:1}.pf-palette-size{flex:1;min-width:0;padding:9px 4px;border:none;border-radius:0;font-size:10px;text-transform:uppercase;margin-bottom:-1px}.pf-palette-groups{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}.pf-palette-groups[hidden]{display:none}.pf-palette-group{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0 !important;margin:0 !important;padding:5px 6px 3px !important;border:none;border-bottom:2px solid;border-radius:0;font-size:9px;text-transform:uppercase}.pf-palette-group-icon{font-size:12px;line-height:1}.pf-palette-group-svg{display:block;width:1.2em;height:1.2em}.pf-palette-group-name{white-space:nowrap}.pf-palette-box{background:var(--pf-palette-panel,transparent);border-radius:0;padding:10px 8px;border:1px solid var(--pf-palette-line,rgba(128,128,128,0.4))}.pf-palette-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--pf-palette-line,rgba(128,128,128,0.4));font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.pf-palette-all{flex-shrink:0;min-width:0 !important;margin:0 !important;padding:4px 8px !important;border:1px solid;border-radius:0;font:inherit}.pf-palette-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pf-palette-tile{min-height:42px;flex-shrink:0;box-sizing:border-box;padding:2px;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);transition:opacity 0.2s}.pf-palette-tile.narrow{width:calc((100% - 24px) / 4);max-width:94px}.pf-palette-tile.wide{width:calc((100% - 8px) / 2);max-width:192px}.pf-palette-tile:active{opacity:0.7}.pf-palette-tile.placed{opacity:0.3;pointer-events:none}.pf-palette-icon{font-size:20px;line-height:1;color:#fff}.pf-palette-shot{width:100%;height:auto;display:block}",
+  style: ".lb{--pf-palette-gutter:0px;user-select:none}.lb-desc{margin:0 0 14px;font-size:14px;line-height:1.5}.lb-lbl{margin:0 0 6px}.lb-ltabs{display:flex;margin:0 0 14px;padding:4px;background:var(--mo-inset)}.lb-ltab{flex:1;min-width:0 !important;margin:0 !important;padding:9px 2px !important;border:0;border-radius:0;font-size:15px;line-height:1.5}.lb-assign{display:flex;gap:8px;margin-bottom:14px}.lb-assign-row{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}.lb-assign-sel{width:100%;min-width:0;box-sizing:border-box;padding:9px 6px;font-size:15px;text-overflow:ellipsis}.lb-starters,.lb-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.lb-tools{margin-bottom:18px}.lb-btn{box-sizing:border-box;min-width:0 !important;margin:0 !important;padding:10px 8px !important;border:1px solid;border-radius:0;font-size:14px;line-height:1.3;text-align:center;white-space:nowrap}.lb-starters .lb-btn{width:calc((100% - 16px) / 3)}.lb-tools .lb-btn{flex:1 1 auto}.lb-watch{display:flex;justify-content:center}.lb-grid{position:relative;display:grid;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(5,45px);gap:3px;padding:5px;background:#000;overflow:hidden}.lb-round .lb-grid{width:260px;height:260px;box-sizing:border-box;grid-template-columns:repeat(4,62px);grid-template-rows:56px 42px 42px 42px 56px;gap:4px;padding:3px 0;border-radius:50%}.lb-cell{background:var(--mo-inset);border:1px dashed var(--mo-line);transition:background 0.12s;display:flex;align-items:center;justify-content:center;position:relative}.lb-cell.occupied{pointer-events:none;opacity:0}.lb-cell.selecting{background:var(--mo-accent-tint);border:1px solid var(--mo-accent)}.lb-cell.blocked{border-style:solid;cursor:not-allowed}.lb-cell.reel{background:#d8d8d8;border-color:#bbb}.lb-cell.pointer{background:#7a1f1f;border-color:#a33}.lb-block{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;text-align:center;padding:4px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);touch-action:none}.lb-round .lb-block{box-shadow:none;padding:0;image-rendering:pixelated}.lb-block:active{transform:scale(0.96)}.lb-block-img{width:100%;height:100%;object-fit:contain;display:block}.lb-icon{font-size:20px;line-height:1}.lb-name{font-size:10px;font-weight:600;margin-top:2px;line-height:1.2}.lb-block.big .lb-icon{font-size:26px}.lb-block.big .lb-name{font-size:12px}.lb-ghost{position:fixed;pointer-events:none;z-index:99999;opacity:0.9;transform:translate(-50%,-50%);box-shadow:0 10px 25px rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center}.lb .pf-palette{margin-top:18px}.lb .pf-palette-sizes{gap:0;padding:4px 4px 0;background:var(--mo-inset)}.lb .pf-palette-size{min-width:0 !important;margin:0 !important;padding:8px 2px 10px !important;font-size:14px;line-height:1.3;text-transform:none;white-space:nowrap}.lb .pf-palette-box{border:0;padding:14px 10px}.lb .pf-palette-groups{gap:8px;margin-bottom:16px}.lb .pf-palette-group{gap:8px;padding:10px 11px !important;border:0;font-size:14px;line-height:1.3;text-transform:none}.lb .pf-palette-group-svg{width:18px;height:18px}.lb .pf-palette-tiles{gap:14px 10px}.lb .pf-palette-tile{min-height:0;padding:0;box-shadow:none}.lb .pf-palette-tile.narrow{width:calc((100% - 20px) / 3);max-width:104px}.lb .pf-palette-tile-name{margin-top:6px;font-size:13px}.lb .pf-palette-status{border-top-color:var(--mo-line);font-family:inherit;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}.lb .pf-palette-all{padding:8px 12px !important;font-size:14px;line-height:1.3}.lb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,9,11,0.8);z-index:50000}.lb-panel{position:fixed;z-index:50001;background:var(--mo-card);border:1px solid var(--mo-line);padding:16px;box-sizing:border-box;box-shadow:0 20px 60px -20px rgba(0,0,0,0.9);width:320px;max-width:92vw;left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;display:flex;flex-direction:column}.lb-title{font-size:17px;font-weight:700;color:var(--mo-ink);margin-bottom:12px}.lb-io-textarea{width:100%;height:110px;padding:10px;font-family:var(--mo-mono) !important;font-size:16px;border:1px solid var(--mo-line-control);margin-bottom:14px;resize:none;box-sizing:border-box;background:var(--mo-inset);color:var(--mo-ink)}.lb-io-note{font-size:14px;line-height:1.45;margin:-4px 0 14px}.lb-io-btns{display:flex;gap:8px;justify-content:flex-end}.lb-io-btn{padding:11px 12px !important;margin:0 !important;min-width:0 !important;flex:1;box-sizing:border-box;border:1px solid;border-radius:0;font-size:15px;line-height:1.3}.pf-palette{padding:0 var(--pf-palette-gutter,12px);margin-top:8px;width:100%;box-sizing:border-box}.pf-palette-sizes{display:flex;gap:4px;position:relative;z-index:1}.pf-palette-size{flex:1;min-width:0;padding:9px 4px;border:none;border-radius:0;font-size:10px;text-transform:uppercase;margin-bottom:-1px}.pf-palette-size-key{display:block;font-size:12px;font-weight:400}.pf-palette-groups{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}.pf-palette-groups[hidden]{display:none}.pf-palette-group{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0 !important;margin:0 !important;padding:5px 6px 3px !important;border:none;border-bottom:2px solid;border-radius:0;font-size:9px;text-transform:uppercase}.pf-palette-group-icon{font-size:12px;line-height:1}.pf-palette-group-svg{display:block;width:1.2em;height:1.2em}.pf-palette-group-name{white-space:nowrap}.pf-palette-box{background:var(--pf-palette-panel,transparent);border-radius:0;padding:10px 8px;border:1px solid var(--pf-palette-line,rgba(128,128,128,0.4))}.pf-palette-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--pf-palette-line,rgba(128,128,128,0.4));font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.pf-palette-all{flex-shrink:0;min-width:0 !important;margin:0 !important;padding:4px 8px !important;border:1px solid;border-radius:0;font:inherit}.pf-palette-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pf-palette-tile{min-height:42px;flex-shrink:0;box-sizing:border-box;padding:2px;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);transition:opacity 0.2s}.pf-palette-tile.narrow{width:calc((100% - 24px) / 4);max-width:94px}.pf-palette-tile.wide{width:calc((100% - 8px) / 2);max-width:192px}.pf-palette-tile:active{opacity:0.7}.pf-palette-tile.placed{opacity:0.3;pointer-events:none}.pf-palette-icon{font-size:20px;line-height:1;color:#fff}.pf-palette-shot{width:100%;height:auto;display:block}.pf-palette-tile-face{width:100%;min-height:38px;display:flex;align-items:center;justify-content:center}.pf-palette-tile-name{width:100%;margin-top:4px;font-size:12px;line-height:1.25;text-align:center;overflow-wrap:anywhere}",
 
   manipulator: {
     set: function (value) {
@@ -173,6 +173,74 @@ module.exports = {
         }
       });
 
+      // core/pkjs/clay/builder/ts/layout/grid.ts
+      var grid_exports = {};
+      __export(grid_exports, {
+        GRID_COLS: () => GRID_COLS,
+        GRID_ROWS: () => GRID_ROWS
+      });
+      var GRID_ROWS, GRID_COLS;
+      var init_grid = __esm({
+        "core/pkjs/clay/builder/ts/layout/grid.ts"() {
+          GRID_ROWS = 5;
+          GRID_COLS = 4;
+        }
+      });
+
+      // core/pkjs/clay/builder/ts/layout/round.ts
+      var round_exports = {};
+      __export(round_exports, {
+        addRoundPictures: () => addRoundPictures,
+        fillRoundVisual: () => fillRoundVisual,
+        pictureAt: () => pictureAt,
+        roundCellAt: () => roundCellAt,
+        roundSize: () => roundSize
+      });
+      function panelHeight(row, h) {
+        return h === 1 ? ROW_HEIGHTS[row] : ROW_HEIGHTS[row] + GAP + ROW_HEIGHTS[row + 1];
+      }
+      function roundCellAt(x, y) {
+        let r = 0;
+        while (r < GRID_ROWS - 1 && y >= ROW_TOPS[r + 1]) {
+          r++;
+        }
+        const c = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(x / (WATCH / GRID_COLS))));
+        return { r, c };
+      }
+      function roundSize(w, h) {
+        return { width: w === GRID_COLS ? WATCH : RIGHT - GAP, height: panelHeight(1, h) };
+      }
+      function pictureAt(strip, row, col, w, h) {
+        const corner = strip.split(",").map(Number);
+        let y = corner[1];
+        for (let above = 0; above < row; above++) {
+          y += panelHeight(above, h);
+        }
+        return { x: corner[0] + (w < GRID_COLS && col >= GRID_COLS / 2 ? RIGHT : 0), y };
+      }
+      function addRoundPictures(root, panels) {
+        const style = document.createElement("style");
+        style.textContent = ".lb-round-pic{background:#000 url(" + panels.image + ") no-repeat;background-size:" + panels.width + "px " + panels.height + "px}";
+        root.appendChild(style);
+        root.classList.add("lb-round");
+      }
+      function fillRoundVisual(el, strip, spot) {
+        const corner = pictureAt(strip, spot.row, spot.col, spot.w, spot.h);
+        el.classList.add("lb-round-pic");
+        el.style.backgroundPosition = -corner.x + "px " + -corner.y + "px";
+      }
+      var ROW_TOPS, ROW_HEIGHTS, GAP, WATCH, RIGHT;
+      var init_round = __esm({
+        "core/pkjs/clay/builder/ts/layout/round.ts"() {
+          init_grid();
+          ROW_TOPS = [3, 63, 109, 155, 201];
+          ROW_HEIGHTS = [56, 42, 42, 42, 56];
+          GAP = 4;
+          WATCH = 260;
+          RIGHT = 132;
+        }
+      });
+
       // core/pkjs/clay/builder/ts/layout/wire.ts
       var wire_exports = {};
       __export(wire_exports, {
@@ -190,8 +258,8 @@ module.exports = {
       __export(geometry_exports, {
         BLOCK_COL: () => BLOCK_COL,
         BLOCK_SIZES: () => BLOCK_SIZES,
-        GRID_COLS: () => GRID_COLS,
-        GRID_ROWS: () => GRID_ROWS,
+        GRID_COLS: () => GRID_COLS2,
+        GRID_ROWS: () => GRID_ROWS2,
         POINTER_ROW: () => POINTER_ROW,
         REEL_COL: () => REEL_COL,
         canPlace: () => canPlace,
@@ -214,9 +282,9 @@ module.exports = {
       }
       function occupancyGrid(blocks) {
         const grid = [];
-        for (let r = 0; r < GRID_ROWS; r++) {
+        for (let r = 0; r < GRID_ROWS2; r++) {
           grid[r] = [];
-          for (let c = 0; c < GRID_COLS; c++) {
+          for (let c = 0; c < GRID_COLS2; c++) {
             grid[r][c] = null;
           }
         }
@@ -224,7 +292,7 @@ module.exports = {
           const block = blocks[i];
           for (let row = block.row; row < block.row + block.h; row++) {
             for (let col = block.col; col < block.col + block.w; col++) {
-              if (row < GRID_ROWS && col < GRID_COLS) {
+              if (row < GRID_ROWS2 && col < GRID_COLS2) {
                 grid[row][col] = i;
               }
             }
@@ -233,7 +301,7 @@ module.exports = {
         return grid;
       }
       function canPlace(blocks, row, col, w, h, ignoreIdx) {
-        if (row < 0 || col < 0 || row + h > GRID_ROWS || col + w > GRID_COLS) {
+        if (row < 0 || col < 0 || row + h > GRID_ROWS2 || col + w > GRID_COLS2) {
           return false;
         }
         if (col !== BLOCK_COL) {
@@ -254,28 +322,28 @@ module.exports = {
       }
       function snapDrop(target, w, h) {
         let row = target.r;
-        if (row + h > GRID_ROWS) {
-          row = GRID_ROWS - h;
+        if (row + h > GRID_ROWS2) {
+          row = GRID_ROWS2 - h;
         }
-        while (row >= 0 && row + h <= GRID_ROWS && spansPointer(row, h)) {
+        while (row >= 0 && row + h <= GRID_ROWS2 && spansPointer(row, h)) {
           row = target.r < POINTER_ROW ? row - 1 : row + 1;
         }
         if (row < 0) {
           row = 0;
         }
-        if (row + h > GRID_ROWS) {
-          row = GRID_ROWS - h;
+        if (row + h > GRID_ROWS2) {
+          row = GRID_ROWS2 - h;
         }
         return { row, col: BLOCK_COL };
       }
       function spansPointer(row, h) {
         return row <= POINTER_ROW && row + h > POINTER_ROW;
       }
-      var GRID_ROWS, GRID_COLS, BLOCK_COL, POINTER_ROW, REEL_COL, BLOCK_SIZES;
+      var GRID_ROWS2, GRID_COLS2, BLOCK_COL, POINTER_ROW, REEL_COL, BLOCK_SIZES;
       var init_geometry = __esm({
         "sidereel/src/pkjs/clay/builder/ts/layout/geometry.ts"() {
-          GRID_ROWS = 5;
-          GRID_COLS = 4;
+          GRID_ROWS2 = 5;
+          GRID_COLS2 = 4;
           BLOCK_COL = 0;
           POINTER_ROW = 2;
           REEL_COL = 2;
@@ -326,8 +394,8 @@ module.exports = {
           if (row < 0) {
             row = 0;
           }
-          if (row + h > GRID_ROWS) {
-            row = GRID_ROWS - h;
+          if (row + h > GRID_ROWS2) {
+            row = GRID_ROWS2 - h;
           }
           if (spansPointer(row, h)) {
             row = row < POINTER_ROW ? POINTER_ROW - h : POINTER_ROW + 1;
@@ -335,8 +403,8 @@ module.exports = {
           if (row < 0) {
             row = 0;
           }
-          if (row + h > GRID_ROWS) {
-            row = GRID_ROWS - h;
+          if (row + h > GRID_ROWS2) {
+            row = GRID_ROWS2 - h;
           }
           blocks.push({ module, row, col: BLOCK_COL, w, h });
         }
@@ -366,13 +434,21 @@ module.exports = {
       // sidereel/src/pkjs/clay/builder/ts/layout/presets.ts
       var presets_exports = {};
       __export(presets_exports, {
-        LAYOUT_PRESETS: () => LAYOUT_PRESETS
+        LAYOUT_PRESETS: () => LAYOUT_PRESETS,
+        STARTERS: () => STARTERS
       });
-      var LAYOUT_PRESETS;
+      var LAYOUT_PRESETS, STARTERS;
       var init_presets = __esm({
         "sidereel/src/pkjs/clay/builder/ts/layout/presets.ts"() {
           init_layout_presets();
           LAYOUT_PRESETS = layout_presets_default;
+          STARTERS = [
+            { id: "default", name: "Default" },
+            { id: "1", name: "Health" },
+            { id: "2", name: "Weather" },
+            { id: "3", name: "Solar" },
+            { id: "4", name: "Activity" }
+          ];
         }
       });
 
@@ -837,22 +913,31 @@ module.exports = {
         function buildTile(module, size) {
           const tile = document.createElement("div");
           const shot = env.thumbFor(module.value, size);
+          const face = env.showNames ? document.createElement("div") : tile;
           tile.className = "pf-palette-tile " + (activeWide ? "wide" : "narrow");
           tile.dataset.value = String(module.value);
           tile.title = module.label;
           if (shot) {
             const img = document.createElement("img");
-            tile.style.background = "#000";
+            face.style.background = "#000";
             img.className = "pf-palette-shot";
             img.src = shot;
             img.alt = module.label;
-            tile.appendChild(img);
+            face.appendChild(img);
           } else {
             const icon = document.createElement("div");
-            tile.style.background = module.color;
+            face.style.background = module.color;
             icon.className = "pf-palette-icon";
             icon.textContent = module.icon;
-            tile.appendChild(icon);
+            face.appendChild(icon);
+          }
+          if (env.showNames) {
+            const name = document.createElement("div");
+            face.className = "pf-palette-tile-face";
+            name.className = "pf-palette-tile-name";
+            name.textContent = module.label;
+            tile.appendChild(face);
+            tile.appendChild(name);
           }
           tile.addEventListener("pointerdown", function(event) {
             env.onPick(module, size, event);
@@ -863,19 +948,20 @@ module.exports = {
           const tab = document.createElement("button");
           const icon = document.createElement("span");
           const name = document.createElement("span");
+          const look = group || env.allIcon || { icon: ALL_ICON };
           tab.type = "button";
           tab.className = "pf-palette-group";
           tab.title = group ? group.name : "Every panel";
           tab.setAttribute("aria-pressed", String(pressed));
           icon.className = "pf-palette-group-icon";
-          const svg = group && group.iconSvg ? parseIcon(group.iconSvg) : null;
+          const svg = look.iconSvg ? parseIcon(look.iconSvg) : null;
           if (svg) {
-            if (!pressed && group && group.iconColor) {
-              svg.style.color = group.iconColor;
+            if (!pressed && look.iconColor) {
+              svg.style.color = look.iconColor;
             }
             icon.appendChild(svg);
           } else {
-            icon.textContent = group ? group.icon : "\u25A6";
+            icon.textContent = look.icon;
           }
           name.className = "pf-palette-group-name";
           name.textContent = group ? group.name : ALL;
@@ -993,7 +1079,13 @@ module.exports = {
           tab.type = "button";
           tab.className = "pf-palette-size";
           tab.dataset.size = size.key;
-          tab.textContent = size.key;
+          tab.textContent = size.label || size.key;
+          if (size.label) {
+            const key = document.createElement("small");
+            key.className = "pf-palette-size-key";
+            key.textContent = size.key;
+            tab.appendChild(key);
+          }
           tab.addEventListener("click", function() {
             selectSize(size);
           });
@@ -1020,11 +1112,12 @@ module.exports = {
           }
         };
       }
-      var OTHER_GROUP, ALL, SVG_NS, CUT_FRAMES_MAX;
+      var OTHER_GROUP, ALL, ALL_ICON, SVG_NS, CUT_FRAMES_MAX;
       var init_palette = __esm({
         "paf/ts/clay/builder/ts/shared/palette.ts"() {
           OTHER_GROUP = { name: "Other", icon: "\xB7" };
           ALL = "All";
+          ALL_ICON = "\u25A6";
           SVG_NS = "http://www.w3.org/2000/svg";
           CUT_FRAMES_MAX = 60;
         }
@@ -1116,7 +1209,7 @@ module.exports = {
         const nightBadge = document.createElement("span");
         const nightWords = document.createElement("span");
         nightNote.className = "lb-assign-note";
-        nightNote.setAttribute("style", CALLOUT_BOX + " margin: 0 12px 10px;");
+        nightNote.setAttribute("style", CALLOUT_BOX + " margin: 0 0 14px;");
         nightBadge.setAttribute("style", CALLOUT_BADGE);
         nightBadge.textContent = "!";
         nightWords.textContent = "Your Night layout only shows once Swap Day & Night Layouts is on, below the grid.";
@@ -1237,23 +1330,64 @@ module.exports = {
       });
 
       // core/pkjs/clay/builder/ts/layout/palette-groups.ts
-      var GROUP_ICONS, PALETTE_GROUPS;
+      var GROUP_ICONS, PALETTE_GROUPS, ALL_ICON2;
       var init_palette_groups = __esm({
         "core/pkjs/clay/builder/ts/layout/palette-groups.ts"() {
           GROUP_ICONS = {
-            "Clock": "\u23F0",
-            "Date": "\u{1F4C5}",
-            "Progress": "\u{1F4CA}",
-            "Weather": "\u{1F324}",
-            "Sky": "\u{1F317}",
-            "Health": "\u2764\uFE0F",
-            "Goals": "\u{1F3AF}",
-            "Calendar & Stocks": "\u{1F4C8}",
-            "Status": "\u{1F50B}"
+            "Clock": {
+              icon: "\u23F0",
+              iconColor: "#4cb4db",
+              iconSvg: '<path fill="currentColor" fill-rule="evenodd" d="M2 2h20v20H2zM5 5v14h14V5z"/><path fill="currentColor" d="M10.6 7h2.8v4h3.6v2.8h-6.4z"/>'
+            },
+            "Date": {
+              icon: "\u{1F4C5}",
+              iconColor: "#6cb2ea",
+              iconSvg: '<path fill="currentColor" d="M6 1h3v3h6V1h3v3h4v6H2V4h4z"/><path fill="currentColor" fill-rule="evenodd" d="M2 11.4h20V22H2zM4.8 14v5.4h14.4V14z"/><path fill="currentColor" d="M13.6 15.2h3.6v3h-3.6z"/>'
+            },
+            "Progress": {
+              icon: "\u{1F4CA}",
+              iconColor: "#4fc39a",
+              iconSvg: '<path fill="currentColor" fill-rule="evenodd" d="M2 3h20v5H2zM15 4.6v1.8h5.4V4.6z"/><path fill="currentColor" fill-rule="evenodd" d="M2 9.5h20v5H2zM9 11.1v1.8h11.4v-1.8z"/><path fill="currentColor" fill-rule="evenodd" d="M2 16h20v5H2zM18.4 17.6v1.8h2v-1.8z"/>'
+            },
+            "Weather": {
+              icon: "\u{1F324}",
+              iconColor: "#97ecc0",
+              iconSvg: '<path fill="currentColor" opacity=".65" d="M13 2h5v1.6h2V8.6h-2v1.6h-5V8.6h-2V3.6h2z"/><path fill="currentColor" stroke="var(--pf-icon-cut)" stroke-width="1.6" d="M7 8.2h6.6v2h2v2.2H20v2.2h2.4V20H20v2.2H4V20H1.6v-5.4H4v-2.2h1.2v-2.2H7z"/>'
+            },
+            "Sky": {
+              icon: "\u{1F317}",
+              iconColor: "#ffeeab",
+              iconSvg: '<path fill="currentColor" d="M14.5 2.2A10 10 0 1 0 21.8 14.6A8.4 8.4 0 0 1 14.5 2.2z"/><path fill="currentColor" d="M18 3h2.2v2.2H18zM20.5 8.2H22v1.5h-1.5z"/>'
+            },
+            "Health": {
+              icon: "\u2764\uFE0F",
+              iconColor: "#ef7b85",
+              iconSvg: '<path fill="currentColor" d="M4 3h5v2.2h6V3h5v2.2h2.2V12H20v2.4h-2.4v2.4h-2.4v2.4H13V21.6h-2v-2.4H8.8v-2.4H6.4v-2.4H4V12H1.8V5.2H4z"/><path fill="none" stroke="var(--pf-icon-cut)" stroke-width="2" d="M1.6 10.6h5.8l1.8-3.2 2.8 6.4 1.8-3.2h8.6"/>'
+            },
+            "Goals": {
+              icon: "\u{1F3AF}",
+              iconColor: "#b9e386",
+              iconSvg: '<path fill="currentColor" fill-rule="evenodd" d="M2 2h20v20H2zM5 5v14h14V5z"/><path fill="currentColor" fill-rule="evenodd" d="M7.2 7.2h9.6v9.6H7.2zM10.4 10.4v3.2h3.2v-3.2z"/>'
+            },
+            "Calendar & Stocks": {
+              icon: "\u{1F4C8}",
+              iconColor: "#cf9ad4",
+              iconSvg: '<path fill="currentColor" d="M2 15h4.6v7H2zM9.7 10.5h4.6V22H9.7zM17.4 6H22v16h-4.6z"/><path fill="currentColor" d="M2 9.8 8.6 3.8l3.4 2.8L16.6 2h-2.8V0H20v6.2h-2V3.6l-6 5.8-3.4-2.8L2 12.4z"/>'
+            },
+            "Status": {
+              icon: "\u{1F50B}",
+              iconColor: "#8ee391",
+              iconSvg: '<path fill="currentColor" fill-rule="evenodd" d="M1 6h19v12H1zM3.6 8.6v6.8h13.8V8.6z"/><path fill="currentColor" d="M21.2 9.6H23v4.8h-1.8zM5 10h2.8v4H5zM8.9 10h2.8v4H8.9zM12.8 10h1.4v4h-1.4z"/>'
+            }
           };
           PALETTE_GROUPS = Object.keys(GROUP_ICONS).map(function(name) {
-            return { name, icon: GROUP_ICONS[name] };
+            return Object.assign({ name }, GROUP_ICONS[name]);
           });
+          ALL_ICON2 = {
+            icon: "\u25A6",
+            iconColor: "#c3c9d3",
+            iconSvg: '<path fill="currentColor" d="M2 2h9.2v9.2H2zM12.8 2H22v3.8h-9.2zM12.8 7.4H22v3.8h-9.2zM2 12.8h20v3.8H2zM2 18.2h9.2V22H2zM12.8 18.2H22V22h-9.2z"/>'
+          };
         }
       });
 
@@ -1305,6 +1439,51 @@ module.exports = {
             "Agenda": "calendar",
             "Timeline": "calendar"
           };
+        }
+      });
+
+      // core/pkjs/clay/builder/ts/layout/watch.ts
+      function watchPlatform() {
+        const meta = window.clayMeta;
+        return meta && meta.activeWatchInfo && meta.activeWatchInfo.platform || "";
+      }
+      function panelsFor(panels, platform) {
+        if (!platform) {
+          return panels;
+        }
+        const missing = platform === "gabbro" ? HEART_PANELS : ROUND_PANELS;
+        return panels.filter(function(panel) {
+          return missing.indexOf(panel.label) < 0;
+        }).map(function(panel) {
+          if (!panel.themeRows) {
+            return panel;
+          }
+          return Object.assign({}, panel, {
+            themeRows: panel.themeRows.filter(function(row) {
+              return missing.indexOf(row.thumb || "") < 0;
+            }).map(function(row) {
+              return platform === "gabbro" && row.roundHeader ? Object.assign({}, row, { alwaysHeaderless: false }) : row;
+            })
+          });
+        });
+      }
+      var HEART_PANELS, ROUND_PANELS;
+      var init_watch = __esm({
+        "core/pkjs/clay/builder/ts/layout/watch.ts"() {
+          HEART_PANELS = [
+            "Heart Rate",
+            "HR Graph",
+            "BPM Today",
+            "HRV",
+            "HRV Trend",
+            "Heart",
+            "Night HRV",
+            "HRV History",
+            "Still vs Walking",
+            "HRV Today",
+            "HRV Tuning"
+          ];
+          ROUND_PANELS = ["Stacked Clock"];
         }
       });
 
@@ -1530,26 +1709,56 @@ module.exports = {
         }
       });
 
-      // sidereel/src/pkjs/clay/builder/ts/layout/init.ts
-      var init_exports = {};
-      __export(init_exports, {
-        init: () => init
+      // core/pkjs/clay/builder/ts/shared/import-note.ts
+      function showImportNote(panel, noteClass, buttonsClass, message) {
+        let note = panel.querySelector("." + noteClass);
+        if (!note) {
+          note = document.createElement("div");
+          note.className = noteClass + " mo-io-note";
+          note.setAttribute("role", "alert");
+          const buttons = panel.querySelector("." + buttonsClass);
+          panel.insertBefore(note, buttons);
+          const textarea = panel.querySelector("textarea");
+          const shown = note;
+          if (textarea) {
+            textarea.addEventListener("input", function() {
+              if (shown.parentNode) {
+                shown.parentNode.removeChild(shown);
+              }
+            });
+          }
+        }
+        note.textContent = message;
+      }
+      var init_import_note = __esm({
+        "core/pkjs/clay/builder/ts/shared/import-note.ts"() {
+        }
       });
-      function init() {
-        const self = this;
+
+      // core/pkjs/clay/builder/ts/layout/builder.ts
+      var builder_exports = {};
+      __export(builder_exports, {
+        buildLayoutEditor: () => buildLayoutEditor
+      });
+      function buildLayoutEditor(self, face) {
         const root = self.$element[0];
         const cfg = self.config || {};
         const rawModules = cfg.moduleOptions || [];
         const THUMBS = cfg.moduleThumbnails || {};
+        const ROUND = cfg.roundPanels;
+        if (ROUND) {
+          addRoundPictures(root, ROUND);
+        }
         const hidden = root.querySelector(".lb-value");
         const gridEl = root.querySelector(".lb-grid");
         const paletteContainer = root.querySelector(".lb-palette-container");
         const modesHost = root.querySelector(".lb-modes");
         const warnings = createPluginWarnings({
           root,
-          after: root.querySelector(".lb-middle-wrap"),
+          after: root.querySelector(".lb-watch"),
           panelKinds: PANEL_KINDS
         });
+        root.querySelector(".lb-desc").textContent = face.help;
         let blocks = [];
         const library = seedLibrary(readLibrary(), hidden.value || "");
         let loaded = storePresent();
@@ -1559,13 +1768,13 @@ module.exports = {
           }
         }
         function publish() {
-          library.layouts[selected()] = serializeLayout(blocks);
+          library.layouts[selected()] = face.serialize(blocks);
           save();
-          hidden.value = library.layouts[library.day] || EMPTY_LAYOUT;
+          hidden.value = library.layouts[library.day] || face.empty;
           self.trigger("change");
           pushAssigned(".gl-night", library.night);
           pushAssigned(".gl-quiet", library.quiet);
-          warnings.update(assignedLabels(library, parseLayoutString, function(module) {
+          warnings.update(assignedLabels(library, face.parse, function(module) {
             return modInfo(MODULES, module).label;
           }));
         }
@@ -1574,7 +1783,7 @@ module.exports = {
           if (!input) {
             return;
           }
-          const value = index === ROLE_NONE ? EMPTY_LAYOUT : library.layouts[index] || EMPTY_LAYOUT;
+          const value = index === ROLE_NONE ? face.empty : library.layouts[index] || face.empty;
           if (input.value !== value) {
             input.value = value;
             input.dispatchEvent(new Event("change"));
@@ -1585,17 +1794,32 @@ module.exports = {
           return modes ? modes.selected() : library.day;
         }
         const MODULES = buildModuleList(rawModules);
+        const undoBtn = root.querySelector(".lb-btn-undo");
+        let undoBlocks = null;
+        let undoAfter = "";
+        function replaceAll(next) {
+          undoBlocks = blocks;
+          blocks = next;
+          undoAfter = face.serialize(blocks);
+          render();
+        }
+        function canUndo() {
+          return undoBlocks !== null && face.serialize(blocks) === undoAfter;
+        }
+        function stripFor(module, key) {
+          return ROUND ? thumbFor(ROUND.at, MODULES, module, key) : null;
+        }
         function render() {
+          if (undoBtn) {
+            undoBtn.disabled = !canUndo();
+          }
           gridEl.innerHTML = "";
-          const grid = occupancyGrid(blocks);
+          const grid = face.occupancyGrid(blocks);
           for (let r = 0; r < GRID_ROWS; r++) {
             for (let c = 0; c < GRID_COLS; c++) {
               const cell = document.createElement("div");
-              let blocked = "";
-              if (isBlocked(r, c)) {
-                blocked = c >= REEL_COL ? " blocked reel" : " blocked pointer";
-              }
-              cell.className = "lb-cell" + blocked + (grid[r][c] !== null ? " occupied" : "");
+              const own = face.ownCell ? face.ownCell(r, c) : "";
+              cell.className = "lb-cell" + (own && " blocked " + own) + (grid[r][c] !== null ? " occupied" : "");
               cell.style.gridRow = String(r + 1);
               cell.style.gridColumn = String(c + 1);
               cell.dataset.row = String(r);
@@ -1611,7 +1835,13 @@ module.exports = {
               el.className = "lb-block" + (b.h >= 2 ? " big" : "");
               el.style.gridRow = b.row + 1 + " / span " + b.h;
               el.style.gridColumn = b.col + 1 + " / span " + b.w;
-              fillBlockVisual(el, thumbFor(THUMBS, MODULES, b.module, sizeKey(b.w, b.h) || ""), info, b.w);
+              const key = face.sizeKey(b.w, b.h) || "";
+              const strip = stripFor(b.module, key);
+              if (strip) {
+                fillRoundVisual(el, strip, b);
+              } else {
+                fillBlockVisual(el, ROUND ? null : thumbFor(THUMBS, MODULES, b.module, key), info, b.w);
+              }
               el.addEventListener("pointerdown", function(e) {
                 engine.armBlockDrag(idx, e);
               });
@@ -1629,9 +1859,10 @@ module.exports = {
           geometry: {
             rows: GRID_ROWS,
             cols: GRID_COLS,
-            sizeKey,
-            canPlace,
-            snapDrop
+            sizeKey: face.sizeKey,
+            canPlace: face.canPlace,
+            snapDrop: face.snapDrop,
+            cellAt: ROUND ? roundCellAt : void 0
           },
           getBlocks: function() {
             return blocks;
@@ -1642,15 +1873,29 @@ module.exports = {
           },
           thumbFor: function(value, key) {
             return thumbFor(THUMBS, MODULES, value, key);
+          },
+          drawGhost: function(ghost, dragged) {
+            const strip = stripFor(dragged.value, face.sizeKey(dragged.w, dragged.h) || "");
+            if (!strip) {
+              return false;
+            }
+            const size = roundSize(dragged.w, dragged.h);
+            fillRoundVisual(ghost, strip, { row: 1, col: 2, w: dragged.w, h: dragged.h });
+            ghost.style.width = size.width + "px";
+            ghost.style.height = size.height + "px";
+            return true;
           }
         });
         const palette = createPalette({
           container: paletteContainer,
-          modules: MODULES,
+          // only the palette leaves them out. a layout from a watch with the sensor still names its panels
+          modules: panelsFor(MODULES, watchPlatform()),
           groups: PALETTE_GROUPS,
-          sizes: BLOCK_SIZES.map(function(size) {
-            return { key: size.key, wide: size.w === GRID_COLS };
+          sizes: face.sizes.map(function(size) {
+            return { key: size.key, wide: size.w === GRID_COLS, label: size.label };
           }),
+          allIcon: ALL_ICON2,
+          showNames: true,
           thumbFor: function(value, key) {
             return thumbFor(THUMBS, MODULES, value, key);
           },
@@ -1659,26 +1904,38 @@ module.exports = {
           }
         });
         root.querySelector(".lb-btn-clear").addEventListener("click", function() {
-          blocks = [];
-          render();
+          replaceAll([]);
         });
-        const presetBtns = root.querySelectorAll(".lb-preset");
-        for (let i = 0; i < presetBtns.length; i++) {
-          presetBtns[i].addEventListener("click", function(e) {
-            const id = e.target.getAttribute("data-preset") || "";
-            if (LAYOUT_PRESETS[id]) {
-              blocks = parseLayoutString(LAYOUT_PRESETS[id]);
+        if (undoBtn) {
+          undoBtn.addEventListener("click", function() {
+            if (undoBlocks && canUndo()) {
+              blocks = undoBlocks;
+              undoBlocks = null;
               render();
             }
           });
         }
+        const layouts = ROUND && face.roundLayouts || face.layouts;
+        const startersHost = root.querySelector(".lb-starters");
+        face.starters.forEach(function(starter) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "lb-btn lb-preset";
+          button.dataset.preset = starter.id;
+          button.textContent = starter.name;
+          button.addEventListener("click", function() {
+            replaceAll(face.parse(layouts[starter.id]));
+          });
+          startersHost.appendChild(button);
+        });
         if (modesHost) {
           modes = buildModesBar(modesHost, library, {
             getCurrent: function() {
-              return serializeLayout(blocks);
+              return face.serialize(blocks);
             },
             onSelect: function(layout) {
-              blocks = parseLayoutString(layout);
+              undoBlocks = null;
+              blocks = face.parse(layout);
               render();
             },
             onAssign: function() {
@@ -1695,29 +1952,34 @@ module.exports = {
             buildIoPanel(panel, {
               title: "Import / Export Layout",
               css: { title: "lb-title", textarea: "lb-io-textarea", buttons: "lb-io-btns", button: "lb-io-btn" },
-              value: serializeLayout(blocks),
+              value: face.serialize(blocks),
               copyResetMs: 2e3,
               onApply: function(text) {
-                blocks = parseLayoutString(text);
-                render();
+                const parsed = face.parse(text);
+                if (parsed.length === 0 && text.trim() !== "" && text.trim() !== face.empty) {
+                  showImportNote(panel, "lb-io-note", "lb-io-btns", "No panels found in that text, so your layout is unchanged.");
+                  return;
+                }
+                replaceAll(parsed);
                 overlay.close();
               }
             });
           });
         }
         root._lbSet = function(value) {
-          library.layouts[library.day] = value || EMPTY_LAYOUT;
+          library.layouts[library.day] = value || face.empty;
+          undoBlocks = null;
           if (selected() === library.day) {
-            blocks = parseLayoutString(library.layouts[library.day]);
+            blocks = face.parse(library.layouts[library.day]);
             render();
           } else {
             publish();
           }
         };
         root._lbGet = function() {
-          return library.layouts[library.day] || EMPTY_LAYOUT;
+          return library.layouts[library.day] || face.empty;
         };
-        blocks = parseLayoutString(library.layouts[library.day]);
+        blocks = face.parse(library.layouts[library.day]);
         render();
         if (!loaded) {
           setTimeout(function() {
@@ -1726,13 +1988,14 @@ module.exports = {
             }
             const saved = readLibrary();
             if (saved.layouts.some(function(layout) {
-              return layout !== EMPTY_LAYOUT;
+              return layout !== face.empty;
             })) {
               library.layouts = saved.layouts;
               library.day = saved.day;
               library.night = saved.night;
               library.quiet = saved.quiet;
-              blocks = parseLayoutString(library.layouts[library.day]);
+              undoBlocks = null;
+              blocks = face.parse(library.layouts[library.day]);
               if (modes) {
                 modes.refresh();
               }
@@ -1742,20 +2005,57 @@ module.exports = {
           }, 0);
         }
       }
+      var init_builder = __esm({
+        "core/pkjs/clay/builder/ts/layout/builder.ts"() {
+          init_grid();
+          init_round();
+          init_visuals();
+          init_drag2();
+          init_palette_groups();
+          init_plugin_panels();
+          init_watch();
+          init_palette();
+          init_plugin_warnings();
+          init_overlay();
+          init_io_panel();
+          init_import_note();
+          init_modes();
+        }
+      });
+
+      // sidereel/src/pkjs/clay/builder/ts/layout/init.ts
+      var init_exports = {};
+      __export(init_exports, {
+        init: () => init
+      });
+      function ownCell(row, col) {
+        if (!isBlocked(row, col)) {
+          return "";
+        }
+        return col >= REEL_COL ? "reel" : "pointer";
+      }
+      function init() {
+        buildLayoutEditor(this, {
+          help: "Pick a layout, then drag panels above or below the hour pointer. Drag a placed panel to move it, or off the watch to remove it.",
+          sizes: BLOCK_SIZES,
+          starters: STARTERS,
+          layouts: LAYOUT_PRESETS,
+          empty: EMPTY_LAYOUT,
+          serialize: serializeLayout,
+          parse: parseLayoutString,
+          sizeKey,
+          occupancyGrid,
+          canPlace,
+          snapDrop,
+          ownCell
+        });
+      }
       var init_init = __esm({
         "sidereel/src/pkjs/clay/builder/ts/layout/init.ts"() {
           init_geometry();
           init_codec();
           init_presets();
-          init_visuals();
-          init_drag2();
-          init_palette_groups();
-          init_plugin_panels();
-          init_palette();
-          init_plugin_warnings();
-          init_overlay();
-          init_io_panel();
-          init_modes();
+          init_builder();
         }
       });
 
@@ -1765,6 +2065,8 @@ module.exports = {
           init_thumbs();
           init_overlay();
           init_io_panel();
+          init_grid();
+          init_round();
           init_wire();
           init_geometry();
           init_codec();
@@ -1773,6 +2075,7 @@ module.exports = {
           init_drag2();
           init_palette();
           init_modes();
+          init_builder();
           init_init();
           module.exports = (init_init(), __toCommonJS(init_exports));
         }

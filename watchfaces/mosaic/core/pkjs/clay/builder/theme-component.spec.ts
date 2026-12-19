@@ -239,13 +239,13 @@ describe('editor sheet', () => {
 
 describe('bulk bar', () => {
   /** A bulk sweep missing one size row leaves that panel out of step with the sweep label. */
-  test('All borders Off then On round trips back to "0"', () => {
+  test('All Borders Off then On round trips back to "0"', () => {
     const { ctx } = openEditor();
 
-    barButton('All borders Off').click();
+    barButton('All Borders Off').click();
     const afterOff = ctx.get();
 
-    barButton('All borders On').click();
+    barButton('All Borders On').click();
     const afterOn = ctx.get();
 
     expect(afterOff).toContain('|');
