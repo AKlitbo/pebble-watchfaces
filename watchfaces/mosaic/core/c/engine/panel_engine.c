@@ -444,10 +444,8 @@ static void draw_curved_header(GridCtx *gctx, const char *label)
     bool clockwise = gctx->flat_below != gctx->spine_right;
     RingPlace place = {
         .degrees = (gctx->flat_below ? 270 : 90) + (clockwise ? degrees : -degrees),
-        .span = 180,
         .radius = middle * 10,
         .size = size,
-        .smallest = size,
         .bold = true,
     };
     ring_word_draw(gctx->ctx, word, s_header->letters, label, place, gctx->color_label);

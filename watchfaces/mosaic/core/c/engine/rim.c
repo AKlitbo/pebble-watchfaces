@@ -268,10 +268,8 @@ int grid_rim_word(GridCtx *gctx, const char *text, int along, int lead, GColor i
     int degrees = TRIGANGLE_TO_DEG((along + lead / 2) * RADIAN / radius);
     RingPlace place = {
         .degrees = gctx->flat_below ? 270 + degrees : 90 - degrees,
-        .span = 180,
         .radius = radius * 10,
         .size = header->curved,
-        .smallest = header->curved,
         .bold = true,
     };
     ring_word_draw(gctx->ctx, word, header->letters, text, place, ink);

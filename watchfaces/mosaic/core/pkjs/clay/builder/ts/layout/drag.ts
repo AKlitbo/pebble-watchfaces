@@ -131,6 +131,7 @@ export function createDragEngine(env: DragEnv): DragEngine {
 
   const drag = createDrag<DraggedModule, Cell>({
     anchor: 'pointer',
+    area: env.gridEl,
 
     ghost(dragged) {
       const ghost = document.createElement('div');

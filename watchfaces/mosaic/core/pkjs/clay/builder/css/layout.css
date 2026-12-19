@@ -448,6 +448,11 @@
   max-width: 104px;
 }
 
+/* two across. the width takes this grid's own 10px gap off the row, or the second one drops to a row of its own */
+.lb .pf-palette-tile.wide {
+  width: calc((100% - 10px) / 2);
+}
+
 .lb .pf-palette-tile-name {
   margin-top: 6px;
   font-size: 13px;
