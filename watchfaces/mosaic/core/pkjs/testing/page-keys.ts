@@ -1,9 +1,5 @@
 /**
- * Spec helper for reading a built Clay config page.
- *
- * Every face in the family checks its page against its own appinfo, its panels against the
- * palette groups, and its section order, so the walks that find the keys, the panels, and the
- * sections live here rather than being written out once per face and drifting.
+ * Spec helper for reading a built Clay config page: the walks that find its keys, its panels, and its sections.
  *
  * Only specs import this, so it never reaches the watch.
  */
@@ -48,6 +44,7 @@ export interface PageModule {
   value: number;
   sizes?: string[];
   group?: string;
+  themeRows?: Array<{ thumb?: string }>;
 }
 
 /**

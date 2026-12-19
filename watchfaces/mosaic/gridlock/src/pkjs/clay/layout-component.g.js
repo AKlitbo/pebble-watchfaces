@@ -177,8 +177,30 @@ module.exports = {
       var grid_exports = {};
       __export(grid_exports, {
         GRID_COLS: () => GRID_COLS,
-        GRID_ROWS: () => GRID_ROWS
+        GRID_ROWS: () => GRID_ROWS,
+        occupancyGrid: () => occupancyGrid,
+        sizeKey: () => sizeKey
       });
+      function sizeKey(w, h) {
+        return h + "x" + w;
+      }
+      function occupancyGrid(blocks) {
+        const grid = [];
+        for (let r = 0; r < GRID_ROWS; r++) {
+          grid[r] = [null, null, null, null];
+        }
+        for (let i = 0; i < blocks.length; i++) {
+          const block = blocks[i];
+          for (let row = block.row; row < block.row + block.h; row++) {
+            for (let col = block.col; col < block.col + block.w; col++) {
+              if (row < GRID_ROWS && col < GRID_COLS) {
+                grid[row][col] = i;
+              }
+            }
+          }
+        }
+        return grid;
+      }
       var GRID_ROWS, GRID_COLS;
       var init_grid = __esm({
         "core/pkjs/clay/builder/ts/layout/grid.ts"() {
@@ -194,8 +216,16 @@ module.exports = {
         fillRoundVisual: () => fillRoundVisual,
         pictureAt: () => pictureAt,
         roundCellAt: () => roundCellAt,
+        roundGrid: () => roundGrid,
         roundSize: () => roundSize
       });
+      function roundGrid(face) {
+        return {
+          top: WATCH / 2 - face.ring,
+          middle: face.ring * 2 - (END_ROW + SIDE_ROW + GAP * 2) * 2,
+          left: WATCH / 2 - face.inner
+        };
+      }
       function rowHeight(grid, row) {
         if (row === MIDDLE_ROW) {
           return grid.middle;
@@ -261,8 +291,18 @@ module.exports = {
       // core/pkjs/clay/builder/ts/layout/wire.ts
       var wire_exports = {};
       __export(wire_exports, {
-        EMPTY_LAYOUT: () => EMPTY_LAYOUT
+        EMPTY_LAYOUT: () => EMPTY_LAYOUT,
+        serializeLayout: () => serializeLayout
       });
+      function serializeLayout(blocks) {
+        const sorted = blocks.slice().sort(function(a, b) {
+          return a.row - b.row || a.col - b.col;
+        });
+        const out = sorted.map(function(block) {
+          return [block.module, block.row, block.col, block.w, block.h].join(",");
+        });
+        return out.join(";") || EMPTY_LAYOUT;
+      }
       var EMPTY_LAYOUT;
       var init_wire = __esm({
         "core/pkjs/clay/builder/ts/layout/wire.ts"() {
@@ -274,40 +314,11 @@ module.exports = {
       var geometry_exports = {};
       __export(geometry_exports, {
         BLOCK_SIZES: () => BLOCK_SIZES,
-        GRID_COLS: () => GRID_COLS2,
-        GRID_ROWS: () => GRID_ROWS2,
         canPlace: () => canPlace,
-        occupancyGrid: () => occupancyGrid,
-        sizeKey: () => sizeKey,
         snapDrop: () => snapDrop
       });
-      function sizeKey(w, h) {
-        for (let i = 0; i < BLOCK_SIZES.length; i++) {
-          if (BLOCK_SIZES[i].w === w && BLOCK_SIZES[i].h === h) {
-            return BLOCK_SIZES[i].key;
-          }
-        }
-        return null;
-      }
-      function occupancyGrid(blocks) {
-        const grid = [];
-        for (let r = 0; r < GRID_ROWS2; r++) {
-          grid[r] = [null, null, null, null];
-        }
-        for (let i = 0; i < blocks.length; i++) {
-          const block = blocks[i];
-          for (let row = block.row; row < block.row + block.h; row++) {
-            for (let col = block.col; col < block.col + block.w; col++) {
-              if (row < GRID_ROWS2 && col < GRID_COLS2) {
-                grid[row][col] = i;
-              }
-            }
-          }
-        }
-        return grid;
-      }
       function canPlace(blocks, row, col, w, h, ignoreIdx) {
-        if (row < 0 || col < 0 || row + h > GRID_ROWS2 || col + w > GRID_COLS2) {
+        if (row < 0 || col < 0 || row + h > GRID_ROWS || col + w > GRID_COLS) {
           return false;
         }
         if (w === 2 && col !== 0 && col !== 2) {
@@ -332,16 +343,15 @@ module.exports = {
           col = 0;
         }
         let row = target.r;
-        if (row + h > GRID_ROWS2) {
-          row = GRID_ROWS2 - h;
+        if (row + h > GRID_ROWS) {
+          row = GRID_ROWS - h;
         }
         return { row, col };
       }
-      var GRID_ROWS2, GRID_COLS2, BLOCK_SIZES;
+      var BLOCK_SIZES;
       var init_geometry = __esm({
         "gridlock/src/pkjs/clay/builder/ts/layout/geometry.ts"() {
-          GRID_ROWS2 = 5;
-          GRID_COLS2 = 4;
+          init_grid();
           BLOCK_SIZES = [
             { w: 2, h: 1, label: "Small", key: "1x2" },
             { w: 4, h: 1, label: "Wide", key: "1x4" },
@@ -354,21 +364,8 @@ module.exports = {
       // gridlock/src/pkjs/clay/builder/ts/layout/codec.ts
       var codec_exports = {};
       __export(codec_exports, {
-        EMPTY_LAYOUT: () => EMPTY_LAYOUT,
-        parseLayoutString: () => parseLayoutString,
-        serializeLayout: () => serializeLayout
+        parseLayoutString: () => parseLayoutString
       });
-      function serializeLayout(blocks) {
-        const sorted = blocks.slice().sort(function(a, b) {
-          return a.row - b.row || a.col - b.col;
-        });
-        const out = [];
-        for (let i = 0; i < sorted.length; i++) {
-          const block = sorted[i];
-          out.push(block.module + "," + block.row + "," + block.col + "," + block.w + "," + block.h);
-        }
-        return out.length ? out.join(";") : EMPTY_LAYOUT;
-      }
       function parseLayoutString(str) {
         const blocks = [];
         const segs = (str || "").split(";");
@@ -392,8 +389,8 @@ module.exports = {
           if (row < 0) {
             row = 0;
           }
-          if (row + h > GRID_ROWS2) {
-            row = GRID_ROWS2 - h;
+          if (row + h > GRID_ROWS) {
+            row = GRID_ROWS - h;
           }
           blocks.push({ module, row, col, w, h });
         }
@@ -401,8 +398,7 @@ module.exports = {
       }
       var init_codec = __esm({
         "gridlock/src/pkjs/clay/builder/ts/layout/codec.ts"() {
-          init_geometry();
-          init_wire();
+          init_grid();
         }
       });
 
@@ -690,8 +686,8 @@ module.exports = {
           if (rules.cellAt) {
             return rules.cellAt(localX, localY);
           }
-          const c = Math.max(0, Math.min(rules.cols - 1, Math.floor((localX - 5) / 55)));
-          const r = Math.max(0, Math.min(rules.rows - 1, Math.floor((localY - 5) / 48)));
+          const c = Math.max(0, Math.min(GRID_COLS - 1, Math.floor((localX - 5) / 55)));
+          const r = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor((localY - 5) / 48)));
           return { r, c };
         }
         function clearHighlight() {
@@ -713,7 +709,7 @@ module.exports = {
             }
             fillBlockVisual(
               ghost,
-              env.thumbFor(dragged.value, rules.sizeKey(dragged.w, dragged.h) || ""),
+              env.thumbFor(dragged.value, sizeKey(dragged.w, dragged.h)),
               dragged,
               dragged.w
             );
@@ -807,6 +803,7 @@ module.exports = {
       }
       var init_drag2 = __esm({
         "core/pkjs/clay/builder/ts/layout/drag.ts"() {
+          init_grid();
           init_visuals();
           init_drag();
         }
@@ -1585,7 +1582,6 @@ module.exports = {
           }
           fillPickers();
         }
-        redraw();
         setTimeout(function() {
           const mode = nightModeSelect();
           if (mode) {
@@ -2030,7 +2026,7 @@ module.exports = {
         const rawModules = cfg.moduleOptions || [];
         const THUMBS = cfg.moduleThumbnails || {};
         const ROUND = cfg.roundPanels;
-        const RING = face.round.grid;
+        const RING = roundGrid(face.round.ring);
         if (ROUND) {
           addRoundPictures(root, RING, ROUND);
         }
@@ -2070,9 +2066,9 @@ module.exports = {
           }
         }
         function publish() {
-          library.layouts[selected()] = face.serialize(blocks);
+          library.layouts[selected()] = serializeLayout(blocks);
           save();
-          hidden.value = library.layouts[library.day] || face.empty;
+          hidden.value = library.layouts[library.day] || EMPTY_LAYOUT;
           self.trigger("change");
           pushAssigned(".gl-night", library.night);
           pushAssigned(".gl-quiet", library.quiet);
@@ -2087,7 +2083,7 @@ module.exports = {
           return String(index === ROLE_NONE ? THEME_DAY : library.themes[index]);
         }
         function pushAssigned(selector, index) {
-          pushStore(selector, index === ROLE_NONE ? face.empty : library.layouts[index] || face.empty);
+          pushStore(selector, index === ROLE_NONE ? EMPTY_LAYOUT : library.layouts[index] || EMPTY_LAYOUT);
         }
         function pushStore(selector, value) {
           const input = document.querySelector(selector);
@@ -2107,17 +2103,17 @@ module.exports = {
         function replaceAll(next) {
           undoBlocks = blocks;
           blocks = next;
-          undoAfter = face.serialize(blocks);
+          undoAfter = serializeLayout(blocks);
           render();
         }
         function canUndo() {
-          return undoBlocks !== null && face.serialize(blocks) === undoAfter;
+          return undoBlocks !== null && serializeLayout(blocks) === undoAfter;
         }
         function stripFor(module, key) {
           return ROUND ? thumbFor(ROUND.at, MODULES, module, key) : null;
         }
         function drawBlock(el, b) {
-          const key = face.sizeKey(b.w, b.h) || "";
+          const key = sizeKey(b.w, b.h);
           const strip = stripFor(b.module, key);
           el.style.gridRow = b.row + 1 + " / span " + b.h;
           el.style.gridColumn = b.col + 1 + " / span " + b.w;
@@ -2155,7 +2151,7 @@ module.exports = {
             undoBtn.disabled = !canUndo();
           }
           gridEl.innerHTML = "";
-          const grid = face.occupancyGrid(blocks);
+          const grid = occupancyGrid(blocks);
           for (let r = 0; r < GRID_ROWS; r++) {
             for (let c = 0; c < GRID_COLS; c++) {
               const cell = document.createElement("div");
@@ -2193,9 +2189,6 @@ module.exports = {
           gridEl,
           // the grid rules are this face's, so the shared engine is told them rather than importing them
           geometry: {
-            rows: GRID_ROWS,
-            cols: GRID_COLS,
-            sizeKey: face.sizeKey,
             canPlace: face.canPlace,
             snapDrop: face.snapDrop,
             cellAt: ROUND ? function(x, y) {
@@ -2213,7 +2206,7 @@ module.exports = {
             return thumbFor(THUMBS, MODULES, value, key);
           },
           drawGhost: function(ghost, dragged) {
-            const strip = stripFor(dragged.value, face.sizeKey(dragged.w, dragged.h) || "");
+            const strip = stripFor(dragged.value, sizeKey(dragged.w, dragged.h));
             if (!strip) {
               return false;
             }
@@ -2269,7 +2262,7 @@ module.exports = {
         });
         list = buildLayoutList(root, library, {
           getCurrent: function() {
-            return face.serialize(blocks);
+            return serializeLayout(blocks);
           },
           drawPicture,
           onOpen: function() {
@@ -2288,11 +2281,11 @@ module.exports = {
             buildIoPanel(panel, {
               title: "Import / Export Layout",
               css: { title: "lb-title", textarea: "lb-io-textarea", buttons: "lb-io-btns", button: "lb-io-btn" },
-              value: face.serialize(blocks),
+              value: serializeLayout(blocks),
               copyResetMs: 2e3,
               onApply: function(text) {
                 const parsed = face.parse(text);
-                if (parsed.length === 0 && text.trim() !== "" && text.trim() !== face.empty) {
+                if (parsed.length === 0 && text.trim() !== "" && text.trim() !== EMPTY_LAYOUT) {
                   showImportNote(panel, "lb-io-note", "lb-io-btns", "No panels found in that text, so your layout is unchanged.");
                   return;
                 }
@@ -2304,13 +2297,13 @@ module.exports = {
         }
         root._lbSet = function(value) {
           const blank = library.layouts.every(function(layout) {
-            return layout === face.empty;
+            return layout === EMPTY_LAYOUT;
           });
           if (blank) {
             worn.day = value || "";
             adopt(seedLibrary(library, worn));
           } else {
-            library.layouts[library.day] = value || face.empty;
+            library.layouts[library.day] = value || EMPTY_LAYOUT;
           }
           undoBlocks = null;
           if (blank || selected() === library.day) {
@@ -2327,7 +2320,7 @@ module.exports = {
           render();
         }
         root._lbGet = function() {
-          return library.layouts[library.day] || face.empty;
+          return library.layouts[library.day] || EMPTY_LAYOUT;
         };
         showDay();
         if (!loaded) {
@@ -2337,7 +2330,7 @@ module.exports = {
             }
             const saved = readLibrary();
             if (saved.layouts.some(function(layout) {
-              return layout !== face.empty;
+              return layout !== EMPTY_LAYOUT;
             })) {
               worn = readWorn();
               adopt(seedLibrary(saved, worn));
@@ -2354,6 +2347,7 @@ module.exports = {
           init_round();
           init_visuals();
           init_drag2();
+          init_wire();
           init_palette_groups();
           init_plugin_panels();
           init_watch();
@@ -2378,12 +2372,8 @@ module.exports = {
           sizes: BLOCK_SIZES,
           starters: STARTERS,
           layouts: LAYOUT_PRESETS,
-          round: { layouts: ROUND_PRESETS, grid: { top: 3, middle: 42, left: 128 } },
-          empty: EMPTY_LAYOUT,
-          serialize: serializeLayout,
+          round: { layouts: ROUND_PRESETS, ring: { ring: 127, inner: 2 } },
           parse: parseLayoutString,
-          sizeKey,
-          occupancyGrid,
           canPlace,
           snapDrop
         });

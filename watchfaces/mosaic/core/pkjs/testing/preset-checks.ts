@@ -8,11 +8,13 @@
 import { describe, expect, test } from 'vitest';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import type { BuilderFace } from '../clay/builder/ts/layout/builder';
+import { sizeKey } from '../clay/builder/ts/layout/grid';
 import { panelsFor } from '../clay/builder/ts/layout/watch';
+import { serializeLayout } from '../clay/builder/ts/layout/wire';
 import { layoutModules } from './page-keys';
 
 /** A face's starters and the rules its builder places panels by. */
-export type PresetFace = Pick<BuilderFace, 'starters' | 'serialize' | 'parse' | 'canPlace' | 'sizeKey'> & {
+export type PresetFace = Pick<BuilderFace, 'starters' | 'parse' | 'canPlace'> & {
   /** The settings page, for the panels it lists. */
   config: ClayConfigItem[];
   /** The starters for the Pebble Time 2, by id. */
@@ -41,7 +43,7 @@ export function checkPresets(face: PresetFace): void {
     test.each(Object.keys(presets))('"%s" parses back without corrections', (presetId) => {
       const blocks = face.parse(presets[presetId]);
 
-      const result = face.serialize(blocks);
+      const result = serializeLayout(blocks);
 
       expect(result.split(';').sort()).toEqual(presets[presetId].split(';').sort());
     });
@@ -66,7 +68,7 @@ export function checkPresets(face: PresetFace): void {
       const result = face.parse(presets[presetId]).filter((block) => {
         const panel = panels.find((candidate) => candidate.value === block.module);
 
-        return !panel || !(panel.sizes || []).includes(face.sizeKey(block.w, block.h));
+        return !panel || !(panel.sizes || []).includes(sizeKey(block.w, block.h));
       });
 
       expect(result).toEqual([]);

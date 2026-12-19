@@ -29,7 +29,7 @@ export interface ListOpts {
 export interface LayoutList {
   /** Which layout the grid is editing. */
   selected: () => number;
-  /** Opens the day layout and draws the whole list again, after the library changed underneath. */
+  /** Opens the day layout and draws the whole list, at the start and after the library changed underneath. */
   openDay: () => void;
   /** Draws the open layout's picture again, after an edit on the grid. */
   redrawOpen: () => void;
@@ -97,7 +97,7 @@ function pickRow(name: string, className: string, onPick: (value: number) => voi
 }
 
 /**
- * Builds the list, the job pickers, and the open layout's theme picker.
+ * Builds the list, the job pickers, and the open layout's theme picker. The rows show once openDay draws them.
  *
  * The Quiet Time row only appears on a page that has somewhere to put the answer.
  *
@@ -416,8 +416,6 @@ export function buildLayoutList(root: HTMLElement, library: LayoutLibrary, opts:
 
     fillPickers();
   }
-
-  redraw();
 
   // the swap select only exists once Clay has built the rest of the page, and its value is set then
   setTimeout(function () {

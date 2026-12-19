@@ -5,11 +5,20 @@
  * pictures are cut out of one tall image, so a wrong sum shows a panel as it looks somewhere else.
  */
 import { describe, expect, test } from 'vitest';
-import { pictureAt, roundCellAt, roundSize } from './round';
+import { pictureAt, roundCellAt, roundGrid, roundSize } from './round';
 
 /** A ring with rows of one height between the ends, and one drawn in from the rim with a shorter middle row. */
-const FULL = { top: 3, middle: 42, left: 128 };
-const INSET = { top: 7, middle: 34, left: 132 };
+const FULL = roundGrid({ ring: 127, inner: 2 });
+const INSET = roundGrid({ ring: 123, inner: -2 });
+
+describe('roundGrid', () => {
+  /** The pictures are cut on these lines, so one a pixel out shows a sliver of the next panel in every spot. */
+  test('works the rows and columns out from the ring', () => {
+    const result = [FULL, INSET];
+
+    expect(result).toEqual([{ top: 3, middle: 42, left: 128 }, { top: 7, middle: 34, left: 132 }]);
+  });
+});
 
 describe('roundCellAt', () => {
   /** The outer rows are taller, so reading every row at one height puts a drop by the edge in the row beside it. */

@@ -16,9 +16,10 @@
  * config webview, so it sticks to browser APIs.
  */
 
+import { GRID_COLS, GRID_ROWS, sizeKey } from './grid';
 import { fillBlockVisual } from './visuals';
 import { createDrag } from '../../../../../../paf/ts/clay/builder/ts/drag';
-import type { Block, ModuleInfo, SizeKey } from '../types';
+import type { Block, ModuleInfo } from '../types';
 
 /** The module riding under the pointer mid drag, palette icon or lifted block. */
 export interface DraggedModule {
@@ -45,9 +46,6 @@ interface Cell {
  * Same cells, different answers about what may sit in them, so the rules are handed in.
  */
 export interface DragGeometry {
-  rows: number;
-  cols: number;
-  sizeKey(w: number, h: number): SizeKey | null;
   canPlace(blocks: Block[], row: number, col: number, w: number, h: number, ignoreIdx?: number): boolean;
   snapDrop(target: { r: number; c: number }, w: number, h: number): { row: number; col: number };
   /** The cell a point in the grid is in, for a grid whose rows are not all the same height. */
@@ -117,8 +115,8 @@ export function createDragEngine(env: DragEnv): DragEngine {
     }
 
     // the grid has 5px inner padding so shift the pointer in before mapping to a cell
-    const c = Math.max(0, Math.min(rules.cols - 1, Math.floor((localX - 5) / 55))); // col pitch 52 + 3 gap
-    const r = Math.max(0, Math.min(rules.rows - 1, Math.floor((localY - 5) / 48))); // row pitch 45 + 3 gap
+    const c = Math.max(0, Math.min(GRID_COLS - 1, Math.floor((localX - 5) / 55))); // col pitch 52 + 3 gap
+    const r = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor((localY - 5) / 48))); // row pitch 45 + 3 gap
 
     return { r: r, c: c };
   }
@@ -149,7 +147,7 @@ export function createDragEngine(env: DragEnv): DragEngine {
 
       fillBlockVisual(
         ghost,
-        env.thumbFor(dragged.value, rules.sizeKey(dragged.w, dragged.h) || ''),
+        env.thumbFor(dragged.value, sizeKey(dragged.w, dragged.h)),
         dragged as unknown as ModuleInfo,
         dragged.w
       );

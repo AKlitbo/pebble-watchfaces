@@ -1,6 +1,6 @@
 /**
- * The grid math for the layout builder: what sizes exist, which cells a block
- * covers, and whether a block fits where the user wants to drop it.
+ * The grid rules for this face's layout builder: what sizes its panels come in, and
+ * whether a block fits where the user wants to drop it.
  *
  * Every fact about the shape of THIS face's grid lives here, so pointing the
  * builder at a different face is a matter of editing this file rather than
@@ -16,10 +16,8 @@
  * initialize, which runs in the config webview, so it sticks to browser APIs.
  */
 
+import { GRID_COLS, GRID_ROWS, occupancyGrid } from '../../../../../../../core/pkjs/clay/builder/ts/layout/grid';
 import type { Block, SizeKey } from '../../../../../../../core/pkjs/clay/builder/ts/types';
-
-export const GRID_ROWS = 5;
-export const GRID_COLS = 4;
 
 /** The only column a block can start at: the panel field is the left half. */
 export const BLOCK_COL = 0;
@@ -48,55 +46,6 @@ export const BLOCK_SIZES: Array<{ w: number; h: number; label: string; key: Size
  */
 export function isBlocked(row: number, col: number): boolean {
   return col >= REEL_COL || row === POINTER_ROW;
-}
-
-/**
- * The size key for a block's size.
- *
- * @param w How many columns it covers.
- * @param h How many rows.
- * @return The key, such as "1x2", or null when no size matches.
- */
-export function sizeKey(w: number, h: number): SizeKey | null {
-  for (let i = 0; i < BLOCK_SIZES.length; i++) {
-    if (BLOCK_SIZES[i].w === w && BLOCK_SIZES[i].h === h) {
-      return BLOCK_SIZES[i].key;
-    }
-  }
-
-  return null;
-}
-
-/**
- * A row by column map of which block index covers each cell, null for empty.
- *
- * @param blocks The placed blocks.
- * @return The map, read as grid[row][col].
- */
-export function occupancyGrid(blocks: Block[]): Array<Array<number | null>> {
-  const grid: Array<Array<number | null>> = [];
-
-  for (let r = 0; r < GRID_ROWS; r++) {
-    grid[r] = [];
-
-    for (let c = 0; c < GRID_COLS; c++) {
-      grid[r][c] = null;
-    }
-  }
-
-  for (let i = 0; i < blocks.length; i++) {
-    const block = blocks[i];
-
-    for (let row = block.row; row < block.row + block.h; row++) {
-      for (let col = block.col; col < block.col + block.w; col++) {
-        if (row < GRID_ROWS && col < GRID_COLS) {
-          grid[row][col] = i;
-        }
-      }
-    }
-  }
-
-  return grid;
 }
 
 /**

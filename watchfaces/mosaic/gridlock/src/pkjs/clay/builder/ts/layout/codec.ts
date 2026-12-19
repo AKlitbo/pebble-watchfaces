@@ -1,42 +1,13 @@
 /**
- * The LAYOUT wire string the watch reads: one "module,row,col,w,h" entry per
- * placed block, joined with semicolons. It is a free grid so each block keeps
- * its own position and nothing has to collapse into a fixed row shape.
+ * Reads the LAYOUT wire string back onto this face's grid. wire.ts in the mosaic
+ * core writes it, and its header says what the string looks like.
  *
  * This is a Clay builder piece. esbuild bundles it into the component's
  * initialize, which runs in the config webview, so it sticks to browser APIs.
  */
 
-import { GRID_ROWS } from './geometry';
-import { EMPTY_LAYOUT } from '../../../../../../../core/pkjs/clay/builder/ts/layout/wire';
+import { GRID_ROWS } from '../../../../../../../core/pkjs/clay/builder/ts/layout/grid';
 import type { Block } from '../../../../../../../core/pkjs/clay/builder/ts/types';
-
-// re-exported so everything that speaks this face's wire format still reaches it through the codec
-export { EMPTY_LAYOUT };
-
-/**
- * Dumps the placed blocks to the wire string, sorted by row then column so
- * the same layout always writes the same text. An empty grid writes the
- * marker, which is the only form of "nothing" that survives the trip.
- *
- * @param blocks The placed blocks, in any order.
- * @return The wire string.
- */
-export function serializeLayout(blocks: Block[]): string {
-  const sorted = blocks.slice().sort(function (a, b) {
-    return a.row - b.row || a.col - b.col;
-  });
-
-  const out = [];
-
-  for (let i = 0; i < sorted.length; i++) {
-    const block = sorted[i];
-
-    out.push(block.module + ',' + block.row + ',' + block.col + ',' + block.w + ',' + block.h);
-  }
-
-  return out.length ? out.join(';') : EMPTY_LAYOUT;
-}
 
 /**
  * Reads a wire string back into a fresh blocks array. Junk segments and

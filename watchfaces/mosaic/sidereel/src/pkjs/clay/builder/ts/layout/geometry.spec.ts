@@ -11,7 +11,7 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { occupancyGrid, canPlace, snapDrop, sizeKey, isBlocked, spansPointer } from './geometry';
+import { canPlace, snapDrop, isBlocked, spansPointer } from './geometry';
 
 describe('isBlocked', () => {
   /** The reel is drawn by the face, so a panel allowed onto its columns would be painted straight over. */
@@ -88,23 +88,6 @@ describe('canPlace', () => {
   });
 });
 
-describe('occupancyGrid', () => {
-  /** A block marked on the wrong cells would let overlapping drops through. */
-  test('marks every cell a block spans with its index', () => {
-    const blocks = [
-      { module: 2, row: 0, col: 0, w: 2, h: 2 },
-      { module: 1, row: 4, col: 0, w: 2, h: 1 },
-    ];
-
-    const result = occupancyGrid(blocks);
-
-    expect(result[0]).toEqual([0, 0, null, null]);
-    expect(result[1]).toEqual([0, 0, null, null]);
-    expect(result[3]).toEqual([null, null, null, null]);
-    expect(result[4]).toEqual([1, 1, null, null]);
-  });
-});
-
 describe('snapDrop', () => {
   /** There is one column, so a drop that kept the pointer's column would place the block over the reel. */
   test('snaps every drop back to the one column', () => {
@@ -137,20 +120,5 @@ describe('snapDrop', () => {
     const result = snapDrop({ r: 4, c: 0 }, 2, 2);
 
     expect(result).toEqual({ row: 3, col: 0 });
-  });
-});
-
-describe('sizeKey', () => {
-  /** A wrong size key would fetch the wrong screenshot for a block. */
-  test('maps each block shape to its size key', () => {
-    expect(sizeKey(2, 1)).toBe('1x2');
-    expect(sizeKey(2, 2)).toBe('2x2');
-  });
-
-  /** The reel owns the right half, so a full width shape has no key here and must not borrow a half width one. */
-  test('has no key for a shape this face cannot place', () => {
-    expect(sizeKey(4, 1)).toBeNull();
-    expect(sizeKey(4, 2)).toBeNull();
-    expect(sizeKey(3, 1)).toBeNull();
   });
 });

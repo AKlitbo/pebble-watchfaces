@@ -1,6 +1,7 @@
 /**
- * Shared per-module presentation metadata for the Clay builders, keyed by label (matching
- * config.ts MODULE_OPTIONS and module-thumbnails.g.js) so a lookup survives a numeric id drift.
+ * The panels this face has and how each looks in the Clay builders, keyed by label (matching the mosaic core's
+ * module-panels.ts and module-thumbnails.g.js) so a lookup survives a numeric id drift. A panel
+ * with no row here is not on the page.
  *
  * config.ts merges these onto MODULE_OPTIONS so both builders read them straight from their
  * config. They cannot import this file directly: Clay serializes their initialize and runs it

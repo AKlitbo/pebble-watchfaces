@@ -7,11 +7,12 @@
  * siblings through the imports below and sticks to browser APIs.
  */
 
-import { GRID_ROWS, GRID_COLS } from './grid';
-import { addRoundPictures, fillRoundVisual, roundCellAt, roundSize } from './round';
-import type { RoundGrid, RoundPanels } from './round';
+import { GRID_ROWS, GRID_COLS, occupancyGrid, sizeKey } from './grid';
+import { addRoundPictures, fillRoundVisual, roundCellAt, roundGrid, roundSize } from './round';
+import type { RoundPanels, RoundRing } from './round';
 import { buildModuleList, modInfo, thumbFor, fillBlockVisual } from './visuals';
 import { createDragEngine } from './drag';
+import { EMPTY_LAYOUT, serializeLayout } from './wire';
 import { ALL_ICON, PALETTE_GROUPS } from './palette-groups';
 import { assignedLabels, PANEL_KINDS } from './plugin-panels';
 import { panelsFor, watchPlatform } from './watch';
@@ -43,14 +44,8 @@ export interface BuilderFace {
   /** The starter layouts by id. */
   layouts: Record<string, string>;
   /** The face on a round watch: the starters by the same ids, and the ring its panels follow. */
-  round: { layouts: Record<string, string>; grid: RoundGrid };
-  /** The layout string for a grid with nothing on it. */
-  empty: string;
-  serialize(blocks: Block[]): string;
+  round: { layouts: Record<string, string>; ring: RoundRing };
   parse(layout: string): Block[];
-  sizeKey(w: number, h: number): SizeKey | null;
-  /** Which block covers each cell, by row and column, or null for none. */
-  occupancyGrid(blocks: Block[]): Array<Array<number | null>>;
   canPlace(blocks: Block[], row: number, col: number, w: number, h: number, ignoreIdx?: number): boolean;
   snapDrop(target: { r: number; c: number }, w: number, h: number): { row: number; col: number };
   /**
@@ -81,7 +76,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
 
   // only a page opened for a round watch has these, and then the grid is drawn as that watch
   const ROUND = (cfg as { roundPanels?: RoundPanels }).roundPanels;
-  const RING = face.round.grid;
+  const RING = roundGrid(face.round.ring);
 
   if (ROUND) {
     addRoundPictures(root, RING, ROUND);
@@ -159,10 +154,10 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
    * open one would publish the wrong layout the moment you opened another.
    */
   function publish(): void {
-    library.layouts[selected()] = face.serialize(blocks);
+    library.layouts[selected()] = serializeLayout(blocks);
     save();
 
-    hidden.value = library.layouts[library.day] || face.empty;
+    hidden.value = library.layouts[library.day] || EMPTY_LAYOUT;
     self.trigger('change');
 
     pushAssigned('.gl-night', library.night);
@@ -188,7 +183,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
    * An unassigned job sends the empty layout, which is how the watch is told to stop using it.
    */
   function pushAssigned(selector: string, index: number): void {
-    pushStore(selector, index === ROLE_NONE ? face.empty : library.layouts[index] || face.empty);
+    pushStore(selector, index === ROLE_NONE ? EMPTY_LAYOUT : library.layouts[index] || EMPTY_LAYOUT);
   }
 
   /** Writes a hidden store. A page without it just skips it, which is what a face with no such layout looks like. */
@@ -224,13 +219,13 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
   function replaceAll(next: Block[]): void {
     undoBlocks = blocks;
     blocks = next;
-    undoAfter = face.serialize(blocks);
+    undoAfter = serializeLayout(blocks);
     render();
   }
 
   /** Whether Undo would step back over the last replace, rather than over later edits too. */
   function canUndo(): boolean {
-    return undoBlocks !== null && face.serialize(blocks) === undoAfter;
+    return undoBlocks !== null && serializeLayout(blocks) === undoAfter;
   }
 
   /** Where a panel's round pictures start, or null on a square watch or for a panel with none. */
@@ -240,7 +235,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
 
   /** Lays a placed panel over its cells and draws it, on the grid or in a layout's picture. */
   function drawBlock(el: HTMLElement, b: Block): void {
-    const key = face.sizeKey(b.w, b.h) || '';
+    const key = sizeKey(b.w, b.h);
     const strip = stripFor(b.module, key);
 
     el.style.gridRow = b.row + 1 + ' / span ' + b.h;
@@ -292,7 +287,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     }
 
     gridEl.innerHTML = '';
-    const grid = face.occupancyGrid(blocks);
+    const grid = occupancyGrid(blocks);
 
     for (let r = 0; r < GRID_ROWS; r++) {
       for (let c = 0; c < GRID_COLS; c++) {
@@ -342,9 +337,6 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     gridEl: gridEl,
     // the grid rules are this face's, so the shared engine is told them rather than importing them
     geometry: {
-      rows: GRID_ROWS,
-      cols: GRID_COLS,
-      sizeKey: face.sizeKey,
       canPlace: face.canPlace,
       snapDrop: face.snapDrop,
       cellAt: ROUND ? function (x, y) {
@@ -362,7 +354,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
       return thumbFor(THUMBS, MODULES, value, key);
     },
     drawGhost: function (ghost, dragged) {
-      const strip = stripFor(dragged.value, face.sizeKey(dragged.w, dragged.h) || '');
+      const strip = stripFor(dragged.value, sizeKey(dragged.w, dragged.h));
 
       if (!strip) {
         return false;
@@ -431,7 +423,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
 
   list = buildLayoutList(root, library, {
     getCurrent: function () {
-      return face.serialize(blocks);
+      return serializeLayout(blocks);
     },
     drawPicture: drawPicture,
     onOpen: function () {
@@ -455,14 +447,14 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
       buildIoPanel(panel, {
         title: 'Import / Export Layout',
         css: { title: 'lb-title', textarea: 'lb-io-textarea', buttons: 'lb-io-btns', button: 'lb-io-btn' },
-        value: face.serialize(blocks),
+        value: serializeLayout(blocks),
         copyResetMs: 2000,
         onApply: function (text) {
           const parsed = face.parse(text);
 
           // text with no panels in it, such as a colours string pasted here, would empty the grid.
           // the popup stays open and says why. a blank box clears the grid
-          if (parsed.length === 0 && text.trim() !== '' && text.trim() !== face.empty) {
+          if (parsed.length === 0 && text.trim() !== '' && text.trim() !== EMPTY_LAYOUT) {
             showImportNote(panel, 'lb-io-note', 'lb-io-btns', 'No panels found in that text, so your layout is unchanged.');
             return;
           }
@@ -477,14 +469,14 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
   // the manipulator speaks the day layout only, which is what LAYOUT means. setting it writes
   // into whichever layout is assigned to day rather than whatever happens to be on screen
   root._lbSet = function (value) {
-    const blank = library.layouts.every(function (layout) { return layout === face.empty; });
+    const blank = library.layouts.every(function (layout) { return layout === EMPTY_LAYOUT; });
 
     // a library with nothing in it takes on everything the watch wears, not only the day layout
     if (blank) {
       worn.day = value || '';
       adopt(seedLibrary(library, worn));
     } else {
-      library.layouts[library.day] = value || face.empty;
+      library.layouts[library.day] = value || EMPTY_LAYOUT;
     }
 
     undoBlocks = null;
@@ -510,7 +502,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
   }
 
   root._lbGet = function () {
-    return library.layouts[library.day] || face.empty;
+    return library.layouts[library.day] || EMPTY_LAYOUT;
   };
 
   showDay();
@@ -525,7 +517,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
 
       const saved = readLibrary();
 
-      if (saved.layouts.some(function (layout) { return layout !== face.empty; })) {
+      if (saved.layouts.some(function (layout) { return layout !== EMPTY_LAYOUT; })) {
         worn = readWorn();
         adopt(seedLibrary(saved, worn));
         undoBlocks = null;

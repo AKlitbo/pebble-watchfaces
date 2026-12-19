@@ -22,7 +22,15 @@ export interface RoundPanels {
   face?: string;
 }
 
-/** The ring a face's panels follow, in the watch's own pixels. Its ring.h has the same numbers. */
+/** The ring a face's panels follow, in the watch's own pixels. Its ring.h has the same two numbers. */
+export interface RoundRing {
+  /** The ring's radius. */
+  ring: number;
+  /** From the middle of the watch to a half width panel's inner edge, below zero for past the middle. */
+  inner: number;
+}
+
+/** The parts of the grid that follow from the ring. */
 export interface RoundGrid {
   /** Where the top row starts. */
   top: number;
@@ -40,6 +48,20 @@ const WATCH = 260;
 
 /** The row in the middle of the watch, which is the one a face can size. */
 const MIDDLE_ROW = 2;
+
+/**
+ * Works out where a ring puts the grid's rows and columns.
+ *
+ * @param face The face's ring.
+ * @return The grid to draw.
+ */
+export function roundGrid(face: RoundRing): RoundGrid {
+  return {
+    top: WATCH / 2 - face.ring,
+    middle: face.ring * 2 - (END_ROW + SIDE_ROW + GAP * 2) * 2,
+    left: WATCH / 2 - face.inner,
+  };
+}
 
 /** How tall one row is. */
 function rowHeight(grid: RoundGrid, row: number): number {

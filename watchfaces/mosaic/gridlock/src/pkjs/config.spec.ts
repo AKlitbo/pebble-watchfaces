@@ -1,14 +1,6 @@
 /**
- * Specs for the config page's message keys and layout panels.
- *
- * A key the page sends but the appinfo never declared is the quietest failure in the whole
- * settings path: Clay maps an unknown key to the literal dict key "undefined0", the watch ignores
- * it, and the setting simply never works. Nothing warns, nothing throws, and it looks like a bug
- * in whatever feature the key belonged to. Comparing the two lists catches it here instead.
- *
- * The layout palette sorts panels by group, and a panel nobody grouped falls to Other at the end
- * where nobody looks for it. Checking every placeable panel against the group list catches a new
- * panel added without one.
+ * Specs for Gridlock's settings page. page-checks.ts in the mosaic core holds the checks it shares with
+ * Sidereel, and the rest are about what only this page has.
  *
  * Picking the Pebble app as the weather source has to take every row that only feeds the
  * phone's own fetch off the page, and fold the Weather Location card away whole. The marks that do
@@ -31,9 +23,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test, expect } from 'vitest';
 import config from './config';
-import { pageKeys, layoutModules, sectionHolding } from '../../../core/pkjs/testing/page-keys';
+import moduleMeta from './clay/module-meta';
+import { checkPage } from '../../../core/pkjs/testing/page-checks';
+import { layoutModules, sectionHolding } from '../../../core/pkjs/testing/page-keys';
 import type { PageModule } from '../../../core/pkjs/testing/page-keys';
-import { PALETTE_GROUPS } from '../../../core/pkjs/clay/builder/ts/layout/palette-groups';
 import { HEART_PANELS } from '../../../core/pkjs/clay/builder/ts/layout/watch';
 import { pluginSourcePage } from '../../../paf/ts/plugin-sources/page';
 import { WEATHER_STANDARD } from '../../../paf/ts/plugin-sources/standard';
@@ -43,119 +36,11 @@ import type { ClayConfigItem, VisibilityCondition, VisibilityRule } from '../../
 
 const appinfoPath = path.resolve(import.meta.dirname, '../../pebble.appinfo.json');
 
-const appinfo = JSON.parse(fs.readFileSync(appinfoPath, 'utf8')) as { messageKeys: string[] };
-
 // the face's own keys plus the ones its plugin defines bring, such as WEATHER_PROVIDER, which the
 // build adds to the manifest the way the page sees them
 const messageKeys = messageKeysFrom(appinfoPath);
 
-/** The values the date format select offers, wherever on the page it sits. */
-function dateFormatValues(items: unknown): string[] {
-  const found: string[] = [];
-
-  function walk(node: unknown): void {
-    if (Array.isArray(node)) {
-      node.forEach(walk);
-      return;
-    }
-
-    if (!node || typeof node !== 'object') {
-      return;
-    }
-
-    const item = node as { messageKey?: unknown; options?: unknown; items?: unknown };
-
-    if (item.messageKey === 'CLOCK_DATE_FORMAT' && Array.isArray(item.options)) {
-      for (const option of item.options as Array<{ value?: unknown }>) {
-        found.push(String(option.value));
-      }
-    }
-
-    if (item.items) {
-      walk(item.items);
-    }
-  }
-
-  walk(items);
-  return found;
-}
-
-describe('config page message keys', () => {
-  /** The page has to actually carry some, or the walk above is silently finding nothing. */
-  test('the page declares message keys', () => {
-    const result = pageKeys(config);
-
-    expect(result.length).toBeGreaterThan(20);
-  });
-
-  /** Every key the page sends must be one the watch was built to receive. */
-  test('every key on the page is one the build gives the watch', () => {
-    const declared = new Set(Object.keys(messageKeys));
-
-    const result = pageKeys(config).filter((key) => !declared.has(key));
-
-    expect(result).toEqual([]);
-  });
-
-  /**
-   * The rows the family builds from one shared source. A count alone would pass just as happily
-   * with a whole section gone, and a missing section is a settings page quietly short of Health,
-   * Location or Weather.
-   */
-  test('the shared family sections are on the page', () => {
-    const onPage = new Set(pageKeys(config));
-
-    for (const key of ['HEALTH_GOAL_STEPS', 'HEALTH_GOAL_VIBE_CUSTOM', 'LOCATION_USE_GPS', 'CLOCK_TIMEZONE_1', 'WEATHER_WIND_UNIT', 'WEATHER_WIND_DIRECTION', 'WEATHER_PROVIDER']) {
-      expect(onPage.has(key), `${key} missing from the config page`).toBe(true);
-    }
-  });
-
-  /** The night layout keys in particular, since they span the page, the appinfo and the C schema. */
-  test('the night layout keys are wired end to end', () => {
-    const onPage = new Set(pageKeys(config));
-
-    for (const key of ['LAYOUT', 'LAYOUT_NIGHT', 'LAYOUT_NIGHT_MODE', 'LAYOUT_NIGHT_START', 'LAYOUT_NIGHT_END']) {
-      expect(onPage.has(key), `${key} missing from the config page`).toBe(true);
-      expect(appinfo.messageKeys, `${key} missing from the appinfo`).toContain(key);
-    }
-  });
-});
-
-describe('layout palette groups', () => {
-  /** A panel with no group drops into Other at the end of the palette, where nobody looks for it. */
-  test('every placeable panel sits in one of the palette groups', () => {
-    const known = new Set<string>(PALETTE_GROUPS.map((group) => group.name));
-
-    const result = layoutModules(config)
-      .filter((module) => module.value !== 0 && (module.sizes || []).length > 0 && !known.has(module.group || ''))
-      .map((module) => module.label);
-
-    expect(result).toEqual([]);
-  });
-
-  /** The filter above passes just as happily on an empty list, which would prove nothing. */
-  test('the layout builder carries its panels', () => {
-    const result = layoutModules(config);
-
-    expect(result.length).toBeGreaterThan(20);
-  });
-});
-
-describe('config page date formats', () => {
-  /** This face draws its date with plain strftime, so a {B} token would reach the watch as text. */
-  test('offers no date format carrying the .beats token', () => {
-    const result = dateFormatValues(config).filter((value) => value.includes('{B}'));
-
-    expect(result).toEqual([]);
-  });
-
-  /** The filter above passes just as happily on an empty list, which would prove nothing. */
-  test('offers date formats at all', () => {
-    const result = dateFormatValues(config);
-
-    expect(result.length).toBeGreaterThan(10);
-  });
-});
+checkPage({ config: config as ClayConfigItem[], appinfoPath: appinfoPath, meta: moduleMeta });
 
 /** A phone with the Pebble app's built-in weather plugin. */
 const BUILT_IN_PLUGINS = [
@@ -257,35 +142,6 @@ describe('config page with the Pebble app plugins', () => {
 
     expect(result?.hideWhenEmpty).toBe(true);
     expect((result?.items || []).every((row) => conditionsOf(row).some((rule) => ruleNames(rule, 'WEATHER_PROVIDER')))).toBe(true);
-  });
-});
-
-describe('config page order', () => {
-  /**
-   * Every location row only feeds the weather, so a wearer picks the source before the place. On a
-   * build without the plugin nothing moves the card, so the face's own order is the one they see.
-   */
-  test('the Weather card comes before the Weather Location card', () => {
-    const page = config as ClayConfigItem[];
-    const weather = sectionHolding(page, 'WEATHER_PROVIDER');
-    const location = sectionHolding(page, 'LOCATION_USE_GPS');
-
-    const result = page.indexOf(weather as ClayConfigItem);
-
-    expect(weather).toBeDefined();
-    expect(location).toBeDefined();
-    expect(result).toBeGreaterThanOrEqual(0);
-    expect(result).toBeLessThan(page.indexOf(location as ClayConfigItem));
-  });
-
-  /** The clock reads the time zone whatever the weather source, so the row belongs with the other clock settings. */
-  test('the Clock card holds the Alternate Time Zone', () => {
-    const page = config as ClayConfigItem[];
-
-    const result = sectionHolding(page, 'CLOCK_TIMEZONE_1');
-
-    expect(result).toBeDefined();
-    expect(result).toBe(sectionHolding(page, 'CLOCK_TIME_FORMAT'));
   });
 });
 

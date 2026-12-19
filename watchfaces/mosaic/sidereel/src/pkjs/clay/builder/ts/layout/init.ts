@@ -6,8 +6,8 @@
  * with the component as this, so it sticks to browser APIs.
  */
 
-import { BLOCK_SIZES, REEL_COL, isBlocked, sizeKey, canPlace, snapDrop, occupancyGrid } from './geometry';
-import { serializeLayout, parseLayoutString, EMPTY_LAYOUT } from './codec';
+import { BLOCK_SIZES, REEL_COL, isBlocked, canPlace, snapDrop } from './geometry';
+import { parseLayoutString } from './codec';
 import { LAYOUT_PRESETS, ROUND_PRESETS, STARTERS } from './presets';
 import { buildLayoutEditor } from '../../../../../../../core/pkjs/clay/builder/ts/layout/builder';
 import type { ClayComponentInstance } from '../../../../../../../core/pkjs/clay/builder/ts/types';
@@ -28,12 +28,8 @@ export function init(this: ClayComponentInstance): void {
     sizes: BLOCK_SIZES,
     starters: STARTERS,
     layouts: LAYOUT_PRESETS,
-    round: { layouts: ROUND_PRESETS, grid: { top: 7, middle: 34, left: 132 } },
-    empty: EMPTY_LAYOUT,
-    serialize: serializeLayout,
+    round: { layouts: ROUND_PRESETS, ring: { ring: 123, inner: -2 } },
     parse: parseLayoutString,
-    sizeKey: sizeKey,
-    occupancyGrid: occupancyGrid,
     canPlace: canPlace,
     snapDrop: snapDrop,
     ownCell: ownCell,

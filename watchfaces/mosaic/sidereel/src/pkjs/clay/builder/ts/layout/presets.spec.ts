@@ -4,8 +4,8 @@
  */
 
 import { LAYOUT_PRESETS, ROUND_PRESETS, STARTERS } from './presets';
-import { serializeLayout, parseLayoutString } from './codec';
-import { canPlace, sizeKey } from './geometry';
+import { parseLayoutString } from './codec';
+import { canPlace } from './geometry';
 import clayConfig from '../../../../config';
 import { checkPresets } from '../../../../../../../core/pkjs/testing/preset-checks';
 
@@ -14,8 +14,6 @@ checkPresets({
   square: LAYOUT_PRESETS,
   round: ROUND_PRESETS,
   starters: STARTERS,
-  serialize: serializeLayout,
   parse: parseLayoutString,
   canPlace: canPlace,
-  sizeKey: sizeKey,
 });
