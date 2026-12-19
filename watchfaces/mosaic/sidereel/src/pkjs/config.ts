@@ -11,7 +11,7 @@ import { clockSection } from '../../../core/pkjs/clock-section';
 import { layoutSection } from '../../../core/pkjs/layout-section';
 import { bluetoothSection } from '../../../core/pkjs/bluetooth-section';
 import { moduleOptions } from '../../../core/pkjs/module-options';
-import { headerFontItem, panelColoursItem, panelStyleItem, themeItem } from '../../../core/pkjs/appearance-rows';
+import { headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
 
 // base list. icon/colour get merged in from module-meta below so the builders read one source
 //
@@ -266,7 +266,7 @@ const config = [
       heading('Sidereel Settings'),
       {
         type: 'text',
-        defaultValue: 'A reel of minutes read by an hour pointer. Build your layouts and pick a theme first. The sections below set up what your panels show.',
+        defaultValue: 'A reel of minutes read by an hour pointer. Build your layouts first. The sections below set up what your panels show.',
       },
     ],
   },
@@ -276,7 +276,6 @@ const config = [
     type: 'section',
     items: [
       heading('Appearance'),
-      themeItem('Vibrant colours each panel by what it shows and gives the pointer its red. Custom uses the panel colours you set in the editor below.'),
       // the four below paint over whichever theme is running rather than belonging to Custom, so
       // a mono face can carry a red pointer. the switch is what keeps the presets intact until
       // you ask for it, since there is no one default that suits all four themes

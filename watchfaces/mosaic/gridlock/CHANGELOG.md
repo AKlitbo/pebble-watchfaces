@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Added a theme to each layout, so the night or Quiet Time one can look different from the day one.
+
 ### Changed
 
+- Changed your saved layouts to a list, each with a picture, a name, and buttons to copy or remove it. The Theme setting moved there from Appearance.
 - Changed the settings page to be easier to read, with bigger text, fewer boxes, new icons for the panel groups, and each panel's name under its picture.
 - Changed the calendar panels to read only from the Pebble app's calendar plugin, so they need plugins turned on. The iCal link setting is gone.
 - Changed the stock panels to read only from a stock plugin, such as Stocks + Crypto, so they need plugins turned on. The stock source, key, and symbol settings are gone.

@@ -1206,7 +1206,7 @@ uint8_t gridlock_build(EngineSlot *out, uint8_t max, GRect bounds)
 
     // the theme and base palette are the same for every cell, so resolve them once here
     // rather than per cell in cell_draw. this runs again on a theme change via engine_rebuild
-    s_theme = settings_u8(SETTING_THEME);
+    s_theme = mosaic_theme();
     s_base_pal = palette_for_theme(s_theme);
 
     // the header font's seating nudge is the same for every cell too, so resolve it here from

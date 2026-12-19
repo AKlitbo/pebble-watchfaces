@@ -102,18 +102,24 @@
 // 128-byte layout would take it to 260, past the 256 a persist key holds. the watch saves only
 // the first 256 bytes of a longer write, so whatever sits past that would come back as its
 // default on every launch
-#define GRIDLOCK_NIGHT_VERSION 1
-#define GRIDLOCK_NIGHT_SIZE    132
+#define GRIDLOCK_NIGHT_VERSION 2
+#define GRIDLOCK_NIGHT_SIZE    133
+// the first night blob was 132 bytes, before the theme was appended
 
 // the Quiet Time layout rides its own key for the same reason the night one does: a third
 // 128-byte layout fits in no blob that already holds one
-#define GRIDLOCK_QUIET_VERSION 1
-#define GRIDLOCK_QUIET_SIZE    129
+#define GRIDLOCK_QUIET_VERSION 2
+#define GRIDLOCK_QUIET_SIZE    130
+// the first Quiet Time blob was 129 bytes, before the theme was appended
 
 /// the wire value for "no night layout". settings_apply_inbox keeps an empty string only for a
 /// setting whose default is empty, and this is the default, so an empty one would leave the old
 /// grid in place. the custom colours use the same marker for their own empty state
 #define GRIDLOCK_NO_LAYOUT "0"
+
+/// what a night or Quiet Time layout holds for "the same theme as the day's". it sits past every theme, with
+/// room for more of them. the settings page sends it too, as THEME_DAY in library.ts
+#define LAYOUT_THEME_DAY 31
 
 /// default layout that matches the Clay config. one block per entry, "module,row,col,w,h"
 #define GRIDLOCK_DEFAULT_LAYOUT "2,0,0,2,2;12,0,2,2,1;13,1,2,2,1;1,2,0,4,1;3,3,0,2,2;6,3,2,2,2"
@@ -137,10 +143,7 @@ typedef struct GridlockCore
 _Static_assert(sizeof(GridlockCore) == GRIDLOCK_CORE_SIZE, "core blob size is frozen; fields append only");
 
 /**
- * @brief The night layout and when to show it.
- *
- * Single values first and the string last, so a field appended later lands after the layout rather than
- * shifting it.
+ * @brief The night layout, its theme, and when to show it.
  */
 typedef struct GridlockNight
 {
@@ -149,6 +152,7 @@ typedef struct GridlockNight
     uint8_t start_slot; ///< half-hour slot 0..47, so 21:00 is 42
     uint8_t end_slot;
     char    layout[128];
+    uint8_t theme;      ///< the theme it is drawn in, or LAYOUT_THEME_DAY
 } GridlockNight;
 _Static_assert(sizeof(GridlockNight) == GRIDLOCK_NIGHT_SIZE, "night blob size is frozen; fields append only");
 
@@ -162,6 +166,7 @@ typedef struct GridlockQuiet
 {
     uint8_t version;
     char    layout[128];
+    uint8_t theme; ///< the theme it is drawn in, or LAYOUT_THEME_DAY
 } GridlockQuiet;
 _Static_assert(sizeof(GridlockQuiet) == GRIDLOCK_QUIET_SIZE, "quiet blob size is frozen; fields append only");
 
@@ -273,7 +278,10 @@ static const int16_t s_hrv_settle_gaps[] = {3, 5, 8, 10, 12, 15, 20};
 
 // --- core (key 1) ---
 static const SettingField s_core_fields[] = {
-    KNOWN_THEME(offsetof(GridlockCore, theme), THEME_COUNT),
+    // the page picks a theme in its layout list rather than a select, so the build has no count of the page's to
+    // check this one against. library.spec.ts checks the two lists
+    { .id = SETTING_THEME, .message_key = &MESSAGE_KEY_APPEARANCE_THEME, .type = SETTING_ENUM_U8,
+      .offset = offsetof(GridlockCore, theme), .enum_count = THEME_COUNT, .default_num = THEME_MONO },
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT, .type = SETTING_CSTRING,
       .offset = offsetof(GridlockCore, layout), .size = sizeof(s_core.layout),
       .default_str = GRIDLOCK_DEFAULT_LAYOUT },
@@ -293,6 +301,7 @@ static const SettingField s_night_fields[] = {
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT, .type = SETTING_CSTRING,
       .offset = offsetof(GridlockNight, layout), .size = sizeof(s_night.layout),
       .default_str = GRIDLOCK_NO_LAYOUT },
+    FACE_ENUM(GridlockNight, theme, LAYOUT_NIGHT_THEME, LAYOUT_THEME_DAY + 1, LAYOUT_THEME_DAY),
 };
 
 // --- quiet (key 13) ---
@@ -300,6 +309,7 @@ static const SettingField s_quiet_fields[] = {
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_QUIET, .type = SETTING_CSTRING,
       .offset = offsetof(GridlockQuiet, layout), .size = sizeof(s_quiet.layout),
       .default_str = GRIDLOCK_NO_LAYOUT },
+    FACE_ENUM(GridlockQuiet, theme, LAYOUT_QUIET_THEME, LAYOUT_THEME_DAY + 1, LAYOUT_THEME_DAY),
 };
 
 // --- weather (key 3) ---
@@ -666,6 +676,23 @@ bool mosaic_places_module(uint8_t type)
         || layout_places_module(s_quiet.layout, type);
 }
 
+uint8_t mosaic_theme(void)
+{
+    uint8_t theme = LAYOUT_THEME_DAY;
+
+    if (s_active_role == ROLE_QUIET)
+    {
+        theme = s_quiet.theme;
+    }
+    else if (s_active_role == ROLE_NIGHT)
+    {
+        theme = s_night.theme;
+    }
+
+    // a theme past the ones this build has counts as the day's, so the marker can sit clear of them
+    return theme < THEME_COUNT ? theme : settings_u8(SETTING_THEME);
+}
+
 uint8_t gridlock_night_mode(void)
 {
     return s_night.mode;
@@ -694,11 +721,6 @@ bool gridlock_quiet_layout_set(void)
 void gridlock_mark_system_dirty(void)
 {
     engine_mark_dirty_tags(FEATURE_SYSTEM);
-}
-
-void gridlock_before_rebuild(void)
-{
-    // nothing on this face outlives a paint, so there is nothing to settle
 }
 
 uint8_t gridlock_active_layout_role(void)

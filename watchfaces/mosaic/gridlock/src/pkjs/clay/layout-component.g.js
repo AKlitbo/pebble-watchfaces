@@ -14,9 +14,9 @@
 module.exports = {
   name: "layoutBuilder",
 
-  template: "<div class=\"component lb\">  <p class=\"lb-desc\"></p>  <div class=\"lb-modes\"></div>  <p class=\"lb-lbl lb-starters-lbl\">Start from</p>  <div class=\"lb-starters\"></div>  <div class=\"lb-tools\">    <button type=\"button\" class=\"lb-btn lb-btn-undo\" disabled>Undo</button>    <button type=\"button\" class=\"lb-btn lb-btn-io\">Import / Export</button>    <button type=\"button\" class=\"lb-btn lb-btn-clear\">Clear</button>  </div>  <div class=\"lb-watch\">    <div class=\"lb-grid\"></div>  </div>  <div class=\"lb-palette-container\"></div>  <input type=\"hidden\" class=\"lb-value\"></div>",
+  template: "<div class=\"component lb\">  <p class=\"lb-desc\">Tap a layout to edit it below. Your edits are kept as you make them.</p>  <div class=\"lb-list\"></div>  <div class=\"lb-roles\"></div>  <p class=\"lb-editing\"></p>  <div class=\"lb-theme\"></div>  <p class=\"lb-desc lb-help\"></p>  <p class=\"lb-lbl\">Start from</p>  <div class=\"lb-starters\"></div>  <div class=\"lb-tools\">    <button type=\"button\" class=\"lb-btn lb-btn-undo\" disabled>Undo</button>    <button type=\"button\" class=\"lb-btn lb-btn-io\">Import / Export</button>    <button type=\"button\" class=\"lb-btn lb-btn-clear\">Clear</button>  </div>  <div class=\"lb-watch\">    <div class=\"lb-grid\"></div>  </div>  <div class=\"lb-palette-container\"></div>  <input type=\"hidden\" class=\"lb-value\"></div>",
 
-  style: ".lb{--pf-palette-gutter:0px;user-select:none}.lb-desc{margin:0 0 14px;font-size:14px;line-height:1.5}.lb-lbl{margin:0 0 6px}.lb-ltabs{display:flex;margin:0 0 14px;padding:4px;background:var(--mo-inset)}.lb-ltab{flex:1;min-width:0 !important;margin:0 !important;padding:9px 2px !important;border:0;border-radius:0;font-size:15px;line-height:1.5}.lb-assign{display:flex;gap:8px;margin-bottom:14px}.lb-assign-row{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}.lb-assign-sel{width:100%;min-width:0;box-sizing:border-box;padding:9px 6px;font-size:15px;text-overflow:ellipsis}.lb-starters,.lb-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.lb-tools{margin-bottom:18px}.lb-btn{box-sizing:border-box;min-width:0 !important;margin:0 !important;padding:10px 8px !important;border:1px solid;border-radius:0;font-size:14px;line-height:1.3;text-align:center;white-space:nowrap}.lb-starters .lb-btn{width:calc((100% - 16px) / 3)}.lb-tools .lb-btn{flex:1 1 auto}.lb-watch{display:flex;justify-content:center}.lb-grid{position:relative;display:grid;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(5,45px);gap:3px;padding:5px;background:#000;overflow:hidden}.lb-round .lb-grid{width:260px;height:260px;box-sizing:border-box;grid-template-columns:repeat(4,62px);grid-template-rows:56px 42px 42px 42px 56px;gap:4px;padding:3px 0;border-radius:50%}.lb-cell{background:var(--mo-inset);border:1px dashed var(--mo-line);transition:background 0.12s;display:flex;align-items:center;justify-content:center;position:relative}.lb-cell.occupied{pointer-events:none;opacity:0}.lb-cell.selecting{background:var(--mo-accent-tint);border:1px solid var(--mo-accent)}.lb-cell.blocked{border-style:solid;cursor:not-allowed}.lb-cell.reel{background:#d8d8d8;border-color:#bbb}.lb-cell.pointer{background:#7a1f1f;border-color:#a33}.lb-block{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;text-align:center;padding:4px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);touch-action:none}.lb-round .lb-block{box-shadow:none;padding:0;image-rendering:pixelated}.lb-block:active{transform:scale(0.96)}.lb-block-img{width:100%;height:100%;object-fit:contain;display:block}.lb-icon{font-size:20px;line-height:1}.lb-name{font-size:10px;font-weight:600;margin-top:2px;line-height:1.2}.lb-block.big .lb-icon{font-size:26px}.lb-block.big .lb-name{font-size:12px}.lb-ghost{position:fixed;pointer-events:none;z-index:99999;opacity:0.9;transform:translate(-50%,-50%);box-shadow:0 10px 25px rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center}.lb .pf-palette{margin-top:18px}.lb .pf-palette-sizes{gap:0;padding:4px 4px 0;background:var(--mo-inset)}.lb .pf-palette-size{min-width:0 !important;margin:0 !important;padding:8px 2px 10px !important;font-size:14px;line-height:1.3;text-transform:none;white-space:nowrap}.lb .pf-palette-box{border:0;padding:14px 10px}.lb .pf-palette-groups{gap:8px;margin-bottom:16px}.lb .pf-palette-group{gap:8px;padding:10px 11px !important;border:0;font-size:14px;line-height:1.3;text-transform:none}.lb .pf-palette-group-svg{width:18px;height:18px}.lb .pf-palette-tiles{gap:14px 10px}.lb .pf-palette-tile{min-height:0;padding:0;box-shadow:none}.lb .pf-palette-tile.narrow{width:calc((100% - 20px) / 3);max-width:104px}.lb .pf-palette-tile-name{margin-top:6px;font-size:13px}.lb .pf-palette-status{border-top-color:var(--mo-line);font-family:inherit;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}.lb .pf-palette-all{padding:8px 12px !important;font-size:14px;line-height:1.3}.lb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,9,11,0.8);z-index:50000}.lb-panel{position:fixed;z-index:50001;background:var(--mo-card);border:1px solid var(--mo-line);padding:16px;box-sizing:border-box;box-shadow:0 20px 60px -20px rgba(0,0,0,0.9);width:320px;max-width:92vw;left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;display:flex;flex-direction:column}.lb-title{font-size:17px;font-weight:700;color:var(--mo-ink);margin-bottom:12px}.lb-io-textarea{width:100%;height:110px;padding:10px;font-family:var(--mo-mono) !important;font-size:16px;border:1px solid var(--mo-line-control);margin-bottom:14px;resize:none;box-sizing:border-box;background:var(--mo-inset);color:var(--mo-ink)}.lb-io-note{font-size:14px;line-height:1.45;margin:-4px 0 14px}.lb-io-btns{display:flex;gap:8px;justify-content:flex-end}.lb-io-btn{padding:11px 12px !important;margin:0 !important;min-width:0 !important;flex:1;box-sizing:border-box;border:1px solid;border-radius:0;font-size:15px;line-height:1.3}.pf-palette{padding:0 var(--pf-palette-gutter,12px);margin-top:8px;width:100%;box-sizing:border-box}.pf-palette-sizes{display:flex;gap:4px;position:relative;z-index:1}.pf-palette-size{flex:1;min-width:0;padding:9px 4px;border:none;border-radius:0;font-size:10px;text-transform:uppercase;margin-bottom:-1px}.pf-palette-size-key{display:block;font-size:12px;font-weight:400}.pf-palette-groups{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}.pf-palette-groups[hidden]{display:none}.pf-palette-group{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0 !important;margin:0 !important;padding:5px 6px 3px !important;border:none;border-bottom:2px solid;border-radius:0;font-size:9px;text-transform:uppercase}.pf-palette-group-icon{font-size:12px;line-height:1}.pf-palette-group-svg{display:block;width:1.2em;height:1.2em}.pf-palette-group-name{white-space:nowrap}.pf-palette-box{background:var(--pf-palette-panel,transparent);border-radius:0;padding:10px 8px;border:1px solid var(--pf-palette-line,rgba(128,128,128,0.4))}.pf-palette-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--pf-palette-line,rgba(128,128,128,0.4));font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.pf-palette-all{flex-shrink:0;min-width:0 !important;margin:0 !important;padding:4px 8px !important;border:1px solid;border-radius:0;font:inherit}.pf-palette-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pf-palette-tile{min-height:42px;flex-shrink:0;box-sizing:border-box;padding:2px;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);transition:opacity 0.2s}.pf-palette-tile.narrow{width:calc((100% - 24px) / 4);max-width:94px}.pf-palette-tile.wide{width:calc((100% - 8px) / 2);max-width:192px}.pf-palette-tile:active{opacity:0.7}.pf-palette-tile.placed{opacity:0.3;pointer-events:none}.pf-palette-icon{font-size:20px;line-height:1;color:#fff}.pf-palette-shot{width:100%;height:auto;display:block}.pf-palette-tile-face{width:100%;min-height:38px;display:flex;align-items:center;justify-content:center}.pf-palette-tile-name{width:100%;margin-top:4px;font-size:12px;line-height:1.25;text-align:center;overflow-wrap:anywhere}",
+  style: ".lb{--pf-palette-gutter:0px;user-select:none}.lb-desc{margin:0 0 14px;font-size:14px;line-height:1.5}.lb-lbl{margin:0 0 6px}.lb-list{margin-bottom:8px}.lb-row{display:flex;flex-wrap:wrap;align-items:stretch;margin-bottom:8px;border:1px solid transparent;background:var(--mo-inset)}.lb-row.open{border-color:var(--mo-accent)}.lb-row-main{flex:1;display:flex;align-items:center;gap:12px;min-width:0 !important;margin:0 !important;padding:10px !important;border:0;border-radius:0;text-align:left}.lb-row-more{flex:none;min-width:0 !important;margin:0 !important;padding:0 16px !important;border:0;border-radius:0;font-size:22px}.lb-row-words{min-width:0}.lb-row-name{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.lb-row-about{font-size:14px;line-height:1.4}.lb-row-jobs{font-weight:600}.lb-row-pic{position:relative;flex:none;width:60px;height:64px;overflow:hidden;background:#000}.lb-pic{position:absolute;left:0;top:0;transform:scale(0.26);transform-origin:0 0}.lb-pic-block{overflow:hidden}.lb-round .lb-row-pic{width:64px;border-radius:50%}.lb-round .lb-pic{transform:scale(0.2462)}.lb-round .lb-pic-block{image-rendering:pixelated}.lb-row-tools{display:flex;gap:8px;width:100%;padding:0 10px 10px}.lb-row-tools input{flex:1;width:auto;min-width:0}.lb-row-add{display:block;width:100%;min-width:0 !important;margin:0 !important;padding:13px !important;border:1px dashed;border-radius:0;font-size:15px;line-height:1.3}.lb-pick.component{margin:0 -12px;padding:0}.lb-roles .lb-pick{border-bottom:1px solid var(--mo-line)}.lb-editing{margin:20px 0 0;font-size:17px;font-weight:700;line-height:1.35}.lb-starters,.lb-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.lb-tools{margin-bottom:18px}.lb-btn{box-sizing:border-box;min-width:0 !important;margin:0 !important;padding:10px 8px !important;border:1px solid;border-radius:0;font-size:14px;line-height:1.3;text-align:center;white-space:nowrap}.lb-starters .lb-btn{width:calc((100% - 16px) / 3)}.lb-tools .lb-btn{flex:1 1 auto}.lb-watch{display:flex;justify-content:center}.lb-grid,.lb-pic{display:grid;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(5,45px);gap:3px;padding:5px;background:#000}.lb-grid{position:relative;overflow:hidden}.lb-theme-0 .lb-grid,.lb-row-pic.lb-theme-0{filter:grayscale(1) brightness(1.35)}.lb-theme-3 .lb-grid,.lb-row-pic.lb-theme-3{filter:grayscale(1) brightness(1.35) invert(1)}.lb-round .lb-grid,.lb-round .lb-pic{width:260px;height:260px;box-sizing:border-box;grid-template-columns:repeat(4,62px);grid-template-rows:56px 42px 42px 42px 56px;gap:4px;padding:3px 0;border-radius:50%}.lb-cell{background:var(--mo-inset);border:1px dashed var(--mo-line);transition:background 0.12s;display:flex;align-items:center;justify-content:center;position:relative}.lb-cell.occupied{pointer-events:none;opacity:0}.lb-cell.selecting{background:var(--mo-accent-tint);border:1px solid var(--mo-accent)}.lb-cell.blocked{border-style:solid;cursor:not-allowed}.lb-cell.reel{background:#d8d8d8;border-color:#bbb}.lb-cell.pointer{background:#7a1f1f;border-color:#a33}.lb-block{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;text-align:center;padding:4px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);touch-action:none}.lb-round .lb-block{box-shadow:none;padding:0;image-rendering:pixelated}.lb-block:active{transform:scale(0.96)}.lb-block-img{width:100%;height:100%;object-fit:contain;display:block}.lb-icon{font-size:20px;line-height:1}.lb-name{font-size:10px;font-weight:600;margin-top:2px;line-height:1.2}.lb-block.big .lb-icon{font-size:26px}.lb-block.big .lb-name{font-size:12px}.lb-ghost{position:fixed;pointer-events:none;z-index:99999;opacity:0.9;transform:translate(-50%,-50%);box-shadow:0 10px 25px rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center}.lb .pf-palette{margin-top:18px}.lb .pf-palette-sizes{gap:0;padding:4px 4px 0;background:var(--mo-inset)}.lb .pf-palette-size{min-width:0 !important;margin:0 !important;padding:8px 2px 10px !important;font-size:14px;line-height:1.3;text-transform:none;white-space:nowrap}.lb .pf-palette-box{border:0;padding:14px 10px}.lb .pf-palette-groups{gap:8px;margin-bottom:16px}.lb .pf-palette-group{gap:8px;padding:10px 11px !important;border:0;font-size:14px;line-height:1.3;text-transform:none}.lb .pf-palette-group-svg{width:18px;height:18px}.lb .pf-palette-tiles{gap:14px 10px}.lb .pf-palette-tile{min-height:0;padding:0;box-shadow:none}.lb .pf-palette-tile.narrow{width:calc((100% - 20px) / 3);max-width:104px}.lb .pf-palette-tile-name{margin-top:6px;font-size:13px}.lb .pf-palette-status{border-top-color:var(--mo-line);font-family:inherit;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}.lb .pf-palette-all{padding:8px 12px !important;font-size:14px;line-height:1.3}.lb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,9,11,0.8);z-index:50000}.lb-panel{position:fixed;z-index:50001;background:var(--mo-card);border:1px solid var(--mo-line);padding:16px;box-sizing:border-box;box-shadow:0 20px 60px -20px rgba(0,0,0,0.9);width:320px;max-width:92vw;left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;display:flex;flex-direction:column}.lb-title{font-size:17px;font-weight:700;color:var(--mo-ink);margin-bottom:12px}.lb-io-textarea{width:100%;height:110px;padding:10px;font-family:var(--mo-mono) !important;font-size:16px;border:1px solid var(--mo-line-control);margin-bottom:14px;resize:none;box-sizing:border-box;background:var(--mo-inset);color:var(--mo-ink)}.lb-io-note{font-size:14px;line-height:1.45;margin:-4px 0 14px}.lb-io-btns{display:flex;gap:8px;justify-content:flex-end}.lb-io-btn{padding:11px 12px !important;margin:0 !important;min-width:0 !important;flex:1;box-sizing:border-box;border:1px solid;border-radius:0;font-size:15px;line-height:1.3}.pf-palette{padding:0 var(--pf-palette-gutter,12px);margin-top:8px;width:100%;box-sizing:border-box}.pf-palette-sizes{display:flex;gap:4px;position:relative;z-index:1}.pf-palette-size{flex:1;min-width:0;padding:9px 4px;border:none;border-radius:0;font-size:10px;text-transform:uppercase;margin-bottom:-1px}.pf-palette-size-key{display:block;font-size:12px;font-weight:400}.pf-palette-groups{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}.pf-palette-groups[hidden]{display:none}.pf-palette-group{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0 !important;margin:0 !important;padding:5px 6px 3px !important;border:none;border-bottom:2px solid;border-radius:0;font-size:9px;text-transform:uppercase}.pf-palette-group-icon{font-size:12px;line-height:1}.pf-palette-group-svg{display:block;width:1.2em;height:1.2em}.pf-palette-group-name{white-space:nowrap}.pf-palette-box{background:var(--pf-palette-panel,transparent);border-radius:0;padding:10px 8px;border:1px solid var(--pf-palette-line,rgba(128,128,128,0.4))}.pf-palette-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--pf-palette-line,rgba(128,128,128,0.4));font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}.pf-palette-all{flex-shrink:0;min-width:0 !important;margin:0 !important;padding:4px 8px !important;border:1px solid;border-radius:0;font:inherit}.pf-palette-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pf-palette-tile{min-height:42px;flex-shrink:0;box-sizing:border-box;padding:2px;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);transition:opacity 0.2s}.pf-palette-tile.narrow{width:calc((100% - 24px) / 4);max-width:94px}.pf-palette-tile.wide{width:calc((100% - 8px) / 2);max-width:192px}.pf-palette-tile:active{opacity:0.7}.pf-palette-tile.placed{opacity:0.3;pointer-events:none}.pf-palette-icon{font-size:20px;line-height:1;color:#fff}.pf-palette-shot{width:100%;height:auto;display:block}.pf-palette-tile-face{width:100%;min-height:38px;display:flex;align-items:center;justify-content:center}.pf-palette-tile-name{width:100%;margin-top:4px;font-size:12px;line-height:1.25;text-align:center;overflow-wrap:anywhere}",
 
   manipulator: {
     set: function (value) {
@@ -1115,22 +1115,21 @@ module.exports = {
         }
       });
 
-      // paf/ts/clay/callout-style.ts
-      var CALLOUT_BOX, CALLOUT_BADGE;
-      var init_callout_style = __esm({
-        "paf/ts/clay/callout-style.ts"() {
-          CALLOUT_BOX = "position: relative; margin: 0.7rem 0 0.15rem; padding: 0.5rem 0.6rem 0.5rem 2.1rem; background: rgba(255, 71, 0, 0.1); background: color-mix(in srgb, var(--pf-note-accent, #ff4700) 10%, transparent); border-left: 3px solid var(--pf-note-accent, #ff4700); font-size: 0.85em; line-height: 1.4;";
-          CALLOUT_BADGE = 'content: "!"; position: absolute; left: 0.6rem; top: 0.65rem; width: 1.15em; height: 1.15em; border: 1px solid var(--pf-note-accent, #ff4700); border-radius: 50%; color: var(--pf-note-accent, #ff4700); font-size: 0.95em; font-weight: 700; line-height: 1.1em; text-align: center;';
-        }
-      });
-
-      // core/pkjs/clay/builder/ts/layout/modes.ts
-      var modes_exports = {};
-      __export(modes_exports, {
+      // core/pkjs/clay/builder/ts/layout/library.ts
+      var library_exports = {};
+      __export(library_exports, {
         LAYOUT_COUNT: () => LAYOUT_COUNT,
+        NAME_MAX: () => NAME_MAX,
         ROLE_NONE: () => ROLE_NONE,
-        buildModesBar: () => buildModesBar,
+        THEMES: () => THEMES,
+        THEME_DAY: () => THEME_DAY,
+        THEME_UNKNOWN: () => THEME_UNKNOWN,
+        cleanName: () => cleanName,
+        freePlace: () => freePlace,
+        inUse: () => inUse,
+        nameOf: () => nameOf,
         readLibrary: () => readLibrary,
+        removeLayout: () => removeLayout,
         seedLibrary: () => seedLibrary,
         storePresent: () => storePresent,
         writeLibrary: () => writeLibrary
@@ -1141,6 +1140,16 @@ module.exports = {
           return fallback;
         }
         return index;
+      }
+      function themeOr(value, fallback) {
+        const theme = typeof value === "number" ? value : parseInt(String(value), 10);
+        return !isNaN(theme) && theme >= 0 && theme < THEMES.length ? theme : fallback;
+      }
+      function cleanName(name) {
+        return name.trim().slice(0, NAME_MAX).trim();
+      }
+      function nameOf(library, index) {
+        return library.names[index] || "Layout " + (index + 1);
       }
       function storeInput() {
         return document.querySelector(".gl-library");
@@ -1159,12 +1168,19 @@ module.exports = {
           }
         }
         const layouts = [];
+        const names = [];
+        const themes = [];
         for (let i = 0; i < LAYOUT_COUNT; i++) {
           const value = raw.layouts && raw.layouts[i];
+          const name = raw.names && raw.names[i];
           layouts.push(typeof value === "string" && value ? value : EMPTY_LAYOUT);
+          names.push(typeof name === "string" ? cleanName(name) : "");
+          themes.push(themeOr(raw.themes && raw.themes[i], THEME_UNKNOWN));
         }
         return {
           layouts,
+          names,
+          themes,
           day: clampIndex(raw.day, 0),
           night: clampIndex(raw.night, ROLE_NONE),
           quiet: clampIndex(raw.quiet, ROLE_NONE)
@@ -1179,29 +1195,328 @@ module.exports = {
         input.dispatchEvent(new Event("change"));
         return true;
       }
-      function seedLibrary(library, existing) {
+      function seedLibrary(library, watch) {
+        const dayTheme = themeOr(watch.dayTheme, 0);
+        const seeded = {
+          layouts: library.layouts.slice(),
+          names: library.names.slice(),
+          themes: library.themes.slice(),
+          day: library.day,
+          night: library.night,
+          quiet: library.quiet
+        };
         const untouched = library.layouts.every(function(layout) {
           return layout === EMPTY_LAYOUT;
         });
-        if (!untouched || !existing || existing === EMPTY_LAYOUT) {
-          return library;
+        if (untouched && (isLayout(watch.day) || isLayout(watch.night) || isLayout(watch.quiet))) {
+          let next = 0;
+          const add = function(layout, theme) {
+            seeded.layouts[next] = layout;
+            seeded.themes[next] = theme;
+            return next++;
+          };
+          seeded.day = add(isLayout(watch.day) ? watch.day : EMPTY_LAYOUT, dayTheme);
+          if (isLayout(watch.night)) {
+            seeded.night = add(watch.night, themeOr(watch.nightTheme, dayTheme));
+          }
+          if (isLayout(watch.quiet)) {
+            seeded.quiet = add(watch.quiet, themeOr(watch.quietTheme, dayTheme));
+          }
         }
-        const layouts = library.layouts.slice();
-        layouts[0] = existing;
-        return { layouts, day: 0, night: library.night, quiet: library.quiet };
+        seeded.themes = seeded.themes.map(function(theme) {
+          return theme === THEME_UNKNOWN ? dayTheme : theme;
+        });
+        return seeded;
       }
-      function buildModesBar(host, library, opts) {
+      function isLayout(layout) {
+        return Boolean(layout) && layout !== EMPTY_LAYOUT;
+      }
+      function inUse(library, index) {
+        return isLayout(library.layouts[index]) || library.names[index] !== "" || library.day === index || library.night === index || library.quiet === index;
+      }
+      function freePlace(library, keep) {
+        for (let index = 0; index < LAYOUT_COUNT; index++) {
+          if (index !== keep && !inUse(library, index)) {
+            return index;
+          }
+        }
+        return ROLE_NONE;
+      }
+      function removeLayout(library, index) {
+        if (library.day === index) {
+          return;
+        }
+        library.layouts[index] = EMPTY_LAYOUT;
+        library.names[index] = "";
+        library.night = library.night === index ? ROLE_NONE : library.night;
+        library.quiet = library.quiet === index ? ROLE_NONE : library.quiet;
+      }
+      var LAYOUT_COUNT, ROLE_NONE, NAME_MAX, THEME_UNKNOWN, THEME_DAY, THEMES;
+      var init_library = __esm({
+        "core/pkjs/clay/builder/ts/layout/library.ts"() {
+          init_wire();
+          LAYOUT_COUNT = 5;
+          ROLE_NONE = -1;
+          NAME_MAX = 20;
+          THEME_UNKNOWN = -1;
+          THEME_DAY = 31;
+          THEMES = [
+            { value: 0, name: "Mono, White on Black" },
+            { value: 3, name: "Mono, Black on White" },
+            { value: 1, name: "Vibrant" },
+            { value: 2, name: "Custom" }
+          ];
+        }
+      });
+
+      // paf/ts/clay/callout-style.ts
+      var CALLOUT_BOX, CALLOUT_BADGE;
+      var init_callout_style = __esm({
+        "paf/ts/clay/callout-style.ts"() {
+          CALLOUT_BOX = "position: relative; margin: 0.7rem 0 0.15rem; padding: 0.5rem 0.6rem 0.5rem 2.1rem; background: rgba(255, 71, 0, 0.1); background: color-mix(in srgb, var(--pf-note-accent, #ff4700) 10%, transparent); border-left: 3px solid var(--pf-note-accent, #ff4700); font-size: 0.85em; line-height: 1.4;";
+          CALLOUT_BADGE = 'content: "!"; position: absolute; left: 0.6rem; top: 0.65rem; width: 1.15em; height: 1.15em; border: 1px solid var(--pf-note-accent, #ff4700); border-radius: 50%; color: var(--pf-note-accent, #ff4700); font-size: 0.95em; font-weight: 700; line-height: 1.1em; text-align: center;';
+        }
+      });
+
+      // core/pkjs/clay/builder/ts/layout/layout-list.ts
+      var layout_list_exports = {};
+      __export(layout_list_exports, {
+        buildLayoutList: () => buildLayoutList
+      });
+      function button(className, text, onClick) {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = className;
+        el.textContent = text;
+        el.addEventListener("click", onClick);
+        return el;
+      }
+      function pickRow(name, className, onPick) {
+        const row = document.createElement("div");
+        const label = document.createElement("label");
+        const caption = document.createElement("span");
+        const value = document.createElement("span");
+        const select = document.createElement("select");
+        row.className = "component component-select lb-pick";
+        label.className = "tap-highlight";
+        caption.className = "label";
+        caption.textContent = name;
+        value.className = "value";
+        select.className = className;
+        label.appendChild(caption);
+        label.appendChild(value);
+        label.appendChild(select);
+        row.appendChild(label);
+        select.addEventListener("change", function() {
+          onPick(parseInt(select.value, 10));
+        });
+        return {
+          row,
+          fill: function(options, chosen) {
+            select.innerHTML = "";
+            options.forEach(function(entry) {
+              const option = document.createElement("option");
+              option.value = String(entry.value);
+              option.textContent = entry.name;
+              select.appendChild(option);
+              if (entry.value === chosen) {
+                value.textContent = entry.name;
+              }
+            });
+            select.value = String(chosen);
+          }
+        };
+      }
+      function buildLayoutList(root, library, opts) {
+        const rowsEl = root.querySelector(".lb-list");
+        const rolesEl = root.querySelector(".lb-roles");
+        const editingEl = root.querySelector(".lb-editing");
+        const themeEl = root.querySelector(".lb-theme");
         let selected = library.day;
-        const tabs = document.createElement("div");
-        tabs.className = "lb-ltabs";
-        const assignments = document.createElement("div");
-        assignments.className = "lb-assign";
+        let openTools = ROLE_NONE;
+        let removing = false;
+        let pictures = [];
+        function keep() {
+          library.layouts[selected] = opts.getCurrent();
+        }
+        function open(index) {
+          if (index !== selected) {
+            keep();
+            selected = index;
+            opts.onOpen();
+          }
+        }
+        function toggleTools(index) {
+          openTools = openTools === index ? ROLE_NONE : index;
+          removing = false;
+          redraw();
+        }
+        function add() {
+          const place = freePlace(library, selected);
+          if (place !== ROLE_NONE) {
+            library.themes[place] = library.themes[selected];
+            openTools = ROLE_NONE;
+            open(place);
+            redraw();
+          }
+        }
+        function copy(index) {
+          keep();
+          const place = freePlace(library, selected);
+          if (place !== ROLE_NONE) {
+            library.layouts[place] = library.layouts[index];
+            library.themes[place] = library.themes[index];
+            library.names[place] = cleanName(nameOf(library, index).slice(0, NAME_MAX - 5) + " Copy");
+            openTools = ROLE_NONE;
+            open(place);
+            redraw();
+          }
+        }
+        function remove(index) {
+          if (!removing) {
+            removing = true;
+            redraw();
+            return;
+          }
+          removeLayout(library, index);
+          openTools = ROLE_NONE;
+          removing = false;
+          if (selected === index) {
+            selected = library.day;
+            opts.onOpen();
+          }
+          redraw();
+          opts.onChange();
+        }
+        function jobsOf(index) {
+          const jobs = [];
+          if (library.day === index) {
+            jobs.push("Day");
+          }
+          if (library.night === index) {
+            jobs.push("Night");
+          }
+          if (library.quiet === index) {
+            jobs.push("Quiet Time");
+          }
+          return jobs.join(", ");
+        }
+        function themeName(theme) {
+          const match = THEMES.filter(function(entry) {
+            return entry.value === theme;
+          })[0];
+          return match ? match.name : "";
+        }
+        function drawPicture(index) {
+          const pic = pictures[index];
+          if (pic) {
+            pic.innerHTML = "";
+            pic.className = "lb-row-pic lb-theme-" + library.themes[index];
+            opts.drawPicture(pic, index === selected ? opts.getCurrent() : library.layouts[index]);
+          }
+        }
+        function buildRow(index) {
+          const row = document.createElement("div");
+          const name = nameOf(library, index);
+          const main = button("lb-row-main", "", function() {
+            open(index);
+            redraw();
+          });
+          const pic = document.createElement("div");
+          const words = document.createElement("div");
+          const title = document.createElement("div");
+          const about = document.createElement("div");
+          const jobs = jobsOf(index);
+          row.className = "lb-row" + (index === selected ? " open" : "");
+          main.setAttribute("aria-pressed", String(index === selected));
+          pictures[index] = pic;
+          words.className = "lb-row-words";
+          title.className = "lb-row-name";
+          title.textContent = name;
+          about.className = "lb-row-about";
+          about.textContent = themeName(library.themes[index]);
+          if (jobs) {
+            const tag = document.createElement("span");
+            tag.className = "lb-row-jobs";
+            tag.textContent = jobs;
+            about.appendChild(document.createTextNode(" \xB7 "));
+            about.appendChild(tag);
+          }
+          words.appendChild(title);
+          words.appendChild(about);
+          main.appendChild(pic);
+          main.appendChild(words);
+          row.appendChild(main);
+          const more = button("lb-row-more", "\u22EE", function() {
+            toggleTools(index);
+          });
+          more.setAttribute("aria-label", "Rename, copy, or remove " + name);
+          more.setAttribute("aria-expanded", String(openTools === index));
+          row.appendChild(more);
+          if (openTools === index) {
+            row.appendChild(buildTools(index));
+          }
+          return row;
+        }
+        function buildTools(index) {
+          const tools = document.createElement("div");
+          const name = document.createElement("input");
+          tools.className = "lb-row-tools";
+          name.type = "text";
+          name.className = "lb-row-rename";
+          name.maxLength = NAME_MAX;
+          name.value = library.names[index];
+          name.placeholder = "Layout " + (index + 1);
+          name.setAttribute("aria-label", "Name");
+          name.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              name.blur();
+            }
+          });
+          name.addEventListener("change", function() {
+            library.names[index] = cleanName(name.value);
+            const title = rowsEl.querySelector('.lb-row-name[data-index="' + index + '"]');
+            if (title) {
+              title.textContent = nameOf(library, index);
+            }
+            fillPickers();
+            opts.onChange();
+          });
+          const copyButton = button("lb-btn", "Copy", function() {
+            copy(index);
+          });
+          const removeButton = button("lb-btn lb-btn-remove", removing ? "Tap Again" : "Remove", function() {
+            remove(index);
+          });
+          copyButton.disabled = freePlace(library, selected) === ROLE_NONE;
+          removeButton.disabled = library.day === index;
+          tools.appendChild(name);
+          tools.appendChild(copyButton);
+          tools.appendChild(removeButton);
+          return tools;
+        }
+        function assign(role) {
+          return function(value) {
+            library[role] = value;
+            redraw();
+            opts.onChange();
+          };
+        }
         const quietWanted = document.querySelector(".gl-quiet") !== null;
+        const dayPick = pickRow("Day Layout", "lb-role-day", assign("day"));
+        const nightPick = pickRow("Night Layout", "lb-role-night", assign("night"));
+        const quietPick = pickRow("Quiet Time Layout", "lb-role-quiet", assign("quiet"));
+        const themePick = pickRow("Theme", "lb-theme-pick", function(value) {
+          library.themes[selected] = value;
+          redraw();
+          opts.onChange();
+        });
         const nightNote = document.createElement("div");
         const nightBadge = document.createElement("span");
         const nightWords = document.createElement("span");
-        nightNote.className = "lb-assign-note";
-        nightNote.setAttribute("style", CALLOUT_BOX + " margin: 0 0 14px;");
+        nightNote.className = "lb-night-note";
+        nightNote.setAttribute("style", CALLOUT_BOX + " margin: 10px 0 12px;");
         nightBadge.setAttribute("style", CALLOUT_BADGE);
         nightBadge.textContent = "!";
         nightWords.textContent = "Your Night layout only shows once Swap Day & Night Layouts is on, below the grid.";
@@ -1215,87 +1530,44 @@ module.exports = {
           const mode = nightModeSelect();
           nightNote.hidden = !mode || mode.value !== "0" || library.night === ROLE_NONE;
         }
-        function keep() {
-          library.layouts[selected] = opts.getCurrent();
-          opts.save();
+        rolesEl.appendChild(dayPick.row);
+        rolesEl.appendChild(nightPick.row);
+        rolesEl.appendChild(nightNote);
+        if (quietWanted) {
+          rolesEl.appendChild(quietPick.row);
         }
-        function label(index) {
-          const marks = (library.day === index ? "\u2600" : "") + (library.night === index ? "\u263D" : "") + (library.quiet === index ? "\u2298" : "");
-          return marks ? index + 1 + " " + marks : String(index + 1);
-        }
-        function redraw() {
-          const buttons = tabs.querySelectorAll(".lb-ltab");
-          for (let i = 0; i < buttons.length; i++) {
-            buttons[i].textContent = label(i);
-            if (i === selected) {
-              buttons[i].classList.add("active");
-            } else {
-              buttons[i].classList.remove("active");
+        themeEl.appendChild(themePick.row);
+        function fillPickers() {
+          const layouts = [];
+          for (let index = 0; index < LAYOUT_COUNT; index++) {
+            if (index === selected || inUse(library, index)) {
+              layouts.push({ value: index, name: nameOf(library, index) });
             }
           }
-          const order = quietWanted ? ["day", "night", "quiet"] : ["day", "night"];
-          const selects = assignments.querySelectorAll("select");
-          for (let i = 0; i < selects.length && i < order.length; i++) {
-            selects[i].value = String(library[order[i]]);
-          }
+          const orNone = [{ value: ROLE_NONE, name: "None" }].concat(layouts);
+          dayPick.fill(layouts, library.day);
+          nightPick.fill(orNone, library.night);
+          quietPick.fill(orNone, library.quiet);
+          themePick.fill(THEMES, library.themes[selected]);
+          editingEl.textContent = "Editing " + nameOf(library, selected);
           updateNightNote();
         }
-        for (let i = 0; i < LAYOUT_COUNT; i++) {
-          (function(index) {
-            const tab = document.createElement("button");
-            tab.type = "button";
-            tab.className = "lb-ltab";
-            tab.addEventListener("click", function() {
-              if (index === selected) {
-                return;
-              }
-              keep();
-              selected = index;
-              opts.onSelect(library.layouts[index], index);
-              redraw();
-            });
-            tabs.appendChild(tab);
-          })(i);
-        }
-        function assignRow(name, role) {
-          const row = document.createElement("div");
-          row.className = "lb-assign-row";
-          const caption = document.createElement("span");
-          caption.className = "lb-assign-lbl";
-          caption.textContent = name;
-          const select = document.createElement("select");
-          select.className = "lb-assign-sel";
-          if (role !== "day") {
-            const none = document.createElement("option");
-            none.value = String(ROLE_NONE);
-            none.textContent = "None";
-            select.appendChild(none);
+        function redraw() {
+          rowsEl.innerHTML = "";
+          pictures = [];
+          for (let index = 0; index < LAYOUT_COUNT; index++) {
+            if (index === selected || inUse(library, index)) {
+              const row = buildRow(index);
+              row.querySelector(".lb-row-name").dataset.index = String(index);
+              rowsEl.appendChild(row);
+              drawPicture(index);
+            }
           }
-          for (let i = 0; i < LAYOUT_COUNT; i++) {
-            const option = document.createElement("option");
-            option.value = String(i);
-            option.textContent = "Layout " + (i + 1);
-            select.appendChild(option);
+          if (freePlace(library, selected) !== ROLE_NONE) {
+            rowsEl.appendChild(button("lb-row-add", "+ Add a Layout", add));
           }
-          select.addEventListener("change", function() {
-            keep();
-            library[role] = clampIndex(select.value, role === "day" ? 0 : ROLE_NONE);
-            opts.save();
-            redraw();
-            opts.onAssign();
-          });
-          row.appendChild(caption);
-          row.appendChild(select);
-          assignments.appendChild(row);
+          fillPickers();
         }
-        assignRow("Day", "day");
-        assignRow("Night", "night");
-        if (quietWanted) {
-          assignRow("Quiet Time", "quiet");
-        }
-        host.appendChild(tabs);
-        host.appendChild(assignments);
-        host.appendChild(nightNote);
         redraw();
         setTimeout(function() {
           const mode = nightModeSelect();
@@ -1308,16 +1580,19 @@ module.exports = {
           selected: function() {
             return selected;
           },
-          refresh: redraw
+          openDay: function() {
+            selected = library.day;
+            redraw();
+          },
+          redrawOpen: function() {
+            drawPicture(selected);
+          }
         };
       }
-      var LAYOUT_COUNT, ROLE_NONE;
-      var init_modes = __esm({
-        "core/pkjs/clay/builder/ts/layout/modes.ts"() {
-          init_wire();
+      var init_layout_list = __esm({
+        "core/pkjs/clay/builder/ts/layout/layout-list.ts"() {
+          init_library();
           init_callout_style();
-          LAYOUT_COUNT = 5;
-          ROLE_NONE = -1;
         }
       });
 
@@ -1402,7 +1677,7 @@ module.exports = {
       var PANEL_KINDS;
       var init_plugin_panels = __esm({
         "core/pkjs/clay/builder/ts/layout/plugin-panels.ts"() {
-          init_modes();
+          init_library();
           init_wire();
           PANEL_KINDS = {
             "Phone Battery": "phone",
@@ -1744,15 +2019,32 @@ module.exports = {
         const hidden = root.querySelector(".lb-value");
         const gridEl = root.querySelector(".lb-grid");
         const paletteContainer = root.querySelector(".lb-palette-container");
-        const modesHost = root.querySelector(".lb-modes");
         const warnings = createPluginWarnings({
           root,
           after: root.querySelector(".lb-watch"),
           panelKinds: PANEL_KINDS
         });
-        root.querySelector(".lb-desc").textContent = face.help;
+        root.querySelector(".lb-help").textContent = face.help;
         let blocks = [];
-        const library = seedLibrary(readLibrary(), hidden.value || "");
+        function storeValue(selector) {
+          const input = document.querySelector(selector);
+          return input ? input.value : "";
+        }
+        function readWorn() {
+          return {
+            day: hidden.value,
+            night: storeValue(".gl-night"),
+            quiet: storeValue(".gl-quiet"),
+            dayTheme: storeValue(".gl-theme"),
+            nightTheme: storeValue(".gl-night-theme"),
+            quietTheme: storeValue(".gl-quiet-theme")
+          };
+        }
+        let worn = readWorn();
+        const library = seedLibrary(readLibrary(), worn);
+        function adopt(next) {
+          Object.assign(library, next);
+        }
         let loaded = storePresent();
         function save() {
           if (loaded) {
@@ -1766,24 +2058,29 @@ module.exports = {
           self.trigger("change");
           pushAssigned(".gl-night", library.night);
           pushAssigned(".gl-quiet", library.quiet);
+          pushStore(".gl-theme", String(library.themes[library.day]));
+          pushStore(".gl-night-theme", themeFor(library.night));
+          pushStore(".gl-quiet-theme", themeFor(library.quiet));
           warnings.update(assignedLabels(library, face.parse, function(module) {
             return modInfo(MODULES, module).label;
           }));
         }
+        function themeFor(index) {
+          return String(index === ROLE_NONE ? THEME_DAY : library.themes[index]);
+        }
         function pushAssigned(selector, index) {
+          pushStore(selector, index === ROLE_NONE ? face.empty : library.layouts[index] || face.empty);
+        }
+        function pushStore(selector, value) {
           const input = document.querySelector(selector);
-          if (!input) {
-            return;
-          }
-          const value = index === ROLE_NONE ? face.empty : library.layouts[index] || face.empty;
-          if (input.value !== value) {
+          if (input && input.value !== value) {
             input.value = value;
             input.dispatchEvent(new Event("change"));
           }
         }
-        let modes = null;
+        let list = null;
         function selected() {
-          return modes ? modes.selected() : library.day;
+          return list ? list.selected() : library.day;
         }
         const MODULES = buildModuleList(rawModules);
         const undoBtn = root.querySelector(".lb-btn-undo");
@@ -1800,6 +2097,40 @@ module.exports = {
         }
         function stripFor(module, key) {
           return ROUND ? thumbFor(ROUND.at, MODULES, module, key) : null;
+        }
+        function drawBlock(el, b) {
+          const key = face.sizeKey(b.w, b.h) || "";
+          const strip = stripFor(b.module, key);
+          el.style.gridRow = b.row + 1 + " / span " + b.h;
+          el.style.gridColumn = b.col + 1 + " / span " + b.w;
+          if (strip) {
+            fillRoundVisual(el, strip, b);
+          } else {
+            fillBlockVisual(el, ROUND ? null : thumbFor(THUMBS, MODULES, b.module, key), modInfo(MODULES, b.module), b.w);
+          }
+        }
+        function drawPicture(host, layout) {
+          const pic = document.createElement("div");
+          pic.className = "lb-pic";
+          for (let r = 0; r < GRID_ROWS; r++) {
+            for (let c = 0; c < GRID_COLS; c++) {
+              const own = face.ownCell ? face.ownCell(r, c) : "";
+              if (own) {
+                const cell = document.createElement("div");
+                cell.className = "lb-cell " + own;
+                cell.style.gridRow = String(r + 1);
+                cell.style.gridColumn = String(c + 1);
+                pic.appendChild(cell);
+              }
+            }
+          }
+          face.parse(layout).forEach(function(b) {
+            const el = document.createElement("div");
+            el.className = "lb-pic-block";
+            drawBlock(el, b);
+            pic.appendChild(el);
+          });
+          host.appendChild(pic);
         }
         function render() {
           if (undoBtn) {
@@ -1822,23 +2153,18 @@ module.exports = {
           for (let i = 0; i < blocks.length; i++) {
             (function(idx) {
               const b = blocks[idx];
-              const info = modInfo(MODULES, b.module);
               const el = document.createElement("div");
               el.className = "lb-block" + (b.h >= 2 ? " big" : "");
-              el.style.gridRow = b.row + 1 + " / span " + b.h;
-              el.style.gridColumn = b.col + 1 + " / span " + b.w;
-              const key = face.sizeKey(b.w, b.h) || "";
-              const strip = stripFor(b.module, key);
-              if (strip) {
-                fillRoundVisual(el, strip, b);
-              } else {
-                fillBlockVisual(el, ROUND ? null : thumbFor(THUMBS, MODULES, b.module, key), info, b.w);
-              }
+              drawBlock(el, b);
               el.addEventListener("pointerdown", function(e) {
                 engine.armBlockDrag(idx, e);
               });
               gridEl.appendChild(el);
             })(i);
+          }
+          root.querySelector(".lb-watch").className = "lb-watch lb-theme-" + library.themes[selected()];
+          if (list) {
+            list.redrawOpen();
           }
           publish();
           palette.markPlaced(blocks.map(function(b) {
@@ -1910,32 +2236,29 @@ module.exports = {
         const layouts = ROUND && face.roundLayouts || face.layouts;
         const startersHost = root.querySelector(".lb-starters");
         face.starters.forEach(function(starter) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "lb-btn lb-preset";
-          button.dataset.preset = starter.id;
-          button.textContent = starter.name;
-          button.addEventListener("click", function() {
+          const button2 = document.createElement("button");
+          button2.type = "button";
+          button2.className = "lb-btn lb-preset";
+          button2.dataset.preset = starter.id;
+          button2.textContent = starter.name;
+          button2.addEventListener("click", function() {
             replaceAll(face.parse(layouts[starter.id]));
           });
-          startersHost.appendChild(button);
+          startersHost.appendChild(button2);
         });
-        if (modesHost) {
-          modes = buildModesBar(modesHost, library, {
-            getCurrent: function() {
-              return face.serialize(blocks);
-            },
-            onSelect: function(layout) {
-              undoBlocks = null;
-              blocks = face.parse(layout);
-              render();
-            },
-            onAssign: function() {
-              publish();
-            },
-            save
-          });
-        }
+        list = buildLayoutList(root, library, {
+          getCurrent: function() {
+            return face.serialize(blocks);
+          },
+          drawPicture,
+          onOpen: function() {
+            undoBlocks = null;
+            blocks = face.parse(library.layouts[selected()]);
+            render();
+          },
+          // a theme changes how the grid looks as well as what is sent
+          onChange: render
+        });
         const overlay = createOverlayHost("lb-overlay", "lb-panel", true);
         const ioBtn = root.querySelector(".lb-btn-io");
         if (ioBtn) {
@@ -1959,20 +2282,33 @@ module.exports = {
           });
         }
         root._lbSet = function(value) {
-          library.layouts[library.day] = value || face.empty;
+          const blank = library.layouts.every(function(layout) {
+            return layout === face.empty;
+          });
+          if (blank) {
+            worn.day = value || "";
+            adopt(seedLibrary(library, worn));
+          } else {
+            library.layouts[library.day] = value || face.empty;
+          }
           undoBlocks = null;
-          if (selected() === library.day) {
-            blocks = face.parse(library.layouts[library.day]);
-            render();
+          if (blank || selected() === library.day) {
+            showDay();
           } else {
             publish();
           }
         };
+        function showDay() {
+          blocks = face.parse(library.layouts[library.day]);
+          if (list) {
+            list.openDay();
+          }
+          render();
+        }
         root._lbGet = function() {
           return library.layouts[library.day] || face.empty;
         };
-        blocks = face.parse(library.layouts[library.day]);
-        render();
+        showDay();
         if (!loaded) {
           setTimeout(function() {
             if (!storePresent()) {
@@ -1982,18 +2318,12 @@ module.exports = {
             if (saved.layouts.some(function(layout) {
               return layout !== face.empty;
             })) {
-              library.layouts = saved.layouts;
-              library.day = saved.day;
-              library.night = saved.night;
-              library.quiet = saved.quiet;
+              worn = readWorn();
+              adopt(seedLibrary(saved, worn));
               undoBlocks = null;
-              blocks = face.parse(library.layouts[library.day]);
-              if (modes) {
-                modes.refresh();
-              }
             }
             loaded = true;
-            render();
+            showDay();
           }, 0);
         }
       }
@@ -2011,7 +2341,8 @@ module.exports = {
           init_overlay();
           init_io_panel();
           init_import_note();
-          init_modes();
+          init_layout_list();
+          init_library();
         }
       });
 
@@ -2022,7 +2353,7 @@ module.exports = {
       });
       function init() {
         buildLayoutEditor(this, {
-          help: "Pick a layout, then drag panels onto the watch. Drag a placed panel to move it, or off the watch to remove it.",
+          help: "Vibrant colours each panel by what it shows, and Custom uses the colours you set under Appearance. Drag panels onto the watch. Drag a placed panel to move it, or off the watch to remove it.",
           sizes: BLOCK_SIZES,
           starters: STARTERS,
           layouts: LAYOUT_PRESETS,
@@ -2060,7 +2391,8 @@ module.exports = {
           init_visuals();
           init_drag2();
           init_palette();
-          init_modes();
+          init_library();
+          init_layout_list();
           init_builder();
           init_init();
           module.exports = (init_init(), __toCommonJS(init_exports));

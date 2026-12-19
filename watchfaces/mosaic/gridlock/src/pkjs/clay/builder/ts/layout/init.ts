@@ -15,7 +15,7 @@ import type { ClayComponentInstance } from '../../../../../../../core/pkjs/clay/
 /** Builds the layout editor into the component's element. */
 export function init(this: ClayComponentInstance): void {
   buildLayoutEditor(this, {
-    help: 'Pick a layout, then drag panels onto the watch. Drag a placed panel to move it, or off the watch to remove it.',
+    help: 'Vibrant colours each panel by what it shows, and Custom uses the colours you set under Appearance. Drag panels onto the watch. Drag a placed panel to move it, or off the watch to remove it.',
     sizes: BLOCK_SIZES,
     starters: STARTERS,
     layouts: LAYOUT_PRESETS,

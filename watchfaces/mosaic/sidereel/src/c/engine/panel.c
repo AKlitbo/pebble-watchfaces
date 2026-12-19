@@ -201,7 +201,7 @@ static GColor label_color_for(GColor accent)
  */
 static Palette module_palette(uint8_t colour_id)
 {
-    uint8_t theme = settings_u8(SETTING_THEME);
+    uint8_t theme = mosaic_theme();
     Palette base = palette_for_theme(theme);
 
     if (theme == THEME_VIBRANT)

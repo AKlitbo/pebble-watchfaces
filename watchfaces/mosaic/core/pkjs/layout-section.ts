@@ -30,7 +30,7 @@ export function layoutSection(options: { startLayout: string; panels: object[]; 
       heading('Layout'),
       {
         type: 'text',
-        defaultValue: 'Build up to five layouts, then pick which one the watch shows by day, at night, and during Quiet Time. Night follows the schedule below.',
+        defaultValue: 'Build up to five layouts, each with its own theme, then pick which one the watch shows by day, at night, and during Quiet Time. Night follows the schedule below.',
       },
       // the stores come first. Clay builds each item in order and only attaches it after setting its value, so
       // a store declared after the builder does not exist yet when the builder goes looking for it
@@ -41,6 +41,11 @@ export function layoutSection(options: { startLayout: string; panels: object[]; 
       // the watch reads. the second one being here is what tells the builder to offer a Quiet Time row
       store('LAYOUT_NIGHT', 'gl-night', '0'),
       store('LAYOUT_QUIET', 'gl-quiet', '0'),
+      // the theme of each of the three, written the same way. the night and Quiet Time ones start on the
+      // day's, which library.ts sends as THEME_DAY
+      store('APPEARANCE_THEME', 'gl-theme', '0'),
+      store('LAYOUT_NIGHT_THEME', 'gl-night-theme', '31'),
+      store('LAYOUT_QUIET_THEME', 'gl-quiet-theme', '31'),
       {
         type: 'layoutBuilder',
         messageKey: 'LAYOUT',

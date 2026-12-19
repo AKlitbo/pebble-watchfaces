@@ -89,7 +89,7 @@ GColor theme_background(uint8_t theme)
 
 void theme_refresh(void)
 {
-    uint8_t theme = settings_u8(SETTING_THEME);
+    uint8_t theme = mosaic_theme();
 
     if (theme >= THEME_COUNT)
     {

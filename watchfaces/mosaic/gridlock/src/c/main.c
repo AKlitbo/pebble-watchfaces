@@ -227,8 +227,13 @@ static void apply_look(void)
 
     // the theme may have changed so re-apply the window background, and the header font may have
     // changed so swap it (which does nothing when unchanged) before rebuilding the cells
-    window_set_background_color(s_window, theme_background(settings_u8(SETTING_THEME)));
+    gridlock_before_rebuild();
     apply_header_font();
+}
+
+void gridlock_before_rebuild(void)
+{
+    window_set_background_color(s_window, theme_background(mosaic_theme()));
 }
 
 /**
@@ -395,15 +400,15 @@ static void init(void)
         // no location_store: Gridlock shows no coordinates
     }
 
+    // settle which layout wins before the window takes its colour and the first build, so a watchface launched
+    // after dark comes up on the night layout instead of flashing the day one
+    layout_switch_init();
+
     s_window = window_create();
-    window_set_background_color(s_window, theme_background(settings_u8(SETTING_THEME)));
+    gridlock_before_rebuild();
     window_stack_push(s_window, true);
 
     load_fonts();
-
-    // settle which layout wins before the first build, so a watchface launched after dark comes
-    // up on the night layout instead of flashing the day one
-    layout_switch_init();
     engine_init(s_window, gridlock_build);
 
     // a store change repaints only the cells that read from that hub (see the wrappers above)

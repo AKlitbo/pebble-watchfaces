@@ -8,7 +8,7 @@
    gap under the full-width submit at the end of the page. Clay gives the body no top padding at all, so
    padding-top here is what puts the same gap above the first section */
 body {
-  background: var(--mo-page) !important;
+  background: var(--mo-grid), var(--mo-page) !important;
   padding-top: 0.7rem !important;
   padding-bottom: 40px !important;
 }
@@ -94,7 +94,20 @@ strong {
   line-height: 1.4;
 }
 
+/* a select's name keeps to one line and takes up to three fifths of the row, and its value gets the rest. so a
+   long value wraps on the right rather than squeezing the name */
+.component-select .label {
+  flex: 1 0 auto;
+  max-width: 60%;
+  padding-right: 8px;
+  box-sizing: border-box;
+}
+
 .component-select .value {
+  flex: 0 1 auto;
+  min-width: 40%;
+  box-sizing: border-box;
+  text-align: right;
   color: var(--mo-picked);
   font-size: 15px;
   font-weight: 500;
@@ -152,15 +165,19 @@ button[type='submit'] {
   box-sizing: border-box !important;
   margin: 0 !important;
   padding: 14px !important;
-  border: 1px solid !important;
+  border-width: 1px !important;
+  border-style: solid !important;
   border-radius: 0 !important;
   font-size: 17px !important;
   text-transform: none !important;
 }
 
-/* padding on the submit's own wrapper is the only gap that survives (margin collapses, and
-   body padding-bottom does not add scroll space in the config webview) */
+/* the card above leaves the gap over the button, so Clay's own comes off. under it, padding on the submit's own
+   wrapper is the only gap that survives (margin collapses, and body padding-bottom does not add scroll space in
+   the config webview) */
 .component-submit {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
   padding-bottom: 0.7rem !important;
 }
 
@@ -175,7 +192,8 @@ button[type='submit'] {
   box-sizing: border-box !important;
   margin: 0 !important;
   padding: 12px 14px !important;
-  border: 1px solid !important;
+  border-width: 1px !important;
+  border-style: solid !important;
   border-radius: 0 !important;
   font-size: 15px !important;
   text-transform: none !important;

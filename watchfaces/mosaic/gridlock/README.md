@@ -35,7 +35,10 @@ Open Gridlock's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| The Layout Editor | Builds up to five layouts and picks the Day, Night, and Quiet Time ones. The starter layouts, Import / Export, and Clear sit beside the watch. |
+| Layouts | Up to five, each with a name and a theme. Tap one to edit it, and the dots on it rename, copy, or remove it. |
+| Day Layout, Night Layout, and Quiet Time Layout | Which one the watch shows when. Night and Quiet Time start on None. |
+| Theme | The theme of the layout you are editing, one of four, as [Themes](#themes) covers. Mono (White on Black) by default. |
+| The Layout Editor | Drag panels onto the watch, or start from one of the starter layouts. Undo, Import / Export, and Clear sit over the watch. |
 | Swap Day & Night Layouts | Never, the default, At Sunset & Sunrise, or At Custom Times. |
 | Night Starts and Night Ends | The custom times, 21:00 and 07:00 by default. At Sunset & Sunrise uses them too until the weather brings the sun times. |
 
@@ -47,7 +50,6 @@ Open Gridlock's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Theme | One of four, as [Themes](#themes) covers. Mono (White on Black) by default. |
 | Edit Panel Colours and Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
 | Header Font | From eight. Share Tech Mono by default. |
 | Panel Style | Square, the default, or Rounded. |
@@ -258,7 +260,6 @@ Now Playing shows the song your phone is playing, with its title, artist, and al
 - **Glyphs:** Heart, step, distance, thermometer, UV, fire, snooze, late, clock, globe, calendar, alarm, volume, and watch and phone charging icons from [UXWing](https://uxwing.com).
 - **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons), for the weather and the moon phases.
 - **Bluetooth Icons:** Bluetooth on and slash icons from [SVG Repo](https://www.svgrepo.com).
-- **Calendar Reading:** [ical.js](https://github.com/kewisch/ical.js) by Philipp Kewisch.
 - **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
 

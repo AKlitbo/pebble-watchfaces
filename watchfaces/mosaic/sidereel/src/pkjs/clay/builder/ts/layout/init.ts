@@ -24,7 +24,7 @@ function ownCell(row: number, col: number): string {
 /** Builds the layout editor into the component's element. */
 export function init(this: ClayComponentInstance): void {
   buildLayoutEditor(this, {
-    help: 'Pick a layout, then drag panels above or below the hour pointer. Drag a placed panel to move it, or off the watch to remove it.',
+    help: 'Vibrant colours each panel by what it shows and gives the pointer its red, and Custom uses the panel colours you set under Appearance. Drag panels above or below the hour pointer. Drag a placed panel to move it, or off the watch to remove it.',
     sizes: BLOCK_SIZES,
     starters: STARTERS,
     layouts: LAYOUT_PRESETS,

@@ -34,13 +34,18 @@
 #define SIDEREEL_NIGHT_VERSION 1
 #define SIDEREEL_QUIET_VERSION 1
 
-#define SIDEREEL_NIGHT_SIZE (4 + SIDEREEL_LAYOUT_LEN)
-#define SIDEREEL_QUIET_SIZE (1 + SIDEREEL_LAYOUT_LEN)
+#define SIDEREEL_NIGHT_SIZE (5 + SIDEREEL_LAYOUT_LEN)
+#define SIDEREEL_QUIET_SIZE (2 + SIDEREEL_LAYOUT_LEN)
+// the first of each was a byte shorter, before the theme was appended
 
 /// the wire value for "no layout here". settings_apply_inbox keeps an empty string only for a
 /// setting whose default is empty, and this is the default, so an empty one would leave the old
 /// grid in place
 #define SIDEREEL_NO_LAYOUT "0"
+
+/// what a night or Quiet Time layout holds for "the same theme as the day's". it sits past every theme, with
+/// room for more of them. the settings page sends it too, as THEME_DAY in library.ts
+#define LAYOUT_THEME_DAY 31
 
 // the Goal Met Vibe strings, sized as the catalogue's KNOWN_GOAL_VIBE entries write them: the longest
 // pick plus room to spare, and the 120 character cap on the custom box with its end
@@ -105,10 +110,7 @@ typedef struct SidereelSettings
 static SidereelSettings s_settings;
 
 /**
- * @brief The night layout and when to show it.
- *
- * Single values first and the string last, so a field appended later lands after the layout rather than
- * shifting it.
+ * @brief The night layout, its theme, and when to show it.
  */
 typedef struct SidereelNight
 {
@@ -117,6 +119,7 @@ typedef struct SidereelNight
     uint8_t start_slot; ///< half-hour slot 0..47, so 21:00 is 42
     uint8_t end_slot;
     char    layout[SIDEREEL_LAYOUT_LEN];
+    uint8_t theme;      ///< the theme it is drawn in, or LAYOUT_THEME_DAY
 } SidereelNight;
 _Static_assert(sizeof(SidereelNight) == SIDEREEL_NIGHT_SIZE, "night blob size is frozen; fields append only");
 
@@ -132,6 +135,7 @@ typedef struct SidereelQuiet
 {
     uint8_t version;
     char    layout[SIDEREEL_LAYOUT_LEN];
+    uint8_t theme; ///< the theme it is drawn in, or LAYOUT_THEME_DAY
 } SidereelQuiet;
 _Static_assert(sizeof(SidereelQuiet) == SIDEREEL_QUIET_SIZE, "quiet blob size is frozen; fields append only");
 
@@ -165,7 +169,10 @@ static SidereelGoalVibe s_goal_vibe;
       .offset = offsetof(SidereelSettings, member), .default_num = (dflt) }
 
 static const SettingField s_fields[] = {
-    KNOWN_THEME(offsetof(SidereelSettings, theme), THEME_COUNT),
+    // the page picks a theme in its layout list rather than a select, so the build has no count of the page's to
+    // check this one against. library.spec.ts checks the two lists
+    { .id = SETTING_THEME, .message_key = &MESSAGE_KEY_APPEARANCE_THEME, .type = SETTING_ENUM_U8,
+      .offset = offsetof(SidereelSettings, theme), .enum_count = THEME_COUNT, .default_num = THEME_MONO },
     KNOWN_TEMPERATURE_UNIT(offsetof(SidereelSettings, temperature_unit)),
     KNOWN_DATE_FORMAT(SidereelSettings, date_format),
     KNOWN_STEPS_MODE(offsetof(SidereelSettings, steps_mode)),
@@ -245,6 +252,9 @@ static const SettingField s_night_fields[] = {
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT, .type = SETTING_CSTRING,
       .offset = offsetof(SidereelNight, layout), .size = sizeof(s_night.layout),
       .default_str = SIDEREEL_NO_LAYOUT, .affects_layout = true },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT_THEME, .type = SETTING_ENUM_U8,
+      .offset = offsetof(SidereelNight, theme), .enum_count = LAYOUT_THEME_DAY + 1,
+      .affects_layout = true, .default_num = LAYOUT_THEME_DAY },
 };
 
 // --- quiet (key 6) ---
@@ -252,6 +262,9 @@ static const SettingField s_quiet_fields[] = {
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_QUIET, .type = SETTING_CSTRING,
       .offset = offsetof(SidereelQuiet, layout), .size = sizeof(s_quiet.layout),
       .default_str = SIDEREEL_NO_LAYOUT, .affects_layout = true },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_QUIET_THEME, .type = SETTING_ENUM_U8,
+      .offset = offsetof(SidereelQuiet, theme), .enum_count = LAYOUT_THEME_DAY + 1,
+      .affects_layout = true, .default_num = LAYOUT_THEME_DAY },
 };
 
 static const SettingsSchema s_goal_vibe_schema = {
@@ -352,6 +365,23 @@ bool mosaic_places_module(uint8_t type)
 {
     return layout_places_module(s_settings.layout, type) || layout_places_module(s_night.layout, type) ||
            layout_places_module(s_quiet.layout, type);
+}
+
+uint8_t mosaic_theme(void)
+{
+    uint8_t theme = LAYOUT_THEME_DAY;
+
+    if (s_active_role == ROLE_QUIET)
+    {
+        theme = s_quiet.theme;
+    }
+    else if (s_active_role == ROLE_NIGHT)
+    {
+        theme = s_night.theme;
+    }
+
+    // a theme past the ones this build has counts as the day's, so the marker can sit clear of them
+    return theme < THEME_COUNT ? theme : settings_u8(SETTING_THEME);
 }
 
 uint8_t sidereel_active_layout_role(void)

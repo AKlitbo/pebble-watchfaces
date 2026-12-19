@@ -200,7 +200,7 @@ void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
 
         char day_code[4];
         cal_fmt_day_code(day_code, sizeof(day_code), event->start);
-        cap_text(gctx, day_code, theme_background(settings_u8(SETTING_THEME)), left + (CAP_BADGE_W - cap_text_w(day_code) + 1) / 2, right, y);
+        cap_text(gctx, day_code, theme_background(mosaic_theme()), left + (CAP_BADGE_W - cap_text_w(day_code) + 1) / 2, right, y);
 
         int x = left + CAP_BADGE_W + CAP_WORD_GAP;
         if (!event->all_day)

@@ -738,7 +738,7 @@ static void health_hrv_tuning_body(GridCtx *gctx)
     int top = gctx->body.origin.y + HEART_PAD;
     int bottom = gctx->body.origin.y + gctx->body.size.h - HEART_INSET_BOTTOM - HEART_PAD - HEART_CAPTION_H;
     char line[48];
-    GColor bright = gcolor_legible_over(theme_background(settings_u8(SETTING_THEME)));
+    GColor bright = gcolor_legible_over(theme_background(mosaic_theme()));
 
     tuning_line(gctx, top, "TIME   MOV STP KIND  HRV KEPT", gctx->color_subtitle);
 

@@ -11,7 +11,7 @@ import { clockSection } from '../../../core/pkjs/clock-section';
 import { layoutSection } from '../../../core/pkjs/layout-section';
 import { bluetoothSection } from '../../../core/pkjs/bluetooth-section';
 import { moduleOptions } from '../../../core/pkjs/module-options';
-import { headerFontItem, panelColoursItem, panelStyleItem, themeItem } from '../../../core/pkjs/appearance-rows';
+import { headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
 
 // base list. icon/colour get merged in from module-meta below so the builders read one source
 const MODULE_BASE = [
@@ -385,7 +385,7 @@ const config = [
       heading('Gridlock Settings'),
       {
         type: 'text',
-        defaultValue: 'Build your layouts and pick a theme first. The sections below set up what your panels show.',
+        defaultValue: 'Build your layouts first. The sections below set up what your panels show.',
       },
     ],
   },
@@ -397,7 +397,6 @@ const config = [
     type: 'section',
     items: [
       heading('Appearance'),
-      themeItem('Vibrant colours each panel by what it shows. Custom uses the colours you set in the editor below.'),
       panelColoursItem(MODULE_OPTIONS, moduleThumbnails),
       headerFontItem(),
       panelStyleItem(),

@@ -33,7 +33,7 @@ function mountLayout() {
  * The library keeps every layout, and the night and quiet ones carry whichever is assigned to
  * them. They are separate inputs because a single .pf-hidden-store lookup would keep finding the first.
  */
-function mountStores(): { library: HTMLInputElement; night: HTMLInputElement; quiet: HTMLInputElement } {
+function mountStores(): Record<'library' | 'night' | 'quiet' | 'theme' | 'nightTheme' | 'quietTheme', HTMLInputElement> {
   function input(extra: string): HTMLInputElement {
     const element = document.createElement('input');
 
@@ -43,7 +43,14 @@ function mountStores(): { library: HTMLInputElement; night: HTMLInputElement; qu
     return element;
   }
 
-  return { library: input('gl-library'), night: input('gl-night'), quiet: input('gl-quiet') };
+  return {
+    library: input('gl-library'),
+    night: input('gl-night'),
+    quiet: input('gl-quiet'),
+    theme: input('gl-theme'),
+    nightTheme: input('gl-night-theme'),
+    quietTheme: input('gl-quiet-theme'),
+  };
 }
 
 /** A pointer style event jsdom can dispatch (MouseEvent carries the client coords). */
@@ -54,6 +61,19 @@ function pointer(type: string, clientX: number, clientY: number): MouseEvent {
 /** Clicks the palette's group tab with this name. */
 function pickGroup(root: HTMLElement, name: string): void {
   root.querySelector<HTMLElement>('.pf-palette-group[title="' + name + '"]').click();
+}
+
+/** Clicks a saved layout's row, which opens it on the grid. */
+function openRow(root: HTMLElement, row: number): void {
+  root.querySelectorAll<HTMLElement>('.lb-row-main')[row].click();
+}
+
+/** Picks an option in one of the list's pickers. */
+function pick(root: HTMLElement, selector: string, value: string): void {
+  const select = root.querySelector<HTMLSelectElement>(selector);
+
+  select.value = value;
+  select.dispatchEvent(new Event('change'));
 }
 
 beforeEach(() => {
@@ -360,46 +380,168 @@ describe('drag and drop', () => {
   });
 });
 
+/** Three saved layouts, the first by day, with nothing on the night and Quiet Time jobs. */
+const SAVED = { layouts: ['2,0,0,2,1', '3,0,0,2,1', '6,0,0,2,1'], names: ['', 'Evening'], themes: [1, 0, 3], day: 0, night: -1, quiet: -1 };
+
 describe('the layout library', () => {
+  /** Mounts the stores holding a library, then the builder, the way a returning wearer's page opens. */
+  function mountSaved(saved: object = SAVED) {
+    const stores = mountStores();
+
+    stores.library.value = JSON.stringify(saved);
+    const mounted = mountLayout();
+
+    mounted.ctx.set('2,0,0,2,1');
+    return { ...mounted, stores };
+  }
+
+  /** The library as the page would save it. */
+  function kept(stores: { library: HTMLInputElement }) {
+    return JSON.parse(stores.library.value);
+  }
+
   /**
    * The rule the whole feature rests on.
    *
    * The grid shows whichever layout is being edited, but LAYOUT must always carry the one assigned to day.
    * Publishing whatever happens to be on screen would ship the wrong layout to the watch the
-   * moment somebody tabbed away to edit their night grid.
+   * moment somebody opened their night one to edit it.
    */
-  test('LAYOUT stays the day layout while another tab is being edited', () => {
-    const stores = mountStores();
-    const { ctx, root } = mountLayout();
+  test('LAYOUT stays the day layout while another one is being edited', () => {
+    const { ctx, root, stores } = mountSaved();
 
-    ctx.set('2,0,0,2,1');
-
-    // move to layout 2 and build something different there
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[1].click();
+    openRow(root, 1);
     root.querySelector<HTMLElement>('.lb-btn-clear').click();
 
     expect(ctx.get()).toBe('2,0,0,2,1');
-    expect(JSON.parse(stores.library.value).layouts[1]).toBe('0');
+    expect(kept(stores).layouts[1]).toBe('0');
   });
 
-  /** Assigning a layout to night has to publish it, or the watch never sees one. */
-  test('assigning night publishes that layout to the night store', () => {
+  /** Opening another layout has to bank the grid first, or every edit is lost the moment you look at another. */
+  test('keeps an edit when another layout is opened', () => {
+    const { root, stores } = mountSaved();
+
+    openRow(root, 1);
+    root.querySelector<HTMLElement>('.lb-preset[data-preset="1"]').click();
+    const edited = kept(stores).layouts[1];
+
+    openRow(root, 2);
+    openRow(root, 1);
+    const result = kept(stores).layouts;
+
+    expect(edited).not.toBe('3,0,0,2,1');
+    expect(result.slice(0, 3)).toEqual(['2,0,0,2,1', edited, '6,0,0,2,1']);
+  });
+
+  /** The two alternate jobs must not share a store, or the watch would show one layout for both. */
+  test('night and Quiet Time publish their own layout and theme', () => {
+    const { root, stores } = mountSaved();
+
+    pick(root, '.lb-role-night', '1');
+    pick(root, '.lb-role-quiet', '2');
+
+    expect([stores.night.value, stores.nightTheme.value]).toEqual(['3,0,0,2,1', '0']);
+    expect([stores.quiet.value, stores.quietTheme.value]).toEqual(['6,0,0,2,1', '3']);
+  });
+
+  /** Clearing the job has to turn it off on the watch rather than leave a stale layout behind. */
+  test('setting night back to None empties its store and drops its theme', () => {
+    const { root, stores } = mountSaved({ ...SAVED, night: 1 });
+
+    pick(root, '.lb-role-night', '-1');
+
+    expect([stores.night.value, stores.nightTheme.value]).toEqual(['0', '31']);
+    expect(kept(stores).night).toBe(-1);
+  });
+
+  /** The theme belongs to the layout being edited, so picking one for the night must not repaint the day. */
+  test('a theme goes to the layout that is open', () => {
+    const { root, stores } = mountSaved({ ...SAVED, night: 1 });
+
+    openRow(root, 1);
+    pick(root, '.lb-theme-pick', '2');
+
+    expect([stores.theme.value, stores.nightTheme.value]).toEqual(['1', '2']);
+  });
+
+  /** The day layout's theme is the one the whole face wears by day, so moving the job has to move it. */
+  test('giving the day job to another layout sends its theme', () => {
+    const { ctx, root, stores } = mountSaved();
+
+    pick(root, '.lb-role-day', '2');
+
+    expect(ctx.get()).toBe('6,0,0,2,1');
+    expect(stores.theme.value).toBe('3');
+  });
+
+  /** A phone that lost its settings holds only what the watch wears, and publishing over it would clear the night. */
+  test('an empty library takes on what the watch wears', () => {
     const stores = mountStores();
-    const { ctx, root } = mountLayout();
+
+    stores.night.value = '8,0,0,2,2';
+    stores.nightTheme.value = '0';
+    stores.theme.value = '1';
+    const { ctx } = mountLayout();
 
     ctx.set('2,0,0,2,1');
 
-    // build something on layout 3, then come back so the day grid is the one on screen
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[2].click();
-    root.querySelector<HTMLElement>('.lb-btn-clear').click();
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[0].click();
-    const night = root.querySelectorAll<HTMLSelectElement>('.lb-assign-sel')[1];
+    expect(stores.night.value).toBe('8,0,0,2,2');
+    expect(kept(stores)).toMatchObject({ day: 0, night: 1 });
+  });
 
-    night.value = '2';
-    night.dispatchEvent(new Event('change'));
+  /** Removing takes two taps, since there is no way back from a mis-tap. */
+  test('Remove empties the layout on the second tap and opens the day one', () => {
+    const { root, stores } = mountSaved({ ...SAVED, night: 1 });
 
+    openRow(root, 1);
+    root.querySelectorAll<HTMLElement>('.lb-row-more')[1].click();
+    root.querySelector<HTMLElement>('.lb-btn-remove').click();
+    const afterOne = kept(stores).layouts[1];
+
+    root.querySelector<HTMLElement>('.lb-btn-remove').click();
+
+    expect(afterOne).toBe('3,0,0,2,1');
+    expect(kept(stores).layouts.slice(0, 3)).toEqual(['2,0,0,2,1', '0', '6,0,0,2,1']);
     expect(stores.night.value).toBe('0');
-    expect(JSON.parse(stores.library.value).night).toBe(2);
+  });
+
+  /** A copy that shared the old place would edit both layouts at once. */
+  test('Copy puts the layout and its theme in a free place and opens it', () => {
+    const { root, stores } = mountSaved();
+
+    root.querySelectorAll<HTMLElement>('.lb-row-more')[1].click();
+    root.querySelector<HTMLElement>('.lb-row-tools .lb-btn').click();
+    root.querySelector<HTMLElement>('.lb-btn-clear').click();
+
+    expect(kept(stores).layouts).toEqual(['2,0,0,2,1', '3,0,0,2,1', '6,0,0,2,1', '0', '0']);
+    expect(kept(stores).names[3]).toBe('Evening Copy');
+    expect(kept(stores).themes[3]).toBe(0);
+  });
+
+  /** A name only drawn on its row would leave the job pickers offering a layout by its old one. */
+  test('a new name is saved and reaches the pickers', () => {
+    const { root, stores } = mountSaved();
+
+    root.querySelectorAll<HTMLElement>('.lb-row-more')[0].click();
+    const name = root.querySelector<HTMLInputElement>('.lb-row-rename');
+
+    name.value = 'Everyday';
+    name.dispatchEvent(new Event('change'));
+
+    expect(kept(stores).names[0]).toBe('Everyday');
+    expect(root.querySelector('.lb-role-night option[value="0"]').textContent).toBe('Everyday');
+  });
+
+  /** Clay's form saves the page and closes it on Enter, which a phone keyboard sends for Done. */
+  test('Enter in the name box does not submit the page', () => {
+    const { root } = mountSaved();
+
+    root.querySelectorAll<HTMLElement>('.lb-row-more')[0].click();
+    const press = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+
+    root.querySelector<HTMLInputElement>('.lb-row-rename').dispatchEvent(press);
+
+    expect(press.defaultPrevented).toBe(true);
   });
 
   /**
@@ -408,20 +550,17 @@ describe('the layout library', () => {
    */
   test('warns about the Night layout while the swap is off', () => {
     vi.useFakeTimers();
-    mountStores();
     const swap = document.createElement('select');
 
     swap.setAttribute('data-night-mode', '');
     swap.innerHTML = '<option value="0">Never</option><option value="1">At Sunset &amp; Sunrise</option>';
-    const { root } = mountLayout();
+    const { root } = mountSaved();
 
     document.body.appendChild(swap); // Clay builds the swap after the builder
     vi.runAllTimers(); // the deferred lookup that finds it
-    const night = root.querySelectorAll<HTMLSelectElement>('.lb-assign-sel')[1];
-    const note = root.querySelector<HTMLElement>('.lb-assign-note');
+    const note = root.querySelector<HTMLElement>('.lb-night-note');
 
-    night.value = '1';
-    night.dispatchEvent(new Event('change'));
+    pick(root, '.lb-role-night', '1');
     const shownWhileNever = !note.hidden;
 
     swap.value = '1';
@@ -429,62 +568,6 @@ describe('the layout library', () => {
 
     expect(shownWhileNever).toBe(true);
     expect(note.hidden).toBe(true);
-  });
-
-  /** And clearing the assignment has to turn it off rather than leave a stale layout behind. */
-  test('setting night back to none empties the night store', () => {
-    const stores = mountStores();
-    const { root } = mountLayout();
-
-    const night = root.querySelectorAll<HTMLSelectElement>('.lb-assign-sel')[1];
-
-    night.value = '1';
-    night.dispatchEvent(new Event('change'));
-    night.value = '-1';
-    night.dispatchEvent(new Event('change'));
-
-    expect(stores.night.value).toBe('0');
-    expect(JSON.parse(stores.library.value).night).toBe(-1);
-  });
-
-  /** Assigning a layout to Quiet Time has to reach its own store, or the watch never gets one. */
-  test('assigning Quiet Time publishes that layout to the quiet store', () => {
-    const stores = mountStores();
-    const { ctx, root } = mountLayout();
-
-    ctx.set('2,0,0,2,1');
-
-    // build something on layout 3, then come back so the day grid is the one on screen
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[2].click();
-    root.querySelector<HTMLElement>('.lb-btn-clear').click();
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[0].click();
-    const quiet = root.querySelectorAll<HTMLSelectElement>('.lb-assign-sel')[2];
-
-    quiet.value = '2';
-    quiet.dispatchEvent(new Event('change'));
-
-    expect(stores.quiet.value).toBe('0');
-    expect(JSON.parse(stores.library.value).quiet).toBe(2);
-  });
-
-  /** The two alternate jobs must not share a store, or assigning one would overwrite the other. */
-  test('night and Quiet Time publish to their own stores', () => {
-    const stores = mountStores();
-    const { ctx, root } = mountLayout();
-
-    ctx.set('2,0,0,2,1');
-
-    const selects = root.querySelectorAll<HTMLSelectElement>('.lb-assign-sel');
-
-    selects[1].value = '1';
-    selects[1].dispatchEvent(new Event('change'));
-    selects[2].value = '2';
-    selects[2].dispatchEvent(new Event('change'));
-
-    const saved = JSON.parse(stores.library.value);
-
-    expect(saved.night).toBe(1);
-    expect(saved.quiet).toBe(2);
   });
 
   /** Without a store the page must still work, since Clay may render it after the builder. */
@@ -501,54 +584,32 @@ describe('the layout library', () => {
    *
    * Clay builds page items one at a time and only attaches each after setting it, so the builder
    * can run before the stores beside it exist. Reading nothing is survivable. Writing that nothing
-   * back is not: it replaces every saved layout with a blank, silently, on the first tab switch.
+   * back is not: it replaces every saved layout with a blank, silently, on the first edit.
    */
-  test('does not blank a saved library it was built too early to read', async () => {
-    const saved = JSON.stringify({ layouts: ['2,0,0,2,1', '3,0,0,2,1', '6,0,0,2,1', '1,0,0,4,1'], day: 0, night: -1 });
+  test('does not blank a saved library it was built too early to read', () => {
     const { root } = mountLayout(); // no stores yet, exactly as Clay would have it
     const stores = mountStores();
 
-    stores.library.value = saved;
+    stores.library.value = JSON.stringify(SAVED);
+    root.querySelector<HTMLElement>('.lb-row-add').click();
 
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[1].click();
-
-    expect(JSON.parse(stores.library.value).layouts).toEqual(JSON.parse(saved).layouts);
-  });
-
-  /** And once the store does turn up, the layouts in it are the ones being edited. */
-  test('picks up a library that arrives after it was built', async () => {
-    const saved = JSON.stringify({ layouts: ['2,0,0,2,1', '3,0,0,2,1', '6,0,0,2,1', '1,0,0,4,1'], day: 2, night: 3 });
-    const { root } = mountLayout();
-    const stores = mountStores();
-
-    stores.library.value = saved;
-
-    await new Promise((resolve) => { setTimeout(resolve, 0); }); // let the deferred re-read run
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[3].click();
-
-    expect(JSON.parse(stores.library.value).layouts[2]).toBe('6,0,0,2,1');
-    expect(JSON.parse(stores.library.value).day).toBe(2);
+    expect(kept(stores)).toEqual(SAVED);
   });
 
   /**
-   * The Quiet Time assignment has to come back off that late read with the other two.
-   *
-   * Dropping it leaves the page showing no Quiet layout, and the next edit saves that emptiness
-   * back over the one the user picked, so the watch stops switching without ever saying so.
+   * And once the store does turn up, its layouts are the ones being edited, with every job. The day layout is
+   * the third one here, and opening it in the first one's place would save it over that one.
    */
-  test('keeps the Quiet Time assignment from a library that arrives late', async () => {
-    const saved = JSON.stringify({ layouts: ['2,0,0,2,1', '3,0,0,2,1', '6,0,0,2,1', '1,0,0,4,1'], day: 0, night: 1, quiet: 2 });
-    const { root } = mountLayout();
+  test('picks up a library that arrives after it was built', () => {
+    vi.useFakeTimers();
+    mountLayout();
     const stores = mountStores();
 
-    stores.library.value = saved;
+    stores.library.value = JSON.stringify({ ...SAVED, day: 2, night: 1, quiet: 0 });
+    vi.runAllTimers(); // the deferred re-read
 
-    await new Promise((resolve) => { setTimeout(resolve, 0); }); // let the deferred re-read run
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[1].click();
-
-    const result = JSON.parse(stores.library.value).quiet;
-
-    expect(result).toBe(2);
+    expect(kept(stores).layouts.slice(0, 3)).toEqual(SAVED.layouts);
+    expect(kept(stores)).toMatchObject({ day: 2, night: 1, quiet: 0 });
   });
 });
 

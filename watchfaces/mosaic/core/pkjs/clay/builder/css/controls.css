@@ -27,6 +27,10 @@
   --mo-picked: #ffb98f; /* what a row is set to, so it reads apart from the row's name */
   --mo-danger-line: #c25a4c;
   --mo-danger-ink: #ff9a8e; /* a button that wipes something, and text that says something went wrong */
+  /* the faint grid behind the cards and the colour sheet */
+  --mo-grid:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 22px 22px;
   --mo-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mo-mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; /* only the import box, which is code */
   /* the framework's own controls, the location search and the plugins panel, take their focus ring,
@@ -48,13 +52,15 @@
 :root .tb-bar-btn,
 :root .pf-palette-all,
 :root .pf-palette-group,
+:root .lb-row-main,
+:root .lb-row-more,
+:root .lb-row-add,
 :root .component-button button {
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
 }
 
-:root .lb-ltab,
 :root .pf-palette-size,
 :root .tb-edit-btn,
 :root .lb-io-btn.primary,
@@ -144,6 +150,39 @@
   color: var(--mo-danger-ink);
 }
 
+/* ---- a saved layout's row. the row itself wears the fill, so its two buttons are clear ---- */
+:root .lb-row-main,
+:root .lb-row-more,
+:root .lb-row-add {
+  background: none;
+  color: var(--mo-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root .lb-row-main:active,
+:root .lb-row-more:active,
+:root .lb-row-add:active {
+  background: var(--mo-raise);
+}
+
+:root .lb-row-add {
+  border-color: var(--mo-line-control);
+}
+
+:root .lb-row-about {
+  color: var(--mo-ink-muted);
+}
+
+:root .lb-row-jobs {
+  color: var(--mo-picked);
+}
+
+:root .lb-btn-remove:not(:disabled) {
+  border-color: var(--mo-danger-line);
+  color: var(--mo-danger-ink);
+}
+
 /* ---- disabled: the builder's Undo while there is nothing to undo. faded, so it does not read as something
    to tap ---- */
 :root .lb-btn:disabled,
@@ -155,9 +194,8 @@
   cursor: default;
 }
 
-/* ---- tabs: the layout tabs, the size tabs, and Mono | Vibrant. each row sits in one dark strip, so the picked
+/* ---- tabs: the size tabs and Mono | Vibrant. each row sits in one dark strip, so the picked
    one is the only tab with a fill ---- */
-:root .lb-ltab,
 :root .pf-palette-size,
 :root .tb-mv-opt {
   background: none;
@@ -166,13 +204,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:root .lb-ltab:active,
 :root .pf-palette-size:active,
 :root .tb-mv-opt:active {
   background: var(--mo-raise);
 }
 
-:root .lb-ltab.active,
 :root .tb-mv-opt.sel {
   background: var(--mo-accent);
   color: var(--mo-on-accent);
@@ -225,8 +261,7 @@
 }
 
 /* the caption over a control */
-:root .lb-lbl,
-:root .lb-assign-lbl {
+:root .lb-lbl {
   color: var(--mo-ink-muted);
   font-size: 13px;
   font-weight: 600;
@@ -252,7 +287,6 @@
     border-color: var(--mo-accent);
   }
 
-  :root .lb-ltab:not(.active):hover,
   :root .pf-palette-size:not(.active):hover,
   :root .pf-palette-group:not([aria-pressed='true']):hover {
     background: var(--mo-raise);

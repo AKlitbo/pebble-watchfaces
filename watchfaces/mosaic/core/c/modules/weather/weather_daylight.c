@@ -18,7 +18,7 @@ static void draw_corner(GridCtx *gctx, const char *rise, const char *set)
 {
     const struct tm *now = time_store_tm();
     int day = solar_day_progress(weather_store_sunrise(), weather_store_sunset(), now->tm_hour * 60 + now->tm_min);
-    GColor under = theme_background(settings_u8(SETTING_THEME));
+    GColor under = theme_background(mosaic_theme());
     grid_rim_track(gctx, day, gh_dimmed(gctx->color_accent), gcolor_legible_over(under));
 
     // the times go by the wide edge, where there is the most room

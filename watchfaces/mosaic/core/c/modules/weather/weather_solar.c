@@ -120,7 +120,7 @@ static void draw_moon(GridCtx *gctx, GPoint c, int r)
     graphics_context_set_fill_color(gctx->ctx, gctx->color_icon);
     graphics_fill_circle(gctx->ctx, c, r);
 
-    graphics_context_set_fill_color(gctx->ctx, theme_background(settings_u8(SETTING_THEME)));
+    graphics_context_set_fill_color(gctx->ctx, theme_background(mosaic_theme()));
     graphics_fill_circle(gctx->ctx, GPoint(c.x + r / 2, c.y - r / 2), r);
 }
 

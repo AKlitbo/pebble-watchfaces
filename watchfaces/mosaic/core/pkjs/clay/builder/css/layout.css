@@ -1,7 +1,7 @@
 /* the layout builder, the same on every mosaic face. the --mo-* colours come from controls.css, which also
    paints the buttons, tabs, and captions, so the rules here only set their size and place.
-   it reads from the top down: the help, the layout tabs and their jobs, the starters, the tools, the watch,
-   and the panels. the buttons go over the watch, since under it they would be in the way of a drag from the
+   it reads from the top down: the saved layouts and their jobs, then for the one open its theme, the
+   starters, the tools, the watch, and the panels. the buttons go over the watch, since under it they would be in the way of a drag from the
    panel list.
    the drag and drop measures the grid's real box, so a change to its cells or gaps has to match what the
    builder works out from them. the round watch's numbers are in round.ts as well */
@@ -20,50 +20,144 @@
   margin: 0 0 6px;
 }
 
-/* ---- the layout tabs: one per layout in the library, marked with a sun, a moon, or a crossed circle for the
-   jobs it has. their own class, so drag.ts's handlers cannot pick them up by accident ---- */
-.lb-ltabs {
+/* ---- the saved layouts, a row each: the picture, name, and theme are one button that opens the layout, and
+   the dots beside it open its name box, Copy, and Remove under the row ---- */
+.lb-list {
+  margin-bottom: 8px;
+}
+
+.lb-row {
   display: flex;
-  margin: 0 0 14px;
-  padding: 4px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin-bottom: 8px;
+  border: 1px solid transparent;
   background: var(--mo-inset);
 }
 
-.lb-ltab {
+.lb-row.open {
+  border-color: var(--mo-accent);
+}
+
+.lb-row-main {
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   min-width: 0 !important;
   margin: 0 !important;
-  padding: 9px 2px !important;
+  padding: 10px !important;
   border: 0;
   border-radius: 0;
-  font-size: 15px;
-  line-height: 1.5;
+  text-align: left;
 }
 
-/* which layout the watch shows by day, after dark, and during Quiet Time. the caption sits above its picker, so
-   Quiet Time gets the whole column to itself */
-.lb-assign {
+.lb-row-more {
+  flex: none;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  border: 0;
+  border-radius: 0;
+  font-size: 22px;
+}
+
+.lb-row-words {
+  min-width: 0;
+}
+
+.lb-row-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lb-row-about {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lb-row-jobs {
+  font-weight: 600;
+}
+
+/* the picture is the whole grid drawn small, so it has the grid's own cells */
+.lb-row-pic {
+  position: relative;
+  flex: none;
+  width: 60px;
+  height: 64px;
+  overflow: hidden;
+  background: #000;
+}
+
+.lb-pic {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scale(0.26);
+  transform-origin: 0 0;
+}
+
+.lb-pic-block {
+  overflow: hidden;
+}
+
+.lb-round .lb-row-pic {
+  width: 64px;
+  border-radius: 50%;
+}
+
+.lb-round .lb-pic {
+  transform: scale(0.2462);
+}
+
+.lb-round .lb-pic-block {
+  image-rendering: pixelated;
+}
+
+.lb-row-tools {
   display: flex;
   gap: 8px;
-  margin-bottom: 14px;
-}
-
-.lb-assign-row {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  min-width: 0;
-}
-
-.lb-assign-sel {
   width: 100%;
+  padding: 0 10px 10px;
+}
+
+.lb-row-tools input {
+  flex: 1;
+  width: auto;
   min-width: 0;
-  box-sizing: border-box;
-  padding: 9px 6px;
+}
+
+.lb-row-add {
+  display: block;
+  width: 100%;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 13px !important;
+  border: 1px dashed;
+  border-radius: 0;
   font-size: 15px;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+/* the pickers are Clay's own select rows. Clay pads the label by 12px and this component pads its content by the
+   same again, so each reaches back out over that to line up with the rows under the builder */
+.lb-pick.component {
+  margin: 0 -12px;
+  padding: 0;
+}
+
+.lb-roles .lb-pick {
+  border-bottom: 1px solid var(--mo-line);
+}
+
+.lb-editing {
+  margin: 20px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 /* ---- the starters, three to a row, and the tools under them ---- */
@@ -108,20 +202,37 @@
 }
 
 /* the grid is the watch's screen, so it stays black whatever the page does */
-.lb-grid {
-  position: relative;
+.lb-grid,
+.lb-pic {
   display: grid;
   grid-template-columns: repeat(4, 52px);
   grid-template-rows: repeat(5, 45px);
   gap: 3px;
   padding: 5px;
   background: #000;
+}
+
+.lb-grid {
+  position: relative;
   overflow: hidden;
+}
+
+/* the panel pictures are in their Vibrant colours, so the two mono themes take the colour back out. it only
+   lifts them part of the way to the white the watch draws, so a white header label still shows on its bar */
+.lb-theme-0 .lb-grid,
+.lb-row-pic.lb-theme-0 {
+  filter: grayscale(1) brightness(1.35);
+}
+
+.lb-theme-3 .lb-grid,
+.lb-row-pic.lb-theme-3 {
+  filter: grayscale(1) brightness(1.35) invert(1);
 }
 
 /* a round watch at its own size, one page pixel to one of the watch's. round.ts has the same numbers, for
    finding the cell under the pointer */
-.lb-round .lb-grid {
+.lb-round .lb-grid,
+.lb-round .lb-pic {
   width: 260px;
   height: 260px;
   box-sizing: border-box;

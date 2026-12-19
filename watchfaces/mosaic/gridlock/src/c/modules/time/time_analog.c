@@ -98,7 +98,7 @@ static void draw_hands(GridCtx *gctx, const EdgeDial *dial, int reach)
     const struct tm *now = time_store_tm();
     int32_t minute = now->tm_min * TRIG_MAX_ANGLE / 60;
     int32_t hour = ((now->tm_hour % 12) * 60 + now->tm_min) * TRIG_MAX_ANGLE / (12 * 60);
-    GColor under = theme_background(settings_u8(SETTING_THEME));
+    GColor under = theme_background(mosaic_theme());
 
     // the minute hand is white or black, so the two still read apart when they cross
     graphics_context_set_stroke_color(gctx->ctx, gcolor_legible_over(under));

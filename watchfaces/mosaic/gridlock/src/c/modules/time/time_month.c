@@ -44,7 +44,7 @@ static void cap_word(GridCtx *gctx, const char *text, GColor color, int x, int w
 // their numbers, this week on a band and today on a brighter box
 static void draw_cap(GridCtx *gctx, const struct tm *now, int first, int days, int lead)
 {
-    GColor under = theme_background(settings_u8(SETTING_THEME));
+    GColor under = theme_background(mosaic_theme());
     GColor bright = gcolor_legible_over(under);
     GridCtx dim = *gctx;
     dim.color_accent = gh_dimmed(gctx->color_accent);
@@ -172,7 +172,7 @@ static void time_month_body(GridCtx *gctx)
             graphics_fill_rect(gctx->ctx, GRect(box.origin.x, box.origin.y + 3, col_w, pitch),
                                0, GCornerNone);
             graphics_context_set_text_color(gctx->ctx,
-                                            theme_background(settings_u8(SETTING_THEME)));
+                                            theme_background(mosaic_theme()));
         }
         else
         {

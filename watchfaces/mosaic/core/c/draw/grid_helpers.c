@@ -1691,12 +1691,12 @@ static GColor halfway_to(GColor color, GColor end)
 
 GColor gh_lit(GColor color)
 {
-    return halfway_to(color, gcolor_legible_over(theme_background(settings_u8(SETTING_THEME))));
+    return halfway_to(color, gcolor_legible_over(theme_background(mosaic_theme())));
 }
 
 GColor gh_dimmed(GColor color)
 {
-    GColor under = theme_background(settings_u8(SETTING_THEME));
+    GColor under = theme_background(mosaic_theme());
     color.r = (color.r * 2 + under.r) / 3;
     color.g = (color.g * 2 + under.g) / 3;
     color.b = (color.b * 2 + under.b) / 3;
@@ -1705,7 +1705,7 @@ GColor gh_dimmed(GColor color)
 
 GColor gh_band(GColor color)
 {
-    GColor under = theme_background(settings_u8(SETTING_THEME));
+    GColor under = theme_background(mosaic_theme());
     GColor band = gh_dimmed(color);
 
     // a pale colour is still too bright for words there, so it goes further

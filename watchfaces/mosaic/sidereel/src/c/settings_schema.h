@@ -204,4 +204,13 @@ bool gridlock_format_clock(char *out, size_t n, int hour24, int minute);
  */
 bool mosaic_places_module(uint8_t type);
 
+/**
+ * @brief The theme the face draws in, which is the one the layout on screen was saved with.
+ *
+ * A night or Quiet Time layout the phone has sent no theme for takes the day's.
+ *
+ * @return A theme from theme.h.
+ */
+uint8_t mosaic_theme(void);
+
 /** @} */

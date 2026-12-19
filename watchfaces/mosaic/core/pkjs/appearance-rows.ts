@@ -8,28 +8,6 @@
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
 
 /**
- * The theme picker. The values line up with the watch's own theme list.
- *
- * @param description What the themes do on this face.
- * @return The Theme select, white on black by default.
- */
-export function themeItem(description: string): ClayConfigItem {
-  return {
-    type: 'select',
-    messageKey: 'APPEARANCE_THEME',
-    label: 'Theme',
-    description: description,
-    defaultValue: 0,
-    options: [
-      { label: 'Mono (White on Black)', value: 0 },
-      { label: 'Mono (Black on White)', value: 3 },
-      { label: 'Vibrant', value: 1 },
-      { label: 'Custom', value: 2 },
-    ],
-  };
-}
-
-/**
  * The button that opens the colour editor.
  *
  * @param panels The face's panels, from moduleOptions.

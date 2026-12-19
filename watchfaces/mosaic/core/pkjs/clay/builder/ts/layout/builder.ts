@@ -20,8 +20,10 @@ import { createPluginWarnings } from '../../../../../../paf/ts/clay/builder/ts/s
 import { createOverlayHost } from '../../../../../../paf/ts/clay/builder/ts/shared/overlay';
 import { buildIoPanel } from '../../../../../../paf/ts/clay/builder/ts/shared/io-panel';
 import { showImportNote } from '../shared/import-note';
-import { buildModesBar, readLibrary, seedLibrary, writeLibrary, storePresent, ROLE_NONE } from './modes';
-import type { ModesBar } from './modes';
+import { buildLayoutList } from './layout-list';
+import type { LayoutList } from './layout-list';
+import { readLibrary, seedLibrary, writeLibrary, storePresent, ROLE_NONE, THEME_DAY } from './library';
+import type { LayoutLibrary, WatchLayouts } from './library';
 import type { Block, ClayComponentInstance, ModuleInfo, RawModule, SizeKey, Thumbs } from '../types';
 
 /** One starter button. */
@@ -32,7 +34,7 @@ export interface Starter {
 
 /** What a face's builder does differently from its siblings. */
 export interface BuilderFace {
-  /** The line of help over the builder. */
+  /** The line of help over the grid. */
   help: string;
   /** The sizes its panels come in, in the order of the palette's tabs. */
   sizes: Array<{ w: number; h: number; label: string; key: SizeKey }>;
@@ -87,7 +89,6 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
   const hidden = root.querySelector('.lb-value') as HTMLInputElement;
   const gridEl = root.querySelector('.lb-grid') as HTMLElement;
   const paletteContainer = root.querySelector('.lb-palette-container') as HTMLElement;
-  const modesHost = root.querySelector('.lb-modes') as HTMLElement;
 
   // the warning for a placed panel the phone has no plugin for sits under the watch, above the palette
   const warnings = createPluginWarnings({
@@ -96,13 +97,38 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     panelKinds: PANEL_KINDS,
   });
 
-  (root.querySelector('.lb-desc') as HTMLElement).textContent = face.help;
+  (root.querySelector('.lb-help') as HTMLElement).textContent = face.help;
 
   let blocks: Block[] = [];
 
-  // the saved layouts, and which one shows by day, at night, and during Quiet Time. seeded from
-  // whatever the watch already had, so an upgrade finds its existing design sitting in layout 1
-  const library = seedLibrary(readLibrary(), hidden.value || '');
+  /** One of the page's hidden stores, by its class, or an empty string for one the page does not have. */
+  function storeValue(selector: string): string {
+    const input = document.querySelector(selector) as HTMLInputElement | null;
+
+    return input ? input.value : '';
+  }
+
+  /** What the watch wears, which has to be read before the first publish writes over the stores. */
+  function readWorn(): WatchLayouts {
+    return {
+      day: hidden.value,
+      night: storeValue('.gl-night'),
+      quiet: storeValue('.gl-quiet'),
+      dayTheme: storeValue('.gl-theme'),
+      nightTheme: storeValue('.gl-night-theme'),
+      quietTheme: storeValue('.gl-quiet-theme'),
+    };
+  }
+
+  let worn = readWorn();
+
+  // the saved layouts, and which one shows by day, at night, and during Quiet Time
+  const library = seedLibrary(readLibrary(), worn);
+
+  /** Takes on another library, in the one object the list and everything here share. */
+  function adopt(next: LayoutLibrary): void {
+    Object.assign(library, next);
+  }
 
   // whether the library above came from the page or is just the empty default. Clay builds page
   // items in order and attaches each only after setting it, so if this component is ever built
@@ -114,7 +140,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
    * The only place the library is written, so the guard above cannot be routed around.
    *
    * Everything that changes the library comes through here, whether it is a drag, a preset, an
-   * import, a tab switch, or an assignment. Before the store has been read, a write would land blank
+   * import, a layout opened, or a job given. Before the store has been read, a write would land blank
    * grids on top of the user's real ones.
    */
   function save(): void {
@@ -129,7 +155,7 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
    *
    * Called on every render whichever layout is being edited, because the grid on screen is only
    * one of several and the ones that ship are whichever the assignments name. Writing only the
-   * selected one would publish the wrong layout the moment you tabbed away from the day grid.
+   * open one would publish the wrong layout the moment you opened another.
    */
   function publish(): void {
     library.layouts[selected()] = face.serialize(blocks);
@@ -140,6 +166,9 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
 
     pushAssigned('.gl-night', library.night);
     pushAssigned('.gl-quiet', library.quiet);
+    pushStore('.gl-theme', String(library.themes[library.day]));
+    pushStore('.gl-night-theme', themeFor(library.night));
+    pushStore('.gl-quiet-theme', themeFor(library.quiet));
 
     // every layout the watch shows, since the watch starts a panel's readings on any of them
     warnings.update(assignedLabels(library, face.parse, function (module) {
@@ -147,34 +176,37 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     }));
   }
 
+  /** The theme the watch is sent for a job. With no layout on the job the watch keeps the day's. */
+  function themeFor(index: number): string {
+    return String(index === ROLE_NONE ? THEME_DAY : library.themes[index]);
+  }
+
   /**
    * Writes one assigned layout into the hidden store the watch reads it from.
    *
-   * An unassigned job sends the empty layout, which is how the watch is told to stop using it. A
-   * page without that store just skips it, which is what a face with no such layout looks like.
+   * An unassigned job sends the empty layout, which is how the watch is told to stop using it.
    */
   function pushAssigned(selector: string, index: number): void {
+    pushStore(selector, index === ROLE_NONE ? face.empty : library.layouts[index] || face.empty);
+  }
+
+  /** Writes a hidden store. A page without it just skips it, which is what a face with no such layout looks like. */
+  function pushStore(selector: string, value: string): void {
     const input = document.querySelector(selector) as HTMLInputElement | null;
 
-    if (!input) {
-      return;
-    }
-
-    const value = index === ROLE_NONE ? face.empty : library.layouts[index] || face.empty;
-
     // only when it moved, so dragging around the day grid does not spam Clay with saves
-    if (input.value !== value) {
+    if (input && input.value !== value) {
       input.value = value;
       input.dispatchEvent(new Event('change'));
     }
   }
 
-  // the modes bar owns which layout is being edited. asking it, rather than keeping a second copy
+  // the list owns which layout is being edited. asking it, rather than keeping a second copy
   // here, is what stops the two drifting apart and writing an edit into the wrong layout
-  let modes: ModesBar | null = null;
+  let list: LayoutList | null = null;
 
   function selected(): number {
-    return modes ? modes.selected() : library.day;
+    return list ? list.selected() : library.day;
   }
 
   const MODULES = buildModuleList(rawModules);
@@ -205,6 +237,54 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     return ROUND ? thumbFor(ROUND.at, MODULES, module, key) : null;
   }
 
+  /** Lays a placed panel over its cells and draws it, on the grid or in a layout's picture. */
+  function drawBlock(el: HTMLElement, b: Block): void {
+    const key = face.sizeKey(b.w, b.h) || '';
+    const strip = stripFor(b.module, key);
+
+    el.style.gridRow = b.row + 1 + ' / span ' + b.h;
+    el.style.gridColumn = b.col + 1 + ' / span ' + b.w;
+
+    if (strip) {
+      fillRoundVisual(el, strip, b);
+    } else {
+      // a round watch has no picture of a panel it can't show, so that one is drawn as its icon and name
+      fillBlockVisual(el, ROUND ? null : thumbFor(THUMBS, MODULES, b.module, key), modInfo(MODULES, b.module), b.w);
+    }
+  }
+
+  /** Draws a whole layout as a picture for its row in the list, with the parts the face draws itself. */
+  function drawPicture(host: HTMLElement, layout: string): void {
+    const pic = document.createElement('div');
+
+    pic.className = 'lb-pic';
+
+    for (let r = 0; r < GRID_ROWS; r++) {
+      for (let c = 0; c < GRID_COLS; c++) {
+        const own = face.ownCell ? face.ownCell(r, c) : '';
+
+        if (own) {
+          const cell = document.createElement('div');
+
+          cell.className = 'lb-cell ' + own;
+          cell.style.gridRow = String(r + 1);
+          cell.style.gridColumn = String(c + 1);
+          pic.appendChild(cell);
+        }
+      }
+    }
+
+    face.parse(layout).forEach(function (b) {
+      const el = document.createElement('div');
+
+      el.className = 'lb-pic-block';
+      drawBlock(el, b);
+      pic.appendChild(el);
+    });
+
+    host.appendChild(pic);
+  }
+
   function render(): void {
     if (undoBtn) {
       undoBtn.disabled = !canUndo();
@@ -231,22 +311,10 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     for (let i = 0; i < blocks.length; i++) {
       (function (idx) {
         const b = blocks[idx];
-        const info = modInfo(MODULES, b.module);
         const el = document.createElement('div');
 
         el.className = 'lb-block' + (b.h >= 2 ? ' big' : '');
-        el.style.gridRow = b.row + 1 + ' / span ' + b.h;
-        el.style.gridColumn = b.col + 1 + ' / span ' + b.w;
-
-        const key = face.sizeKey(b.w, b.h) || '';
-        const strip = stripFor(b.module, key);
-
-        if (strip) {
-          fillRoundVisual(el, strip, b);
-        } else {
-          // a round watch has no picture of a panel it can't show, so that one is drawn as its icon and name
-          fillBlockVisual(el, ROUND ? null : thumbFor(THUMBS, MODULES, b.module, key), info, b.w);
-        }
+        drawBlock(el, b);
 
         el.addEventListener('pointerdown', function (e) {
           engine.armBlockDrag(idx, e as PointerEvent);
@@ -254,6 +322,12 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
 
         gridEl.appendChild(el);
       })(i);
+    }
+
+    (root.querySelector('.lb-watch') as HTMLElement).className = 'lb-watch lb-theme-' + library.themes[selected()];
+
+    if (list) {
+      list.redrawOpen();
     }
 
     publish();
@@ -350,23 +424,20 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
     startersHost.appendChild(button);
   });
 
-  if (modesHost) {
-    modes = buildModesBar(modesHost, library, {
-      getCurrent: function () {
-        return face.serialize(blocks);
-      },
-      onSelect: function (layout) {
-        // the kept grid belongs to the layout being left
-        undoBlocks = null;
-        blocks = face.parse(layout);
-        render();
-      },
-      onAssign: function () {
-        publish();
-      },
-      save: save,
-    });
-  }
+  list = buildLayoutList(root, library, {
+    getCurrent: function () {
+      return face.serialize(blocks);
+    },
+    drawPicture: drawPicture,
+    onOpen: function () {
+      // the kept grid belongs to the layout being left
+      undoBlocks = null;
+      blocks = face.parse(library.layouts[selected()]);
+      render();
+    },
+    // a theme changes how the grid looks as well as what is sent
+    onChange: render,
+  });
 
   const overlay = createOverlayHost('lb-overlay', 'lb-panel', true);
 
@@ -401,25 +472,43 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
   // the manipulator speaks the day layout only, which is what LAYOUT means. setting it writes
   // into whichever layout is assigned to day rather than whatever happens to be on screen
   root._lbSet = function (value) {
-    library.layouts[library.day] = value || face.empty;
+    const blank = library.layouts.every(function (layout) { return layout === face.empty; });
+
+    // a library with nothing in it takes on everything the watch wears, not only the day layout
+    if (blank) {
+      worn.day = value || '';
+      adopt(seedLibrary(library, worn));
+    } else {
+      library.layouts[library.day] = value || face.empty;
+    }
+
     undoBlocks = null;
 
     // only follow it onto the grid while the day layout is the one being edited. Clay seeds this
-    // at open, and yanking the user off the tab they were on would be its own small betrayal
-    if (selected() === library.day) {
-      blocks = face.parse(library.layouts[library.day]);
-      render();
+    // at open, and yanking the user off the layout they were on would be its own small betrayal
+    if (blank || selected() === library.day) {
+      showDay();
     } else {
       publish();
     }
   };
 
+  /** Opens the day layout on the grid and in the list. The list goes first, since it says which layout the grid is. */
+  function showDay(): void {
+    blocks = face.parse(library.layouts[library.day]);
+
+    if (list) {
+      list.openDay();
+    }
+
+    render();
+  }
+
   root._lbGet = function () {
     return library.layouts[library.day] || face.empty;
   };
 
-  blocks = face.parse(library.layouts[library.day]);
-  render();
+  showDay();
 
   // and once the page has finished building, pick up anything that arrived late. this is the
   // safety net for the ordering above: if the stores were not there at initialize, they are now
@@ -432,20 +521,13 @@ export function buildLayoutEditor(self: ClayComponentInstance, face: BuilderFace
       const saved = readLibrary();
 
       if (saved.layouts.some(function (layout) { return layout !== face.empty; })) {
-        library.layouts = saved.layouts;
-        library.day = saved.day;
-        library.night = saved.night;
-        library.quiet = saved.quiet;
+        worn = readWorn();
+        adopt(seedLibrary(saved, worn));
         undoBlocks = null;
-        blocks = face.parse(library.layouts[library.day]);
-
-        if (modes) {
-          modes.refresh();
-        }
       }
 
       loaded = true;
-      render();
+      showDay();
     }, 0);
   }
 }

@@ -68,6 +68,8 @@ void gridlock_before_rebuild(void)
 {
     // the scroll timer marks the reel layer dirty, and the rebuild is about to destroy that layer
     reel_cancel();
+    // the new layout can have its own theme, which the reel, the pointer, and the window all take
+    sidereel_apply_theme();
 }
 
 // there is one alternate zone, so the index is ignored by all three

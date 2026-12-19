@@ -7,7 +7,7 @@
 
 import { describe, test, expect } from 'vitest';
 import { assignedLabels } from './plugin-panels';
-import { ROLE_NONE } from './modes';
+import { ROLE_NONE } from './library';
 
 describe('assignedLabels', () => {
   /** The panels' first fields, as the faces' own readers give them back, so each test reads the ids it placed. */

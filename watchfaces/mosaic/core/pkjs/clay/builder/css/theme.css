@@ -40,7 +40,7 @@
   right: 0;
   bottom: 0;
   z-index: 50001;
-  background: var(--mo-page);
+  background: var(--mo-grid), var(--mo-page);
   display: flex;
   flex-direction: column;
 }

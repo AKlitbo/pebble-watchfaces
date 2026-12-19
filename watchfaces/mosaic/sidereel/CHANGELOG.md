@@ -8,10 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added a theme to each layout, so the night or Quiet Time one can look different from the day one.
 - Added Undo to the layout builder, which brings your layout back after Clear, a starter layout, or an import.
 
 ### Changed
 
+- Changed your saved layouts to a list, each with a picture, a name, and buttons to copy or remove it. The Theme setting moved there from Appearance.
 - Changed the settings page to be easier to read, with bigger text, fewer boxes, new icons for the panel groups, and each panel's name under its picture. Layout now comes first.
 - Dropped OpenWeatherMap and WeatherAPI.com as weather sources. The Weather Enhanced plugin offers both, and the settings page points to it.
 

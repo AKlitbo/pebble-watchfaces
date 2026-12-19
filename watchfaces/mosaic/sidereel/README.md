@@ -27,11 +27,23 @@ A film reel watchface for the Pebble Time 2, where the minutes roll past a point
 
 Open Sidereel's settings in the Pebble app.
 
+### Layout
+
+| Setting | What It Does |
+| :-- | :-- |
+| Layouts | Up to five, each with a name and a theme. Tap one to edit it, and the dots on it rename, copy, or remove it. |
+| Day Layout, Night Layout, and Quiet Time Layout | Which one the watch shows when. Night and Quiet Time start on None. |
+| Theme | The theme of the layout you are editing, one of four, as [Themes](#themes) covers. Mono (White on Black) by default. |
+| The Layout Editor | Drag panels onto the watch, or start from one of the starter layouts. Undo, Import / Export, and Clear sit over the watch. |
+| Swap Day & Night Layouts | Never, the default, At Sunset & Sunrise, or At Custom Times. |
+| Night Starts and Night Ends | The custom times, 21:00 and 07:00 by default. At Sunset & Sunrise uses them too until the weather brings the sun times. |
+
+**Panels That Need a Plugin.** A warning under the watch names any placed panel whose plugin is turned off or missing, and says what to do in the Pebble app.
+
 ### Appearance
 
 | Setting | What It Does |
 | :-- | :-- |
-| Theme | One of four, as [Themes](#themes) covers. Mono (White on Black) by default. |
 | Set Face Colours Yourself | Paints the pointer and the reel in your own colours, over any theme. Off by default. |
 | Pointer Colour, Pointer Text Colour, Reel Colour, and Reel Text Colour | The four face colours. A red pointer with white text and a white reel with black minutes by default, which Reset Face Colours puts back. |
 | Edit Panel Colours and Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
@@ -39,23 +51,6 @@ Open Sidereel's settings in the Pebble app.
 | Panel Style | Square, the default, or Rounded. |
 | Show Quiet Time Icon | A speaker on the pointer, muted during Quiet Time. Off by default. |
 | Reduce Motion | Steps the reel to each new minute rather than scrolling it. Off by default. |
-
-### Layout
-
-| Setting | What It Does |
-| :-- | :-- |
-| The Layout Editor | Builds up to five layouts and picks the Day, Night, and Quiet Time ones. The starter layouts, Import / Export, and Clear sit beside the watch. |
-| Swap Day & Night Layouts | Never, the default, At Sunset & Sunrise, or At Custom Times. |
-| Night Starts and Night Ends | The custom times, 21:00 and 07:00 by default. At Sunset & Sunrise uses them too until the weather brings the sun times. |
-
-**Panels That Need a Plugin.** A warning under the watch names any placed panel whose plugin is turned off or missing, and says what to do in the Pebble app.
-
-### Bluetooth
-
-| Setting | What It Does |
-| :-- | :-- |
-| Show Connection Icon | A bluetooth glyph on the pointer, slashed when the phone drops. On by default. |
-| Vibrate on Connect and Vibrate on Disconnect | A Short, Long, or Double buzz when the phone reconnects or drops. None by default. |
 
 ### Clock
 
@@ -66,21 +61,6 @@ Open Sidereel's settings in the Pebble app.
 | Hourly Vibration | A Short, Long, or Double buzz on the hour, except during Quiet Time. None by default. |
 | Week Starts On | Sunday, the default, or Monday. |
 | Alternate Time Zone | The time on the Time Zone 1 panel. Search a city, or type UTC or an offset like UTC+05:30. |
-
-### Health
-
-| Setting | What It Does |
-| :-- | :-- |
-| Step Goal | 5,000 to 25,000 steps, 10,000 by default. |
-| Steps Panel Shows | Steps, the default, or the distance walked in miles or kilometres. |
-| Distance Goal | 2 to 20 km, 5 km by default. |
-| Distance Unit | Kilometres, the default, or miles. |
-| Calorie Goal | 500 to 3,000 kcal, 2,000 by default. |
-| Activity Goal | 15 to 90 active minutes, 30 by default. |
-| Sleep Goal | 6 to 10 hours, 8 by default. |
-| Heart Rate Limit | The top of the 2×2 Heart Rate panel's bar, 150 to 200 bpm. 180 by default. |
-| Goal Met Vibration | Buzzes the first time each day you reach a step, distance, calorie, or activity goal. Short, Long, Double, one of five fanfares, or Custom. None by default. |
-| Custom Vibration Pattern | Your own buzz, as on and off times in milliseconds separated by commas, starting with a buzz. |
 
 ### Weather
 
@@ -100,6 +80,28 @@ Open Sidereel's settings in the Pebble app.
 | Manual Location | The city for the weather when GPS is off or cannot find you. |
 
 **Plugins This Face Supports.** A panel at the foot of the page lists the plugins tested with Sidereel and marks the ones on your phone.
+
+### Health
+
+| Setting | What It Does |
+| :-- | :-- |
+| Step Goal | 5,000 to 25,000 steps, 10,000 by default. |
+| Steps Panel Shows | Steps, the default, or the distance walked in miles or kilometres. |
+| Distance Goal | 2 to 20 km, 5 km by default. |
+| Distance Unit | Kilometres, the default, or miles. |
+| Calorie Goal | 500 to 3,000 kcal, 2,000 by default. |
+| Activity Goal | 15 to 90 active minutes, 30 by default. |
+| Sleep Goal | 6 to 10 hours, 8 by default. |
+| Heart Rate Limit | The top of the 2×2 Heart Rate panel's bar, 150 to 200 bpm. 180 by default. |
+| Goal Met Vibration | Buzzes the first time each day you reach a step, distance, calorie, or activity goal. Short, Long, Double, one of five fanfares, or Custom. None by default. |
+| Custom Vibration Pattern | Your own buzz, as on and off times in milliseconds separated by commas, starting with a buzz. |
+
+### Bluetooth
+
+| Setting | What It Does |
+| :-- | :-- |
+| Show Connection Icon | A bluetooth glyph on the pointer, slashed when the phone drops. On by default. |
+| Vibrate on Connect and Vibrate on Disconnect | A Short, Long, or Double buzz when the phone reconnects or drops. None by default. |
 
 ## Permissions
 

@@ -6,8 +6,8 @@
  * the config webview, so it sticks to browser APIs.
  */
 
-import { ROLE_NONE } from './modes';
-import type { LayoutLibrary } from './modes';
+import { ROLE_NONE } from './library';
+import type { LayoutLibrary, LayoutRole } from './library';
 import { EMPTY_LAYOUT } from './wire';
 import type { PluginKind } from '../../../../../../paf/ts/clay/builder/ts/shared/plugin-warnings';
 
@@ -52,7 +52,7 @@ export const PANEL_KINDS: Record<string, PluginKind> = {
  * @param labelOf A panel's name, from its id.
  * @return The names, in the order each was first placed, day first.
  */
-export function assignedLabels(library: LayoutLibrary, parse: (layout: string) => Array<{ module: number }>, labelOf: (module: number) => string): string[] {
+export function assignedLabels(library: Pick<LayoutLibrary, 'layouts' | LayoutRole>, parse: (layout: string) => Array<{ module: number }>, labelOf: (module: number) => string): string[] {
   const labels: string[] = [];
 
   [library.day, library.night, library.quiet].forEach(function (index) {

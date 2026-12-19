@@ -58,6 +58,15 @@ bool gridlock_has_module(uint8_t type);
 bool mosaic_places_module(uint8_t type);
 
 /**
+ * @brief The theme the face draws in, which is the one the layout on screen was saved with.
+ *
+ * A night or Quiet Time layout the phone has sent no theme for takes the day's.
+ *
+ * @return A theme from theme.h.
+ */
+uint8_t mosaic_theme(void);
+
+/**
  * @brief When the night layout takes over.
  *
  * @return A NightSchedMode.
@@ -94,9 +103,8 @@ bool gridlock_night_layout_set(void);
 void gridlock_mark_system_dirty(void);
 
 /**
- * @brief Settle anything holding a layer before the shared layout switch rebuilds the engine.
- *
- * Nothing on this face runs between paints, so there is nothing to settle.
+ * @brief Gets the window ready before the shared layout switch rebuilds the engine, which on this face is
+ * its background, since the new layout can have its own theme.
  */
 void gridlock_before_rebuild(void);
 

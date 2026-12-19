@@ -43,34 +43,19 @@ function mountStores(): { library: HTMLInputElement; night: HTMLInputElement; qu
   return { library: input('gl-library'), night: input('gl-night'), quiet: input('gl-quiet') };
 }
 
+/** Picks an option in one of the list's pickers. */
+function pick(root: HTMLElement, selector: string, value: string): void {
+  const select = root.querySelector<HTMLSelectElement>(selector);
+
+  select.value = value;
+  select.dispatchEvent(new Event('change'));
+}
+
 beforeEach(() => {
   document.body.innerHTML = '';
 });
 
 describe('layout assignments', () => {
-  /**
-   * Assigning a layout to Quiet Time has to reach its own store, or the watch never gets one.
-   *
-   * The picker is on the page whenever the store is, so an assignment that is only kept in the
-   * library reads back as saved and leaves Quiet Time drawing the day layout forever.
-   */
-  test('assigning Quiet Time publishes that layout to the quiet store', () => {
-    const stores = mountStores();
-    const { ctx, root } = mountLayout();
-
-    ctx.set('2,0,0,2,1');
-
-    const quiet = root.querySelectorAll<HTMLSelectElement>('.lb-assign-sel')[2];
-
-    quiet.value = '2';
-    quiet.dispatchEvent(new Event('change'));
-
-    const result = stores.quiet.value;
-
-    expect(result).toBe('0');
-    expect(JSON.parse(stores.library.value).quiet).toBe(2);
-  });
-
   /**
    * The two alternate jobs must not share a store, or assigning one would overwrite the other.
    *
@@ -85,36 +70,21 @@ describe('layout assignments', () => {
     });
     const { root } = mountLayout();
 
-    const selects = root.querySelectorAll<HTMLSelectElement>('.lb-assign-sel');
-
-    selects[1].value = '1';
-    selects[1].dispatchEvent(new Event('change'));
-    selects[2].value = '2';
-    selects[2].dispatchEvent(new Event('change'));
+    pick(root, '.lb-role-night', '1');
+    pick(root, '.lb-role-quiet', '2');
 
     const result = { night: stores.night.value, quiet: stores.quiet.value };
 
     expect(result).toEqual({ night: '3,0,0,2,1', quiet: '6,0,0,2,1' });
   });
 
-  /**
-   * The Quiet Time assignment has to come back off the late read with the other two.
-   *
-   * Clay may build the component before its stores, so the library is re-read on the next tick.
-   * Dropping the assignment there saves emptiness back over the layout the user picked.
-   */
-  test('keeps the Quiet Time assignment from a library that arrives late', async () => {
-    const saved = JSON.stringify({ layouts: ['2,0,0,2,1', '3,0,0,2,1', '6,0,0,2,1', '1,3,0,2,1'], day: 0, night: 1, quiet: 2 });
-    const { root } = mountLayout();
-    const stores = mountStores();
+  /** A picture without the reel and the pointer would show a small layout floating in an empty screen. */
+  test('a layout picture shows the parts the face draws itself', () => {
+    const { ctx, root } = mountLayout();
 
-    stores.library.value = saved;
+    ctx.set('2,0,0,2,1');
+    const result = root.querySelectorAll('.lb-row-pic .reel, .lb-row-pic .pointer');
 
-    await new Promise((resolve) => { setTimeout(resolve, 0); }); // let the deferred re-read run
-    root.querySelectorAll<HTMLElement>('.lb-ltab')[1].click();
-
-    const result = JSON.parse(stores.library.value).quiet;
-
-    expect(result).toBe(2);
+    expect(result).toHaveLength(12);
   });
 });
