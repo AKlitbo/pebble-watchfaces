@@ -12,6 +12,8 @@
 #include <pebble.h>
 
 #include "system/settings/settings.h"
+#include "mosaic/layout_switch.h" // the layout on screen and its theme, which the panels ask for along with the rest
+#include "mosaic/units.h"
 
 /**
  * @addtogroup watchface-sidereel
@@ -24,71 +26,6 @@
  * @return A pointer to the schema.
  */
 const SettingsSchema *sidereel_settings_schema(void);
-
-/**
- * @brief The panel layout as the drag builder's wire string ("module,row,col,w,h;...").
- *
- * Parsed into placed blocks by layout_string.c rather than read directly.
- *
- * @return The stored string, never NULL.
- */
-const char *sidereel_layout(void);
-
-/**
- * @brief Which layout is being drawn.
- *
- * @return A Role.
- */
-uint8_t sidereel_active_layout_role(void);
-
-/**
- * @brief Pick which layout the face draws from. In memory only, so no stored layout moves.
- *
- * @param role A Role. Anything out of range is ignored and the current one stays.
- */
-void sidereel_set_active_layout_role(uint8_t role);
-
-/**
- * @brief What the night swap is following.
- *
- * @return A NightSchedMode.
- */
-uint8_t sidereel_night_mode(void);
-
-/**
- * @brief When the night window opens, from the user's own setting.
- *
- * @return Minutes past midnight, on the half hour.
- */
-int sidereel_night_start_min(void);
-
-/**
- * @brief And when it closes.
- *
- * @return Minutes past midnight, on the half hour.
- */
-int sidereel_night_end_min(void);
-
-/**
- * @brief Whether there is a night layout worth switching to, rather than an empty or junk one.
- *
- * @return True when the night layout names at least one real panel.
- */
-bool sidereel_night_layout_set(void);
-
-/**
- * @brief And whether there is a Quiet Time one, on the same test.
- *
- * @return True when the Quiet Time layout names at least one real panel.
- */
-bool sidereel_quiet_layout_set(void);
-
-/**
- * @brief The second time zone as its wire string ("<offset minutes>,<place name>").
- *
- * @return The stored string, never NULL.
- */
-const char *sidereel_timezone_1(void);
 
 /**
  * @brief Whether the four colours below paint over the running theme's chrome.
@@ -141,10 +78,7 @@ GColor sidereel_reel_ink(void);
 void sidereel_set_layout(const char *layout);
 
 // --- what the shared panel bodies ask their face for ---
-// declared under the names those files already call, so a panel from core needs no edit. the
-// units and week start come straight off this face's own settings, the same as gridlock answers
-// them. the goals are the framework's, read by setting id. the clock and time zone ones live in
-// engine/grid_shim.c
+// declared under the names those files already call, so a panel from core needs no edit
 /**
  * @brief Which HRV bursts count. Sidereel has no HRV, so there is no setting behind it.
  *
@@ -156,47 +90,12 @@ uint8_t gridlock_hrv_count(void);
  *
  * @return A WindShow.
  */
-uint8_t gridlock_wind_show(void);
-uint8_t gridlock_week_start(void);
-bool gridlock_distance_in_miles(void);
-int gridlock_wind_value(int kmh);
-const char *gridlock_wind_unit_label(void);
-const char *gridlock_temp_unit_label(void);
-
-// and what the shared layout switch asks for. most of it forwards to this face's own accessors.
-// the repaint and the settle before a rebuild are the face's own, since the two faces name their
-// tags differently and only this one has a reel to stop
-uint8_t gridlock_night_mode(void);
-int gridlock_night_start_min(void);
-int gridlock_night_end_min(void);
-bool gridlock_night_layout_set(void);
-bool gridlock_quiet_layout_set(void);
-uint8_t gridlock_active_layout_role(void);
-void gridlock_set_active_layout_role(uint8_t role);
-void gridlock_mark_system_dirty(void);
-void gridlock_before_rebuild(void);
-bool gridlock_time_zone_is_set(uint8_t index);
-int16_t gridlock_time_zone_offset_minutes(uint8_t index);
-const char *gridlock_time_zone_name(uint8_t index);
-bool gridlock_clock_is_24h(void);
-bool gridlock_format_clock(char *out, size_t n, int hour24, int minute);
-
+uint8_t mosaic_wind_show(void);
 /**
- * @brief Whether a panel is placed in any layout, day, night, or Quiet Time, for the shared phone
- * gate, which keeps the phone's battery readings coming while any of them shows it.
+ * @brief The first day of the week for the panels that count from it.
  *
- * @param type A ModuleType.
- * @return True when any layout places it.
+ * @return 0 for Sunday, 1 for Monday.
  */
-bool mosaic_places_module(uint8_t type);
-
-/**
- * @brief The theme the face draws in, which is the one the layout on screen was saved with.
- *
- * A night or Quiet Time layout the phone has sent no theme for takes the day's.
- *
- * @return A theme from theme.h.
- */
-uint8_t mosaic_theme(void);
+uint8_t mosaic_week_start(void);
 
 /** @} */

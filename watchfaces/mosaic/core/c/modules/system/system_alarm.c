@@ -37,7 +37,7 @@ static void system_alarm_body(GridCtx *gctx)
     if (has_alarm)
     {
         struct tm lt = *localtime(&alarm);
-        bool meridiem = gridlock_format_clock(val, sizeof(val), lt.tm_hour, lt.tm_min);
+        bool meridiem = mosaic_format_clock(val, sizeof(val), lt.tm_hour, lt.tm_min);
         ampm = meridiem ? (lt.tm_hour < 12 ? "AM" : "PM") : NULL;
 
         long remaining = (long)(alarm - time(NULL));

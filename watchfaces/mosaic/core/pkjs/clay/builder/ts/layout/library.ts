@@ -29,7 +29,7 @@ export const THEME_UNKNOWN = -1;
 
 /**
  * What the watch is told when a job has no layout to take a theme from. The watch then keeps the day's, and
- * it knows the same number as LAYOUT_THEME_DAY in settings_schema.c.
+ * it knows the same number as LAYOUT_THEME_DAY in layout_switch.c.
  */
 export const THEME_DAY = 31;
 

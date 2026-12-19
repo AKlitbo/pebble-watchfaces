@@ -88,7 +88,7 @@ static void hour_progress_body(GridCtx *gctx)
 static void week_progress_body(GridCtx *gctx)
 {
     const struct tm *t = time_store_tm();
-    int first = gridlock_week_start();
+    int first = mosaic_week_start();
     int pct = progress_week_pct(t->tm_wday, first, t->tm_hour, t->tm_min, t->tm_sec);
 
     char line2[24];

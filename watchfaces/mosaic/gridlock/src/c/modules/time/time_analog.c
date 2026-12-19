@@ -9,7 +9,7 @@
 #include "io/stores/time_store.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "settings_schema.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "ui/fonts.h"
 #include "ui/icon_cache.h"
 #include <pebble.h>

@@ -13,7 +13,7 @@
 #include "health/hrv_log.h"
 #include "math/series.h"
 #include "math/scale.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "settings_schema.h"
 #include <stdio.h>
 #include <time.h>

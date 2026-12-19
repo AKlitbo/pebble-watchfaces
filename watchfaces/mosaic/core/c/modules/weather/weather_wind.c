@@ -12,13 +12,13 @@
 static void wind_value(char *out, size_t n, const char **unit_out)
 {
     weather_wind_value_str(out, n);
-    *unit_out = gridlock_wind_unit_label();
+    *unit_out = mosaic_wind_unit_label();
 }
 
 // the arrow turns with the wind, or the letters name it, so it is a per-reading icon
 static IconSpec wind_icon(void)
 {
-    return icon_wind_spec(weather_store_wind_dir(), gridlock_wind_show());
+    return icon_wind_spec(weather_store_wind_dir(), mosaic_wind_show());
 }
 
 static const StatPanel1x2 wind_desc = {

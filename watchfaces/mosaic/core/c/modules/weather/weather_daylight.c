@@ -10,7 +10,7 @@
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
 #include "settings_schema.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 
 #if defined(PBL_ROUND)
 // at the top or bottom of the watch the day follows the ring, with the sun on it while it is up

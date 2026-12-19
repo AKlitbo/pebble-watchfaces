@@ -24,10 +24,11 @@
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
 #include "settings_schema.h"
+#include "mosaic/custom_colors.h"
 #include "mosaic/layout_switch.h"
 #include "mosaic/phone_gate.h"
 #include "persist_keys.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "system/vibe/vibe.h"
 
 #include "dev/dev.h"
@@ -150,45 +151,18 @@ static void apply_hrv_rules(void)
                                mosaic_places_module(MOD_HEALTH_HRV_TUNING));
 }
 
-// the header font is the one font that changes at runtime (the user's Header Font pick). we own
-// its handle so we can unload the previous one on a swap, since fonts_register does not free it.
-// 0xFF matches no choice, so the first apply loads the font rather than returning immediately
-static GFont   s_header_font;
-static uint8_t s_header_choice = 0xFF;
-
+/** @brief Takes the custom colours a save or a restore brings. */
+static void receive_custom_colors(const char *value)
+{
 #if defined(DEV_WALK_FROM_CONFIG)
-// a walk from the dev config sets each screen's colours through dev_show_layout. a dev build never
-// saves, so the phone sends its saved colours back on every launch, and they would land over the
-// walk after its first screen. the dev config cannot hold this key, since it rides the long text
-// channel rather than the settings table, so the face drops it while such a walk runs
-static void receive_custom_colors(const char *value)
-{
+    // a walk from the dev config sets each screen's colours through dev_show_layout. a dev build never
+    // saves, so the phone sends its saved colours back on every launch, and they would land over the
+    // walk after its first screen. the dev config cannot hold this key, since it rides the long text
+    // channel rather than the settings table, so the face drops it while such a walk runs
     (void)value;
-}
 #else
-static void receive_custom_colors(const char *value)
-{
-    gridlock_set_custom_colors(value);
-}
+    mosaic_set_custom_colors(value);
 #endif
-
-/**
- * @brief Loads the user's chosen header font under FONT_HEADER, swapping out the previous one.
- *
- * Cheap to call on any settings push: it only reloads when the Header Font choice actually
- * changed. fonts_unload_all in deinit frees the final handle, so there is no separate teardown.
- */
-static void apply_header_font(void)
-{
-    uint8_t choice = mosaic_header_font();
-    if (choice == s_header_choice)
-    {
-        return;
-    }
-
-    s_header_font = header_font_swap(s_header_font, choice);
-    fonts_register(FONT_HEADER, s_header_font);
-    s_header_choice = choice;
 }
 
 /**
@@ -213,7 +187,7 @@ static void load_fonts(void)
     fonts_register(FONT_TEKO_42, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_42)));
 #endif
     fonts_register(FONT_TEKO_18, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_18)));
-    apply_header_font();
+    mosaic_apply_header_font();
 }
 
 /**
@@ -227,11 +201,11 @@ static void apply_look(void)
 
     // the theme may have changed so re-apply the window background, and the header font may have
     // changed so swap it (which does nothing when unchanged) before rebuilding the cells
-    gridlock_before_rebuild();
-    apply_header_font();
+    mosaic_before_rebuild();
+    mosaic_apply_header_font();
 }
 
-void gridlock_before_rebuild(void)
+void mosaic_before_rebuild(void)
 {
     window_set_background_color(s_window, theme_background(mosaic_theme()));
 }
@@ -405,7 +379,7 @@ static void init(void)
     layout_switch_init();
 
     s_window = window_create();
-    gridlock_before_rebuild();
+    mosaic_before_rebuild();
     window_stack_push(s_window, true);
 
     load_fonts();
@@ -425,7 +399,7 @@ static void init(void)
     appmessage_on_settings_changed(on_settings_changed);
     // custom colours are stored split across two keys, so they skip the settings table
     // the long text channel splits them on the way in and puts them back together on the way out
-    appmessage_set_long_text(MESSAGE_KEY_APPEARANCE_CUSTOM_COLORS, GRIDLOCK_CUSTOM_COLORS_CAP, gridlock_get_custom_colors,
+    appmessage_set_long_text(MESSAGE_KEY_APPEARANCE_CUSTOM_COLORS, MOSAIC_CUSTOM_COLORS_CAP, mosaic_get_custom_colors,
                              receive_custom_colors);
     appmessage_open(6144);
 

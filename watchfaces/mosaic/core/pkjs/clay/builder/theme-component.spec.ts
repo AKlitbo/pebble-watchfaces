@@ -10,7 +10,7 @@
  * theme-component.g.js the way Clay does and drive it the way a user would.
  *
  * The wire goldens double as the contract with the C decoder in
- * settings_schema.c. If one of these breaks, the watch reads the string wrong.
+ * custom_colors.c. If one of these breaks, the watch reads the string wrong.
  */
 
 import { describe, test, expect, beforeEach } from 'vitest';

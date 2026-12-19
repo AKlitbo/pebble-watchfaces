@@ -203,9 +203,6 @@
 
 #define CELL_COUNT 4 ///< the most panels that can be placed: two rows above the pointer and two below
 
-/// how long the LAYOUT wire string can get. four records of "mm,r,c,w,h;" fits inside this
-#define SIDEREEL_LAYOUT_LEN 64
-
 #if !defined(PBL_ROUND)
 /**
  * @brief The top of a grid row, in screen coordinates.
@@ -225,13 +222,11 @@
 // --- Repaint tags ---
 // every slot must carry a non-zero tag: the engine repaints a tagless slot on every
 // mark_dirty_tags call, which during a scroll means the whole face redraws each frame
-#define TAG_TIME    (1u << 0)
-#define TAG_WEATHER (1u << 1)
-#define TAG_HEALTH  (1u << 2)
-#define TAG_SYSTEM  (1u << 3)
-#define TAG_REEL    (1u << 4)  ///< the scroll frames, and nothing else
-#define TAG_CHROME  (1u << 5)  ///< static, so only a rebuild repaints it
-#define TAG_PHONE   (1u << 6)  ///< the phone's battery, from the Pebble app's Phone plugin
+//
+// a panel's slot carries its module's FEATURE_ bits, and so do the stores' changes. these two sit past the last
+// of those
+#define TAG_REEL   (1u << 8) ///< the scroll frames, and nothing else
+#define TAG_CHROME (1u << 9) ///< static, so only a rebuild repaints it
 
 /**
  * @brief Register fonts and pull in the palette.
@@ -256,14 +251,6 @@ uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds);
  * @brief Re-pull the palette. Follow with engine_rebuild so every slot picks up the new colours.
  */
 void sidereel_apply_theme(void);
-
-/**
- * @brief Loads the user's chosen header font under FONT_HEADER, swapping out the previous one.
- *
- * Cheap to call on any settings push: it only reloads when the Header Font choice actually
- * changed. The teardown frees the final handle, so there is no separate cleanup.
- */
-void sidereel_apply_header_font(void);
 
 /**
  * @brief Tear down the fonts and every cached bitmap.

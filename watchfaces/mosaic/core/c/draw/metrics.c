@@ -1,9 +1,9 @@
 /**
  * @file metrics.c
- * @brief This face's font facts table, looked up by FontId. main.c load_fonts registers the
- * fonts. cap_h is approximate on the slots nobody has measured. top_pad and line_h are the
+ * @brief The font facts table, looked up by FontId. Each face registers its own fonts under the
+ * slots its draw/fonts.h names. cap_h is approximate on the slots nobody has measured. top_pad and line_h are the
  * ones that really matter.
- * @ingroup gridlock_draw
+ * @ingroup mosaic_draw
  */
 #include "mosaic/draw/metrics.h"
 #include "draw/fonts.h"

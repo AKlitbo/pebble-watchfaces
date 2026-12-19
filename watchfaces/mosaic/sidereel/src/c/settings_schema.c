@@ -3,7 +3,7 @@
  * @brief sidereel's settings schema.
  *
  * The look is mostly one theme choice rather than a colour per part: the panels take their
- * colours from the theme (and, under Custom, from the packed string theme/custom_colors.c owns),
+ * colours from the theme (and, under Custom, from the packed string mosaic/custom_colors.c owns),
  * and the day track follows the same choice through theme.c. The four colours below are the
  * exception, painting the reel and the hour pointer on top of whichever theme is running.
  *
@@ -13,39 +13,16 @@
 #include "system/settings/settings_catalog.h"
 #include "system/settings/setting_values.h"
 #include "persist_keys.h"
-#include "mosaic/engine/catalog.h"
-#include "layout.h"
-#include "theme/custom_colors.h"
 #include "theme/theme.h"
 #include "mosaic/draw/header_fonts.h"
 #include "mosaic/draw/wind_arrow.h"
 #include "mosaic/draw/panel_styles.h"
-#include "mosaic/layout_places.h"
-#include "units/wind.h"
-#include "clock/nightsched.h"
-#include "role/role.h"
-#include "layout/layout_string.h"
 
 #include <stddef.h>
 #include <string.h>
 
 #define SIDEREEL_SETTINGS_VERSION 1
 #define SIDEREEL_GOAL_VIBE_VERSION 1
-#define SIDEREEL_NIGHT_VERSION 1
-#define SIDEREEL_QUIET_VERSION 1
-
-#define SIDEREEL_NIGHT_SIZE (5 + SIDEREEL_LAYOUT_LEN)
-#define SIDEREEL_QUIET_SIZE (2 + SIDEREEL_LAYOUT_LEN)
-// the first of each was a byte shorter, before the theme was appended
-
-/// the wire value for "no layout here". settings_apply_inbox keeps an empty string only for a
-/// setting whose default is empty, and this is the default, so an empty one would leave the old
-/// grid in place
-#define SIDEREEL_NO_LAYOUT "0"
-
-/// what a night or Quiet Time layout holds for "the same theme as the day's". it sits past every theme, with
-/// room for more of them. the settings page sends it too, as THEME_DAY in library.ts
-#define LAYOUT_THEME_DAY 31
 
 // the Goal Met Vibe strings, sized as the catalogue's KNOWN_GOAL_VIBE entries write them: the longest
 // pick plus room to spare, and the 120 character cap on the custom box with its end
@@ -81,7 +58,7 @@ typedef struct SidereelSettings
     bool    quiet_time_icon;
     uint8_t vibe_connect;
     uint8_t vibe_disconnect;
-    char    layout[SIDEREEL_LAYOUT_LEN];
+    char    layout[MOSAIC_LAYOUT_LEN];
     uint8_t theme;
     char    time_zone_1[40];
     // the goals the health panels measure against, each an index into the framework's goals.h
@@ -108,41 +85,6 @@ typedef struct SidereelSettings
 } SidereelSettings;
 
 static SidereelSettings s_settings;
-
-/**
- * @brief The night layout, its theme, and when to show it.
- */
-typedef struct SidereelNight
-{
-    uint8_t version;
-    uint8_t mode;       ///< a NightSchedMode: off, follow the sun, or the fixed pair
-    uint8_t start_slot; ///< half-hour slot 0..47, so 21:00 is 42
-    uint8_t end_slot;
-    char    layout[SIDEREEL_LAYOUT_LEN];
-    uint8_t theme;      ///< the theme it is drawn in, or LAYOUT_THEME_DAY
-} SidereelNight;
-_Static_assert(sizeof(SidereelNight) == SIDEREEL_NIGHT_SIZE, "night blob size is frozen; fields append only");
-
-static SidereelNight s_night;
-
-/**
- * @brief The layout that takes over while Quiet Time is on.
- *
- * There is no mode beside it the way night has one. Leaving the layout unassigned is the off
- * switch, which is the same test that already decides whether the night layout counts.
- */
-typedef struct SidereelQuiet
-{
-    uint8_t version;
-    char    layout[SIDEREEL_LAYOUT_LEN];
-    uint8_t theme; ///< the theme it is drawn in, or LAYOUT_THEME_DAY
-} SidereelQuiet;
-_Static_assert(sizeof(SidereelQuiet) == SIDEREEL_QUIET_SIZE, "quiet blob size is frozen; fields append only");
-
-static SidereelQuiet s_quiet;
-
-// a Role: which of the three the layout reader is handing out
-static uint8_t s_active_role;
 
 /**
  * @brief The Goal Met Vibe, in its own blob because the two rhythm strings will not fit beside
@@ -236,37 +178,6 @@ static const SettingField s_goal_vibe_fields[] = {
     KNOWN_GOAL_VIBE_CUSTOM(SidereelGoalVibe, custom),
 };
 
-// --- night (key 5) ---
-// the times are half-hour slots rather than an "HH:MM" string: one byte instead of six, no parse,
-// and the framework's enum_count clamp sanitizes them for free
-static const SettingField s_night_fields[] = {
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT_MODE, .type = SETTING_ENUM_U8,
-      .offset = offsetof(SidereelNight, mode), .enum_count = NIGHT_SCHED_COUNT,
-      .affects_layout = true, .default_num = NIGHT_SCHED_OFF },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT_START, .type = SETTING_ENUM_U8,
-      .offset = offsetof(SidereelNight, start_slot), .enum_count = 48,
-      .affects_layout = true, .default_num = 42 }, // 21:00
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT_END, .type = SETTING_ENUM_U8,
-      .offset = offsetof(SidereelNight, end_slot), .enum_count = 48,
-      .affects_layout = true, .default_num = 14 },  // 07:00
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT, .type = SETTING_CSTRING,
-      .offset = offsetof(SidereelNight, layout), .size = sizeof(s_night.layout),
-      .default_str = SIDEREEL_NO_LAYOUT, .affects_layout = true },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT_THEME, .type = SETTING_ENUM_U8,
-      .offset = offsetof(SidereelNight, theme), .enum_count = LAYOUT_THEME_DAY + 1,
-      .affects_layout = true, .default_num = LAYOUT_THEME_DAY },
-};
-
-// --- quiet (key 6) ---
-static const SettingField s_quiet_fields[] = {
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_QUIET, .type = SETTING_CSTRING,
-      .offset = offsetof(SidereelQuiet, layout), .size = sizeof(s_quiet.layout),
-      .default_str = SIDEREEL_NO_LAYOUT, .affects_layout = true },
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_QUIET_THEME, .type = SETTING_ENUM_U8,
-      .offset = offsetof(SidereelQuiet, theme), .enum_count = LAYOUT_THEME_DAY + 1,
-      .affects_layout = true, .default_num = LAYOUT_THEME_DAY },
-};
-
 static const SettingsSchema s_goal_vibe_schema = {
     .key = SIDEREEL_GOAL_VIBE_KEY,
     .version = SIDEREEL_GOAL_VIBE_VERSION,
@@ -274,31 +185,7 @@ static const SettingsSchema s_goal_vibe_schema = {
     .fields = s_goal_vibe_fields,
     .field_count = ARRAY_LENGTH(s_goal_vibe_fields),
     .migrate = NULL,
-    .companion = &sidereel_custom_theme_schema,  // the packed appearance string, in its own two slots
-};
-
-// chained straight after night, so the three layouts sit together
-static const SettingsSchema s_quiet_schema = {
-    .key = SIDEREEL_QUIET_KEY,
-    .version = SIDEREEL_QUIET_VERSION,
-    SETTINGS_BLOB(s_quiet, 65),
-    .fields = s_quiet_fields,
-    .field_count = ARRAY_LENGTH(s_quiet_fields),
-    .migrate = NULL,
-    .companion = &s_goal_vibe_schema,
-};
-
-// chained straight after the main blob, so the three layouts sit together. the order changes nothing
-// on the wire, since the outbox opens big enough for every field and a reply that still does not
-// fit goes out empty rather than short
-static const SettingsSchema s_night_schema = {
-    .key = SIDEREEL_NIGHT_KEY,
-    .version = SIDEREEL_NIGHT_VERSION,
-    SETTINGS_BLOB(s_night, 68),
-    .fields = s_night_fields,
-    .field_count = ARRAY_LENGTH(s_night_fields),
-    .migrate = NULL,
-    .companion = &s_quiet_schema,
+    .companion = &mosaic_night_schema, // the night and Quiet Time layouts, then the packed appearance string
 };
 
 static const SettingsSchema s_schema = {
@@ -308,9 +195,7 @@ static const SettingsSchema s_schema = {
     .fields = s_fields,
     .field_count = ARRAY_LENGTH(s_fields),
     .migrate = NULL,  // v1 is the only shape a stored blob can have, so nothing to bring forward
-    // the chain runs on through the two alternate layouts to the goal vibe, which carries the
-    // packed appearance string behind it
-    .companion = &s_night_schema,
+    .companion = &s_goal_vibe_schema,
 };
 
 const SettingsSchema *sidereel_settings_schema(void)
@@ -318,86 +203,12 @@ const SettingsSchema *sidereel_settings_schema(void)
     return &s_schema;
 }
 
-const char *sidereel_layout(void)
+const char *mosaic_day_layout(void)
 {
-    // an alternate layout only wins while it actually holds blocks, so a cleared or corrupt grid
-    // quietly falls back to the day one rather than showing an empty screen. layout_string.c
-    // re-reads this and notices the string changed, so nothing else has to be told about a swap
-    if (s_active_role == ROLE_QUIET && layout_has_any_block(s_quiet.layout, MOD_TYPE_COUNT))
-    {
-        return s_quiet.layout;
-    }
-
-    if (s_active_role == ROLE_NIGHT && layout_has_any_block(s_night.layout, MOD_TYPE_COUNT))
-    {
-        return s_night.layout;
-    }
-
     return s_settings.layout;
 }
 
-uint8_t sidereel_night_mode(void)
-{
-    return s_night.mode;
-}
-
-int sidereel_night_start_min(void)
-{
-    return s_night.start_slot * 30;
-}
-
-int sidereel_night_end_min(void)
-{
-    return s_night.end_slot * 30;
-}
-
-bool sidereel_night_layout_set(void)
-{
-    return layout_has_any_block(s_night.layout, MOD_TYPE_COUNT);
-}
-
-bool sidereel_quiet_layout_set(void)
-{
-    return layout_has_any_block(s_quiet.layout, MOD_TYPE_COUNT);
-}
-
-bool mosaic_places_module(uint8_t type)
-{
-    return layout_places_module(s_settings.layout, type) || layout_places_module(s_night.layout, type) ||
-           layout_places_module(s_quiet.layout, type);
-}
-
-uint8_t mosaic_theme(void)
-{
-    uint8_t theme = LAYOUT_THEME_DAY;
-
-    if (s_active_role == ROLE_QUIET)
-    {
-        theme = s_quiet.theme;
-    }
-    else if (s_active_role == ROLE_NIGHT)
-    {
-        theme = s_night.theme;
-    }
-
-    // a theme past the ones this build has counts as the day's, so the marker can sit clear of them
-    return theme < THEME_COUNT ? theme : settings_u8(SETTING_THEME);
-}
-
-uint8_t sidereel_active_layout_role(void)
-{
-    return s_active_role;
-}
-
-void sidereel_set_active_layout_role(uint8_t role)
-{
-    if (role < ROLE_COUNT)
-    {
-        s_active_role = role;
-    }
-}
-
-const char *sidereel_timezone_1(void)
+const char *mosaic_time_zone(void)
 {
     return s_settings.time_zone_1;
 }
@@ -455,35 +266,14 @@ uint8_t gridlock_hrv_count(void)
     return 0;
 }
 
-uint8_t gridlock_wind_show(void)
+uint8_t mosaic_wind_show(void)
 {
     return s_settings.wind_show;
 }
 
-uint8_t gridlock_week_start(void)
+uint8_t mosaic_week_start(void)
 {
     return s_settings.week_start;
-}
-
-bool gridlock_distance_in_miles(void)
-{
-    return s_settings.distance_unit == DISTANCE_UNIT_MILES;
-}
-
-int gridlock_wind_value(int kmh)
-{
-    // the stored setting byte lines up with WindUnit (0 km/h, 1 mph, 2 kts, 3 m/s)
-    return wind_from_kmh(kmh, (WindUnit) s_settings.wind_unit);
-}
-
-const char *gridlock_wind_unit_label(void)
-{
-    return wind_unit_label((WindUnit) s_settings.wind_unit);
-}
-
-const char *gridlock_temp_unit_label(void)
-{
-    return s_settings.temperature_unit ? "°F" : "°C";
 }
 
 /** @} */

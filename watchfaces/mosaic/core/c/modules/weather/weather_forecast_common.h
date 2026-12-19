@@ -68,7 +68,7 @@ void weather_temp_value(int temp, char *out, size_t n, const char **unit_out);
 /**
  * @brief Formats the current wind speed in the user's unit into @p buf, or "--" for no reading.
  * Handles the no-reading case (a negative km/h) that both wind panels need, since running that
- * through gridlock_wind_value would print a bogus number.
+ * through mosaic_wind_value would print a bogus number.
  *
  * @param buf Output buffer.
  * @param n Buffer size.

@@ -27,7 +27,7 @@ static void dist_value_1x2(char *out, size_t n, const char **unit_out)
     }
 
     // the number rides the big value font and the MI/KM label its own small slot
-    bool miles = gridlock_distance_in_miles();
+    bool miles = mosaic_distance_in_miles();
     units_format_distance_value(out, n, health_store_distance_m(), miles);
     *unit_out = units_distance_unit(miles);
 }
@@ -40,13 +40,13 @@ static void dist_value_2x2(char *out, size_t n)
         return;
     }
 
-    units_format_distance(out, n, health_store_distance_m(), gridlock_distance_in_miles());
+    units_format_distance(out, n, health_store_distance_m(), mosaic_distance_in_miles());
 }
 
 static void dist_goal(char *out, size_t n, int *value, int *goal)
 {
     int target = goals_distance_m(settings_u8(SETTING_GOAL_DISTANCE));
-    units_format_distance(out, n, target, gridlock_distance_in_miles());
+    units_format_distance(out, n, target, mosaic_distance_in_miles());
     *value = health_store_distance_m();
     *goal = target;
 }

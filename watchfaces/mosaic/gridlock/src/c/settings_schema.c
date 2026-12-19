@@ -14,14 +14,8 @@
 #include "persist_keys.h"
 #include "system/settings/settings_catalog.h"
 #include "system/settings/setting_values.h"
-#include "units/wind.h"
-#include "clock/nightsched.h"
-#include "clock/zone_setting.h"
-#include "role/role.h"
-#include "layout/layout_string.h"
-#include "ui/engine/engine.h"
 #include "engine/layouts.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "mosaic/engine/catalog.h"
 #include "mosaic/draw/header_fonts.h" // HEADER_FONT_COUNT for the header font enum bound
 #include "mosaic/draw/wind_arrow.h" // WIND_SHOW_COUNT for the wind direction enum bound
@@ -30,7 +24,6 @@
 
 #include <pebble.h>
 #include <stddef.h>
-#include <stdio.h>
 #include <string.h>
 
 // --- persist keys and versions ---
@@ -50,21 +43,6 @@
 #define GRIDLOCK_CORE_SIZE    132
 // the first core blob was version, theme, and layout[128], 130 bytes, before header_font and
 // panel_style were appended
-
-// the per-module custom colours keep their own key so the table never crowds the core blob.
-// read only when the theme is custom. the wire format is the sparse "~3 colours | flags"
-// string. on the watch it splits into two persist keys (colours here, flags below) so the
-// worst case never crowds one 256 byte key. this key holds only the colour section.
-// version 2 changed the format inside the same 251 byte struct rather than appending a field, so
-// its first size is still 251
-// GRIDLOCK_CUSTOM_COLORS_LEN sits in persist_keys.h beside the cap it sets
-#define GRIDLOCK_CUSTOM_THEME_VERSION 2
-#define GRIDLOCK_CUSTOM_THEME_SIZE    251
-
-// the flag section (per-module header/border) of the same custom string, in its own key so
-// colours + flags each stay inside the 256 byte persist limit
-#define GRIDLOCK_CUSTOM_FLAGS_VERSION 1
-#define GRIDLOCK_CUSTOM_FLAGS_SIZE    251
 
 #define GRIDLOCK_WEATHER_VERSION 2
 #define GRIDLOCK_WEATHER_SIZE    4
@@ -98,29 +76,6 @@
 #define GRIDLOCK_CALENDAR_SIZE    6
 // the first calendar blob was 2 bytes, before the event reminder fields were appended
 
-// the night layout rides its own key rather than the core blob. core is 132 bytes, and a second
-// 128-byte layout would take it to 260, past the 256 a persist key holds. the watch saves only
-// the first 256 bytes of a longer write, so whatever sits past that would come back as its
-// default on every launch
-#define GRIDLOCK_NIGHT_VERSION 2
-#define GRIDLOCK_NIGHT_SIZE    133
-// the first night blob was 132 bytes, before the theme was appended
-
-// the Quiet Time layout rides its own key for the same reason the night one does: a third
-// 128-byte layout fits in no blob that already holds one
-#define GRIDLOCK_QUIET_VERSION 2
-#define GRIDLOCK_QUIET_SIZE    130
-// the first Quiet Time blob was 129 bytes, before the theme was appended
-
-/// the wire value for "no night layout". settings_apply_inbox keeps an empty string only for a
-/// setting whose default is empty, and this is the default, so an empty one would leave the old
-/// grid in place. the custom colours use the same marker for their own empty state
-#define GRIDLOCK_NO_LAYOUT "0"
-
-/// what a night or Quiet Time layout holds for "the same theme as the day's". it sits past every theme, with
-/// room for more of them. the settings page sends it too, as THEME_DAY in library.ts
-#define LAYOUT_THEME_DAY 31
-
 /// default layout that matches the Clay config. one block per entry, "module,row,col,w,h"
 #define GRIDLOCK_DEFAULT_LAYOUT "2,0,0,2,2;12,0,2,2,1;13,1,2,2,1;1,2,0,4,1;3,3,0,2,2;6,3,2,2,2"
 
@@ -136,39 +91,11 @@ typedef struct GridlockCore
 {
     uint8_t version;
     uint8_t theme;
-    char    layout[128]; ///< "module,row,col,w,h;..." with one entry per placed block
+    char    layout[MOSAIC_LAYOUT_LEN]; ///< "module,row,col,w,h;..." with one entry per placed block
     uint8_t header_font; ///< Header Font pick (index into the header_fonts table)
     uint8_t panel_style; ///< Panel Style pick (index into the panel_styles table)
 } GridlockCore;
 _Static_assert(sizeof(GridlockCore) == GRIDLOCK_CORE_SIZE, "core blob size is frozen; fields append only");
-
-/**
- * @brief The night layout, its theme, and when to show it.
- */
-typedef struct GridlockNight
-{
-    uint8_t version;
-    uint8_t mode;       ///< a NightSchedMode: off, follow the sun, or the fixed pair
-    uint8_t start_slot; ///< half-hour slot 0..47, so 21:00 is 42
-    uint8_t end_slot;
-    char    layout[128];
-    uint8_t theme;      ///< the theme it is drawn in, or LAYOUT_THEME_DAY
-} GridlockNight;
-_Static_assert(sizeof(GridlockNight) == GRIDLOCK_NIGHT_SIZE, "night blob size is frozen; fields append only");
-
-/**
- * @brief The layout that takes over while Quiet Time is on.
- *
- * There is no mode beside it the way night has one. Leaving the layout unassigned is the off
- * switch, which is the same test that already decides whether the night layout counts.
- */
-typedef struct GridlockQuiet
-{
-    uint8_t version;
-    char    layout[128];
-    uint8_t theme; ///< the theme it is drawn in, or LAYOUT_THEME_DAY
-} GridlockQuiet;
-_Static_assert(sizeof(GridlockQuiet) == GRIDLOCK_QUIET_SIZE, "quiet blob size is frozen; fields append only");
 
 /** @brief Weather settings. */
 typedef struct GridlockWeather
@@ -259,8 +186,6 @@ static GridlockBluetooth s_bluetooth;
 static GridlockAnalog    s_analog;
 static GridlockCalendar  s_calendar;
 static GridlockGoalVibe  s_goal_vibe;
-static GridlockNight     s_night;
-static GridlockQuiet     s_quiet;
 
 // the top of still for an HRV burst, in milli-g a sample at 10 Hz
 static const int16_t s_hrv_still_limits[] = {30, 40, 50, 60, 80, 100, 150, 200};
@@ -289,27 +214,6 @@ static const SettingField s_core_fields[] = {
     FACE_ENUM(GridlockCore, header_font, APPEARANCE_HEADER_FONT,
               SETTINGS_COUNT_CHECKED(APPEARANCE_HEADER_FONT, HEADER_FONT_COUNT), SETTINGS_DEFAULT(APPEARANCE_HEADER_FONT)),
     FACE_ENUM(GridlockCore, panel_style, APPEARANCE_PANEL_STYLE, PANEL_STYLE_COUNT, 0),
-};
-
-// --- night (key 12) ---
-// the times are half-hour slots rather than an "HH:MM" string: one byte instead of six, no parse,
-// and the framework's enum_count clamp sanitizes them for free
-static const SettingField s_night_fields[] = {
-    FACE_ENUM(GridlockNight, mode, LAYOUT_NIGHT_MODE, NIGHT_SCHED_COUNT, NIGHT_SCHED_OFF),
-    FACE_ENUM(GridlockNight, start_slot, LAYOUT_NIGHT_START, 48, 42), // 21:00
-    FACE_ENUM(GridlockNight, end_slot, LAYOUT_NIGHT_END, 48, 14),     // 07:00
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_NIGHT, .type = SETTING_CSTRING,
-      .offset = offsetof(GridlockNight, layout), .size = sizeof(s_night.layout),
-      .default_str = GRIDLOCK_NO_LAYOUT },
-    FACE_ENUM(GridlockNight, theme, LAYOUT_NIGHT_THEME, LAYOUT_THEME_DAY + 1, LAYOUT_THEME_DAY),
-};
-
-// --- quiet (key 13) ---
-static const SettingField s_quiet_fields[] = {
-    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_LAYOUT_QUIET, .type = SETTING_CSTRING,
-      .offset = offsetof(GridlockQuiet, layout), .size = sizeof(s_quiet.layout),
-      .default_str = GRIDLOCK_NO_LAYOUT },
-    FACE_ENUM(GridlockQuiet, theme, LAYOUT_QUIET_THEME, LAYOUT_THEME_DAY + 1, LAYOUT_THEME_DAY),
 };
 
 // --- weather (key 3) ---
@@ -381,38 +285,9 @@ static const SettingField s_calendar_fields[] = {
     FACE_ENUM(GridlockCalendar, vibe_start, CALENDAR_VIBE_START, VIBE_COUNT, VIBE_LONG),
 };
 
-// the companion colour blob. an empty string (or "0") carries no records so the parser leaves
-// every module plain. the schema declares no fields because the string arrives on its own key
-// rather than through the settings table, which also means the framework's sanitize pass never
-// looks at it: every read of colors bounds itself instead of trusting a terminator
-typedef struct GridlockCustomTheme
-{
-    uint8_t version;
-    char    colors[GRIDLOCK_CUSTOM_COLORS_LEN];
-} GridlockCustomTheme;
-_Static_assert(sizeof(GridlockCustomTheme) == GRIDLOCK_CUSTOM_THEME_SIZE, "custom theme blob size is frozen; fields append only");
-
-static GridlockCustomTheme s_custom_theme;
-
-// the flag section (per-module header/border) of the same custom string, in its own persist
-// blob. "0"/empty is the no-flags state
-typedef struct GridlockCustomFlags
-{
-    uint8_t version;
-    char    flags[GRIDLOCK_CUSTOM_FLAGS_LEN];
-} GridlockCustomFlags;
-_Static_assert(sizeof(GridlockCustomFlags) == GRIDLOCK_CUSTOM_FLAGS_SIZE, "custom flags blob size is frozen; fields append only");
-
-static GridlockCustomFlags s_custom_flags;
-
-// APPEARANCE_CUSTOM_COLORS is not a field in the table. the combined "~3 colours | flags" string can
-// run past a single 256 byte persist key, so main.c hands it to the framework's long text channel.
-// that channel passes it to gridlock_set_custom_colors, which splits it into the two blobs above, and
-// reads it back through gridlock_get_custom_colors. both blobs still persist through their schemas
-// below. they just carry no message field
-
 // the schemas are chained tail first so each .companion points at an already-defined link.
-// each key loads independently, so the order carries no meaning beyond the forward reference
+// each key loads independently, so the order carries no meaning beyond the forward reference. the
+// shared ones, which are the night and Quiet Time layouts and the custom colours, go on the end
 static const SettingsSchema s_calendar_schema = {
     .key = GRIDLOCK_CALENDAR_KEY,
     .version = GRIDLOCK_CALENDAR_VERSION,
@@ -420,6 +295,7 @@ static const SettingsSchema s_calendar_schema = {
     .fields = s_calendar_fields,
     .field_count = ARRAY_LENGTH(s_calendar_fields),
     .migrate = NULL,
+    .companion = &mosaic_night_schema,
 };
 
 static const SettingsSchema s_analog_schema = {
@@ -472,28 +348,6 @@ static const SettingsSchema s_weather_schema = {
     .companion = &s_health_schema,
 };
 
-// storage-only schemas (no message field): the APPEARANCE_CUSTOM_COLORS string is split into these two
-// blobs by gridlock_set_custom_colors and read back by gridlock_get_custom_colors
-static const SettingsSchema s_custom_flags_schema = {
-    .key = GRIDLOCK_CUSTOM_FLAGS_KEY,
-    .version = GRIDLOCK_CUSTOM_FLAGS_VERSION,
-    SETTINGS_BLOB(s_custom_flags, 251),
-    .fields = NULL,
-    .field_count = 0,
-    .migrate = NULL,
-    .companion = &s_weather_schema,
-};
-
-static const SettingsSchema s_custom_theme_schema = {
-    .key = GRIDLOCK_CUSTOM_THEME_KEY,
-    .version = GRIDLOCK_CUSTOM_THEME_VERSION,
-    SETTINGS_BLOB(s_custom_theme, 251),
-    .fields = NULL,
-    .field_count = 0,
-    .migrate = NULL,
-    .companion = &s_custom_flags_schema,
-};
-
 static const SettingsSchema s_goal_vibe_schema = {
     .key = GRIDLOCK_GOAL_VIBE_KEY,
     .version = GRIDLOCK_GOAL_VIBE_VERSION,
@@ -501,31 +355,7 @@ static const SettingsSchema s_goal_vibe_schema = {
     .fields = s_goal_vibe_fields,
     .field_count = ARRAY_LENGTH(s_goal_vibe_fields),
     .migrate = NULL,
-    .companion = &s_custom_theme_schema,
-};
-
-// chained straight after night, so the three layouts sit together
-static const SettingsSchema s_quiet_schema = {
-    .key = GRIDLOCK_QUIET_KEY,
-    .version = GRIDLOCK_QUIET_VERSION,
-    SETTINGS_BLOB(s_quiet, 129),
-    .fields = s_quiet_fields,
-    .field_count = ARRAY_LENGTH(s_quiet_fields),
-    .migrate = NULL,
-    .companion = &s_goal_vibe_schema,
-};
-
-// chained straight after core, so the three layouts sit together. the order changes nothing on
-// the wire, since the outbox opens big enough for every field and a reply that still does not
-// fit goes out empty rather than short
-static const SettingsSchema s_night_schema = {
-    .key = GRIDLOCK_NIGHT_KEY,
-    .version = GRIDLOCK_NIGHT_VERSION,
-    SETTINGS_BLOB(s_night, 132),
-    .fields = s_night_fields,
-    .field_count = ARRAY_LENGTH(s_night_fields),
-    .migrate = NULL,
-    .companion = &s_quiet_schema,
+    .companion = &s_weather_schema,
 };
 
 static const SettingsSchema s_core_schema = {
@@ -535,7 +365,7 @@ static const SettingsSchema s_core_schema = {
     .fields = s_core_fields,
     .field_count = ARRAY_LENGTH(s_core_fields),
     .migrate = NULL,
-    .companion = &s_night_schema,
+    .companion = &s_goal_vibe_schema,
 };
 
 const SettingsSchema *gridlock_settings_schema(void)
@@ -552,38 +382,13 @@ const SettingsSchema *gridlock_settings_schema(void)
 static GridlockBlock s_blocks[GRIDLOCK_MAX_CELLS];
 static uint8_t s_block_count;
 static char s_parsed_src[sizeof(s_core.layout)]; // last string we parsed so we can skip doing it twice
-static uint8_t s_active_role;                    // a Role: which layout the parser is reading
-
-/**
- * @brief The layout the block cache should be reading.
- *
- * An alternate layout only wins while it actually holds blocks, so a cleared or corrupt grid
- * quietly falls back to the day layout rather than showing an empty screen. The role was picked
- * on the same test, and this catches a blob that went bad after it was.
- *
- * @return The layout's wire string, never NULL.
- */
-static const char *active_layout(void)
-{
-    if (s_active_role == ROLE_QUIET && layout_has_any_block(s_quiet.layout, MOD_TYPE_COUNT))
-    {
-        return s_quiet.layout;
-    }
-
-    if (s_active_role == ROLE_NIGHT && layout_has_any_block(s_night.layout, MOD_TYPE_COUNT))
-    {
-        return s_night.layout;
-    }
-
-    return s_core.layout;
-}
 
 /**
  * @brief Parses the layout string into the block cache, unless the cache is already up to date.
  */
 static void ensure_parsed(void)
 {
-    const char *layout = active_layout();
+    const char *layout = mosaic_layout();
 
     if (strncmp(s_parsed_src, layout, sizeof(s_parsed_src)) == 0)
     {
@@ -594,45 +399,22 @@ static void ensure_parsed(void)
     s_parsed_src[sizeof(s_parsed_src) - 1] = '\0';
 
     s_block_count = 0;
-    const char *p = layout;
+    LayoutRecord record;
 
-    while (*p && s_block_count < GRIDLOCK_MAX_CELLS)
+    while (s_block_count < GRIDLOCK_MAX_CELLS && layout_next_record(&layout, &record))
     {
-        int vals[5] = {0, 0, 0, 0, 0};
-        for (int i = 0; i < 5; i++)
-        {
-            // a number too big for any field comes back as -1, which every check below drops
-            vals[i] = layout_parse_int(&p);
-            if (*p == ',')
-            {
-                p++;
-            }
-        }
-
-        // skip anything trailing up to the block separator
-        while (*p && *p != ';')
-        {
-            p++;
-        }
-
-        if (*p == ';')
-        {
-            p++;
-        }
-
-        // vals = module,row,col,w,h. module 0 (MOD_EMPTY) or an unknown id is not a real block
-        uint8_t module = vals[0] > 0 && vals[0] < MOD_TYPE_COUNT ? (uint8_t)vals[0] : MOD_EMPTY;
-        if (module == MOD_EMPTY)
+        // module 0 (MOD_EMPTY) or an unknown id is not a real block
+        if (record.module <= MOD_EMPTY || record.module >= MOD_TYPE_COUNT)
         {
             continue;
         }
 
         GridlockBlock *blk = &s_blocks[s_block_count++];
-        blk->module = module;
-        blk->col = vals[2] >= 2 ? 2 : 0;
-        blk->w   = vals[3] >= 4 ? 4 : 2;
-        blk->h   = vals[4] >= 2 ? 2 : 1;
-        blk->row = vals[1] >= 0 && vals[1] < GRIDLOCK_ROWS ? (uint8_t)vals[1] : 0;
+        blk->module = (uint8_t)record.module;
+        blk->col = record.col >= 2 ? 2 : 0;
+        blk->w   = record.w >= 4 ? 4 : 2;
+        blk->h   = record.h >= 2 ? 2 : 1;
+        blk->row = record.row >= 0 && record.row < GRIDLOCK_ROWS ? (uint8_t)record.row : 0;
 
         // keep the block inside the grid so a bad string can never place it off the bottom
         if (blk->row + blk->h > GRIDLOCK_ROWS)
@@ -654,352 +436,14 @@ const GridlockBlock *gridlock_block(uint8_t index)
     return index < s_block_count ? &s_blocks[index] : NULL;
 }
 
-bool gridlock_has_module(uint8_t type)
+const char *mosaic_day_layout(void)
 {
-    ensure_parsed();
-    for (uint8_t i = 0; i < s_block_count; i++)
-    {
-        if (s_blocks[i].module == type)
-        {
-            return true;
-        }
-    }
-    return false;
+    return s_core.layout;
 }
 
-bool mosaic_places_module(uint8_t type)
+const char *mosaic_time_zone(void)
 {
-    // the three strings are read as they stand, so the block cache of the layout on screen stays put
-    return gridlock_has_module(type)
-        || layout_places_module(s_core.layout, type)
-        || layout_places_module(s_night.layout, type)
-        || layout_places_module(s_quiet.layout, type);
-}
-
-uint8_t mosaic_theme(void)
-{
-    uint8_t theme = LAYOUT_THEME_DAY;
-
-    if (s_active_role == ROLE_QUIET)
-    {
-        theme = s_quiet.theme;
-    }
-    else if (s_active_role == ROLE_NIGHT)
-    {
-        theme = s_night.theme;
-    }
-
-    // a theme past the ones this build has counts as the day's, so the marker can sit clear of them
-    return theme < THEME_COUNT ? theme : settings_u8(SETTING_THEME);
-}
-
-uint8_t gridlock_night_mode(void)
-{
-    return s_night.mode;
-}
-
-int gridlock_night_start_min(void)
-{
-    return s_night.start_slot * 30;
-}
-
-int gridlock_night_end_min(void)
-{
-    return s_night.end_slot * 30;
-}
-
-bool gridlock_night_layout_set(void)
-{
-    return layout_has_any_block(s_night.layout, MOD_TYPE_COUNT);
-}
-
-bool gridlock_quiet_layout_set(void)
-{
-    return layout_has_any_block(s_quiet.layout, MOD_TYPE_COUNT);
-}
-
-void gridlock_mark_system_dirty(void)
-{
-    engine_mark_dirty_tags(FEATURE_SYSTEM);
-}
-
-uint8_t gridlock_active_layout_role(void)
-{
-    return s_active_role;
-}
-
-void gridlock_set_active_layout_role(uint8_t role)
-{
-    if (role < ROLE_COUNT)
-    {
-        s_active_role = role;
-    }
-}
-
-// --- custom colour string parsing ---
-//
-// the wire string is "~3" then a colour section then a flag section, sparse: only a customized
-// module gets a record, so the string stays small. a colour record is the module id then
-// [accent][value][icon][subtitle]. a flag record is the module id then two packed flag chars.
-// every id and colour char is one base64 symbol holding 0..63, and '.' (or any non-base64 char)
-// leaves that channel mono. a "~4" string is the same, except an id from 64 up is written as
-// '!' and one more char
-//
-// the two flag chars carry an 8-bit value split across two base64 symbols (6 bits each, 8
-// used) so the header/border toggles can be kept PER SIZE rather than per module. the byte is
-// Σ (headerless[s] ? 1<<s : 0) | (borderless[s] ? 1<<(4+s) : 0) for size index s (matches
-// ModuleSize: 1x2=0, 2x2=1, 1x4=2, 2x4=3). flagsLo = alphabet[byte & 63], flagsHi =
-// alphabet[(byte >> 6) & 63]. that makes the flag section opaque codes rather than readable
-// letters, but keeps the packed table well under the persist ceiling
-//
-// only the "~3" and "~4" shapes carry records here. the phone decodes the older layouts and re-sends
-// them as "~3" (see parseAppearance in core/pkjs/clay/builder/ts/theme/codec.ts), so anything
-// else reaching the watch reads as plain, as do the "0" default and the empty string. a record
-// that runs past the end of its section is unset. the colours only apply under THEME_CUSTOM but
-// the header and border flags read in every theme
-
-/// leads the string so we can tell it from an empty or unrecognized one. keep in step with
-/// core/pkjs/clay/builder/ts/theme/codec.ts
-#define CUSTOM_FORMAT_MARKER '~'
-
-/// a ~4 string writes a module id from 64 up as this and one more char, for ids 64 to 127. a ~3
-/// string never holds it, so there it stays a junk id. keep in step with ID_ESCAPE in the JS encoder
-#define CUSTOM_ID_ESCAPE '!'
-
-// the url-safe base64 alphabet, one symbol per 64-colour palette index. keep in step with
-// the JS encoder in core/pkjs/clay/builder/ts/theme/codec.ts: both map index 0..63 onto the same char
-static const char s_color_alphabet[] =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-
-static MosaicCustomColor s_custom[MOD_TYPE_COUNT];
-// one packed byte of per-size flags per module: bit s is "hide header" for size s, and bit 4+s
-// is "hide border". kept packed (rather than a bool per size) to stay small in RAM
-static uint8_t s_flags[MOD_TYPE_COUNT];
-// false until the persisted blobs have been parsed into s_custom/s_flags. gridlock_set_custom_colors
-// clears it so the next read re-parses. cheaper than holding a copy of the string to diff against
-static bool s_custom_parsed;
-
-/**
- * @brief Turns one colour char into its palette index.
- *
- * @param ch The character.
- * @return 0 to 63, or -1 when it names no colour (the '.' marker or any junk stays mono).
- */
-static int color_index(char ch)
-{
-    if (ch == '\0')
-    {
-        return -1;
-    }
-    const char *at = strchr(s_color_alphabet, ch);
-    return at ? (int)(at - s_color_alphabet) : -1;
-}
-
-/**
- * @brief Reads the module id token at off, escaped or not.
- *
- * @param text The section being walked.
- * @param len How many chars of it are readable.
- * @param off Where the token starts.
- * @param escapes Whether the string is ~4, the only shape that may hold an escaped id.
- * @param token Filled in with how many chars the token took.
- * @return The id, or -1 for a token that names none.
- */
-static int read_id(const char *text, size_t len, size_t off, bool escapes, size_t *token)
-{
-    if (escapes && text[off] == CUSTOM_ID_ESCAPE)
-    {
-        *token = 2;
-        int low = off + 1 < len ? color_index(text[off + 1]) : -1;
-        return low < 0 ? -1 : 64 + low;
-    }
-
-    *token = 1;
-    return color_index(text[off]);
-}
-
-/**
- * @brief Reads one colour channel char into col.
- *
- * The alpha bits are forced opaque so a bad byte can never paint a panel invisible.
- *
- * @param ch The channel character.
- * @param col Filled in with the colour when the char names one.
- * @return True when a real colour was read.
- */
-static bool read_channel(char ch, GColor *col)
-{
-    int idx = color_index(ch);
-    if (idx < 0)
-    {
-        return false;
-    }
-
-    col->argb = (uint8_t)(idx | 0xC0);
-    return true;
-}
-
-/**
- * @brief Unpacks the two flag chars (already color_index'd to lo/hi) into a module's per-size flags.
- *
- * The two chars pack into one byte: bit s is headerless[s], and bit 4+s is borderless[s].
- *
- * @param id The module id.
- * @param lo The low flag nibble (or negative for an unreadable char, treated as 0).
- * @param hi The high flag nibble (or negative, treated as 0).
- */
-static void unpack_flags(uint8_t id, int lo, int hi)
-{
-    s_flags[id] = (uint8_t)((lo < 0 ? 0 : lo) | ((hi < 0 ? 0 : hi) << 6));
-}
-
-/**
- * @brief The offset of the first ch within cap bytes, or cap when there is none.
- *
- * Both custom blobs sit outside the settings table, so nothing NUL-checks them on load. A
- * damaged one can arrive with no terminator at all, and a plain strlen or strchr would run off
- * the end into whatever bss follows. Scanning by hand rather than through memchr also keeps
- * that function out of the binary, which is worth more than it costs at this size.
- *
- * @param blob The buffer.
- * @param cap Its size.
- * @param ch The byte to find. NUL gives the readable length.
- * @return The offset of the first ch, or cap when it holds none.
- */
-static size_t bounded_find(const char *blob, size_t cap, char ch)
-{
-    size_t off = 0;
-    while (off < cap && blob[off] != ch)
-    {
-        off++;
-    }
-
-    return off;
-}
-
-/**
- * @brief Parses the custom colour blobs into the per-module cache, unless it is already up to date.
- */
-static void ensure_custom_parsed(void)
-{
-    if (s_custom_parsed)
-    {
-        return;
-    }
-    s_custom_parsed = true;
-
-    memset(s_custom, 0, sizeof(s_custom));
-    memset(s_flags, 0, sizeof(s_flags));
-
-    // the two blobs are the colour section and the flag section of one "~3 colours | flags"
-    // string, each under its own persist key. the parser reads a section at a time, so they are
-    // read where they sit
-    const char *colors = s_custom_theme.colors;
-    size_t colors_len = bounded_find(colors, sizeof(s_custom_theme.colors), '\0');
-
-    // only a tagged "~3" or "~4" string carries records. the "0" default, the empty string and any
-    // blob the phone has not re-sent in that shape leave every module plain
-    if (colors_len < 2 || colors[0] != CUSTOM_FORMAT_MARKER || (colors[1] != '3' && colors[1] != '4'))
-    {
-        return;
-    }
-
-    const char *body = colors + 2;
-    size_t body_len = colors_len - 2;
-
-    // the flag section normally rides its own key. a bar inside the colour blob ends the colour
-    // section early and carries the flags after it instead, so a blob written as one joined
-    // string still reads
-    const char *flags = s_custom_flags.flags;
-    size_t flag_len = bounded_find(flags, sizeof(s_custom_flags.flags), '\0');
-
-    size_t bar = bounded_find(body, body_len, '|');
-    if (bar < body_len)
-    {
-        flags = body + bar + 1;
-        flag_len = body_len - bar - 1;
-        body_len = bar;
-    }
-
-    // colours are keyed by the group's primary id, so a grouped member inherits through
-    // its theme_alias. flags are keyed by each module's own id
-    // a ~3 record's id is always one char. a ~4 one may be the escape and one more, so each walk
-    // steps by the token's own length
-    bool escapes = colors[1] == '4';
-    size_t off = 0;
-    while (off < body_len)
-    {
-        size_t token;
-        int id = read_id(body, body_len, off, escapes, &token);
-        if (off + token + 4 > body_len)
-        {
-            break;
-        }
-
-        const char *rec = body + off + token;
-        off += token + 4;
-        if (id <= 0 || id >= MOD_TYPE_COUNT)
-        {
-            continue;
-        }
-
-        MosaicCustomColor color = {0};
-        color.accent_set   = read_channel(rec[0], &color.accent);
-        color.value_set    = read_channel(rec[1], &color.value);
-        color.icon_set     = read_channel(rec[2], &color.icon);
-        color.subtitle_set = read_channel(rec[3], &color.subtitle);
-        s_custom[id] = color;
-    }
-
-    off = 0;
-    while (off < flag_len)
-    {
-        size_t token;
-        int id = read_id(flags, flag_len, off, escapes, &token);
-        if (off + token + 2 > flag_len)
-        {
-            break;
-        }
-
-        const char *rec = flags + off + token;
-        off += token + 2;
-        if (id <= 0 || id >= MOD_TYPE_COUNT)
-        {
-            continue;
-        }
-
-        unpack_flags((uint8_t)id, color_index(rec[0]), color_index(rec[1]));
-    }
-}
-
-MosaicCustomColor mosaic_custom_color(uint8_t module)
-{
-    ensure_custom_parsed();
-    if (module < MOD_TYPE_COUNT)
-    {
-        return s_custom[module];
-    }
-    return (MosaicCustomColor){0};
-}
-
-bool mosaic_headerless(uint8_t module, ModuleSize size)
-{
-    ensure_custom_parsed();
-    if (module < MOD_TYPE_COUNT && size < MSIZE_COUNT)
-    {
-        return (s_flags[module] & (1 << size)) != 0;
-    }
-    return false;
-}
-
-bool mosaic_borderless(uint8_t module, ModuleSize size)
-{
-    ensure_custom_parsed();
-    if (module < MOD_TYPE_COUNT && size < MSIZE_COUNT)
-    {
-        return (s_flags[module] & (1 << (4 + size))) != 0;
-    }
-    return false;
+    return s_clock.time_zone_offset_1;
 }
 
 // --- menu tables ---
@@ -1037,7 +481,7 @@ int gridlock_hrv_settle_gaps(void)
     return menu_value(s_hrv_settle_gaps, ARRAY_LENGTH(s_hrv_settle_gaps), s_health.hrv_settle);
 }
 
-uint8_t gridlock_wind_show(void)
+uint8_t mosaic_wind_show(void)
 {
     return s_weather.wind_show;
 }
@@ -1062,7 +506,7 @@ uint8_t gridlock_hourly_vibe(void)
     return s_clock.hourly_vibe;
 }
 
-uint8_t gridlock_week_start(void)
+uint8_t mosaic_week_start(void)
 {
     return s_clock.week_start;
 }
@@ -1087,152 +531,12 @@ uint8_t gridlock_calendar_vibe_start(void)
     return s_calendar.vibe_start;
 }
 
-bool gridlock_distance_in_miles(void)
-{
-    return s_health.distance_unit == DISTANCE_UNIT_MILES;
-}
-
-int gridlock_wind_value(int kmh)
-{
-    // the stored setting byte lines up with WindUnit (0 km/h, 1 mph, 2 kts, 3 m/s)
-    return wind_from_kmh(kmh, (WindUnit) s_weather.wind_unit);
-}
-
-const char *gridlock_wind_unit_label(void)
-{
-    return wind_unit_label((WindUnit) s_weather.wind_unit);
-}
-
-const char *gridlock_temp_unit_label(void)
-{
-    return s_weather.temperature_unit ? "°F" : "°C";
-}
-
-bool gridlock_format_clock(char *out, size_t n, int hour24, int minute)
-{
-    // keep the numbers in range so the formatted string can never overrun
-    if (hour24 < 0 || hour24 > 23)
-    {
-        hour24 = 0;
-    }
-    if (minute < 0 || minute > 59)
-    {
-        minute = 0;
-    }
-
-    uint8_t fmt = s_clock.time_format;
-
-    // one source of truth for the 24h decision, shared with gridlock_clock_is_24h
-    bool h24 = gridlock_clock_is_24h();
-
-    if (h24)
-    {
-        snprintf(out, n, "%02d:%02d", hour24, minute);
-        return false;
-    }
-
-    int h12 = hour24 % 12;
-    if (h12 == 0)
-    {
-        h12 = 12;
-    }
-
-    if (fmt == TIME_FORMAT_12H_NO_LEAD)
-    {
-        snprintf(out, n, "%d:%02d", h12, minute);
-    }
-    else
-    {
-        snprintf(out, n, "%02d:%02d", h12, minute);
-    }
-
-    return true;
-}
-
-bool gridlock_clock_is_24h(void)
-{
-    uint8_t fmt = s_clock.time_format;
-
-    if (fmt == TIME_FORMAT_24H)
-    {
-        return true;
-    }
-    if (fmt == TIME_FORMAT_12H || fmt == TIME_FORMAT_12H_NO_LEAD)
-    {
-        return false;
-    }
-    return clock_is_24h_style();
-}
-
 void gridlock_set_layout(const char *layout)
 {
     // copy into the in-memory layout. ensure_parsed re-reads it on the next access so the
     // row cache picks the change up on its own
     strncpy(s_core.layout, layout, sizeof(s_core.layout) - 1);
     s_core.layout[sizeof(s_core.layout) - 1] = '\0';
-}
-
-void gridlock_set_custom_colors(const char *value)
-{
-    // the combined "~3 colours | flags" string can exceed one 256 byte persist key, so split it
-    // into the two blobs at the '|'. a colour-only string (no '|') keeps it all in the colours key
-    // with empty flags. ensure_custom_parsed re-parses both on the next access
-    if (!value)
-    {
-        value = "";
-    }
-
-    const char *bar = strchr(value, '|');
-    size_t colors_len = bar ? (size_t)(bar - value) : strlen(value);
-    if (colors_len >= sizeof(s_custom_theme.colors))
-    {
-        colors_len = sizeof(s_custom_theme.colors) - 1;
-    }
-    memcpy(s_custom_theme.colors, value, colors_len);
-    s_custom_theme.colors[colors_len] = '\0';
-
-    const char *flags = bar ? bar + 1 : "";
-    strncpy(s_custom_flags.flags, flags, sizeof(s_custom_flags.flags) - 1);
-    s_custom_flags.flags[sizeof(s_custom_flags.flags) - 1] = '\0';
-
-    // the blobs changed, so the parsed cache is stale. the next read re-parses
-    s_custom_parsed = false;
-}
-
-void gridlock_get_custom_colors(char *out, size_t n)
-{
-    // rebuild the single interchange string from the two blobs for the outbound settings seed
-    if (n == 0)
-    {
-        return;
-    }
-    // same bounded reads as ensure_custom_parsed: neither blob is NUL-checked on load
-    if (s_custom_flags.flags[0] != '\0')
-    {
-        snprintf(out, n, "%.*s|%.*s",
-                 (int)sizeof(s_custom_theme.colors), s_custom_theme.colors,
-                 (int)sizeof(s_custom_flags.flags), s_custom_flags.flags);
-    }
-    else
-    {
-        snprintf(out, n, "%.*s",
-                 (int)sizeof(s_custom_theme.colors), s_custom_theme.colors);
-    }
-}
-
-bool gridlock_time_zone_is_set(uint8_t index)
-{
-    return index == 0 && zone_setting_is_set(s_clock.time_zone_offset_1);
-}
-
-int16_t gridlock_time_zone_offset_minutes(uint8_t index)
-{
-    return index == 0 ? zone_setting_offset(s_clock.time_zone_offset_1) : 0;
-}
-
-const char *gridlock_time_zone_name(uint8_t index)
-{
-    return index == 0 ? zone_setting_label(s_clock.time_zone_offset_1) : "";
 }
 
 /** @} */

@@ -174,9 +174,6 @@ typedef struct
  *
  * theme_alias lets a grouped panel borrow another module's colours: the daily forecast reads
  * as the hourly panel, the watchlist as the stock panel. 0 (MOD_EMPTY) means use its own.
- *
- * cleanup frees anything the module holds (e.g. a bitmap). NULL when it holds nothing, so the
- * catalogue just skips it.
  */
 typedef struct
 {
@@ -191,7 +188,6 @@ typedef struct
     uint8_t theme_alias;                  ///< borrow this module's colours (0 means use its own)
     /// keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line
     bool        own_quarter;
-    void (*cleanup)(void);                ///< free what the module holds (NULL means nothing to free)
 } ModuleDef;
 
 /**
@@ -204,7 +200,7 @@ typedef struct
 bool module_allows_size(ModuleType type, ModuleSize size);
 
 /**
- * @brief Looks up the description for a module type.
+ * @brief Looks up the description for a module type. Each face has its own, in its engine/catalog.c.
  *
  * @param type The module type.
  * @return The description (the MOD_EMPTY one for an unknown or empty type).
@@ -212,7 +208,7 @@ bool module_allows_size(ModuleType type, ModuleSize size);
 const ModuleDef *module_def(ModuleType type);
 
 /**
- * @brief Frees anything a module was holding onto (the weather icon picture).
+ * @brief Frees every picture the panels were holding onto, the current weather's and the shared icons.
  */
 void modules_cleanup(void);
 

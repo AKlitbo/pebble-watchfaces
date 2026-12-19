@@ -17,7 +17,7 @@
 #include "mosaic/draw/panel_styles.h"
 #include "mosaic/engine/vibrant_table.g.h"
 #include "settings_schema.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "ui/fonts.h"
 
 /// the header label sits 2px nearer the block's left edge than the body's PANEL_PAD, since the

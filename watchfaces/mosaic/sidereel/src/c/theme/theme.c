@@ -1,6 +1,6 @@
 /**
  * @file theme.c
- * @brief The four themes: the panel palette they start from, and the face colours they paint.
+ * @brief The colours the face paints itself with under each of the four themes.
  *
  * Whichever row is running, the reel and pointer colours can be overridden from the config page,
  * so the table is where a theme starts rather than always where it ends.
@@ -58,34 +58,6 @@ static const Chrome *s_live = &s_chrome[THEME_MONO];
 // the running theme's row with the face colours painted over it, built at refresh rather than
 // sitting in the table above because four of its colours come from the config page
 static Chrome s_overridden;
-
-Palette palette_for_theme(uint8_t theme)
-{
-    if (theme == THEME_MONO_INVERSE)
-    {
-        // the flip side. black on white with a darker grey for the dim caption line
-        return (Palette){
-            .accent = GColorBlack,
-            .value = GColorBlack,
-            .subtitle = GColorDarkGray,
-            .icon = GColorBlack,
-        };
-    }
-
-    // every other theme starts out mono. the colour comes from the panel overrides that
-    // panel.c only paints on under VIBRANT and CUSTOM
-    return (Palette){
-        .accent = GColorWhite,
-        .value = GColorWhite,
-        .subtitle = GColorLightGray,
-        .icon = GColorWhite,
-    };
-}
-
-GColor theme_background(uint8_t theme)
-{
-    return theme == THEME_MONO_INVERSE ? GColorWhite : GColorBlack;
-}
 
 void theme_refresh(void)
 {

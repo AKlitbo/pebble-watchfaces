@@ -18,7 +18,7 @@
 #include "mosaic/draw/metrics.h"
 #include "io/stores/weather_store.h"
 #include "io/stores/time_store.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "settings_schema.h"
 #include <stdio.h>
 #include <string.h>

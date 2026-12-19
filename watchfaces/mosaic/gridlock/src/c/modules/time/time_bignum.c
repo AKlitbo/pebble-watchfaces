@@ -92,7 +92,7 @@ static void draw_half(GridCtx *gctx, bool minutes)
 {
     char clock[8];
     const struct tm *tick = time_store_tm();
-    gridlock_format_clock(clock, sizeof(clock), tick->tm_hour, tick->tm_min);
+    mosaic_format_clock(clock, sizeof(clock), tick->tm_hour, tick->tm_min);
     char *colon = strchr(clock, ':');
     *colon = '\0';
     const char *text = minutes ? colon + 1 : clock;
@@ -174,7 +174,7 @@ static void bigclock_body(GridCtx *gctx)
 {
     char buf[8] = "--:--";
     const struct tm *tick = time_store_tm();
-    gridlock_format_clock(buf, sizeof(buf), tick->tm_hour, tick->tm_min);
+    mosaic_format_clock(buf, sizeof(buf), tick->tm_hour, tick->tm_min);
 #if defined(PBL_ROUND)
     if (gctx->narrow)
     {
@@ -185,7 +185,7 @@ static void bigclock_body(GridCtx *gctx)
     draw_digits(gctx, buf, inset_box(gctx->body));
 }
 
-// all three ride under the Digital Clock's colours (see themeHidden in config.ts), so the
+// all three ride under the Digital Clock's colours (see themeHidden in module-panels.ts), so the
 // whole big-digit set themes as one under the Digital Clock swatch
 const ModuleDef mod_time_hour_big_def = {
     .label = "HOUR",

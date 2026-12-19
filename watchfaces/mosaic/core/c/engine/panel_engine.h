@@ -6,8 +6,7 @@
  * On a round screen a cell is the box around its slice of the ring. The slice's border and header follow the
  * curve, and the module gets a body that fits inside it. A face says how big its ring is in its engine/ring.h.
  *
- * The face answers a few questions of its own, declared at the foot of this file, and keeps its themes in
- * theme/theme.h.
+ * The face answers the two questions at the foot of this file. The themes are in mosaic/theme.h.
  *
  * @ingroup family-mosaic
  */
@@ -279,7 +278,7 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data);
 /** @brief Frees the pictures the headers are drawn from. Call it from the face's deinit. */
 void panel_engine_cleanup(void);
 
-// --- what each face answers ---
+// --- the custom colours, from mosaic/custom_colors.c ---
 
 /**
  * @brief One module's custom colours, plus a flag per channel saying whether it was set.
@@ -318,6 +317,8 @@ bool mosaic_headerless(uint8_t module, ModuleSize size);
  * @return True to draw it without a border.
  */
 bool mosaic_borderless(uint8_t module, ModuleSize size);
+
+// --- what each face answers ---
 
 /** @brief The user's Header Font pick. @return An index into the header font table. */
 uint8_t mosaic_header_font(void);

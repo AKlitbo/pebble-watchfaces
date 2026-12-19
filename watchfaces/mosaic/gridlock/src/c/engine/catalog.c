@@ -6,7 +6,6 @@
  * @ingroup gridlock_engine
  */
 #include "mosaic/engine/catalog.h"
-#include "mosaic/draw/icons.h"
 #include "mosaic/modules/system/system_alarm.h"
 #include "mosaic/modules/system/system_battery.h"
 #include "mosaic/modules/system/system_phone_battery.h"
@@ -67,7 +66,7 @@
 
 // --- catalogue ---
 // each def's .sizes is the hand-picked set of sizes the panel allows. keep it in step with
-// src/pkjs/config.ts. a reading with nothing beside it sticks to the half sizes (1x2/2x2), since a
+// core/pkjs/module-panels.ts. a reading with nothing beside it sticks to the half sizes (1x2/2x2), since a
 // lonely "80%" in a full-width panel just looks like a mistake
 
 static const ModuleDef s_mod_empty_def = {.label = "EMPTY", .sizes = 0};
@@ -163,31 +162,4 @@ const ModuleDef *module_def(ModuleType type)
         case MOD_TIME_BIGCLOCK: return &mod_time_bigclock_def;
         default: return &s_mod_empty_def;
     }
-}
-
-bool module_allows_size(ModuleType type, ModuleSize size)
-{
-    if (size >= MSIZE_COUNT)
-    {
-        return false;
-    }
-
-    return (module_def(type)->sizes & (1 << size)) != 0;
-}
-
-void modules_cleanup(void)
-{
-    // let each module that holds something free it. most hold nothing (their icons are
-    // freed centrally below) so they leave cleanup NULL and the loop skips them
-    for (uint8_t type = 0; type < MOD_TYPE_COUNT; type++)
-    {
-        const ModuleDef *def = module_def(type);
-        if (def->cleanup)
-        {
-            def->cleanup();
-        }
-    }
-
-    // free every cached icon picture, once, after the modules have let go of their handles
-    icons_cleanup();
 }

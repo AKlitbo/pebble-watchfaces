@@ -1,15 +1,14 @@
 /**
  * @file theme.h
- * @brief A set of colours for each theme. Gridlock paints everything itself so a theme
- * is really just a handful of colours with no built in background.
+ * @brief The four themes and the panel colours each one starts from.
  *
- * @ingroup gridlock_settings
+ * @ingroup family-mosaic
  */
 #pragma once
 #include <pebble.h>
 
 /**
- * @addtogroup gridlock_settings
+ * @addtogroup family-mosaic
  * @{
  */
 
@@ -17,7 +16,7 @@
  * @brief The four themes. The order is the number we save to settings so only ever
  * add to the end.
  *
- * MONO is white on black, the classic Gridlock look. MONO_INVERSE flips that to black on
+ * MONO is white on black. MONO_INVERSE flips that to black on
  * white. VIBRANT starts from mono and lets each panel take its own colours from the
  * generated table. CUSTOM starts from the plain mono look and lets the config page set each
  * panel's channels itself, so a channel left alone stays mono.
@@ -29,7 +28,7 @@ typedef enum
     THEME_CUSTOM,
     THEME_MONO_INVERSE,
     THEME_COUNT,
-} GridlockTheme;
+} MosaicTheme;
 
 /**
  * @brief The colours one theme paints with.

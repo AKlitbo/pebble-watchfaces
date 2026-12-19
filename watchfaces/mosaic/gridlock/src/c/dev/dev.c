@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "mosaic/custom_colors.h"
 #include "mosaic/engine/catalog.h"
 #include "settings_schema.h"
 
@@ -30,7 +31,7 @@ void dev_show_panel(int panel, int size)
 
     // the saved custom colours would carry their chrome into the picture, so the walk shows each
     // panel plain, the way the layout builder's pictures do
-    gridlock_set_custom_colors("0");
+    mosaic_set_custom_colors("0");
 }
 
 void dev_show_layout(const char *layout)
@@ -50,7 +51,7 @@ void dev_show_layout(const char *layout)
     s_layout[length] = '\0';
 
     gridlock_set_layout(s_layout);
-    gridlock_set_custom_colors(colours ? colours : "0");
+    mosaic_set_custom_colors(colours ? colours : "0");
 }
 
 #endif

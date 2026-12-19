@@ -13,7 +13,6 @@
  * @ingroup watchface-sidereel
  */
 #include "mosaic/engine/catalog.h"
-#include "mosaic/draw/icons.h"
 
 #include "mosaic/modules/health/health_activity.h"
 #include "mosaic/modules/health/health_calories.h"
@@ -120,31 +119,4 @@ const ModuleDef *module_def(ModuleType type)
         // everything else is a panel this face leaves out. the id stays valid and simply draws nothing
         default: return &s_mod_empty_def;
     }
-}
-
-bool module_allows_size(ModuleType type, ModuleSize size)
-{
-    if (size >= MSIZE_COUNT)
-    {
-        return false;
-    }
-
-    return (module_def(type)->sizes & (1 << size)) != 0;
-}
-
-void modules_cleanup(void)
-{
-    // let each module that holds something free it. most hold nothing (their icons are
-    // freed centrally below) so they leave cleanup NULL and the loop skips them
-    for (uint8_t type = 0; type < MOD_TYPE_COUNT; type++)
-    {
-        const ModuleDef *def = module_def(type);
-        if (def->cleanup)
-        {
-            def->cleanup();
-        }
-    }
-
-    // free every cached icon picture, once, after the modules have let go of their handles
-    icons_cleanup();
 }

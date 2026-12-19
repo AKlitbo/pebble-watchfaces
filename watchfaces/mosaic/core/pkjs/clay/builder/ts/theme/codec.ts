@@ -7,8 +7,7 @@
  * keys internally.
  *
  * What this writes has to match the C decoder exactly, so keep the encoder
- * in step with it or the watch reads the string wrong. Gridlock decodes in its
- * settings_schema.c and sidereel in its theme/custom_colors.c.
+ * in step with core/c/custom_colors.c or the watch reads the string wrong.
  *
  * What this reads is wider than C. The watch only understands the
  * two tagged formats and treats an untagged string as carrying nothing, so a

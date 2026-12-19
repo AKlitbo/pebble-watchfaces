@@ -8,18 +8,57 @@
  * the sun and the watch's own Quiet Time setting, and telling the engine to rebuild on the few
  * minutes a day the answer actually changes.
  *
- * Every reading comes from the face through the names in its settings_schema.h, so the two faces
- * share this whole file and differ only in what those hand back.
+ * The night and Quiet Time layouts are saved here, each under its own key. The face keeps the day one in its
+ * own settings and hands it over through mosaic_day_layout. Its persist_keys.h gives the keys, the versions,
+ * and how long a layout can be.
  *
  * @ingroup family-mosaic
  */
 #pragma once
 #include <pebble.h>
 
+#include "system/settings/settings.h"
+
 /**
  * @addtogroup family-mosaic
  * @{
  */
+
+/**
+ * @brief The night layout's schema, with Quiet Time's and then the two custom colours ones behind it. The face
+ * chains it after the last of its own.
+ */
+extern const SettingsSchema mosaic_night_schema;
+
+/**
+ * @brief The layout on screen. A night or Quiet Time one only counts while it names at least one real panel, so
+ * a cleared or corrupt one falls back to the day's rather than showing an empty screen.
+ *
+ * @return The layout's wire string ("module,row,col,w,h;..."), never NULL.
+ */
+const char *mosaic_layout(void);
+
+/**
+ * @brief The theme the face draws in, which is the one the layout on screen was saved with.
+ *
+ * A night or Quiet Time layout the phone has sent no theme for takes the day's.
+ *
+ * @return A theme from theme.h.
+ */
+uint8_t mosaic_theme(void);
+
+/**
+ * @brief Whether a module is placed in *any* layout, day, night, or Quiet Time.
+ *
+ * For the things that should not stop just because another layout is showing. The calendar
+ * reminders are the case that matters: gating them on the layout on screen would silence every
+ * overnight reminder for anyone whose night grid has no Calendar panel, which is exactly the hours
+ * an early meeting needs one.
+ *
+ * @param type A ModuleType.
+ * @return True when any layout places it.
+ */
+bool mosaic_places_module(uint8_t type);
 
 /**
  * @brief Settle on a layout before the first paint.
@@ -48,5 +87,20 @@ void layout_switch_settings_changed(void);
  * is the only place to notice, which also caps how long a panel showing it can read the old value.
  */
 void layout_switch_tick(void);
+
+// --- what each face answers ---
+
+/**
+ * @brief The day layout, which the face keeps in its own settings.
+ *
+ * @return The wire string, never NULL.
+ */
+const char *mosaic_day_layout(void);
+
+/**
+ * @brief Gets the window ready just before a layout swap rebuilds the engine. The face paints its background for
+ * the new layout's theme, and stops anything that holds a layer the rebuild is about to destroy.
+ */
+void mosaic_before_rebuild(void);
 
 /** @} */

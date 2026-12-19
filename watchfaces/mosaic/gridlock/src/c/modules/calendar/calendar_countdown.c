@@ -57,7 +57,7 @@ static void draw_2x2(GridCtx *gctx, const CalendarEvent *event)
         // a timed event headlines the clock time with a small grey am/pm, matching the clock
         struct tm lt = *localtime(&event->start);
         char time_buf[8] = "--:--";
-        bool meridiem = gridlock_format_clock(time_buf, sizeof(time_buf), lt.tm_hour, lt.tm_min);
+        bool meridiem = mosaic_format_clock(time_buf, sizeof(time_buf), lt.tm_hour, lt.tm_min);
         gh_stat_time_2x2(gctx, time_buf, meridiem ? (lt.tm_hour < 12 ? "AM" : "PM") : NULL,
                          event->title, event->location, &ICON_DATE_TIME, progress);
     }

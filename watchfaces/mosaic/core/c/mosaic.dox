@@ -12,13 +12,17 @@
  * - `engine/grid_engine.h`, which brings the face's font slots and the shared `GridCtx` a panel body is handed
  * - `engine/ring.h`, how big the face's ring is on a round watch and where its panels end
  * - `draw/fonts.h`, the face's font slot names, so a body can ask for a size by name
- * - `theme/theme.h`, the face's `Palette`, whose panel channels this tier draws with
- * - `settings_schema.h`, the goals, units and week start a body reads, and which panels the layouts
- *   place, under the names it calls
+ * - `settings_schema.h`, the answers a panel body reads from the face's own settings, such as the week
+ *   start and the wind arrow, with `mosaic/layout_switch.h` and `mosaic/units.h` behind it
+ * - `persist_keys.h`, the keys, versions, and lengths for the settings blobs this tier keeps, which are the
+ *   night and Quiet Time layouts and the custom colours
+ * - the functions `mosaic/layout_switch.h`, `mosaic/units.h`, and `mosaic/engine/panel_engine.h` list for the
+ *   face to answer, such as the day layout and the header font pick
+ * - `module_def`, the face's own catalogue
  * - `dev/dev.h`, the face's dev hooks
  * - anything from the framework, the same as any face
  *
- * Nothing else. A face's own layout, its persisted settings, its palette tables and the cells it
+ * Nothing else. A face's own grid, the rest of its saved settings, and the cells it
  * resolves stay with the face, because those are what make it that face rather than another one.
  * That contract is why the same panel body compiles into a full grid on one face and a
  * single column of cells on the other.

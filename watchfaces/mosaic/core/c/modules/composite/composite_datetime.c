@@ -11,7 +11,7 @@
 #include "io/stores/system_store.h"
 #include "system/settings/settings.h"
 #include "settings_schema.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "ui/fonts.h"
 #include "text/text_case.h"
 #include "mosaic/draw/metrics.h"
@@ -58,7 +58,7 @@ static void draw_bar(GridCtx *gctx)
 
     const struct tm *tick = time_store_tm();
     char time_buf[8] = "--:--";
-    bool meridiem = gridlock_format_clock(time_buf, sizeof(time_buf), tick->tm_hour, tick->tm_min);
+    bool meridiem = mosaic_format_clock(time_buf, sizeof(time_buf), tick->tm_hour, tick->tm_min);
     const char *date_buf = cached_date(tick);
 
 #if !defined(PBL_ROUND)
@@ -210,7 +210,7 @@ static void draw_cap(GridCtx *gctx)
 {
     const struct tm *tick = time_store_tm();
     char time_buf[8] = "--:--";
-    bool meridiem = gridlock_format_clock(time_buf, sizeof(time_buf), tick->tm_hour, tick->tm_min);
+    bool meridiem = mosaic_format_clock(time_buf, sizeof(time_buf), tick->tm_hour, tick->tm_min);
     int width = gctx->bounds.size.w;
     int height = gctx->bounds.size.h;
     int ink = gctx->flat_below ? height - CAP_EDGE - CAP_INK_H : CAP_EDGE;
@@ -520,7 +520,7 @@ static void draw_square(GridCtx *gctx)
     const struct tm *tick = time_store_tm();
 
     char time_buf[8] = "--:--";
-    bool meridiem = gridlock_format_clock(time_buf, sizeof(time_buf), tick->tm_hour, tick->tm_min);
+    bool meridiem = mosaic_format_clock(time_buf, sizeof(time_buf), tick->tm_hour, tick->tm_min);
     const char *ampm = meridiem ? (tick->tm_hour < 12 ? "AM" : "PM") : NULL;
 
     const char *date_buf = cached_date(tick);
@@ -596,7 +596,7 @@ static void stacked_body(GridCtx *gctx)
 {
     const struct tm *now = time_store_tm();
     char time_buf[8] = "--:--";
-    bool meridiem = gridlock_format_clock(time_buf, sizeof(time_buf), now->tm_hour, now->tm_min);
+    bool meridiem = mosaic_format_clock(time_buf, sizeof(time_buf), now->tm_hour, now->tm_min);
     const SquareTime square = square_time(gctx, now, meridiem ? (now->tm_hour < 12 ? "AM" : "PM") : NULL);
     draw_stacked(gctx, &square, time_buf);
 }

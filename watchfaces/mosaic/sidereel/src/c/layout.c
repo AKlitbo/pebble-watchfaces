@@ -78,22 +78,6 @@ static void load_font(FontId id, uint32_t res)
     fonts_register(id, handle);
 }
 
-static GFont   s_header_font;
-static uint8_t s_header_choice = 0xFF;
-
-void sidereel_apply_header_font(void)
-{
-    uint8_t choice = mosaic_header_font();
-    if (choice == s_header_choice)
-    {
-        return;
-    }
-
-    s_header_font = header_font_swap(s_header_font, choice);
-    fonts_register(FONT_HEADER, s_header_font);
-    s_header_choice = choice;
-}
-
 static void load_fonts(void)
 {
     load_font(FONT_CLOCK_56, RESOURCE_ID_FONT_CLOCK_56);
@@ -113,8 +97,8 @@ static void load_fonts(void)
     load_font(FONT_STM_12, RESOURCE_ID_FONT_STM_12);
 
     // FONT_HEADER is the one slot the user picks, so it is loaded through its own swap rather
-    // than pinned here. apply_header_font runs again on every settings push
-    sidereel_apply_header_font();
+    // than pinned here. it runs again on every settings push
+    mosaic_apply_header_font();
 }
 
 /**
@@ -196,13 +180,15 @@ static void draw_pennant(GContext *ctx, GRect bounds, const void *data)
         sprockets_draw(ctx, PENNANT_PERF, chrome->pointer, chrome->background);
     }
 
-    char hour[4];
-    side_format_hour(hour, sizeof(hour), time_store_tm()->tm_hour);
+    // the hour on its own, cut off the front of the clock the panels write
+    char hour[8];
+    mosaic_format_clock(hour, sizeof(hour), time_store_tm()->tm_hour, 0);
+    hour[strcspn(hour, ":")] = '\0';
 
     // the same cut the reel runs on, sat right of the glyphs rather than centred on the whole
     // shape, so the hour and the minute read as one clock across the bar
     graphics_context_set_text_color(ctx, chrome->pointer_ink);
-    side_draw_centred(ctx, hour, FONT_CLOCK_56, PENNANT_TEXT);
+    side_draw_centred(ctx, hour, PENNANT_TEXT);
 
     // the two status glyphs ride the pointer's left edge, each shown only if its own toggle asks
     // for it. neither reads as an alert: a glyph that only appeared on the bad state would be one,
@@ -226,21 +212,6 @@ static void draw_pennant(GContext *ctx, GRect bounds, const void *data)
                                    : RESOURCE_ID_ICON_SYSTEM_VOLUME_FULL,
                           PENNANT_QUIET, chrome->pointer_ink);
     }
-}
-
-// a module's store dependencies as engine repaint tags. an empty cell still needs a non-zero tag,
-// or it would repaint on every frame of a scroll
-static uint32_t tags_for(ModuleFeature features)
-{
-    uint32_t tags = 0;
-
-    tags |= (features & FEATURE_TIME) ? TAG_TIME : 0;
-    tags |= (features & FEATURE_WEATHER) ? TAG_WEATHER : 0;
-    tags |= (features & FEATURE_HEALTH) ? TAG_HEALTH : 0;
-    tags |= (features & FEATURE_SYSTEM) ? TAG_SYSTEM : 0;
-    tags |= (features & FEATURE_PHONE) ? TAG_PHONE : 0;
-
-    return tags ? tags : TAG_CHROME;
 }
 
 void sidereel_setup(Window *window)
@@ -284,11 +255,11 @@ uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds)
                                 .tags = TAG_CHROME};
 
     out[index++] = (EngineSlot){.frame = REEL_PANEL, .draw = reel_draw,
-                                .tags = TAG_REEL | TAG_TIME};
+                                .tags = TAG_REEL | FEATURE_TIME};
 
     // the pennant after the reel, so its tip covers the digits it points at
     out[index++] = (EngineSlot){.frame = PENNANT_FRAME, .draw = draw_pennant,
-                                .tags = TAG_TIME | TAG_SYSTEM};
+                                .tags = FEATURE_TIME | FEATURE_SYSTEM};
 
     // one slot per placed block. the parser has already dropped anything that would not fit, so
     // whatever is left here can be laid out without further checking
@@ -305,14 +276,14 @@ uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds)
             .frame = s_cells[i].frame,
             .draw = panel_draw,
             .data = &s_cells[i],
-            .tags = tags_for(module_def(s_cells[i].module)->features),
+            .tags = module_def(s_cells[i].module)->features,
         };
     }
 
     // the day track goes on last, so it frames everything else rather than being covered by the
     // reel panel it overlaps at the top and bottom edges
     out[index++] = (EngineSlot){.frame = bounds, .draw = draw_band,
-                                .tags = TAG_CHROME | TAG_TIME | TAG_WEATHER | TAG_SYSTEM};
+                                .tags = TAG_CHROME | FEATURE_TIME | FEATURE_WEATHER | FEATURE_SYSTEM};
 
     return index > max ? max : index;
 }
@@ -325,6 +296,14 @@ void sidereel_apply_theme(void)
     {
         window_set_background_color(s_window, theme_chrome()->background);
     }
+}
+
+void mosaic_before_rebuild(void)
+{
+    // the scroll timer marks the reel layer dirty, and the rebuild is about to destroy that layer
+    reel_cancel();
+    // the new layout can have its own theme, which the reel, the pointer, and the window all take
+    sidereel_apply_theme();
 }
 
 void sidereel_teardown(void)

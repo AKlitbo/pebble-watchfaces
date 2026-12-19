@@ -25,7 +25,7 @@ static void draw_corner(GridCtx *gctx, const char *hum, const char *speed, const
     grid_rim_bar(gctx, level > 0 ? level : 0, 10);
 
     const GhBlock hum_block = { .label = "HUM", .value = hum, .label_under = !gctx->flat_below };
-    const GhBlock wind_block = { .label = label, .value = speed, .unit = gridlock_wind_unit_label(),
+    const GhBlock wind_block = { .label = label, .value = speed, .unit = mosaic_wind_unit_label(),
                                  .icon = wind->letters ? 0 : wind->res };
     const GhBlock blocks[2] = { gctx->flat_below ? hum_block : wind_block, gctx->flat_below ? wind_block : hum_block };
     gh_corner_blocks(gctx, blocks);
@@ -46,7 +46,7 @@ static void weather_conditions_body(GridCtx *gctx)
     char wind_val[16];
     weather_wind_value_str(wind_val, sizeof(wind_val));
 
-    IconSpec wind = icon_wind_spec(weather_store_wind_dir(), gridlock_wind_show());
+    IconSpec wind = icon_wind_spec(weather_store_wind_dir(), mosaic_wind_show());
 
 #if defined(PBL_ROUND)
     if (gctx->narrow && !gctx->level)
@@ -57,7 +57,7 @@ static void weather_conditions_body(GridCtx *gctx)
     if (gctx->narrow)
     {
         const GhPairRow rows[2] = { { hum_val, NULL, ICON_HUMIDITY.res, NULL },
-                                    { wind_val, gridlock_wind_unit_label(), wind.res, wind.letters } };
+                                    { wind_val, mosaic_wind_unit_label(), wind.res, wind.letters } };
         gh_quarter_pair(gctx, rows);
         return;
     }
@@ -65,7 +65,7 @@ static void weather_conditions_body(GridCtx *gctx)
 
     int half_h = gctx->body.size.h / 2;
     gh_mini_row(gctx, "HUMIDITY", hum_val, NULL, &ICON_HUMIDITY, 0);
-    gh_mini_row(gctx, "WIND SPEED", wind_val, gridlock_wind_unit_label(), &wind, half_h - 3);
+    gh_mini_row(gctx, "WIND SPEED", wind_val, mosaic_wind_unit_label(), &wind, half_h - 3);
 }
 
 const ModuleDef mod_weather_conditions_def = {

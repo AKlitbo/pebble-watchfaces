@@ -6,7 +6,7 @@
  */
 #include "calendar_format.h"
 #include "settings_schema.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "clock/weekday.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/icons.h"
@@ -41,9 +41,9 @@ void cal_fmt_time(char *out, size_t n, time_t start, bool all_day)
     if (!all_day)
     {
         struct tm lt = *localtime(&start);
-        // gridlock_format_clock returns true when it wrote a 12h time. it never adds am/pm, so
+        // mosaic_format_clock returns true when it wrote a 12h time. it never adds am/pm, so
         // tack on a compact 'a'/'p' ourselves to keep an agenda time from reading ambiguously
-        bool is_12h = gridlock_format_clock(out, n, lt.tm_hour, lt.tm_min);
+        bool is_12h = mosaic_format_clock(out, n, lt.tm_hour, lt.tm_min);
         if (is_12h)
         {
             size_t len = strlen(out);

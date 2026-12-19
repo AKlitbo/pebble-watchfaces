@@ -1,7 +1,7 @@
 /**
  * @defgroup gridlock Gridlock Watchface
  *
- * The Gridlock face itself: the grid it resolves, its layouts, its night handling, theme, and
+ * The Gridlock face itself: the grid it resolves, its layouts, and its
  * settings schema. Everything here is specific to this face. It sits on the @ref family-mosaic
  * tier, which carries the panel bodies it shares with Sidereel, and that sits on the framework.
  *
@@ -20,16 +20,16 @@
  * @defgroup gridlock_draw Draw Helpers
  * @ingroup gridlock
  *
- * The face's font slots and the size facts for each. The helpers the panels draw with are shared
- * with Sidereel and live in @ref mosaic_draw.
+ * The face's font slots. The helpers the panels draw with are shared with Sidereel and live in
+ * @ref mosaic_draw.
  */
 
 /**
- * @defgroup gridlock_settings Settings and Theme
+ * @defgroup gridlock_settings Settings
  * @ingroup gridlock
  *
- * The face's own settings schema, its persist keys, and the theme colours. This is where the
- * face names its fields and picks the palette each module draws with.
+ * The face's own settings schema and its persist keys. The night and Quiet Time layouts, the custom
+ * colours, and the themes are shared with Sidereel and live in @ref family-mosaic.
  */
 
 /**

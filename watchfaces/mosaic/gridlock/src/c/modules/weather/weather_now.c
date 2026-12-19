@@ -141,15 +141,9 @@ static void weather_now_body(GridCtx *gctx)
     }
 }
 
-void weather_now_cleanup(void)
-{
-    wx_icon_cleanup();
-}
-
 const ModuleDef mod_weather_now_def = {
     .label = "WEATHER NOW",
     .sizes = SZ_1x4,
     .features = FEATURE_WEATHER,
-    .body = weather_now_body,
-    .cleanup = weather_now_cleanup
+    .body = weather_now_body
 };

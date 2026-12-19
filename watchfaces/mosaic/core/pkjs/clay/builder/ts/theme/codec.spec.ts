@@ -1,7 +1,7 @@
 /**
  * Specs for the APPEARANCE_CUSTOM_COLORS wire codec.
  *
- * This string is the contract with the C decoder in settings_schema.c, so
+ * This string is the contract with the C decoder in custom_colors.c, so
  * the goldens here pin the exact chars either side reads. The flag bit
  * positions mirror ModuleSize in the C catalogue. If those drift the watch
  * hides the wrong panel's header.
@@ -97,7 +97,7 @@ describe('serializeAppearance', () => {
     expect(result).toBe('0');
   });
 
-  /** The exact record layout is what settings_schema.c walks, char by char. */
+  /** The exact record layout is what custom_colors.c walks, char by char. */
   test('writes the ~3 golden for one coloured and one flagged module', () => {
     const colors = { 1: { accent: 192, value: 193, icon: null, subtitle: 194 } };
     const headerless = {};

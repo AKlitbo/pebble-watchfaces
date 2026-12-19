@@ -16,7 +16,7 @@
 #include "mosaic/draw/value_sides.g.h"
 #endif
 #include "settings_schema.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -34,7 +34,7 @@ void gh_format_hhmm(char *out, size_t n, int minutes)
         return;
     }
 
-    gridlock_format_clock(out, n, minutes / 60, minutes % 60);
+    mosaic_format_clock(out, n, minutes / 60, minutes % 60);
 }
 
 #if defined(PBL_ROUND)

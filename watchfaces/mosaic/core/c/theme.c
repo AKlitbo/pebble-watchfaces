@@ -1,10 +1,10 @@
 /**
  * @file theme.c
  * @brief The palette each theme starts from. It is white on black for all but MONO_INVERSE, and
- * the grid engine paints the VIBRANT and CUSTOM colours on top.
- * @ingroup gridlock_settings
+ * the panel engine paints the VIBRANT and CUSTOM colours on top.
+ * @ingroup family-mosaic
  */
-#include "theme.h"
+#include "mosaic/theme.h"
 
 Palette palette_for_theme(uint8_t theme)
 {

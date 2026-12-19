@@ -6,11 +6,12 @@
 #include "engine/grid_engine.h"
 #include "time_zone.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "settings_schema.h"
+#include "mosaic/units.h"
+#include "clock/zone_setting.h"
 #include "dev/dev.h"
 #include <pebble.h>
 
-static void time_zone_body(GridCtx *gctx, uint8_t index)
+static void time_zone_1_body(GridCtx *gctx)
 {
     if (gctx->size != MSIZE_1x2)
     {
@@ -18,7 +19,7 @@ static void time_zone_body(GridCtx *gctx, uint8_t index)
     }
 
     // no zone picked yet, or the picker was cleared, so there is no clock to show
-    if (!gridlock_time_zone_is_set(index))
+    if (!zone_setting_is_set(mosaic_time_zone()))
     {
         gh_stat_1x2(gctx, "--:--", NULL, &ICON_GLOBE);
         return;
@@ -32,8 +33,7 @@ static void time_zone_body(GridCtx *gctx, uint8_t index)
     time_t now = time(NULL);
 
     // add the configured offset in minutes
-    int16_t offset_minutes = gridlock_time_zone_offset_minutes(index);
-    now += (offset_minutes * 60);
+    now += zone_setting_offset(mosaic_time_zone()) * 60;
 
     // turn it back into tm with gmtime so it holds the other zone's time
     struct tm *t = gmtime(&now);
@@ -41,16 +41,11 @@ static void time_zone_body(GridCtx *gctx, uint8_t index)
     if (t)
     {
         dev_force_time(t);
-        h12 = gridlock_format_clock(val, sizeof(val), t->tm_hour, t->tm_min);
+        h12 = mosaic_format_clock(val, sizeof(val), t->tm_hour, t->tm_min);
         is_am = t->tm_hour < 12;
     }
 
     gh_stat_1x2(gctx, val, h12 ? (is_am ? "AM" : "PM") : NULL, &ICON_GLOBE);
-}
-
-static void time_zone_1_body(GridCtx *gctx)
-{
-    time_zone_body(gctx, 0);
 }
 
 static char s_tz_label[13];
@@ -58,7 +53,7 @@ static char s_tz_label[13];
 static const char *time_zone_1_get_label(ModuleSize size)
 {
     (void)size;
-    const char *name = gridlock_time_zone_name(0);
+    const char *name = zone_setting_label(mosaic_time_zone());
     // copy up to 12 chars (stopping at comma) and convert to upper case
     int i = 0;
     while (i < 12 && name[i] != '\0' && name[i] != ',')

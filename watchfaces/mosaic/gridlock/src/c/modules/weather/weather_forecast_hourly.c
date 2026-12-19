@@ -17,7 +17,7 @@ static void hour_label(char *out, size_t n, int hour24)
 {
     hour24 = ((hour24 % 24) + 24) % 24;
 
-    if (gridlock_clock_is_24h())
+    if (mosaic_clock_is_24h())
     {
         snprintf(out, n, "%d", hour24);
         return;

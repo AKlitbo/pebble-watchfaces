@@ -80,7 +80,7 @@ static void time_beats_2x2(GridCtx *gctx)
 {
     const struct tm *t = time_store_tm();
     char clock[16];
-    bool h12 = gridlock_format_clock(clock, sizeof(clock), t->tm_hour, t->tm_min);
+    bool h12 = mosaic_format_clock(clock, sizeof(clock), t->tm_hour, t->tm_min);
 
     // second caption is the wall clock time in brackets so beats sits next to normal time
     char caption[24];

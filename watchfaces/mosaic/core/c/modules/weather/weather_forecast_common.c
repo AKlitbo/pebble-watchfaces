@@ -59,14 +59,14 @@ void weather_temp_value(int temp, char *out, size_t n, const char **unit_out)
     }
 
     snprintf(out, n, "%d", temp);
-    *unit_out = gridlock_temp_unit_label();
+    *unit_out = mosaic_temp_unit_label();
 }
 
 void weather_wind_value_str(char *buf, size_t n)
 {
-    // the kmh<0 marker must not be run through gridlock_wind_value or it prints a bogus number
+    // the kmh<0 marker must not be run through mosaic_wind_value or it prints a bogus number
     int kmh = weather_store_wind_kmh();
-    fmt_int_or_dash(buf, n, kmh < 0 ? -1 : gridlock_wind_value(kmh), "%d");
+    fmt_int_or_dash(buf, n, kmh < 0 ? -1 : mosaic_wind_value(kmh), "%d");
 }
 
 // in the order of the framework's WxCond codes. the small forecast pictures are the family's own, so

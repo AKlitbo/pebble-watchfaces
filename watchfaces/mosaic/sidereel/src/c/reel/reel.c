@@ -11,7 +11,6 @@
  */
 #include "reel.h"
 
-#include "draw/fonts.h"
 #include "draw/text.h"
 #include "layout.h"
 #include "theme/theme.h"
@@ -129,17 +128,21 @@ void reel_draw(GContext *ctx, GRect bounds, const void *data)
 
     for (int row = REEL_ROW_FIRST; row <= REEL_ROW_LAST; row++)
     {
+        // the digits sit 2px above the row's true middle: Teko's descender space makes a
+        // dead-centred cap look low against the highlight band
+        int top = REEL_CENTRE_TOP + REEL_ROW_H * row + s_offset - 2;
+        if (top + REEL_ROW_H <= 0 || top >= bounds.size.h)
+        {
+            continue; // none of the row is on the strip
+        }
+
         // s_minute is 0 to 59 and row bottoms out at -3, so one +60 is enough to stay positive.
         // this is the only place on the face that knows 59 rolls to 00
         int value = (s_minute + row + 60) % 60;
 
         char digits[4];
         snprintf(digits, sizeof(digits), "%02d", value);
-
-        // the digits sit 2px above the row's true middle: Teko's descender space makes a
-        // dead-centred cap look low against the highlight band
-        int top = REEL_CENTRE_TOP + REEL_ROW_H * row + s_offset - 2;
-        side_draw_centred(ctx, digits, FONT_CLOCK_56, GRect(0, top, REEL_TEXT_W, REEL_ROW_H));
+        side_draw_centred(ctx, digits, GRect(0, top, REEL_TEXT_W, REEL_ROW_H));
     }
 }
 

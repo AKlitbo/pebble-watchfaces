@@ -271,7 +271,7 @@ static void draw_2x2(GridCtx *gctx)
         }
         else
         {
-            h12 = gridlock_format_clock(when, sizeof(when), start.tm_hour, start.tm_min);
+            h12 = mosaic_format_clock(when, sizeof(when), start.tm_hour, start.tm_min);
         }
         const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = when, .unit = h12 ? (start.tm_hour < 12 ? "AM" : "PM") : NULL },
                                { .kind = GH_ROW_LINE, .text = event->title } };
@@ -294,7 +294,7 @@ static void draw_2x2(GridCtx *gctx)
         // a timed event headlines the clock time with the small grey am/pm, matching Next Event
         struct tm lt = *localtime(&event->start);
         char time_buf[8] = "--:--";
-        bool meridiem = gridlock_format_clock(time_buf, sizeof(time_buf), lt.tm_hour, lt.tm_min);
+        bool meridiem = mosaic_format_clock(time_buf, sizeof(time_buf), lt.tm_hour, lt.tm_min);
         gh_value_top_time(gctx, time_buf, meridiem ? (lt.tm_hour < 12 ? "AM" : "PM") : NULL, FONT_TEKO_34, 38, -7);
     }
     gh_caption(gctx, event->title, 27);

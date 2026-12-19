@@ -7,7 +7,7 @@
  * This starts it once at launch, and again when a save adds the first Phone Battery or Battery
  * Battery panel to any layout or takes the last one off.
  *
- * Which panels are placed comes from the face's mosaic_places_module, in its settings_schema.h.
+ * Which panels are placed comes from mosaic_places_module, in mosaic/layout_switch.h.
  *
  * @ingroup mosaic_engine
  */

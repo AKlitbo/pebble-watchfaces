@@ -36,7 +36,7 @@ static void weather_current_inner_2x2(GridCtx *gctx)
     }
     else
     {
-        snprintf(temp, sizeof(temp), "%d%s", temp_value, gridlock_temp_unit_label());
+        snprintf(temp, sizeof(temp), "%d%s", temp_value, mosaic_temp_unit_label());
     }
 
     // the 2x2 is roomy, so it shows the sky in words ("Partly Cloudy"), which the phone sends. a
@@ -165,15 +165,9 @@ static void weather_current_body(GridCtx *gctx)
     }
 }
 
-void weather_current_cleanup(void)
-{
-    wx_icon_cleanup();
-}
-
 const ModuleDef mod_weather_current_def = {
     .label = "WEATHER",
     .sizes = SZ_1x2 | SZ_2x2,
     .features = FEATURE_WEATHER,
-    .body = weather_current_body,
-    .cleanup = weather_current_cleanup
+    .body = weather_current_body
 };

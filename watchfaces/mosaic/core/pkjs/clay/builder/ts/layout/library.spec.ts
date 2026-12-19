@@ -218,17 +218,17 @@ describe('removeLayout', () => {
 });
 
 describe('the themes', () => {
-  /** Reads one of a face's C files. */
-  function source(face: string, file: string): string {
-    return fs.readFileSync(path.resolve(import.meta.dirname, '../../../../../..', face, 'src/c', file), 'utf8');
+  /** Reads one of the C files both faces share. */
+  function source(file: string): string {
+    return fs.readFileSync(path.resolve(import.meta.dirname, '../../../../../c', file), 'utf8');
   }
 
   /**
-   * The page sends a theme by number and each face's C has its own list of them. Both compile on their own, so a
+   * The page sends a theme by number and the C has its own list of them. Both compile on their own, so a
    * theme added to one and not the other would never be picked, or would draw as plain mono.
    */
-  test.each(['gridlock', 'sidereel'])('the picker offers every theme %s draws', (face) => {
-    const list = source(face, 'theme/theme.h').match(/THEME_MONO = 0,([\s\S]*?)THEME_COUNT/);
+  test('the picker offers every theme the watch draws', () => {
+    const list = source('theme.h').match(/THEME_MONO = 0,([\s\S]*?)THEME_COUNT/);
     const drawn = 1 + (list ? list[1] : '').split(',').filter((entry) => entry.trim() !== '').length;
 
     const result = THEMES.map((theme) => theme.value).sort();
@@ -237,8 +237,8 @@ describe('the themes', () => {
   });
 
   /** With the two markers apart, a night layout taken off would leave the watch on a theme nobody picked. */
-  test.each(['gridlock', 'sidereel'])('%s knows the marker for the day theme', (face) => {
-    const result = source(face, 'settings_schema.c').match(/#define LAYOUT_THEME_DAY (\d+)/);
+  test('the watch knows the marker for the day theme', () => {
+    const result = source('layout_switch.c').match(/#define LAYOUT_THEME_DAY (\d+)/);
 
     expect(Number(result && result[1])).toBe(THEME_DAY);
   });

@@ -9,7 +9,7 @@
 #include "mosaic/draw/grid_helpers.h"
 #include "io/stores/time_store.h"
 #include "settings_schema.h"
-#include "theme/theme.h"
+#include "mosaic/theme.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
 #include "clock/date.h"
@@ -125,7 +125,7 @@ static void time_month_body(GridCtx *gctx)
     }
 
     const struct tm *t = time_store_tm();
-    int first = gridlock_week_start();
+    int first = mosaic_week_start();
     int days = date_days_in_month(t->tm_year + 1900, t->tm_mon);
     // blank cells before the 1st once the columns start on the configured day
     int lead = (date_first_wday(t->tm_wday, t->tm_mday) - first + 7) % 7;

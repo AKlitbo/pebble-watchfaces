@@ -1,9 +1,8 @@
 /**
  * @file header_fonts.h
  * @brief The user-selectable header fonts. One table maps the Header Font setting to the font
- * resource plus the pixel nudge that seats it in the 14px header strip. main.c loads the chosen
- * resource under FONT_HEADER and the grid engine reads the nudge, so this is the single source of
- * truth both sides share.
+ * resource plus the pixel nudge that seats it in the 14px header strip. The chosen resource
+ * is loaded here under FONT_HEADER, and the panel engine reads the nudge.
  *
  * @ingroup mosaic_draw
  */
@@ -54,17 +53,11 @@ const HeaderFontSpec *header_font_spec(uint8_t choice);
 int header_label_dx(const HeaderFontSpec *spec, const char *label);
 
 /**
- * @brief Loads a header font in place of the one in use, and frees the old one.
+ * @brief Loads the user's Header Font pick under FONT_HEADER and frees the one it replaces.
  *
- * The new font loads before the old one is freed. The firmware keeps the last font it drew
- * with by address and only drops what it cached for it when that address changes, so a new
- * font loaded into the old one's freed memory draws with the old font's glyph offsets, and
- * comes out with letters missing and noise in their place.
- *
- * @param old The font in use, or NULL when there is none yet.
- * @param choice The Header Font setting value to load.
- * @return The new font.
+ * Cheap to call on any settings push, since it only loads when the pick changed. The face's
+ * fonts_unload_all frees the last one.
  */
-GFont header_font_swap(GFont old, uint8_t choice);
+void mosaic_apply_header_font(void);
 
 /** @} */

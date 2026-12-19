@@ -9,9 +9,10 @@
  */
 #include "layout_string.h"
 
-#include "layout/layout_string.h"
 #include "mosaic/engine/catalog.h"
-#include "settings_schema.h"
+#include "mosaic/layout_places.h"
+#include "mosaic/layout_switch.h"
+#include "persist_keys.h"
 
 #include <string.h>
 
@@ -22,25 +23,7 @@
 
 static SidereelBlock s_blocks[CELL_COUNT];
 static uint8_t s_count;
-static char s_parsed[SIDEREEL_LAYOUT_LEN];  // the string the cache was built from
-
-/**
- * @brief Steps the cursor past the rest of the current record.
- *
- * @param cursor The read position, left after the semicolon or at the end of the string.
- */
-static void skip_record(const char **cursor)
-{
-    while (**cursor && **cursor != ';')
-    {
-        (*cursor)++;
-    }
-
-    if (**cursor == ';')
-    {
-        (*cursor)++;
-    }
-}
+static char s_parsed[MOSAIC_LAYOUT_LEN];  // the string the cache was built from
 
 /**
  * @brief Whether a block covering rows [row, row + height) would touch the pointer row.
@@ -83,7 +66,7 @@ static bool overlaps(int row, int height)
 /** @brief Rebuilds the block cache, unless it already matches the stored string. */
 static void ensure_parsed(void)
 {
-    const char *layout = sidereel_layout();
+    const char *layout = mosaic_layout();
 
     if (strncmp(s_parsed, layout, sizeof(s_parsed)) == 0)
     {
@@ -94,38 +77,13 @@ static void ensure_parsed(void)
     s_parsed[sizeof(s_parsed) - 1] = '\0';
     s_count = 0;
 
-    for (const char *cursor = layout; cursor && *cursor && s_count < CELL_COUNT; )
+    LayoutRecord record;
+    while (s_count < CELL_COUNT && layout_next_record(&layout, &record))
     {
-        // a number too big for any field comes back as -1, which the checks below drop
-        int module = layout_parse_int(&cursor);
-
-        // every field is read in order, and the two this grid cannot vary are dropped on the
-        // floor: there is one column and one width
-        if (*cursor == ',')
-        {
-            cursor++;
-        }
-        int row = layout_parse_int(&cursor);
-
-        if (*cursor == ',')
-        {
-            cursor++;
-        }
-        (void)layout_parse_int(&cursor);  // col
-
-        if (*cursor == ',')
-        {
-            cursor++;
-        }
-        (void)layout_parse_int(&cursor);  // w
-
-        if (*cursor == ',')
-        {
-            cursor++;
-        }
-        int height = layout_parse_int(&cursor) >= 2 ? 2 : 1;
-
-        skip_record(&cursor);
+        // there is one column and one width, so only the row and the height can vary
+        int module = record.module;
+        int row = record.row;
+        int height = record.h >= 2 ? 2 : 1;
 
         // module 0 is the empty marker, and an id past the catalogue is a layout written by a
         // face with more panels than this one

@@ -7,6 +7,9 @@
  */
 #include "mosaic/draw/header_fonts.h"
 
+#include "draw/fonts.h"
+#include "mosaic/engine/panel_engine.h"
+
 // a round watch also needs each font's packed letters, and the size they bend around the ring at
 #if defined(PBL_ROUND)
 #define CURVED(letters, size) , RESOURCE_ID_##letters, size
@@ -47,14 +50,29 @@ int header_label_dx(const HeaderFontSpec *spec, const char *label)
     return spec->dx + (label && label[0] == 'T' ? spec->t_dx : 0);
 }
 
-GFont header_font_swap(GFont old, uint8_t choice)
+void mosaic_apply_header_font(void)
 {
-    GFont font = fonts_load_custom_font(resource_get_handle(header_font_spec(choice)->resource));
+    // 0xFF matches no choice, so the first call always loads one
+    static GFont s_font;
+    static uint8_t s_choice = 0xFF;
 
+    uint8_t choice = mosaic_header_font();
+    if (choice == s_choice)
+    {
+        return;
+    }
+
+    // the new font loads before the old one is freed. the firmware keeps the last font it drew with
+    // by address and only drops what it cached for it when that address changes, so a new font loaded
+    // into the old one's freed memory draws with the old font's glyph offsets, and comes out with
+    // letters missing and noise in their place
+    GFont old = s_font;
+    s_font = fonts_load_custom_font(resource_get_handle(header_font_spec(choice)->resource));
     if (old)
     {
         fonts_unload_custom_font(old);
     }
 
-    return font;
+    fonts_register(FONT_HEADER, s_font);
+    s_choice = choice;
 }

@@ -16,6 +16,9 @@
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
 #include "layout.h"
+#include "mosaic/custom_colors.h"
+#include "mosaic/draw/header_fonts.h"
+#include "mosaic/engine/catalog.h"
 #include "mosaic/layout_switch.h"
 #include "mosaic/phone_gate.h"
 #include "persist_keys.h"
@@ -23,7 +26,6 @@
 #include "settings_schema.h"
 #include "system/settings/settings.h"
 #include "system/vibe/vibe.h"
-#include "theme/custom_colors.h"
 #include "ui/engine/engine.h"
 
 // the health store's heart rate records, which a watch with no sensor has nothing to put in
@@ -53,6 +55,19 @@ static TimeConfig time_cfg(void)
 }
 
 /**
+ * @brief Settles what a settings change moves outside the cells: which layout wins, the face colours, and the
+ * header font. The dev walks run it after each step, before they rebuild.
+ */
+static void apply_look(void)
+{
+    // a layout or its trigger may have changed, so settle the role before the rebuild reads it
+    layout_switch_settings_changed();
+
+    mosaic_before_rebuild();
+    mosaic_apply_header_font();
+}
+
+/**
  * @brief Redraw after a settings change: settle the reel, re-colour, rebuild the slots.
  *
  * @param time_or_date_changed True if the time or date format changed (unused: a rebuild
@@ -60,14 +75,7 @@ static TimeConfig time_cfg(void)
  */
 static void on_settings_changed(bool time_or_date_changed)
 {
-    // the scroll timer marks a layer that engine_rebuild is about to destroy, so settle it first
-    reel_cancel();
-
-    // a layout or its trigger may have changed, so settle the role before the rebuild reads it
-    layout_switch_settings_changed();
-
-    sidereel_apply_theme();
-    sidereel_apply_header_font();
+    apply_look();
     engine_rebuild();
 
     time_store_reconfigure(time_cfg());
@@ -82,7 +90,7 @@ static void on_time_tick(void)
     // a plain one-minute step scrolls, unless the wearer turned Reduce Motion on
     reel_set_minute(time_store_tm()->tm_min, !sidereel_reduce_motion());
 
-    engine_mark_dirty_tags(TAG_TIME);
+    engine_mark_dirty_tags(FEATURE_TIME);
 
     // buzzes once at the top of each hour, and stays quiet when the face reopens in minute 0
     vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
@@ -93,24 +101,24 @@ static void on_time_tick(void)
 static void on_health_changed(void)
 {
     vibe_goal();
-    engine_mark_dirty_tags(TAG_HEALTH);
+    engine_mark_dirty_tags(FEATURE_HEALTH);
 }
 
 static void on_weather_changed(void)
 {
-    engine_mark_dirty_tags(TAG_WEATHER);
+    engine_mark_dirty_tags(FEATURE_WEATHER);
     // a sunset arriving mid-evening can mean the layout should already have swapped
     layout_switch_tick();
 }
 
 static void on_system_changed(void)
 {
-    engine_mark_dirty_tags(TAG_SYSTEM | TAG_CHROME);
+    engine_mark_dirty_tags(FEATURE_SYSTEM | TAG_CHROME);
 }
 
 static void on_phone_changed(void)
 {
-    engine_mark_dirty_tags(TAG_PHONE);
+    engine_mark_dirty_tags(FEATURE_PHONE);
 }
 
 static void init(void)
@@ -126,8 +134,9 @@ static void init(void)
         // the phone's battery, from the Pebble app's Phone plugin. it hears the phone come and go
         // through the live system store above, and clears its reading while the phone is away
         phone_gate_start();
-        // the history flags are what the two graph panels read. they cost a storage write per
-        // minute, so they are only on because a cell can actually show them
+        // all of it is read whatever panels are placed. a graph that only shows on the night or quiet layout,
+        // or one added later, then has its hour and its day ready instead of coming up nearly empty. the goal
+        // buzz reads the totals too. it costs a round of reads and a save a minute, while the watch is awake anyway
         health_store_init((HealthConfig){.live = true, .calories = true,
                                          .sleep = true, .active = true,
                                          .hr_history = HEART_PART(HEALTH_HR_HISTORY), .step_history = HEALTH_STEP_HISTORY, .distance = true,
@@ -165,11 +174,11 @@ static void init(void)
 
     // the packed appearance string is too big for one persist slot, so it arrives and leaves
     // through the long text channel rather than the settings field table
-    appmessage_set_long_text(MESSAGE_KEY_APPEARANCE_CUSTOM_COLORS, SIDEREEL_CUSTOM_COLORS_CAP, sidereel_get_custom_colors,
-                             sidereel_set_custom_colors);
+    appmessage_set_long_text(MESSAGE_KEY_APPEARANCE_CUSTOM_COLORS, MOSAIC_CUSTOM_COLORS_CAP, mosaic_get_custom_colors,
+                             mosaic_set_custom_colors);
     appmessage_open(4096);
 
-    dev_start(sidereel_apply_theme);
+    dev_start(apply_look);
 }
 
 static void deinit(void)

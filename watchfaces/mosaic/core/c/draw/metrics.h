@@ -1,12 +1,11 @@
 /**
  * @file metrics.h
- * @brief The known, steady size and offset facts for the fonts a face loads. Think
+ * @brief The known, steady size and offset facts for the fonts the panels use. Think
  * of it as a little book of known offsets so a font's invisible padding is something we
  * look up in one place.
  *
- * The numbers belong to the face, which keeps its own table in its draw/metrics.c. They
- * describe the real fonts it hooks up to each FontId (Teko at a few sizes and Share Tech
- * Mono for the small labels).
+ * The numbers describe the fonts both faces hook up to the shared FontIds (Teko at a few sizes
+ * and Share Tech Mono for the small labels).
  *
  * A custom font has some see-through padding above its cap line, so text drawn into a
  * box sits a few pixels lower than the box would suggest. top_pad is that padding. To
