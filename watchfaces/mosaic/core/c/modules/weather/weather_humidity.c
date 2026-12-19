@@ -16,7 +16,6 @@ static void humidity_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 humidity_desc = {
     .value_1x2 = humidity_value,
     .icon = &ICON_HUMIDITY,
-    .font = FONT_TEKO_26,
 };
 
 STAT_PANEL_1X2(weather_humidity, "HUMIDITY", SZ_1x2, FEATURE_WEATHER, 0, &humidity_desc);

@@ -39,8 +39,7 @@ static void moon_countdown_body(GridCtx *gctx)
         snprintf(val, sizeof(val), "%dD", days);
     }
 
-    gh_stat_1x2(gctx, val, full ? "FULL" : "NEW", FONT_TEKO_26,
-                full ? &full_glyph : &new_glyph);
+    gh_stat_1x2(gctx, val, full ? "FULL" : "NEW", full ? &full_glyph : &new_glyph);
 }
 
 const ModuleDef mod_time_moon_countdown_def = {

@@ -31,15 +31,14 @@ static void system_alarm_body(GridCtx *gctx)
 
     char val[8] = "--:--";
     char caption[16] = "";
-    bool meridiem = false;
-    bool is_am = false;
+    const char *ampm = NULL;
     int progress = 0;
 
     if (has_alarm)
     {
         struct tm lt = *localtime(&alarm);
-        meridiem = gridlock_format_clock(val, sizeof(val), lt.tm_hour, lt.tm_min);
-        is_am = lt.tm_hour < 12;
+        bool meridiem = gridlock_format_clock(val, sizeof(val), lt.tm_hour, lt.tm_min);
+        ampm = meridiem ? (lt.tm_hour < 12 ? "AM" : "PM") : NULL;
 
         long remaining = (long)(alarm - time(NULL));
         if (remaining < 0)
@@ -62,11 +61,11 @@ static void system_alarm_body(GridCtx *gctx)
 
     if (gctx->size == MSIZE_1x2)
     {
-        gh_stat_1x2(gctx, val, meridiem ? (is_am ? "AM" : "PM") : NULL, FONT_TEKO_26, &ICON_ALARM);
+        gh_stat_1x2(gctx, val, ampm, &ICON_ALARM);
     }
     else if (gctx->size == MSIZE_2x2)
     {
-        gh_stat_time_2x2(gctx, val, meridiem, is_am, caption, "", &ICON_ALARM, progress);
+        gh_stat_time_2x2(gctx, val, ampm, caption, "", &ICON_ALARM, progress);
     }
 }
 

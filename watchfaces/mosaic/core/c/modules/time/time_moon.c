@@ -49,7 +49,7 @@ static void time_moon_body(GridCtx *gctx)
         // the % on the left, the moon glyph vertically centred on the right. the full disc
         // reads better centred than pinned to the bottom like a normal stat icon
 #if defined(PBL_ROUND)
-        gh_stat_1x2(gctx, pct, NULL, FONT_TEKO_26, &glyph);
+        gh_stat_1x2(gctx, pct, NULL, &glyph);
 #else
         gh_value_left(gctx, pct, FONT_TEKO_26, gctx->body.size.w - PANEL_PAD, 30, PANEL_PAD);
 

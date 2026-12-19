@@ -57,7 +57,6 @@ static Palette s_base_pal;
 // the user's chosen Header Font, whose nudges seat its labels in the strip, picked once per build
 // alongside the theme. 0/0 for the default Share Tech Mono
 static const HeaderFontSpec *s_header;
-static int8_t s_header_dy;
 
 // the corner radius from the user's Panel Style pick, resolved once per build like the theme
 // above so the per-cell path reads a number instead of the setting. 0 is the square Classic look
@@ -264,8 +263,9 @@ void grid_span(const GridCtx *gctx, int y0, int y1, int *left, int *right)
     *right = mid + reach < end ? mid + reach : end;
 }
 
-static HeaderStrip header_strip(const GridCtx *gctx, bool below)
+static HeaderStrip header_strip(const GridCtx *gctx)
 {
+    bool below = gctx->flat_below;
     int top = gctx->bounds.origin.y + (below ? gctx->bounds.size.h - HEADER_H : 0);
     HeaderStrip strip = {.top = top, .below = below, .label_right = gctx->bounds.size.w < FULL_CELL_W && !gctx->spine_right};
 
@@ -350,13 +350,6 @@ static GRect round_body(GridCtx *gctx, GRect area, bool own_layout)
     return GRect(left, top, right - left, bottom - top);
 }
 
-/** @brief Where the label's block ends on a curved header, as the direction from the middle of the watch. */
-typedef struct
-{
-    int32_t out;  ///< how far across it points
-    int32_t down; ///< how far up or down it points
-} LabelEnd;
-
 /**
  * @brief Paints a header along the ring: a solid block behind the label and the checker past it.
  *
@@ -365,9 +358,9 @@ typedef struct
  * straight into the frame buffer, since the checker has to keep to a curve.
  *
  * @param gctx The grid context, whose rim is the header's thickness.
- * @param end Where the label's block ends.
+ * @param ends Where the label's block ends, as the angle from straight up or down.
  */
-static void paint_curved_header(GridCtx *gctx, LabelEnd end)
+static void paint_curved_header(GridCtx *gctx, int32_t ends)
 {
     GBitmap *screen = graphics_capture_frame_buffer(gctx->ctx);
     if (!screen)
@@ -375,6 +368,9 @@ static void paint_curved_header(GridCtx *gctx, LabelEnd end)
         return;
     }
 
+    // how far across the block's end points from the middle of the watch, and how far up or down
+    int32_t end_out = sin_lookup(ends);
+    int32_t end_down = cos_lookup(ends);
     int inside = ROUND_RING - gctx->rim;
     int left = gctx->screen.x;
     int right = gctx->screen.x + gctx->bounds.size.w;
@@ -393,7 +389,7 @@ static void paint_curved_header(GridCtx *gctx, LabelEnd end)
 
         for (int out = inner; out < outer; out++)
         {
-            bool block = (2 * out + 1) * end.down <= down * end.out;
+            bool block = (2 * out + 1) * end_down <= down * end_out;
             const int columns[] = {ROUND_MID - 1 - out, ROUND_MID + out};
             for (int side = 0; side < 2; side++)
             {
@@ -442,7 +438,7 @@ static void draw_curved_header(GridCtx *gctx, const char *label)
     {
         ends = TRIG_MAX_ANGLE / 4; // too little checker left to be worth showing
     }
-    paint_curved_header(gctx, (LabelEnd){.out = sin_lookup(ends), .down = cos_lookup(ends)});
+    paint_curved_header(gctx, ends);
 
     int degrees = half ? TRIGANGLE_TO_DEG((CURVED_LEAD + length / 2) * RADIAN / middle) : 0;
     bool clockwise = gctx->flat_below != gctx->spine_right;
@@ -580,9 +576,8 @@ static void draw_outline(GridCtx *gctx)
     }
 }
 #else
-static HeaderStrip header_strip(const GridCtx *gctx, bool below)
+static HeaderStrip header_strip(const GridCtx *gctx)
 {
-    (void)below;
     return (HeaderStrip){.top = gctx->bounds.origin.y, .from = gctx->bounds.origin.x,
                          .to = gctx->bounds.origin.x + gctx->bounds.size.w};
 }
@@ -602,73 +597,59 @@ static void draw_outline(GridCtx *gctx)
 #endif
 
 /**
- * @brief Draws the usual panel frame and body for a module in the layer's own space.
+ * @brief Draws a panel's border and header in the layer's own space, and leaves the context's body set to what
+ * is left for the module.
  *
- * @param gctx The grid context.
+ * On a round screen the header follows the ring at the top and bottom of the watch. In the middle it goes
+ * straight across, along the panel's bottom edge when flat_below is set.
+ *
+ * @param gctx The grid context, with its headerless and borderless flags set.
  * @param def The module description.
- * @param headerless Drop the header strip.
- * @param borderless Skip the outline.
- * @param below Put the header along the bottom edge. Only a round screen asks for it.
- * @param curved Run the header along the ring. Only a round screen asks for it.
  */
-static void draw_panel(GridCtx *gctx, const ModuleDef *def, bool headerless, bool borderless, bool below, bool curved)
+static void draw_frame(GridCtx *gctx, const ModuleDef *def)
 {
-    // remember the frame state so helpers can adapt (EDGE_PAD, headerless font scaling)
-    gctx->borderless = borderless;
-    gctx->headerless = headerless;
-
     // the outer outline is identical in the headed and headerless layouts, so draw it once here.
     // borderless skips it for a frameless look, independent of the header
     // a round panel with a header draws it further down, once the strip has been cut to the ring
 #if defined(PBL_ROUND)
-    bool outline_now = headerless;
+    bool outline_now = gctx->headerless;
 #else
     bool outline_now = true;
 #endif
-    if (!borderless && outline_now)
+    if (!gctx->borderless && outline_now)
     {
         draw_outline(gctx);
     }
 
     // headerless drops the 14px header strip and hands the module the whole tile. the body
     // reads gctx->headerless when its layout depends on which it got (e.g. the analog clock)
-    if (headerless)
+    if (gctx->headerless)
     {
         gctx->body = gctx->bounds;
 #if defined(PBL_ROUND)
         gctx->body = round_body(gctx, gctx->body, def->own_quarter);
 #endif
-        if (def->body)
-        {
-            def->body(gctx);
-        }
         return;
     }
 
     // --- header. solid label block plus a 50% checker pattern across the strip ---
     // the header font is the user's Header Font pick (registered as FONT_HEADER). s_header
-    // and s_header_dy seat that font in the strip. worked out once per build in panel_engine_begin
+    // seats that font in the strip, and is picked once per build in panel_engine_begin
     const char *label_text = def->get_label ? def->get_label(gctx->size) : def->label;
 
 #if defined(PBL_ROUND)
-    if (curved)
+    if (!gctx->level)
     {
         draw_curved_header(gctx, label_text);
-        if (!borderless)
+        if (!gctx->borderless)
         {
             draw_outline(gctx);
         }
 
         // the wide edge has only the border on it, so the body starts past that line
         gctx->body = round_body(gctx, GRect(0, gctx->flat_below ? 0 : 1, gctx->bounds.size.w, gctx->bounds.size.h - 1), def->own_quarter);
-        if (def->body)
-        {
-            def->body(gctx);
-        }
         return;
     }
-#else
-    (void)curved;
 #endif
 
     GFont header_font = fonts_get(FONT_HEADER);
@@ -676,7 +657,7 @@ static void draw_panel(GridCtx *gctx, const ModuleDef *def, bool headerless, boo
                                                             GRect(0, 0, gctx->bounds.size.w, HEADER_H),
                                                             GTextOverflowModeFill, GTextAlignmentLeft);
 
-    HeaderStrip strip = header_strip(gctx, below);
+    HeaderStrip strip = header_strip(gctx);
     int strip_w = strip.to - strip.from;
     int label_w = text_size.w + HEADER_TEXT_PAD + PANEL_PAD;
     // a label that would leave the hatch less than 12px takes the whole strip rather than cutting
@@ -730,7 +711,7 @@ static void draw_panel(GridCtx *gctx, const ModuleDef *def, bool headerless, boo
 
     // 4. label text. flipped colour, left-aligned HEADER_TEXT_PAD in from the block. s_header's nudges seat
     // the chosen font (0/0 for the default Share Tech Mono, so this is the usual HEADER_TEXT_PAD / top - 1)
-    GRect label_rect = GRect(label_x + HEADER_TEXT_PAD + header_label_dx(s_header, label_text), block_top - 1 + s_header_dy,
+    GRect label_rect = GRect(label_x + HEADER_TEXT_PAD + header_label_dx(s_header, label_text), block_top - 1 + s_header->dy,
                              label_w - HEADER_TEXT_PAD - PANEL_PAD, HEADER_H);
     graphics_context_set_text_color(gctx->ctx, gctx->color_label);
     graphics_draw_text(gctx->ctx, label_text, header_font, label_rect,
@@ -739,18 +720,12 @@ static void draw_panel(GridCtx *gctx, const ModuleDef *def, bool headerless, boo
 #if defined(PBL_ROUND)
     // the strip was painted square, so it is cut to the ring before the outline goes over it
     trim_strip(gctx, top);
-    if (!borderless)
+    if (!gctx->borderless)
     {
         draw_outline(gctx);
     }
-    gctx->body = round_body(gctx, GRect(0, below ? 0 : HEADER_H, gctx->bounds.size.w, gctx->bounds.size.h - HEADER_H), def->own_quarter);
+    gctx->body = round_body(gctx, GRect(0, strip.below ? 0 : HEADER_H, gctx->bounds.size.w, gctx->bounds.size.h - HEADER_H), def->own_quarter);
 #endif
-
-    // a module paints its own body (e.g. the battery gauge) under the shared header above
-    if (def->body)
-    {
-        def->body(gctx);
-    }
 }
 
 /**
@@ -848,7 +823,7 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
     // module id, so two grouped panels still toggle independently
     grid_ctx_use_colors_of(&gctx, (ModuleType)slot->module);
 
-    // every module goes through draw_panel. the header is dropped for always-headerless
+    // every module goes through draw_frame. the header is dropped for always-headerless
     // modules (the clock bar) or when this size's toggle hides it. the flags are per size AND
     // per module (its own id, not the theme head) so a grouped panel keeps its own
     // header/border toggle even while it shares its primary's colour
@@ -857,13 +832,15 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
     // some of those modules have room for a header after all where it follows the ring, and then the toggle decides
     never_headed = never_headed && !(slot->header_curves && (def->curved_sizes & (1 << slot->msize)));
 #endif
-    bool headerless = never_headed || mosaic_headerless(slot->module, slot->msize);
-    bool borderless = mosaic_borderless(slot->module, slot->msize);
-#if defined(PBL_ROUND)
-    draw_panel(&gctx, def, headerless, borderless, slot->header_below, slot->header_curves);
-#else
-    draw_panel(&gctx, def, headerless, borderless, false, false);
-#endif
+    gctx.headerless = never_headed || mosaic_headerless(slot->module, slot->msize);
+    gctx.borderless = mosaic_borderless(slot->module, slot->msize);
+    draw_frame(&gctx, def);
+
+    // a module paints its own body (e.g. the battery gauge) inside the frame
+    if (def->body)
+    {
+        def->body(&gctx);
+    }
 }
 
 void panel_engine_begin(const PanelSlot *slots)
@@ -878,9 +855,8 @@ void panel_engine_begin(const PanelSlot *slots)
     // the header font's seating nudge is the same for every cell too, so resolve it here from
     // the user's Header Font pick (the font handle itself lives under FONT_HEADER, set by the face)
     s_header = header_font_spec(mosaic_header_font());
-    s_header_dy = s_header->dy;
 
-    // and the same for the Panel Style pick, so draw_panel reads a plain radius per cell
+    // and the same for the Panel Style pick, so draw_frame reads a plain radius per cell
     s_radius = panel_style_radius(mosaic_panel_style());
 
 #if defined(PBL_ROUND)

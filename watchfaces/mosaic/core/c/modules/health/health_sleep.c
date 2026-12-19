@@ -57,7 +57,6 @@ static const StatPanelDesc sleep_desc = {
     .base = {
         .value_1x2 = sleep_value_1x2,
         .icon = &ICON_SNOOZE,
-        .font = FONT_TEKO_26,
     },
     .value_2x2 = sleep_value_2x2,
     .goal_2x2 = sleep_goal,

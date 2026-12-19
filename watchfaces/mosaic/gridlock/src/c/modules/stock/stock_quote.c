@@ -87,9 +87,7 @@ static void stock_quote_body(GridCtx *gctx)
 
     // price big under the ticker. step the font down for an expensive one so a four-digit price does not clip
     FontId price_font = FONT_TEKO_34;
-    GSize price_size = graphics_text_layout_get_content_size(price, fonts_get(FONT_TEKO_34),
-                           GRect(0, 0, 1000, 38), GTextOverflowModeFill, GTextAlignmentLeft);
-    if (price_size.w > text_w)
+    if (gh_text_w(price, fonts_get(FONT_TEKO_34)) > text_w)
     {
         price_font = FONT_TEKO_26;
     }

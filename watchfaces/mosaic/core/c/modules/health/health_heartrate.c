@@ -29,7 +29,6 @@ static const StatPanelDesc heartrate_desc = {
     .base = {
         .value_1x2 = hr_value_1x2,
         .icon = &ICON_HEART,
-        .font = FONT_TEKO_26,
     },
     .goal_2x2 = hr_goal,
     .goal_caption = "LIMIT",

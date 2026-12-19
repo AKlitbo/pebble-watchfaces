@@ -48,7 +48,7 @@ static void time_date_round(GridCtx *gctx, const char *val)
     // with a straight header the icon shares the date's row, and the long date needs all of that
     int beside = icon_size(ICON_DATE_TIME.res).w + PANEL_PAD * 3;
     bool icon_fits = gctx->narrow || date_fits(val, fonts_get(FONT_TEKO_22), gctx->body.size.w - beside);
-    gh_stat_1x2(gctx, val, NULL, FONT_TEKO_26, icon_fits ? &ICON_DATE_TIME : NULL);
+    gh_stat_1x2(gctx, val, NULL, icon_fits ? &ICON_DATE_TIME : NULL);
 }
 #else
 static void time_date_inner_1x2(GridCtx *gctx, const char *val)

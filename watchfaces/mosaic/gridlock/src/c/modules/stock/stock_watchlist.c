@@ -39,13 +39,12 @@ static void draw_tile(GridCtx *gctx, GRect box, const StockSlot *slot)
     {
         char pct[16];
         fmt_pct_signed(pct, sizeof(pct), slot->change_pct);
-        GSize ps = graphics_text_layout_get_content_size(pct, fonts_get(FONT_STM_12),
-                       GRect(0, 0, 1000, 14), GTextOverflowModeFill, GTextAlignmentLeft);
-        int pct_x = box.origin.x + box.size.w - TILE_PAD - ps.w;
+        int pct_w = gh_text_w(pct, fonts_get(FONT_STM_12));
+        int pct_x = box.origin.x + box.size.w - TILE_PAD - pct_w;
 
         graphics_context_set_text_color(gctx->ctx, stock_trend_color(gctx, slot->change_pct));
         graphics_draw_text(gctx->ctx, pct, fonts_get(FONT_STM_12),
-                           GRect(pct_x, stack_top, ps.w + 2, 14),
+                           GRect(pct_x, stack_top, pct_w + 2, 14),
                            GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 
         if (slot->change_pct != 0)
@@ -129,12 +128,6 @@ static void cap_text(GridCtx *gctx, const char *text, GColor color, GRect box, G
     graphics_draw_text(gctx->ctx, text, fonts_get(FONT_STM_12), box, GTextOverflowModeTrailingEllipsis, align, NULL);
 }
 
-static int cap_text_w(const char *text)
-{
-    return graphics_text_layout_get_content_size(text, fonts_get(FONT_STM_12), GRect(0, 0, 1000, 14),
-                                                 GTextOverflowModeFill, GTextAlignmentLeft).w;
-}
-
 // one line of a quote, against the dotted line down the middle and as far out as the ring lets it go
 static void cap_line(GridCtx *gctx, const char *text, GColor color, bool left_side, int top, int trend)
 {
@@ -143,7 +136,7 @@ static void cap_line(GridCtx *gctx, const char *text, GColor color, bool left_si
     int right = 0;
     grid_span(gctx, top, top + CAP_TEXT_H, &left, &right);
     int room = (left_side ? middle - CAP_PAD - left : right - middle - 1 - CAP_PAD) - (trend ? CAP_TREND_W : 0);
-    int width = cap_text_w(text);
+    int width = gh_text_w(text, fonts_get(FONT_STM_12));
     width = width > room ? room : width;
 
     // a letter ends with a blank pixel, so the left side goes one nearer the line

@@ -16,7 +16,6 @@ static void precip_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 precip_desc = {
     .value_1x2 = precip_value,
     .icon = &ICON_RAIN,
-    .font = FONT_TEKO_26,
 };
 
 STAT_PANEL_1X2(weather_precip, "PRECIPITATION", SZ_1x2, FEATURE_WEATHER, 0, &precip_desc);

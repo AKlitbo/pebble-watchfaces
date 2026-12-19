@@ -20,7 +20,7 @@ static void time_zone_body(GridCtx *gctx, uint8_t index)
     // no zone picked yet, or the picker was cleared, so there is no clock to show
     if (!gridlock_time_zone_is_set(index))
     {
-        gh_stat_1x2(gctx, "--:--", NULL, FONT_TEKO_26, &ICON_GLOBE);
+        gh_stat_1x2(gctx, "--:--", NULL, &ICON_GLOBE);
         return;
     }
 
@@ -45,7 +45,7 @@ static void time_zone_body(GridCtx *gctx, uint8_t index)
         is_am = t->tm_hour < 12;
     }
 
-    gh_stat_1x2(gctx, val, h12 ? (is_am ? "AM" : "PM") : NULL, FONT_TEKO_26, &ICON_GLOBE);
+    gh_stat_1x2(gctx, val, h12 ? (is_am ? "AM" : "PM") : NULL, &ICON_GLOBE);
 }
 
 static void time_zone_1_body(GridCtx *gctx)

@@ -16,7 +16,6 @@ static void feels_like_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 feels_like_desc = {
     .value_1x2 = feels_like_value,
     .icon = &ICON_THERMOMETER,
-    .font = FONT_TEKO_26,
 };
 
 STAT_PANEL_1X2(weather_feels_like, "FEELS LIKE", SZ_1x2, FEATURE_WEATHER, MOD_WEATHER_TEMPERATURE, &feels_like_desc);

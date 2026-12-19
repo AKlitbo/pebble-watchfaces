@@ -27,7 +27,7 @@ void stat_panel_draw_1x2(GridCtx *gctx, const StatPanel1x2 *desc)
         icon = &dynamic;
     }
 
-    gh_stat_1x2(gctx, val, unit, desc->font, icon);
+    gh_stat_1x2(gctx, val, unit, icon);
 }
 
 void stat_panel_draw_goal(GridCtx *gctx, const StatPanelDesc *desc)

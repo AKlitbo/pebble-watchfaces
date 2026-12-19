@@ -42,13 +42,4 @@ void battery_body_plugins_off(GridCtx *gctx);
 
 #define BATTERY_VALUE_H 30 ///< the height of the box a 1x2 battery number draws in, as the other 1x2 values use
 
-/**
- * @brief How wide a battery number's ink draws in a font, for a panel that picks its own size.
- *
- * @param text The number as the panel writes it.
- * @param font The font it will draw in.
- * @return The width in pixels.
- */
-int battery_text_w(const char *text, FontId font);
-
 /** @} */

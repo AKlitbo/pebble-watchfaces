@@ -7,6 +7,7 @@
  */
 #include "engine/grid_engine.h"
 #include "weather_now.h"
+#include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/icons.h"
 #include "mosaic/draw/metrics.h"
 #include "mosaic/draw/wx_icon.h"
@@ -26,12 +27,6 @@
 #define HILO_SEP      7  ///< gap between the high group and the low group
 #define BOTTOM_MARGIN 5  ///< how far the shared baseline sits above the panel's bottom edge
 
-static int text_width(const char *text, FontId font)
-{
-    return graphics_text_layout_get_content_size(text, fonts_get(font),
-               GRect(0, 0, 1000, 30), GTextOverflowModeFill, GTextAlignmentLeft).w;
-}
-
 // draws left-aligned text at a body-relative x with its cap bottom on the shared baseline, so
 // every element in the row rests on the same line just above the panel's bottom edge
 static void draw_text_at(GridCtx *gctx, int rel_x, int baseline, const char *text, FontId font, GColor color)
@@ -40,7 +35,7 @@ static void draw_text_at(GridCtx *gctx, int rel_x, int baseline, const char *tex
     int y = baseline - (m->top_pad + m->cap_h);
     graphics_context_set_text_color(gctx->ctx, color);
     graphics_draw_text(gctx->ctx, text, fonts_get(font),
-                       GRect(gctx->body.origin.x + rel_x, y, text_width(text, font) + 8, m->line_h + 4),
+                       GRect(gctx->body.origin.x + rel_x, y, gh_text_w(text, fonts_get(font)) + 8, m->line_h + 4),
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 }
 
@@ -48,7 +43,7 @@ static void draw_text_at(GridCtx *gctx, int rel_x, int baseline, const char *tex
 // to it (3px lift, matching gh_stat_1x2). returns the body-relative x just past the unit
 static int draw_temp(GridCtx *gctx, int rel_x, int baseline, const char *num, const char *unit)
 {
-    int num_w = text_width(num, TEMP_FONT);
+    int num_w = gh_text_w(num, fonts_get(TEMP_FONT));
     draw_text_at(gctx, rel_x, baseline, num, TEMP_FONT, gctx->color_value);
 
     int end = rel_x + num_w;
@@ -60,7 +55,7 @@ static int draw_temp(GridCtx *gctx, int rel_x, int baseline, const char *num, co
         graphics_draw_text(gctx->ctx, unit, fonts_get(UNIT_FONT),
                            GRect(gctx->body.origin.x + rel_x + num_w + 1, unit_y, 40, 14),
                            GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-        end += 1 + text_width(unit, UNIT_FONT);
+        end += 1 + gh_text_w(unit, fonts_get(UNIT_FONT));
     }
     return end;
 }
@@ -75,7 +70,7 @@ static int draw_hilo(GridCtx *gctx, int rel_x, int baseline)
 
     int up_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_UP);
     int dn_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_DOWN);
-    int hi_w = text_width(hi, HILO_FONT);
+    int hi_w = gh_text_w(hi, fonts_get(HILO_FONT));
 
     // bottom-align the arrows onto the shared baseline too. GAlignBottomLeft anchors the icon
     // box to the body bottom, nudged up by the baseline's margin from that edge
@@ -86,7 +81,7 @@ static int draw_hilo(GridCtx *gctx, int rel_x, int baseline)
     icon_draw_res(gctx, RESOURCE_ID_ICON_WEATHER_HILO_DOWN, GAlignBottomLeft, lo_start, arrow_dy);
     draw_text_at(gctx, lo_start + dn_w + HILO_GAP, baseline, lo, HILO_FONT, gctx->color_value);
 
-    return lo_start + dn_w + HILO_GAP + text_width(lo, HILO_FONT);
+    return lo_start + dn_w + HILO_GAP + gh_text_w(lo, fonts_get(HILO_FONT));
 }
 
 // draws the short condition code beside the icon in the small caption font, only when it still
@@ -96,7 +91,7 @@ static void draw_status(GridCtx *gctx, int rel_x, int baseline, int avail, const
     char label[16];
     wx_label_short(label, sizeof(label), cond);
 
-    if (text_width(label, STATUS_FONT) <= avail)
+    if (gh_text_w(label, fonts_get(STATUS_FONT)) <= avail)
     {
         draw_text_at(gctx, rel_x, baseline, label, STATUS_FONT, gctx->color_subtitle);
     }

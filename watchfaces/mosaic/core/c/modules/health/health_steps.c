@@ -82,7 +82,6 @@ static const StatPanelDesc steps_desc = {
     .base = {
         .value_1x2 = steps_value_1x2,
         .icon = &ICON_FEET,
-        .font = FONT_TEKO_26,
     },
     .value_2x2 = steps_value_2x2,
     .goal_2x2 = steps_goal,
@@ -102,7 +101,6 @@ static const StatPanelDesc steps_goal_desc = {
     .base = {
         .value_1x2 = steps_count_1x2,
         .icon = &ICON_FEET,
-        .font = FONT_TEKO_26,
     },
     .goal_2x2 = steps_goal,
 };

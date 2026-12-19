@@ -213,34 +213,12 @@ typedef struct
 
 static const CapFont s_cap_label = { FONT_STM_12, 4, CAP_LABEL_H };
 
-static int cap_text_w(const char *text, FontId font)
-{
-    return graphics_text_layout_get_content_size(text, fonts_get(font), GRect(0, 0, 1000, 40), GTextOverflowModeFill,
-                                                 GTextAlignmentLeft).w;
-}
-
 // draws a word with its own pixels starting on a line
 static void cap_text(GridCtx *gctx, const char *text, const CapFont *font, GColor color, int x, int top)
 {
     graphics_context_set_text_color(gctx->ctx, color);
     graphics_draw_text(gctx->ctx, text, fonts_get(font->font), GRect(x, top - font->ink_top, 100, 40), GTextOverflowModeFill,
                        GTextAlignmentLeft, NULL);
-}
-
-static GSize cap_art(uint8_t code)
-{
-    uint32_t res = forecast_small_icon(code);
-    GSize is = icon_size(res);
-    IconMargins trim = icon_margins(res);
-    return GSize(is.w - trim.e - trim.w, is.h - trim.n - trim.s);
-}
-
-static void cap_sky(GridCtx *gctx, uint8_t code, int x, int top)
-{
-    uint32_t res = forecast_small_icon(code);
-    GSize is = icon_size(res);
-    IconMargins trim = icon_margins(res);
-    icon_draw_rect(gctx, res, GRect(x - trim.w, top - trim.n, is.w, is.h));
 }
 
 // whether something this wide clears the ring on its lines, with the 3 pixels everything keeps
@@ -283,7 +261,7 @@ static bool cap_place(GridCtx *gctx, CapColumn *columns, int count, const CapFon
     int middle_w = 0;
     for (int index = 0; index < count; index++)
     {
-        columns[index].temp_w = cap_text_w(columns[index].temp, index == 1 ? middle->font : outer->font);
+        columns[index].temp_w = gh_text_w(columns[index].temp, fonts_get(index == 1 ? middle->font : outer->font));
         middle_w = index == 1 ? columns[index].temp_w + CAP_ICON_GAP + columns[index].art.w : middle_w;
     }
     int room = middle_w + CAP_PAD * 2;
@@ -323,7 +301,7 @@ static void cap_single(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], c
     for (int index = 0; index < count; index++)
     {
         weather_fmt_temp(columns[index].temp, sizeof(columns[index].temp), cells[index].temp, "%d°");
-        columns[index].art = cap_art(cells[index].code);
+        columns[index].art = icon_art(forecast_small_icon(cells[index].code));
     }
 
     size_t size = 0;
@@ -339,9 +317,9 @@ static void cap_single(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], c
         const CapColumn *column = &columns[index];
         const CapFont *font = &sizes[size][index == 1 ? 0 : 1];
         cap_text(gctx, column->temp, font, gctx->color_value, column->temp_x, gh_out(gctx, CAP_EDGE, font->ink_h));
-        cap_sky(gctx, cells[index].code, column->sky.x, column->sky.y);
+        icon_draw_art(gctx, forecast_small_icon(cells[index].code), column->sky.x, column->sky.y);
 
-        int label_w = cap_text_w(labels[index], s_cap_label.font);
+        int label_w = gh_text_w(labels[index], fonts_get(s_cap_label.font));
         int x = lines[1] + 1 + CAP_PAD;
         if (index < 2)
         {
@@ -424,10 +402,10 @@ static void cap_stacked(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], 
         {
             CapCell *cell = &drawn[index];
             weather_fmt_temp(cell->temp, sizeof(cell->temp), cells[index].temp, "%d°");
-            int temp_w = cap_text_w(cell->temp, font->font);
-            int label_w = cap_text_w(labels[index], s_cap_label.font);
+            int temp_w = gh_text_w(cell->temp, fonts_get(font->font));
+            int label_w = gh_text_w(labels[index], fonts_get(s_cap_label.font));
             cell->text_w = temp_w > label_w ? temp_w : label_w;
-            cell->art = cap_art(cells[index].code);
+            cell->art = icon_art(forecast_small_icon(cells[index].code));
             cell->width = cell->text_w + CAP_ICON_GAP + cell->art.w;
         }
 
@@ -467,7 +445,7 @@ static void cap_stacked(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], 
         }
         cap_text(gctx, labels[index], &s_cap_label, gctx->color_subtitle, text_x, top);
         cap_text(gctx, cell->temp, font, gctx->color_value, text_x, top + CAP_LABEL_H + CAP_LABEL_PITCH);
-        cap_sky(gctx, cells[index].code, sky_x, sky_y);
+        icon_draw_art(gctx, forecast_small_icon(cells[index].code), sky_x, sky_y);
     }
 
     int line = gh_out(gctx, line_out, 1);

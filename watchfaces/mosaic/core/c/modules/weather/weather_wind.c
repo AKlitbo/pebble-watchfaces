@@ -24,7 +24,6 @@ static IconSpec wind_icon(void)
 static const StatPanel1x2 wind_desc = {
     .value_1x2 = wind_value,
     .icon_fn = wind_icon,
-    .font = FONT_TEKO_26,
 };
 
 STAT_PANEL_1X2(weather_wind, "WIND SPEED", SZ_1x2, FEATURE_WEATHER, 0, &wind_desc);

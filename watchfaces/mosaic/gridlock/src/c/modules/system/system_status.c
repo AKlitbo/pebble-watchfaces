@@ -65,22 +65,18 @@ static void status_corner(GridCtx *gctx, uint32_t link, uint32_t volume)
     int tallest = 0;
     for (size_t i = 0; i < ARRAY_LENGTH(glyphs); i++)
     {
-        GSize is = icon_size(glyphs[i]);
-        IconMargins trim = icon_margins(glyphs[i]);
-        int height = is.h - trim.n - trim.s;
-        width += is.w - trim.e - trim.w;
-        tallest = height > tallest ? height : tallest;
+        GSize art = icon_art(glyphs[i]);
+        width += art.w;
+        tallest = art.h > tallest ? art.h : tallest;
     }
 
     int x = gctx->spine_right ? gctx->bounds.size.w - CORNER_PAD - width : CORNER_PAD;
     int top = gctx->flat_below ? gctx->bounds.size.h - CORNER_PAD - tallest : CORNER_PAD;
     for (size_t i = 0; i < ARRAY_LENGTH(glyphs); i++)
     {
-        GSize is = icon_size(glyphs[i]);
-        IconMargins trim = icon_margins(glyphs[i]);
-        int height = is.h - trim.n - trim.s;
-        icon_draw_rect(gctx, glyphs[i], GRect(x - trim.w, top + (tallest - height) / 2 - trim.n, is.w, is.h));
-        x += is.w - trim.e - trim.w + CORNER_GLYPH_GAP;
+        GSize art = icon_art(glyphs[i]);
+        icon_draw_art(gctx, glyphs[i], x, top + (tallest - art.h) / 2);
+        x += art.w + CORNER_GLYPH_GAP;
     }
 }
 #endif

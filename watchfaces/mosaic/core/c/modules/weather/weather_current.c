@@ -123,7 +123,7 @@ static void weather_current_inner_1x2(GridCtx *gctx)
     uint8_t code = (uint8_t)wx_cond_parse(raw, &night);
     uint32_t corner = forecast_small_icon(night ? code | WX_FORECAST_NIGHT_BIT : code);
     IconSpec sky = { .res = gctx->narrow || !raw[0] ? corner : wx_resource_for(raw) };
-    gh_stat_1x2(gctx, cond, NULL, FONT_TEKO_26, raw[0] ? &sky : NULL);
+    gh_stat_1x2(gctx, cond, NULL, raw[0] ? &sky : NULL);
 #else
     IconMargins margin;
     GBitmap *bmp = wx_icon_get(&margin);

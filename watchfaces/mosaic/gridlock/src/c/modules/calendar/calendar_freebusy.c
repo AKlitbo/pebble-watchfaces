@@ -28,13 +28,6 @@
 #define CAPTION_PITCH 13 ///< from one 1x4 caption to the next
 #define CAPTION_GAP 5 ///< gap between the day code, time, and title as they flow across the 1x4 caption
 
-// pixel width of a 1x4 caption segment, so the day code, time, and title flow left to right
-static int caption_seg_width(const char *text)
-{
-    return graphics_text_layout_get_content_size(text, fonts_get(FONT_STM_12),
-               GRect(0, 0, 1000, 14), GTextOverflowModeFill, GTextAlignmentLeft).w;
-}
-
 /** @brief The busy piece of an hour, in minutes, from the first one any event covers to the end of the last. */
 typedef struct
 {
@@ -213,29 +206,7 @@ static void draw_1x4(GridCtx *gctx)
     int lines = gctx->headerless ? 2 : 1;
     for (int line = 0; line < lines && cal_upcoming(line, now); line++)
     {
-        const CalendarEvent *event = cal_upcoming(line, now);
-        // colour the parts like the Next Event 1x4: a grey day code, the accent time, then the
-        // title in the value colour so the event name reads in the vibrant colour
-        int x = caption_rect.origin.x;
-        int right = caption_rect.origin.x + caption_rect.size.w;
-
-        char day_code[4];
-        cal_fmt_day_code(day_code, sizeof(day_code), event->start);
-        cal_draw_text(gctx, day_code, FONT_STM_12, gctx->color_subtitle,
-                      GRect(x, caption_rect.origin.y, right - x, caption_rect.size.h), GTextAlignmentLeft);
-        x += caption_seg_width(day_code) + CAPTION_GAP;
-
-        if (!event->all_day)
-        {
-            char time_buf[12];
-            cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
-            cal_draw_text(gctx, time_buf, FONT_STM_12, gctx->color_accent,
-                          GRect(x, caption_rect.origin.y, right - x, caption_rect.size.h), GTextAlignmentLeft);
-            x += caption_seg_width(time_buf) + CAPTION_GAP;
-        }
-
-        cal_draw_text(gctx, event->title, FONT_STM_12, gctx->color_value,
-                      GRect(x, caption_rect.origin.y, right - x, caption_rect.size.h), GTextAlignmentLeft);
+        cal_draw_event_line(gctx, cal_upcoming(line, now), FONT_STM_12, CAPTION_GAP, caption_rect);
         caption_rect.origin.y += CAPTION_PITCH;
     }
 }
@@ -324,7 +295,7 @@ static void draw_2x2(GridCtx *gctx)
         struct tm lt = *localtime(&event->start);
         char time_buf[8] = "--:--";
         bool meridiem = gridlock_format_clock(time_buf, sizeof(time_buf), lt.tm_hour, lt.tm_min);
-        gh_value_top_time(gctx, time_buf, meridiem, lt.tm_hour < 12, FONT_TEKO_34, 38, -7);
+        gh_value_top_time(gctx, time_buf, meridiem ? (lt.tm_hour < 12 ? "AM" : "PM") : NULL, FONT_TEKO_34, 38, -7);
     }
     gh_caption(gctx, event->title, 27);
 

@@ -73,16 +73,12 @@ static void draw_bar(GridCtx *gctx)
 #endif
 
     // measure the time text first
-    GSize ts = graphics_text_layout_get_content_size(time_buf, fonts_get(FONT_TEKO_54), GRect(0, 0, gctx->body.size.w, 42), GTextOverflowModeFill, GTextAlignmentLeft);
-    int am_w = 0;
-    if (meridiem)
-    {
-        bool is_am = tick->tm_hour < 12;
-        am_w = graphics_text_layout_get_content_size(is_am ? "AM" : "PM", fonts_get(FONT_STM_12), GRect(0, 0, 30, 14), GTextOverflowModeFill, GTextAlignmentLeft).w;
-    }
+    int time_w = gh_text_w(time_buf, fonts_get(FONT_TEKO_54));
+    const char *ampm = tick->tm_hour < 12 ? "AM" : "PM";
+    int am_w = meridiem ? gh_text_w(ampm, fonts_get(FONT_STM_12)) : 0;
 
     int gap = 0; // Teko font has ~3px built-in right padding, so 0 gap = 3px visual gap
-    int total_w = ts.w + gap + am_w;
+    int total_w = time_w + gap + am_w;
 
     // right block the big clock, vertically centred visually
     // nudged an extra 1px left to ensure exactly 4px visual padding from the right edge
@@ -95,14 +91,14 @@ static void draw_bar(GridCtx *gctx)
     int right = 0;
     grid_span(gctx, gctx->body.origin.y, gctx->body.origin.y + gctx->body.size.h, &left, &right);
     int mid = gctx->bounds.size.w / 2;
-    time_rect.origin.x = mid - ts.w / 2 + 1;
-    time_rect.size.w = ts.w + 2;
+    time_rect.origin.x = mid - time_w / 2 + 1;
+    time_rect.size.w = time_w + 2;
     // the bar's corners are cut off past the date's two lines, so only those lines count for it
     int date_left = 0;
     int date_right = 0;
     grid_span(gctx, gctx->body.origin.y + BAR_DATE_TOP, gctx->body.origin.y + BAR_DATE_END, &date_left, &date_right);
     date_x = date_left + (time_rect.origin.x - date_left - BAR_DATE_W) / 2;
-    int side = (time_rect.origin.x + ts.w + right) / 2;
+    int side = (time_rect.origin.x + time_w + right) / 2;
     bool quiet = quiet_time_is_active();
     GSize link = icon_size(RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_ON_LG);
     GSize mute = quiet ? icon_size(RESOURCE_ID_ICON_SYSTEM_VOLUME_MUTED) : GSizeZero;
@@ -125,10 +121,9 @@ static void draw_bar(GridCtx *gctx)
 
     if (meridiem)
     {
-        bool is_am = tick->tm_hour < 12;
         // am/pm sits flush against the time text's bounding box (which has 3px visual padding)
         GRect am_rect = time_rect;
-        am_rect.origin.x += ts.w + gap;
+        am_rect.origin.x += time_w + gap;
         am_rect.size.w = am_w;
         am_rect.size.h = 14;
 
@@ -141,7 +136,7 @@ static void draw_bar(GridCtx *gctx)
 #endif
 
         graphics_context_set_text_color(ctx, subtitle);
-        graphics_draw_text(ctx, is_am ? "AM" : "PM", fonts_get(FONT_STM_12), am_rect, GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+        graphics_draw_text(ctx, ampm, fonts_get(FONT_STM_12), am_rect, GTextOverflowModeFill, GTextAlignmentLeft, NULL);
     }
 
     // left block the date
@@ -184,17 +179,6 @@ static uint32_t link_mark(void)
                                                      : RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF);
 }
 
-// draws an icon by its own pixels, with a corner of them at a point. the corner is the right or the left one,
-// and the bottom or the top one
-static void draw_mark(GridCtx *gctx, uint32_t res, GPoint corner, bool from_right, bool from_bottom)
-{
-    GSize size = icon_size(res);
-    IconMargins trim = icon_margins(res);
-    int x = from_right ? corner.x - size.w + trim.e : corner.x - trim.w;
-    int y = from_bottom ? corner.y - size.h + trim.s : corner.y - trim.n;
-    icon_draw_rect(gctx, res, GRect(x, y, size.w, size.h));
-}
-
 /**
  * @brief Draws a mark in the corner of the top or bottom time panel, level with the foot of the digits and as
  * close to the ring as its own lines let it go.
@@ -206,14 +190,12 @@ static void draw_mark(GridCtx *gctx, uint32_t res, GPoint corner, bool from_righ
  */
 static void corner_mark(GridCtx *gctx, uint32_t res, int ink, bool right)
 {
-    GSize size = icon_size(res);
-    IconMargins trim = icon_margins(res);
-    int art_h = size.h - trim.n - trim.s;
-    int top = gctx->flat_below ? ink + CAP_INK_H - art_h : ink;
+    GSize art = icon_art(res);
+    int top = gctx->flat_below ? ink + CAP_INK_H - art.h : ink;
     int left = 0;
     int end = 0;
-    grid_span(gctx, top, top + art_h, &left, &end);
-    draw_mark(gctx, res, GPoint(right ? end - CAP_RING_PAD : left + CAP_RING_PAD, top), right, false);
+    grid_span(gctx, top, top + art.h, &left, &end);
+    icon_draw_art(gctx, res, right ? end - CAP_RING_PAD - art.w : left + CAP_RING_PAD, top);
 }
 
 /**
@@ -233,8 +215,7 @@ static void draw_cap(GridCtx *gctx)
     int height = gctx->bounds.size.h;
     int ink = gctx->flat_below ? height - CAP_EDGE - CAP_INK_H : CAP_EDGE;
 
-    int time_w = graphics_text_layout_get_content_size(time_buf, fonts_get(FONT_TEKO_46), GRect(0, 0, width, CAP_VALUE_H),
-                                                       GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int time_w = gh_text_w(time_buf, fonts_get(FONT_TEKO_46));
     graphics_context_set_text_color(gctx->ctx, gctx->color_value);
     graphics_draw_text(gctx->ctx, time_buf, fonts_get(FONT_TEKO_46), GRect(0, ink - CAP_INK_TOP, width, CAP_VALUE_H),
                        GTextOverflowModeFill, GTextAlignmentCenter, NULL);
@@ -301,12 +282,6 @@ static SquareTime square_time(const GridCtx *gctx, const struct tm *now, const c
     };
 }
 
-static int word_w(const char *text, FontId font)
-{
-    return graphics_text_layout_get_content_size(text, fonts_get(font), GRect(0, 0, 1000, 60), GTextOverflowModeFill,
-                                                 GTextAlignmentLeft).w;
-}
-
 static void draw_word(GridCtx *gctx, const char *text, FontId font, GColor color, int x, int y)
 {
     graphics_context_set_text_color(gctx->ctx, color);
@@ -350,11 +325,9 @@ static void draw_marks(GridCtx *gctx, uint32_t link, int x, int middle, bool lef
     const uint32_t marks[] = { link, quiet_time_is_active() ? RESOURCE_ID_ICON_SYSTEM_VOLUME_MUTED : 0 };
     for (size_t index = 0; index < ARRAY_LENGTH(marks) && marks[index]; index++)
     {
-        GSize size = icon_size(marks[index]);
-        IconMargins trim = icon_margins(marks[index]);
-        int art_h = size.h - trim.n - trim.s;
-        draw_mark(gctx, marks[index], GPoint(x, middle - art_h / 2), leftward, false);
-        int step = size.w - trim.e - trim.w + SQ_MARK_GAP;
+        GSize art = icon_art(marks[index]);
+        icon_draw_art(gctx, marks[index], leftward ? x - art.w : x, middle - art.h / 2);
+        int step = art.w + SQ_MARK_GAP;
         x += leftward ? -step : step;
     }
 }
@@ -394,7 +367,7 @@ static void draw_lined(GridCtx *gctx, const SquareTime *square, const char *time
 
     // the biggest time that clears the ring with the am/pm after it
     // the am/pm ends on an M, which fills its box, so it takes a pixel more
-    int am_w = square->ampm ? word_w(square->ampm, FONT_STM_12) + 2 : 0;
+    int am_w = square->ampm ? gh_text_w(square->ampm, fonts_get(FONT_STM_12)) + 2 : 0;
     int time_w = 0;
     int y = 0;
     size_t size = 0;
@@ -403,7 +376,7 @@ static void draw_lined(GridCtx *gctx, const SquareTime *square, const char *time
         int left = 0;
         int right = 0;
         y = square_y(square, from, sizes[size].ink_h);
-        time_w = word_w(time_buf, sizes[size].font);
+        time_w = gh_text_w(time_buf, fonts_get(sizes[size].font));
         grid_span(gctx, y, y + sizes[size].ink_h, &left, &right);
         if (time_w + am_w + SQ_SPINE <= right - left || size == ARRAY_LENGTH(sizes) - 1)
         {
@@ -434,7 +407,7 @@ static void draw_lined(GridCtx *gctx, const SquareTime *square, const char *time
                     (quiet_time_is_active() ? icon_size(RESOURCE_ID_ICON_SYSTEM_VOLUME_MUTED).w + SQ_MARK_GAP : 0);
         int side = ring_side(gctx, middle);
         int room = (gctx->spine_right ? gctx->bounds.size.w - side : side) - SQ_SPINE - taken;
-        if (word_w(date, FONT_STM_14) <= room)
+        if (gh_text_w(date, fonts_get(FONT_STM_14)) <= room)
         {
             date_font = FONT_STM_14;
             date_h = SQ_BIG_CAP_H;
@@ -448,7 +421,7 @@ static void draw_lined(GridCtx *gctx, const SquareTime *square, const char *time
                    square->low ? middle : gctx->bounds.size.h - middle, gctx->spine_right);
     }
 
-    int date_w = word_w(date, date_font);
+    int date_w = gh_text_w(date, fonts_get(date_font));
     int date_y = gctx->level ? row + (SQ_BIG_CAP_H - date_h) / 2 : square_y(square, from + ink_h + gap * 2 + 1, date_h);
     draw_word(gctx, date, date_font, gctx->color_subtitle, gctx->spine_right ? gctx->bounds.size.w - SQ_SPINE + 1 - date_w : SQ_SPINE - 1,
               date_y - SQ_WORD_IN);
@@ -466,15 +439,15 @@ static void draw_stacked(GridCtx *gctx, const SquareTime *square, const char *ti
     from += gctx->level ? SQ_STACK_GAP : 0;
     int stack = SQ_STACK_H * 2 + SQ_STACK_GAP;
     int top = square_y(square, from, stack);
-    int hour_w = word_w(hour, FONT_TEKO_42);
-    int minute_w = word_w(minutes, FONT_TEKO_42);
+    int hour_w = gh_text_w(hour, fonts_get(FONT_TEKO_42));
+    int minute_w = gh_text_w(minutes, fonts_get(FONT_TEKO_42));
     GColor under = theme_background(mosaic_theme());
     draw_word(gctx, hour, FONT_TEKO_42, gctx->color_value, gh_spine_x(gctx, hour, 42, hour_w), top - SQ_STACK_IN);
     draw_word(gctx, minutes, FONT_TEKO_42, gcolor_legible_over(under), gh_spine_x(gctx, minutes, 42, minute_w),
               top + SQ_STACK_H + SQ_STACK_GAP - SQ_STACK_IN);
 
     // two of the widest digits, so the line stays put through the hour
-    int out = SQ_SPINE + word_w("00", FONT_TEKO_42) + 2;
+    int out = SQ_SPINE + gh_text_w("00", fonts_get(FONT_TEKO_42)) + 2;
     int line = gctx->spine_right ? gctx->bounds.size.w - 1 - out : out;
     int line_from = gctx->level && !square->low ? square->first + SQ_EDGE + SQ_BAR_H + 1 : square->first;
     int line_to = gctx->level && square->low ? square->last - SQ_EDGE - SQ_BAR_H - 1 : square->last;
@@ -520,7 +493,7 @@ static void draw_stacked(GridCtx *gctx, const SquareTime *square, const char *ti
         {
             y = past ? top + stack - cap_h - 2 * pitch - SQ_MARK_H - SQ_GAP : top + stack - cap_h - (1 - index) * pitch;
         }
-        int width = word_w(words[index].text, font);
+        int width = gh_text_w(words[index].text, fonts_get(font));
         int x = gctx->spine_right ? side - width + 1 : side - 1;
         draw_word(gctx, words[index].text, font, words[index].color, x, y - SQ_WORD_IN);
     }

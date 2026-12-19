@@ -23,7 +23,7 @@ static void time_beats_1x2(GridCtx *gctx)
 
 #if defined(PBL_ROUND)
     // the shared panel places the reading against the middle and fits it to a corner
-    gh_stat_1x2(gctx, val, NULL, FONT_TEKO_26, &ICON_GLOBE);
+    gh_stat_1x2(gctx, val, NULL, &ICON_GLOBE);
     return;
 #endif
 
@@ -37,16 +37,15 @@ static void time_beats_1x2(GridCtx *gctx)
     graphics_context_set_text_color(gctx->ctx, gctx->color_value);
 
     // the '@' sits 1px higher than the numbers
-    GSize at_sz = graphics_text_layout_get_content_size("@", fonts_get(FONT_TEKO_26),
-                      GRect(0, 0, 1000, value_h), GTextOverflowModeFill, GTextAlignmentLeft);
+    int at_w = gh_text_w("@", fonts_get(FONT_TEKO_26));
     GRect at_rect = base;
     at_rect.origin.y -= 1;
     graphics_draw_text(gctx->ctx, "@", fonts_get(FONT_TEKO_26), at_rect,
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 
     GRect num_rect = base;
-    num_rect.origin.x += at_sz.w;
-    num_rect.size.w -= at_sz.w;
+    num_rect.origin.x += at_w;
+    num_rect.size.w -= at_w;
     graphics_draw_text(gctx->ctx, val + 1, fonts_get(FONT_TEKO_26), num_rect,
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 
@@ -60,20 +59,17 @@ static void beats_value_centered(GridCtx *gctx, const char *val)
     const int value_h = 38;
     GRect box = grid_anchor(gctx, GSize(gctx->body.size.w, value_h), GAlignTop, 0, -7);
 
-    GSize full = graphics_text_layout_get_content_size(val, fonts_get(FONT_TEKO_34),
-                     GRect(0, 0, 1000, value_h), GTextOverflowModeFill, GTextAlignmentLeft);
-    GSize at_sz = graphics_text_layout_get_content_size("@", fonts_get(FONT_TEKO_34),
-                     GRect(0, 0, 1000, value_h), GTextOverflowModeFill, GTextAlignmentLeft);
-
-    int left = box.origin.x + (box.size.w - full.w) / 2;
+    int full_w = gh_text_w(val, fonts_get(FONT_TEKO_34));
+    int at_w = gh_text_w("@", fonts_get(FONT_TEKO_34));
+    int left = box.origin.x + (box.size.w - full_w) / 2;
 
     graphics_context_set_text_color(gctx->ctx, gctx->color_value);
 
-    GRect at_rect = GRect(left, box.origin.y - 2, at_sz.w + 2, value_h);
+    GRect at_rect = GRect(left, box.origin.y - 2, at_w + 2, value_h);
     graphics_draw_text(gctx->ctx, "@", fonts_get(FONT_TEKO_34), at_rect,
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 
-    GRect num_rect = GRect(left + at_sz.w, box.origin.y, full.w - at_sz.w + 4, value_h);
+    GRect num_rect = GRect(left + at_w, box.origin.y, full_w - at_w + 4, value_h);
     graphics_draw_text(gctx->ctx, val + 1, fonts_get(FONT_TEKO_34), num_rect,
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 }

@@ -27,7 +27,7 @@ static void system_connection_body(GridCtx *gctx)
     icon = NULL;
 #endif
 
-    gh_stat_1x2(gctx, linked ? "LINKED" : "OFFLINE", NULL, FONT_TEKO_26, icon);
+    gh_stat_1x2(gctx, linked ? "LINKED" : "OFFLINE", NULL, icon);
 }
 
 const ModuleDef mod_system_connection_def = {

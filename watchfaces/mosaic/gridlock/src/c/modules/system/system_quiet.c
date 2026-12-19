@@ -25,7 +25,7 @@ static void system_quiet_body(GridCtx *gctx)
     (void)icon;
     gh_word_1x2(gctx, quiet ? "ON" : "OFF");
 #else
-    gh_stat_1x2(gctx, quiet ? "ON" : "OFF", NULL, FONT_TEKO_26, &icon);
+    gh_stat_1x2(gctx, quiet ? "ON" : "OFF", NULL, &icon);
 #endif
 }
 

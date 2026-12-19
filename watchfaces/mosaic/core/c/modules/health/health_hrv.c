@@ -175,7 +175,6 @@ static void hrv_value_1x2(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 hrv_desc = {
     .value_1x2 = hrv_value_1x2,
     .icon = &ICON_HEART,
-    .font = FONT_TEKO_26,
 };
 
 // borrow the Heart Rate colour so the heart tiles read as one family
@@ -212,7 +211,7 @@ static void health_hrv_trend_body(GridCtx *gctx)
     char val[8];
     char after[8];
     fmt_int_or_dash(val, sizeof(val), hrv_shown(after, sizeof(after)), "%d");
-    gh_stat_1x2(gctx, val, after, FONT_TEKO_26, NULL);
+    gh_stat_1x2(gctx, val, after, NULL);
 
     // an arrow only means something against the current reading, not an older one. the average
     // is of resting readings only, so a walking reading that counts under Any Time gets none either
@@ -434,7 +433,6 @@ static void hrv_night_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 hrv_night_desc = {
     .value_1x2 = hrv_night_value,
     .icon = &ICON_SNOOZE,
-    .font = FONT_TEKO_26,
 };
 
 // borrow the Sleep colour, since it is a night figure

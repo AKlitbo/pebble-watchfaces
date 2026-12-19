@@ -8,8 +8,8 @@
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/weather_store.h"
 #include "math/scale.h"
+#include "text/number_format.h"
 #include "ui/fonts.h"
-#include <stdio.h>
 
 #define UV_SCALE_MAX 11 ///< the gauge scales a reading over a fixed 0 to 11 so an 11 or higher fills the whole bar
 
@@ -35,24 +35,11 @@ static const char *uv_risk(int uv)
     return "EXTREME";
 }
 
-// writes the uv reading, or "--" when there is none
-static void uv_format(int uv, char *out, size_t n)
-{
-    if (uv < 0)
-    {
-        snprintf(out, n, "--");
-    }
-    else
-    {
-        snprintf(out, n, "%d", uv);
-    }
-}
-
 // the 1x2 is a plain stat panel with the risk band as its trailing unit
 static void uv_value(char *out, size_t n, const char **unit_out)
 {
     int uv = weather_store_uv();
-    uv_format(uv, out, n);
+    fmt_int_or_dash(out, n, uv, "%d");
     if (uv >= 0)
     {
         *unit_out = uv_risk(uv);
@@ -62,7 +49,6 @@ static void uv_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 uv_desc = {
     .value_1x2 = uv_value,
     .icon = &ICON_UV,
-    .font = FONT_TEKO_26,
 };
 
 // the 2x2 is the battery panel's shape: big number, a caption, then a segmented low to high bar
@@ -112,7 +98,7 @@ static void weather_uv_body(GridCtx *gctx)
     {
         int uv = weather_store_uv();
         char val[12];
-        uv_format(uv, val, sizeof(val));
+        fmt_int_or_dash(val, sizeof(val), uv, "%d");
         weather_uv_2x2(gctx, uv, val);
     }
 }

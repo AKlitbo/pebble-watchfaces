@@ -19,7 +19,6 @@ static void yearend_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 yearend_desc = {
     .value_1x2 = yearend_value,
     .icon = &ICON_DATE_TIME,
-    .font = FONT_TEKO_26,
 };
 
 // borrow the Day of Year colour so the two year-count tiles read as one family

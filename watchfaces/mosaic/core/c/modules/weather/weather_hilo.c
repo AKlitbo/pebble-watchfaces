@@ -17,12 +17,6 @@
 #define HILO_GAP  3   ///< arrow to its own number
 #define HILO_SEP  8   ///< centred gap between the high group and the low group
 
-static int text_width(const char *text)
-{
-    return graphics_text_layout_get_content_size(text, fonts_get(HILO_FONT),
-               GRect(0, 0, 1000, 24), GTextOverflowModeFill, GTextAlignmentLeft).w;
-}
-
 // draws a number left-aligned at a body-relative x, centred top to bottom. the 30px box
 // centres the value and metric_baseline trims the font's invisible top pad so it sits right
 static void draw_num(GridCtx *gctx, int rel_x, int box_w, const char *num)
@@ -52,15 +46,15 @@ static void weather_hilo_body(GridCtx *gctx)
     {
         char both[18];
         snprintf(both, sizeof(both), "%s/%s", hi, lo);
-        gh_stat_1x2(gctx, both, NULL, HILO_FONT, &ICON_THERMOMETER);
+        gh_stat_1x2(gctx, both, NULL, &ICON_THERMOMETER);
         return;
     }
 #endif
 
     int up_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_UP);
     int dn_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_DOWN);
-    int hi_w = text_width(hi);
-    int lo_w = text_width(lo);
+    int hi_w = gh_text_w(hi, fonts_get(HILO_FONT));
+    int lo_w = gh_text_w(lo, fonts_get(HILO_FONT));
 
     // symmetric around the panel centre: the high group ends just left of centre and the
     // low group starts just right of it, so both grow outward evenly and stay off the edges

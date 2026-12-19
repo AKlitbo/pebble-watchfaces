@@ -22,7 +22,7 @@ static void time_clock_body(GridCtx *gctx)
     bool h12 = gridlock_format_clock(val, sizeof(val), t->tm_hour, t->tm_min);
     bool is_am = t->tm_hour < 12;
 
-    gh_stat_1x2(gctx, val, h12 ? (is_am ? "AM" : "PM") : NULL, FONT_TEKO_26, &ICON_CLOCK);
+    gh_stat_1x2(gctx, val, h12 ? (is_am ? "AM" : "PM") : NULL, &ICON_CLOCK);
 }
 
 const ModuleDef mod_time_clock_def = {

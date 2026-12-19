@@ -28,7 +28,7 @@ static void julian_body(GridCtx *gctx)
 
 #if defined(PBL_ROUND)
     // seven digits fit a round row at the size of the other small readings
-    gh_stat_1x2(gctx, val, NULL, FONT_TEKO_26, NULL);
+    gh_stat_1x2(gctx, val, NULL, NULL);
 #else
     gh_mono_1x2(gctx, val);
 #endif

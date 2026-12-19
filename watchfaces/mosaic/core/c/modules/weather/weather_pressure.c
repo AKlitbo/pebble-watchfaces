@@ -17,7 +17,6 @@ static void pressure_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 pressure_desc = {
     .value_1x2 = pressure_value,
     .icon = NULL,
-    .font = FONT_TEKO_26,
 };
 
 static void weather_pressure_body(GridCtx *gctx)

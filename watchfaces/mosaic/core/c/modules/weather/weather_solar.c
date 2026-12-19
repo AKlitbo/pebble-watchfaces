@@ -43,15 +43,23 @@ static SolarTimes read_solar(void)
     return s;
 }
 
-// a clock time from minutes past midnight, honouring the 12/24h setting, or "--"
-static void fmt_clock(char *out, size_t n, int minutes)
+/**
+ * @brief Writes how long is left until the next sunrise or sunset, or "--" with no reading.
+ *
+ * @param out Buffer that receives the countdown.
+ * @param n Size of out.
+ * @param s The sun times and the clock.
+ * @param is_sunrise Set to whether it counts to a sunrise. It is left alone with no reading.
+ */
+static void fmt_countdown(char *out, size_t n, SolarTimes s, bool *is_sunrise)
 {
-    if (minutes < 0)
+    int delta = solar_next_event(s.rise, s.set, s.now, is_sunrise);
+    if (delta < 0)
     {
         snprintf(out, n, "--");
         return;
     }
-    gridlock_format_clock(out, n, minutes / 60, minutes % 60);
+    duration_hm_compact(out, n, delta);
 }
 
 // draws text into a box with the font's top padding taken off so it lands where the box says
@@ -67,24 +75,13 @@ static void draw_text(GridCtx *gctx, const char *text, FontId font, GColor color
 
 static void draw_countdown_tile(GridCtx *gctx)
 {
-    SolarTimes s = read_solar();
-
-    bool is_sunrise = false;
+    bool is_sunrise = true; // the icon it wears with no reading
     char buf[16];
-    int delta = solar_next_event(s.rise, s.set, s.now, &is_sunrise);
-    if (delta >= 0)
-    {
-        duration_hm_compact(buf, sizeof(buf), delta);
-    }
-    else
-    {
-        snprintf(buf, sizeof(buf), "--");
-        is_sunrise = true;
-    }
+    fmt_countdown(buf, sizeof(buf), read_solar(), &is_sunrise);
 
     // the icon says which event we are counting to. gh_stat_1x2 grows the value on a taller
     // headerless tile on its own
-    gh_stat_1x2(gctx, buf, NULL, FONT_TEKO_26, is_sunrise ? &ICON_SUNRISE : &ICON_SUNSET);
+    gh_stat_1x2(gctx, buf, NULL, is_sunrise ? &ICON_SUNRISE : &ICON_SUNSET);
 }
 
 // --- 2x2: the sun on an arc ---
@@ -180,15 +177,7 @@ static void draw_arc_panel(GridCtx *gctx)
     // sun's spot on the arc already say which way it is going, so no "til set" caption here
     bool is_sunrise = false;
     char count[16];
-    int delta = solar_next_event(s.rise, s.set, s.now, &is_sunrise);
-    if (delta >= 0)
-    {
-        duration_hm_compact(count, sizeof(count), delta);
-    }
-    else
-    {
-        snprintf(count, sizeof(count), "--");
-    }
+    fmt_countdown(count, sizeof(count), s, &is_sunrise);
 
     // a two-digit-hour value like "12h 30m" is too wide for Teko 24 and clips, so drop those
     // to the narrow cut. shorter values ("2h 30m", "45m") keep Teko 24. measuring the width
@@ -216,8 +205,8 @@ static void draw_arc_panel(GridCtx *gctx)
     // sunrise, matching the moon's direction along the dome
     char rise[8];
     char set[8];
-    fmt_clock(rise, sizeof(rise), s.rise);
-    fmt_clock(set, sizeof(set), s.set);
+    gh_format_hhmm(rise, sizeof(rise), s.rise);
+    gh_format_hhmm(set, sizeof(set), s.set);
     bool is_night = nprog >= 0;
     const char *left = is_night ? set : rise;
     const char *right = is_night ? rise : set;
@@ -251,17 +240,13 @@ static void draw_sun_quarter(GridCtx *gctx)
 {
     SolarTimes s = read_solar();
     bool is_sunrise = false;
-    char count[16] = "--";
-    int delta = solar_next_event(s.rise, s.set, s.now, &is_sunrise);
-    if (delta >= 0)
-    {
-        duration_hm_compact(count, sizeof(count), delta);
-    }
+    char count[16];
+    fmt_countdown(count, sizeof(count), s, &is_sunrise);
 
     char rise[8];
     char set[8];
-    fmt_clock(rise, sizeof(rise), s.rise);
-    fmt_clock(set, sizeof(set), s.set);
+    gh_format_hhmm(rise, sizeof(rise), s.rise);
+    gh_format_hhmm(set, sizeof(set), s.set);
     char up[16];
     char down[16];
     snprintf(up, sizeof(up), "RISE %s", rise);
@@ -272,7 +257,9 @@ static void draw_sun_quarter(GridCtx *gctx)
 }
 #endif
 
-static void draw_dispatch(GridCtx *gctx)
+// the draws already lay out against gctx->body, so a headerless tile grows into the extra room on
+// its own
+static void weather_solar_body(GridCtx *gctx)
 {
     switch (gctx->size)
     {
@@ -292,13 +279,6 @@ static void draw_dispatch(GridCtx *gctx)
         default:
             break;
     }
-}
-
-// the draws already lay out against gctx->body, so a headerless tile grows into the extra room on
-// its own
-static void weather_solar_body(GridCtx *gctx)
-{
-    draw_dispatch(gctx);
 }
 
 const ModuleDef mod_weather_solar_def = {

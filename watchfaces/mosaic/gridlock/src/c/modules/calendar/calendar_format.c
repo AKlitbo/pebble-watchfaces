@@ -93,6 +93,31 @@ void cal_draw_text(GridCtx *gctx, const char *text, FontId font, GColor color, G
                        align, NULL);
 }
 
+// draws one piece of an event's line and moves the line's start past it
+static void draw_segment(GridCtx *gctx, const char *text, FontId font, GColor color, int gap, GRect *line)
+{
+    cal_draw_text(gctx, text, font, color, *line, GTextAlignmentLeft);
+    int taken = gh_text_w(text, fonts_get(font)) + gap;
+    line->origin.x += taken;
+    line->size.w -= taken;
+}
+
+void cal_draw_event_line(GridCtx *gctx, const CalendarEvent *event, FontId font, int gap, GRect line)
+{
+    char day_code[4];
+    cal_fmt_day_code(day_code, sizeof(day_code), event->start);
+    draw_segment(gctx, day_code, font, gctx->color_subtitle, gap, &line);
+
+    if (!event->all_day)
+    {
+        char time_buf[12];
+        cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
+        draw_segment(gctx, time_buf, font, gctx->color_accent, gap, &line);
+    }
+
+    cal_draw_text(gctx, event->title, font, gctx->color_value, line, GTextAlignmentLeft);
+}
+
 void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y)
 {
     int day_x = body.origin.x + PANEL_PAD;
@@ -156,12 +181,6 @@ void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now)
 #define CAP_WORD_GAP 3  ///< between the badge, the time, and the title
 #define CAP_RING_PAD 3  ///< by the ring on the left, on top of its own gap
 
-static int cap_text_w(const char *text)
-{
-    return graphics_text_layout_get_content_size(text, fonts_get(FONT_STM_12), GRect(0, 0, 1000, 14), GTextOverflowModeFill,
-                                                 GTextAlignmentLeft).w;
-}
-
 static void cap_text(GridCtx *gctx, const char *text, GColor color, int x, int right, int top)
 {
     graphics_context_set_text_color(gctx->ctx, color);
@@ -200,7 +219,7 @@ void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
 
         char day_code[4];
         cal_fmt_day_code(day_code, sizeof(day_code), event->start);
-        cap_text(gctx, day_code, theme_background(mosaic_theme()), left + (CAP_BADGE_W - cap_text_w(day_code) + 1) / 2, right, y);
+        cap_text(gctx, day_code, theme_background(mosaic_theme()), left + (CAP_BADGE_W - gh_text_w(day_code, fonts_get(FONT_STM_12)) + 1) / 2, right, y);
 
         int x = left + CAP_BADGE_W + CAP_WORD_GAP;
         if (!event->all_day)
@@ -208,7 +227,7 @@ void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
             char time_buf[12];
             cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
             cap_text(gctx, time_buf, badge, x, right, y);
-            x += cap_text_w(time_buf) + CAP_WORD_GAP;
+            x += gh_text_w(time_buf, fonts_get(FONT_STM_12)) + CAP_WORD_GAP;
         }
         cap_text(gctx, event->title, row == 0 ? gh_lit(gctx->color_value) : gctx->color_value, x, right, y);
     }

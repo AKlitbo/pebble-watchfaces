@@ -14,13 +14,6 @@
 
 #define PLUGINS_OFF_LINE_H 18 ///< one line of Share Tech Mono 14, centred in the 1x2 the way the 1x4 lines sit
 
-int battery_text_w(const char *text, FontId font)
-{
-    GSize ts = graphics_text_layout_get_content_size(text, fonts_get(font),
-                   GRect(0, 0, 1000, BATTERY_VALUE_H), GTextOverflowModeFill, GTextAlignmentLeft);
-    return ts.w;
-}
-
 #if defined(PBL_ROUND)
 #define BOX_SIDE 5 ///< one of the ten squares beside a small panel's number, the same in every row
 #define BOX_GAP 2  ///< between two of them, which is the gap gh_gauge keeps
@@ -67,7 +60,7 @@ static void battery_row(GridCtx *gctx, int level, const char *text)
  */
 static void battery_row(GridCtx *gctx, int level, const char *text)
 {
-    int value_w = battery_text_w(text, FONT_TEKO_26) + 2;
+    int value_w = gh_text_w(text, fonts_get(FONT_TEKO_26)) + 2;
     gh_value_left(gctx, text, FONT_TEKO_26, value_w, BATTERY_VALUE_H, PANEL_PAD);
 
     // gauge takes up the room to the right of the number
@@ -145,7 +138,7 @@ void battery_body_plugins_off(GridCtx *gctx)
 #if defined(PBL_ROUND)
     if (gctx->narrow && gctx->size == MSIZE_1x2)
     {
-        gh_stat_1x2(gctx, "OFF", NULL, FONT_TEKO_26, &phone);
+        gh_stat_1x2(gctx, "OFF", NULL, &phone);
         return;
     }
 #endif

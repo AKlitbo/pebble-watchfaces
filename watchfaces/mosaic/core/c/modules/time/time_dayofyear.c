@@ -22,7 +22,6 @@ static void dayofyear_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 dayofyear_desc = {
     .value_1x2 = dayofyear_value,
     .icon = &ICON_DATE_TIME,
-    .font = FONT_TEKO_26,
 };
 
 STAT_PANEL_1X2(time_dayofyear, "DAY OF YEAR", SZ_1x2, FEATURE_TIME, 0, &dayofyear_desc);

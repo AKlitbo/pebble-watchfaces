@@ -20,6 +20,12 @@
 #include <stdio.h>
 #include <string.h>
 
+int gh_text_w(const char *text, GFont font)
+{
+    return graphics_text_layout_get_content_size(text, font, GRect(0, 0, 1000, 60), GTextOverflowModeFill,
+                                                 GTextAlignmentLeft).w;
+}
+
 void gh_format_hhmm(char *out, size_t n, int minutes)
 {
     if (minutes < 0)
@@ -41,18 +47,6 @@ void gh_format_hhmm(char *out, size_t n, int minutes)
 static int pad_from_spine(const GridCtx *gctx, int width, int pad)
 {
     return gctx->spine_right ? gctx->body.size.w - pad - width : pad;
-}
-
-// the left edge for an icon across the panel from its value. trim is the see-through margin around
-// the art, so the art itself lands EDGE_PAD in. only the small panels move their value to the right in
-// the left column, so a big one keeps its icon on the right there
-static int icon_x_across(const GridCtx *gctx, int icon_w, IconMargins trim)
-{
-    if (gctx->spine_right && gctx->size == MSIZE_1x2)
-    {
-        return gctx->body.origin.x + EDGE_PAD(gctx) - trim.w;
-    }
-    return gctx->body.origin.x + gctx->body.size.w - icon_w - EDGE_PAD(gctx) + trim.e;
 }
 
 static GSize spec_art(uint32_t res, const char *letters);
@@ -188,12 +182,6 @@ void gh_gauge(GridCtx *gctx, GRect area, int segments, int level)
 #define LETTERS_SIDE 1 ///< the blank edge a letter ends with
 #define LETTERS_GAP 3  ///< the least between the letters and what is before them
 
-static int letters_width(const char *letters, FontId font)
-{
-    return graphics_text_layout_get_content_size(letters, fonts_get(font), GRect(0, 0, 1000, 18),
-                                                 GTextOverflowModeFill, GTextAlignmentLeft).w;
-}
-
 // how wide an icon is, or the letters in its place, or 0 for neither
 static int icon_room(const IconSpec *icon)
 {
@@ -201,7 +189,7 @@ static int icon_room(const IconSpec *icon)
     {
         return 0;
     }
-    return icon->letters ? letters_width(icon->letters, FONT_STM_14) : icon_size(icon->res).w;
+    return icon->letters ? gh_text_w(icon->letters, fonts_get(FONT_STM_14)) : icon_size(icon->res).w;
 }
 
 // draws letters in an icon's place, as far in as an icon's own art and standing on the value's bottom line
@@ -211,7 +199,7 @@ static void draw_letters(GridCtx *gctx, const char *letters, GRect value_rect, F
     int right = gctx->body.origin.x + gctx->body.size.w - EDGE_PAD(gctx) + LETTERS_SIDE;
     FontId font = FONT_STM_14;
     int ink_bottom = 14; // the line after a capital's last in its text box, which is the font's size in both
-    if (right - letters_width(letters, font) < taken + LETTERS_GAP)
+    if (right - gh_text_w(letters, fonts_get(font)) < taken + LETTERS_GAP)
     {
         font = FONT_STM_12;
         ink_bottom = 12;
@@ -219,7 +207,7 @@ static void draw_letters(GridCtx *gctx, const char *letters, GRect value_rect, F
 
     const FontMetric *metric = metric_for(value_font);
     int bottom = value_rect.origin.y + metric->top_pad + metric->cap_h - 1;
-    int width = letters_width(letters, font);
+    int width = gh_text_w(letters, fonts_get(font));
     graphics_context_set_text_color(gctx->ctx, gctx->color_icon);
     graphics_draw_text(gctx->ctx, letters, fonts_get(font), GRect(right - width, bottom - ink_bottom, width, 18),
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
@@ -242,18 +230,14 @@ void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, Fo
     // auto-trim pins the visible art, not the full bitmap: +e kills the right margin so the
     // art sits EDGE_PAD in from the right border, +s kills the bottom margin
     IconMargins trim = icon_margins(icon->res);
-#if defined(PBL_ROUND)
-    int x = icon_x_across(gctx, is.w, trim) + ICON_DX(icon);
-#else
-    int x = gctx->body.origin.x + gctx->body.size.w - is.w - EDGE_PAD(gctx) + trim.e + ICON_DX(icon);
-#endif
+    int x = gctx->body.origin.x + gctx->body.size.w - is.w - EDGE_PAD(gctx) + trim.e;
 
     int y;
     if (gctx->size == MSIZE_1x2)
     {
         // 1x2 stat icons corner-pin: visible art sits a clean EDGE_PAD up from the bottom
         // border, matching the 2x2 corner icon instead of riding the value baseline
-        y = gctx->body.origin.y + gctx->body.size.h - is.h - EDGE_PAD(gctx) + trim.s + ICON_DY(icon);
+        y = gctx->body.origin.y + gctx->body.size.h - is.h - EDGE_PAD(gctx) + trim.s;
     }
     else
     {
@@ -261,14 +245,14 @@ void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, Fo
         // pinned to the value's visible bottom
         const FontMetric *m = metric_for(value_font);
         int text_bottom = value_rect.origin.y + m->top_pad + m->cap_h;
-        y = text_bottom - is.h + trim.s + ICON_DY(icon);
+        y = text_bottom - is.h + trim.s;
 
         // tall weather icons poke out the top if we sit them on the value bottom
         // so middle the visible art top to bottom instead
         if (y + trim.n < gctx->body.origin.y)
         {
             int opaque_h = is.h - trim.n - trim.s;
-            y = gctx->body.origin.y + (gctx->body.size.h - opaque_h) / 2 - trim.n + ICON_DY(icon);
+            y = gctx->body.origin.y + (gctx->body.size.h - opaque_h) / 2 - trim.n;
         }
     }
 
@@ -290,12 +274,8 @@ void gh_icon_beside_value(GridCtx *gctx, const IconSpec *icon, GRect value_rect,
     }
 
     IconMargins trim = icon_margins(icon->res);
-#if defined(PBL_ROUND)
-    int x = icon_x_across(gctx, is.w, trim) + ICON_DX(icon);
-#else
-    int x = gctx->body.origin.x + gctx->body.size.w - is.w - EDGE_PAD(gctx) + trim.e + ICON_DX(icon);
-#endif
-    int y = gh_icon_y_middle(gctx, is.h, trim) + ICON_DY(icon);
+    int x = gctx->body.origin.x + gctx->body.size.w - is.w - EDGE_PAD(gctx) + trim.e;
+    int y = gh_icon_y_middle(gctx, is.h, trim);
     icon_draw_rect(gctx, icon->res, GRect(x, y, is.w, is.h));
 }
 
@@ -328,9 +308,7 @@ void gh_stat_2x2(GridCtx *gctx, const char *val, const char *line1, const char *
     FontId v_font = FONT_TEKO_34;
     int    v_h = 38;
     int    v_dy = -7;
-    GSize  ts = graphics_text_layout_get_content_size(val, fonts_get(v_font),
-                    GRect(0, 0, 1000, v_h), GTextOverflowModeFill, GTextAlignmentCenter);
-    if (ts.w > gctx->body.size.w - PANEL_PAD * 2)
+    if (gh_text_w(val, fonts_get(v_font)) > gctx->body.size.w - PANEL_PAD * 2)
     {
         v_font = FONT_TEKO_26;
         v_h = 30;
@@ -346,47 +324,41 @@ void gh_stat_2x2(GridCtx *gctx, const char *val, const char *line1, const char *
     draw_progress_bar(gctx, progress_pct, icon_size(icon->res).w);
 }
 
-void gh_value_top_time(GridCtx *gctx, const char *time_str, bool meridiem, bool is_am,
-                       FontId font, int v_h, int v_dy)
+void gh_value_top_time(GridCtx *gctx, const char *time_str, const char *ampm, FontId font, int v_h, int v_dy)
 {
-    const char *am = is_am ? "AM" : "PM";
+    int time_w = gh_text_w(time_str, fonts_get(font));
+    int am_w = ampm ? gh_text_w(ampm, fonts_get(FONT_STM_12)) : 0;
 
-    GSize ts = graphics_text_layout_get_content_size(time_str, fonts_get(font),
-                   GRect(0, 0, 1000, v_h), GTextOverflowModeFill, GTextAlignmentLeft);
-    int am_w = meridiem ? graphics_text_layout_get_content_size(am, fonts_get(FONT_STM_12),
-                              GRect(0, 0, 30, 14), GTextOverflowModeFill, GTextAlignmentLeft).w
-                        : 0;
-
-    GRect group = grid_anchor(gctx, GSize(ts.w + am_w, v_h), GAlignTop, 0, v_dy);
+    GRect group = grid_anchor(gctx, GSize(time_w + am_w, v_h), GAlignTop, 0, v_dy);
 
     graphics_context_set_text_color(gctx->ctx, gctx->color_value);
     graphics_draw_text(gctx->ctx, time_str, fonts_get(font), group,
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 
-    if (meridiem)
+    if (ampm)
     {
         // sit the am/pm flush after the time, aligned to the big text's baseline (see the clock)
         const FontMetric *vm = metric_for(font);
         const FontMetric *tm = metric_for(FONT_STM_12);
         GRect am_rect = group;
-        am_rect.origin.x += ts.w;
+        am_rect.origin.x += time_w;
         am_rect.size.w = am_w;
         am_rect.size.h = 14;
         am_rect.origin.y = group.origin.y + vm->top_pad + vm->cap_h - (tm->top_pad + tm->cap_h) - 1;
 
         graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-        graphics_draw_text(gctx->ctx, am, fonts_get(FONT_STM_12), am_rect,
+        graphics_draw_text(gctx->ctx, ampm, fonts_get(FONT_STM_12), am_rect,
                            GTextOverflowModeFill, GTextAlignmentLeft, NULL);
     }
 }
 
-void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, bool meridiem, bool is_am,
-                      const char *line1, const char *line2, const IconSpec *icon, int progress_pct)
+void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, const char *ampm, const char *line1,
+                      const char *line2, const IconSpec *icon, int progress_pct)
 {
 #if defined(PBL_ROUND)
     if (gctx->narrow)
     {
-        stat_quarter(gctx, time_str, meridiem ? (is_am ? "AM" : "PM") : NULL, line1, line2, icon, progress_pct);
+        stat_quarter(gctx, time_str, ampm, line1, line2, icon, progress_pct);
         return;
     }
 #endif
@@ -396,22 +368,15 @@ void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, bool meridiem, bool i
     FontId v_font = FONT_TEKO_34;
     int    v_h = 38;
     int    v_dy = -7;
-    const char *am = is_am ? "AM" : "PM";
-
-    GSize ts = graphics_text_layout_get_content_size(time_str, fonts_get(v_font),
-                   GRect(0, 0, 1000, v_h), GTextOverflowModeFill, GTextAlignmentLeft);
-    int am_w = meridiem ? graphics_text_layout_get_content_size(am, fonts_get(FONT_STM_12),
-                              GRect(0, 0, 30, 14), GTextOverflowModeFill, GTextAlignmentLeft).w
-                        : 0;
-
-    if (ts.w + am_w > gctx->body.size.w - PANEL_PAD * 2)
+    int am_w = ampm ? gh_text_w(ampm, fonts_get(FONT_STM_12)) : 0;
+    if (gh_text_w(time_str, fonts_get(v_font)) + am_w > gctx->body.size.w - PANEL_PAD * 2)
     {
         v_font = FONT_TEKO_26;
         v_h = 30;
         v_dy = -2;
     }
 
-    gh_value_top_time(gctx, time_str, meridiem, is_am, v_font, v_h, v_dy);
+    gh_value_top_time(gctx, time_str, ampm, v_font, v_h, v_dy);
 
     gh_caption(gctx, line1, 27);
     gh_caption(gctx, line2, 39);
@@ -441,14 +406,11 @@ typedef struct
     char    val[24];
     int16_t avail;
     int16_t trail_w;
-    uint8_t has_icon;
-    uint8_t headerless;
-    FontId  base;   ///< the caller's font, which is itself a rung, so it picks the answer too
-    FontId  top;    ///< the ladder's first rung. the plain 1x2 and the bar 1x2 can share a base and not this
-    uint8_t rungs;  ///< how many rungs the ladder has
+    bool    has_icon;
+    bool    used;
+    FontId  top;    ///< the rung the ladder started on
     FontId  font;   ///< the rung that won
     int16_t text_w; ///< measured width of val in the chosen font, needed to place the trailing unit
-    bool    used;
 } FontFitEntry;
 
 #define FONT_FIT_CACHE 8
@@ -456,45 +418,40 @@ static FontFitEntry s_fit_cache[FONT_FIT_CACHE];
 static uint8_t s_fit_next; // round robin slot to replace on a miss
 
 /**
- * @brief Picks the value font off the rung ladder, caching the choice per value and geometry.
+ * @brief Picks the value font off the ladder of Teko 34, 26, 24, and 22, caching the choice per value and geometry.
  *
  * @param val The value string.
- * @param rungs The font rungs, largest first.
- * @param rung_count How many rungs.
+ * @param top The rung to start on, which is the biggest the tile has the height for.
  * @param avail Width the value has to fit in.
  * @param trail_w Width of the trailing unit folded into the fit test.
  * @param has_icon Whether an icon shares the tile (only then does the ladder step down).
- * @param headerless Whether the taller no-header rung is in play (part of the cache key).
- * @param base The caller's own font. It sits on the ladder, so two tiles alike in every other way
- *   but this one get different answers and must not share an entry.
  * @param text_w_out Set to the measured width of val in the chosen font.
  * @return The chosen font.
  */
-static FontId fit_value_font(const char *val, const FontId *rungs, int rung_count, int avail,
-                             int trail_w, bool has_icon, bool headerless, FontId base,
-                             int *text_w_out)
+static FontId fit_value_font(const char *val, FontId top, int avail, int trail_w, bool has_icon, int *text_w_out)
 {
     for (int i = 0; i < FONT_FIT_CACHE; i++)
     {
         FontFitEntry *entry = &s_fit_cache[i];
-        if (entry->used && entry->avail == avail && entry->trail_w == trail_w
-            && entry->has_icon == (has_icon ? 1 : 0) && entry->headerless == (headerless ? 1 : 0)
-            && entry->base == base && entry->top == rungs[0] && entry->rungs == rung_count
-            && strcmp(entry->val, val) == 0)
+        if (entry->used && entry->avail == avail && entry->trail_w == trail_w && entry->has_icon == has_icon
+            && entry->top == top && strcmp(entry->val, val) == 0)
         {
             *text_w_out = entry->text_w;
             return entry->font;
         }
     }
 
-    FontId draw_font = rungs[0];
-    GSize  ts = graphics_text_layout_get_content_size(val, fonts_get(draw_font),
-                    GRect(0, 0, 1000, 38), GTextOverflowModeFill, GTextAlignmentLeft);
-    for (int i = 1; has_icon && ts.w + trail_w > avail && i < rung_count; i++)
+    static const FontId rungs[] = { FONT_TEKO_34, FONT_TEKO_26, FONT_TEKO_24, FONT_TEKO_22 };
+    size_t rung = 0;
+    while (rungs[rung] != top)
     {
-        draw_font = rungs[i];
-        ts = graphics_text_layout_get_content_size(val, fonts_get(draw_font),
-                 GRect(0, 0, 1000, 38), GTextOverflowModeFill, GTextAlignmentLeft);
+        rung++;
+    }
+
+    int text_w = gh_text_w(val, fonts_get(rungs[rung]));
+    while (has_icon && text_w + trail_w > avail && rung < ARRAY_LENGTH(rungs) - 1)
+    {
+        text_w = gh_text_w(val, fonts_get(rungs[++rung]));
     }
 
     FontFitEntry *slot = &s_fit_cache[s_fit_next];
@@ -503,17 +460,14 @@ static FontId fit_value_font(const char *val, const FontId *rungs, int rung_coun
     slot->val[sizeof(slot->val) - 1] = '\0';
     slot->avail = (int16_t)avail;
     slot->trail_w = (int16_t)trail_w;
-    slot->has_icon = has_icon ? 1 : 0;
-    slot->headerless = headerless ? 1 : 0;
-    slot->base = base;
-    slot->top = rungs[0];
-    slot->rungs = (uint8_t)rung_count;
-    slot->font = draw_font;
-    slot->text_w = (int16_t)ts.w;
+    slot->has_icon = has_icon;
     slot->used = true;
+    slot->top = top;
+    slot->font = rungs[rung];
+    slot->text_w = (int16_t)text_w;
 
-    *text_w_out = ts.w;
-    return draw_font;
+    *text_w_out = text_w;
+    return rungs[rung];
 }
 #endif
 
@@ -543,8 +497,7 @@ static int trailing_width(const char *trailing)
         return 0;
     }
 
-    return TRAIL_GAP + graphics_text_layout_get_content_size(trailing, fonts_get(FONT_STM_12),
-                           GRect(0, 0, 1000, 14), GTextOverflowModeFill, GTextAlignmentLeft).w;
+    return TRAIL_GAP + gh_text_w(trailing, fonts_get(FONT_STM_12));
 }
 
 #if !defined(PBL_ROUND)
@@ -616,6 +569,19 @@ static int spine_x(const GridCtx *gctx, int left, int right, int width, int lead
 #define CORNER_SPARE 6       ///< the same for a small corner's reading, whose top line is the only one near the ring
 #define ROW_NUMBERS "0123456789:.,'-@" ///< what a number is made of
 #define ROW_SPANS ROW_NUMBERS "APMHhm " ///< and a length of time, such as 7H 17M
+// every Teko size a row can draw in, with where its digits sit in their text box
+#define TEKO_80_INK (InkFont){ fonts_get(FONT_TEKO_80), 29, 51, "0123456789:", 80 }
+#define TEKO_72_INK (InkFont){ fonts_get(FONT_TEKO_72), 26, 46, ROW_NUMBERS, 72 }
+#define TEKO_64_INK (InkFont){ fonts_get(FONT_TEKO_64), 24, 40, ROW_NUMBERS, 64 }
+#define TEKO_54_INK (InkFont){ fonts_get(FONT_TEKO_54), 20, 34, ROW_SPANS, 54 }
+#define TEKO_46_INK (InkFont){ fonts_get(FONT_TEKO_46), 17, 29, ROW_SPANS, 46 }
+#define TEKO_42_INK (InkFont){ fonts_get(FONT_TEKO_42), 16, 27, ROW_SPANS, 42 }
+#define TEKO_34_INK (InkFont){ fonts_get(FONT_TEKO_34), 12, 22, NULL, 34 }
+#define TEKO_26_INK (InkFont){ fonts_get(FONT_TEKO_26), 9, 17, NULL, 26 }
+#define TEKO_24_INK (InkFont){ fonts_get(FONT_TEKO_24), 9, 15, NULL, 24 }
+#define TEKO_22_INK (InkFont){ fonts_get(FONT_TEKO_22), 8, 14, NULL, 22 }
+#define TEKO_18_INK (InkFont){ fonts_get(FONT_TEKO_18), 7, 11, NULL, 18 }
+
 /// kept by the ring on top of its own gap, which makes it the same as by a straight border
 #define RING_PAD 2
 #define BAR_ENDS (RING_PAD + SPINE_PAD) ///< kept off the two ends of a bar
@@ -663,9 +629,6 @@ static int unit_room(const GridCtx *gctx, const char *unit)
     return trailing_width(unit) + (unit_first(gctx, unit) ? FIRST_GAP : 0);
 }
 
-static GSize icon_art(uint32_t res);
-static void draw_art(GridCtx *gctx, uint32_t res, int x, int y);
-
 // the room a row's mark takes at its end
 static int mark_room(const GhRow *row)
 {
@@ -709,33 +672,33 @@ static int row_fonts(const GridCtx *gctx, const GhRow *row, InkFont tries[ROW_FO
             if (gctx->level && (row->under || row->tall))
             {
                 // with its captions beside it or no bar, the number has the height for it
-                tries[count++] = (InkFont){ fonts_get(FONT_TEKO_80), 29, 51, "0123456789:", 80 };
+                tries[count++] = TEKO_80_INK;
             }
             if (gctx->level)
             {
-                tries[count++] = (InkFont){ fonts_get(FONT_TEKO_72), 26, 46, ROW_NUMBERS, 72 };
-                tries[count++] = (InkFont){ fonts_get(FONT_TEKO_64), 24, 40, ROW_NUMBERS, 64 };
+                tries[count++] = TEKO_72_INK;
+                tries[count++] = TEKO_64_INK;
             }
-            tries[count++] = (InkFont){ fonts_get(FONT_TEKO_54), 20, 34, ROW_SPANS, 54 };
+            tries[count++] = TEKO_54_INK;
         // fall through
         case GH_ROW_CLOCK:
             if (row->kind == GH_ROW_CLOCK && gctx->level)
             {
-                tries[count++] = (InkFont){ fonts_get(FONT_TEKO_54), 20, 34, ROW_SPANS, 54 };
+                tries[count++] = TEKO_54_INK;
             }
-            tries[count++] = (InkFont){ fonts_get(FONT_TEKO_46), 17, 29, ROW_SPANS, 46 };
-            tries[count++] = (InkFont){ fonts_get(FONT_TEKO_42), 16, 27, ROW_SPANS, 42 };
-            tries[count++] = (InkFont){ fonts_get(FONT_TEKO_34), 12, 22, NULL, 34 };
-            tries[count++] = (InkFont){ fonts_get(FONT_TEKO_26), 9, 17, NULL, 26 };
-            tries[count++] = (InkFont){ fonts_get(FONT_TEKO_22), 8, 14, NULL, 22 };
+            tries[count++] = TEKO_46_INK;
+            tries[count++] = TEKO_42_INK;
+            tries[count++] = TEKO_34_INK;
+            tries[count++] = TEKO_26_INK;
+            tries[count++] = TEKO_22_INK;
             break;
         case GH_ROW_SMALL:
             if (gctx->level)
             {
-                tries[count++] = (InkFont){ fonts_get(FONT_TEKO_26), 9, 17, NULL, 26 };
+                tries[count++] = TEKO_26_INK;
             }
-            tries[count++] = (InkFont){ fonts_get(FONT_TEKO_22), 8, 14, NULL, 22 };
-            tries[count++] = (InkFont){ fonts_get(FONT_TEKO_18), 7, 11, NULL, 18 };
+            tries[count++] = TEKO_22_INK;
+            tries[count++] = TEKO_18_INK;
             break;
         case GH_ROW_MONO:
             tries[count++] = (InkFont){ fonts_get(FONT_STM_14), 3, 10, NULL, 0 };
@@ -748,19 +711,11 @@ static int row_fonts(const GridCtx *gctx, const GhRow *row, InkFont tries[ROW_FO
     return count;
 }
 
-static int line_width(const char *text, GFont font)
-{
-    return graphics_text_layout_get_content_size(text, font, GRect(0, 0, 1000, 60), GTextOverflowModeFill,
-                                                 GTextAlignmentLeft).w;
-}
-
 // splits a row up for a font and measures it. a sign or unit comes off a number the font has no letters for.
 // false when the font still can't draw what is left
 static bool row_parts(const GhRow *row, const InkFont *ink, RowParts *parts)
 {
-    int unit_w = trailing_width(row->unit);
-    int under_w = trailing_width(row->under);
-    *parts = (RowParts){ .text = row->text, .unit_w = unit_w > under_w ? unit_w : under_w };
+    *parts = (RowParts){ .text = row->text };
     if (ink->glyphs)
     {
         size_t digits = strspn(row->text, ROW_NUMBERS);
@@ -779,10 +734,14 @@ static bool row_parts(const GhRow *row, const InkFont *ink, RowParts *parts)
             memcpy(parts->number, row->text, digits);
             parts->text = parts->number;
             parts->tail = tail;
-            parts->tail_w = line_width(tail, fonts_get(FONT_TEKO_26)) + TRAIL_GAP;
+            parts->tail_w = gh_text_w(tail, fonts_get(FONT_TEKO_26)) + TRAIL_GAP;
         }
     }
-    parts->text_w = line_width(parts->text, ink->font);
+
+    int unit_w = trailing_width(row->unit);
+    int under_w = trailing_width(row->under);
+    parts->unit_w = unit_w > under_w ? unit_w : under_w;
+    parts->text_w = gh_text_w(parts->text, ink->font);
     return true;
 }
 
@@ -848,6 +807,19 @@ static int reading_size(const GridCtx *gctx, const GhRow *rows, int count, int e
         return 0;
     }
 
+    // a caption has to fit at its own smallest size, whatever size the reading takes, so each is measured once
+    int widths[count];
+    int heights[count]; // 0 for a caption that takes no room
+    for (int step = first; step < count; step++)
+    {
+        const GhRow *row = &rows[row_at(gctx, rows, count, step)];
+        InkFont caption[ROW_FONTS_MAX];
+        int last = row_fonts(gctx, row, caption) - 1;
+        bool shows = row_shows(row);
+        widths[step] = shows ? gh_text_w(row->text, caption[last].font) + row->beside + mark_room(row) : 0;
+        heights[step] = shows ? caption[last].ink_h : 0;
+    }
+
     InkFont tries[ROW_FONTS_MAX];
     int sizes = row_fonts(gctx, reading, tries);
     int fallback = -1;
@@ -867,15 +839,11 @@ static int reading_size(const GridCtx *gctx, const GhRow *rows, int count, int e
         int out = start + tries[size].ink_h + ROW_GAP;
         for (int step = first; step < count && captions_fit; step++)
         {
-            const GhRow *row = &rows[row_at(gctx, rows, count, step)];
-            if (!row_shows(row))
+            if (heights[step] > 0)
             {
-                continue;
+                captions_fit = widths[step] <= row_room(gctx, edge, out, heights[step], &left, &right);
+                out += heights[step] + ROW_GAP;
             }
-            InkFont caption[ROW_FONTS_MAX];
-            int last = row_fonts(gctx, row, caption) - 1;
-            captions_fit = line_width(row->text, caption[last].font) + row->beside + mark_room(row) <= row_room(gctx, edge, out, caption[last].ink_h, &left, &right);
-            out += caption[last].ink_h + ROW_GAP;
         }
         if (captions_fit)
         {
@@ -986,32 +954,16 @@ static GRect draw_row(GridCtx *gctx, const GhRow *row, const PickedRow *pick, in
         // the row's outer end is its right in the right column and its left in the left one
         GSize art = icon_art(row->mark);
         int mark_x = gctx->spine_right ? box.origin.x - MARK_GAP - art.w : box.origin.x + box.size.w + MARK_GAP;
-        draw_art(gctx, row->mark, mark_x, top + (ink->ink_h - art.h) / 2);
+        icon_draw_art(gctx, row->mark, mark_x, top + (ink->ink_h - art.h) / 2);
     }
     return box;
-}
-
-// an icon's own pixels, without the see-through margin
-static GSize icon_art(uint32_t res)
-{
-    GSize is = icon_size(res);
-    IconMargins trim = icon_margins(res);
-    return is.w ? GSize(is.w - trim.e - trim.w, is.h - trim.n - trim.s) : GSizeZero;
-}
-
-// draws an icon with its own pixels starting at a point
-static void draw_art(GridCtx *gctx, uint32_t res, int x, int y)
-{
-    GSize is = icon_size(res);
-    IconMargins trim = icon_margins(res);
-    icon_draw_rect(gctx, res, GRect(x - trim.w, y - trim.n, is.w, is.h));
 }
 
 // an icon's own pixels, or those of the letters in its place. Share Tech Mono 14's capitals are 10 lines tall,
 // 4 down their box, and each letter ends with a blank edge
 static GSize spec_art(uint32_t res, const char *letters)
 {
-    return letters ? GSize(letters_width(letters, FONT_STM_14) - LETTERS_SIDE, 10) : icon_art(res);
+    return letters ? GSize(gh_text_w(letters, fonts_get(FONT_STM_14)) - LETTERS_SIDE, 10) : icon_art(res);
 }
 
 // draws an icon, or the letters in its place, with its own pixels starting at a point
@@ -1019,11 +971,11 @@ static void draw_spec(GridCtx *gctx, uint32_t res, const char *letters, int x, i
 {
     if (!letters)
     {
-        draw_art(gctx, res, x, y);
+        icon_draw_art(gctx, res, x, y);
         return;
     }
     graphics_context_set_text_color(gctx->ctx, gctx->color_icon);
-    graphics_draw_text(gctx->ctx, letters, fonts_get(FONT_STM_14), GRect(x, y - 4, letters_width(letters, FONT_STM_14) + 2, 18),
+    graphics_draw_text(gctx->ctx, letters, fonts_get(FONT_STM_14), GRect(x, y - 4, gh_text_w(letters, fonts_get(FONT_STM_14)) + 2, 18),
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 }
 
@@ -1082,7 +1034,7 @@ static GRect edge_bar(const GridCtx *gctx, int edge, int out, int bar_h, int mos
 static bool corner_spot(const GridCtx *gctx, GSize art, int far, GSize reading, int captions_w, int start, int *out, GPoint *spot)
 {
     const int clear_gap = 2; // between the icon and a reading under or over it
-    int edge = gctx->flat_below ? gctx->body.origin.y + gctx->body.size.h : gctx->body.origin.y;
+    int edge = gh_out(gctx, 0, 0);
     int space = gctx->flat_below ? edge - far : far - edge;
     int top = gctx->flat_below ? far + ROW_EDGE : far - ROW_EDGE - art.h;
     int left = 0;
@@ -1122,7 +1074,7 @@ static bool corner_spot(const GridCtx *gctx, GSize art, int far, GSize reading, 
  */
 static GRect fill_middle(GridCtx *gctx, const GhRow *rows, int count, int bar_h, const uint32_t *icons, int icon_count)
 {
-    int edge = gctx->flat_below ? gctx->body.origin.y + gctx->body.size.h : gctx->body.origin.y;
+    int edge = gh_out(gctx, 0, 0);
     int far = gctx->flat_below ? 1 : gctx->bounds.size.h - 1;
     int space = gctx->flat_below ? edge - far : far - edge;
     int start = ROW_EDGE + (bar_h > 0 ? bar_h + ROW_GAP : 0);
@@ -1212,7 +1164,7 @@ static GRect fill_middle(GridCtx *gctx, const GhRow *rows, int count, int bar_h,
     }
     if (icon >= 0)
     {
-        draw_art(gctx, icons[icon], spot.x, spot.y);
+        icon_draw_art(gctx, icons[icon], spot.x, spot.y);
     }
     pick.room = row_room(gctx, edge, out, pick.ink.ink_h, &pick.left, &pick.right) + RING_SPARE;
     draw_row(gctx, reading, &pick, gctx->flat_below ? edge - out - pick.ink.ink_h : edge + out);
@@ -1265,7 +1217,7 @@ GRect gh_quarter(GridCtx *gctx, const GhRow *rows, int count, int bar_h, const u
     }
 
     const int bar_most = 96; // the width a bar has on a square watch
-    int edge = gctx->flat_below ? gctx->body.origin.y + gctx->body.size.h : gctx->body.origin.y;
+    int edge = gh_out(gctx, 0, 0);
     int out = gctx->level ? stack_start(gctx, rows, count, edge) : ROW_EDGE; // how far out from the wide edge the next thing goes
     if (gctx->flat_below && bar_h == 0 && row_shows(&rows[0]) && strchr(rows[0].text, '@'))
     {
@@ -1373,18 +1325,18 @@ static GRect corner_reading(GridCtx *gctx, const char *val, const char *trailing
     int sizes = 0;
     if (gctx->headerless || big)
     {
-        tries[sizes++] = (InkFont){ fonts_get(FONT_TEKO_34), 12, 22, NULL, 34 };
+        tries[sizes++] = TEKO_34_INK;
     }
-    tries[sizes++] = (InkFont){ fonts_get(FONT_TEKO_26), 9, 17, NULL, 26 };
-    tries[sizes++] = (InkFont){ fonts_get(FONT_TEKO_24), 9, 15, NULL, 24 };
-    tries[sizes++] = (InkFont){ fonts_get(FONT_TEKO_22), 8, 14, NULL, 22 };
-    tries[sizes++] = (InkFont){ fonts_get(FONT_TEKO_18), 7, 11, NULL, 18 };
+    tries[sizes++] = TEKO_26_INK;
+    tries[sizes++] = TEKO_24_INK;
+    tries[sizes++] = TEKO_22_INK;
+    tries[sizes++] = TEKO_18_INK;
 
     int edge = gctx->flat_below ? gctx->bounds.size.h - 1 : 1;
     // a straight header covers the wide edge
     if (!gctx->headerless && !gctx->rim)
     {
-        edge = gctx->flat_below ? gctx->body.origin.y + gctx->body.size.h : gctx->body.origin.y;
+        edge = gh_out(gctx, 0, 0);
     }
     edge -= gctx->flat_below && strchr(val, '@') ? 2 : 0; // which hangs under its line
 
@@ -1396,17 +1348,17 @@ static GRect corner_reading(GridCtx *gctx, const char *val, const char *trailing
     int left = 0;
     int right = 0;
     int size = 0;
-    int text_w = line_width(val, tries[0].font);
+    int text_w = gh_text_w(val, tries[0].font);
     while (text_w + fit_w > row_room(gctx, edge, CORNER_GAP, tries[size].ink_h, &left, &right) + CORNER_SPARE && size < sizes - 1)
     {
-        text_w = line_width(val, tries[++size].font);
+        text_w = gh_text_w(val, tries[++size].font);
         row_room(gctx, edge, CORNER_GAP, tries[size].ink_h, &left, &right);
     }
 
     int shared = grid_share_size(gctx, gctx->rim_bar ? SHARE_SMALL_BAR : SHARE_SMALL, tries[size].teko, true);
     while (tries[size].teko > shared && size < sizes - 1)
     {
-        text_w = line_width(val, tries[++size].font);
+        text_w = gh_text_w(val, tries[++size].font);
         row_room(gctx, edge, CORNER_GAP, tries[size].ink_h, &left, &right);
     }
 
@@ -1450,10 +1402,7 @@ static GRect corner_reading(GridCtx *gctx, const char *val, const char *trailing
  */
 static GRect fill_small(GridCtx *gctx, const char *val, const char *trailing, const IconSpec *icon, int bar_pct, int beside)
 {
-    const InkFont tries[] = {
-        { fonts_get(FONT_TEKO_34), 12, 22, NULL, 34 }, { fonts_get(FONT_TEKO_26), 9, 17, NULL, 26 },
-        { fonts_get(FONT_TEKO_24), 9, 15, NULL, 24 },  { fonts_get(FONT_TEKO_22), 8, 14, NULL, 22 },
-    };
+    const InkFont tries[] = { TEKO_34_INK, TEKO_26_INK, TEKO_24_INK, TEKO_22_INK };
     // the lines between the header and the far border
     int from = 1;
     int to = gctx->bounds.size.h - 1;
@@ -1501,7 +1450,7 @@ static GRect fill_small(GridCtx *gctx, const char *val, const char *trailing, co
     {
         top = from + (height - tries[size].ink_h) / 2;
         grid_span(gctx, top, top + tries[size].ink_h, &left, &right);
-        text_w = line_width(val, tries[size].font);
+        text_w = gh_text_w(val, tries[size].font);
         int taken = art.w ? art.w : beside;
         int room = right - left - BAR_ENDS - (taken ? taken + ROW_GAP : 0);
         if (size == (int)ARRAY_LENGTH(tries) - 1 || (tries[size].ink_h <= height - SMALL_GAP && text_w + fit_w <= room))
@@ -1516,7 +1465,7 @@ static GRect fill_small(GridCtx *gctx, const char *val, const char *trailing, co
         size++;
         top = from + (height - tries[size].ink_h) / 2;
         grid_span(gctx, top, top + tries[size].ink_h, &left, &right);
-        text_w = line_width(val, tries[size].font);
+        text_w = gh_text_w(val, tries[size].font);
     }
 
     InkFont ink = tries[size];
@@ -1574,7 +1523,7 @@ void gh_centre_line(GridCtx *gctx, const char *text, GColor color, int top)
 
     // Gothic is narrower, so a line too long for Share Tech Mono keeps more of its words in that
     GFont font = fonts_get(FONT_STM_12);
-    if (line_width(text, font) > room)
+    if (gh_text_w(text, font) > room)
     {
         font = fonts_get_system_font(FONT_KEY_GOTHIC_14);
         cap_top = 5;
@@ -1599,10 +1548,7 @@ void gh_quarter_pair(GridCtx *gctx, const GhPairRow rows[2])
     int column = upper.w > lower.w ? upper.w : lower.w;
     int room = right - left - BAR_ENDS - column - ROW_GAP;
 
-    const InkFont tries[] = {
-        { fonts_get(FONT_TEKO_46), 17, 29, ROW_SPANS, 46 }, { fonts_get(FONT_TEKO_42), 16, 27, ROW_SPANS, 42 },
-        { fonts_get(FONT_TEKO_34), 12, 22, NULL, 34 },      { fonts_get(FONT_TEKO_26), 9, 17, NULL, 26 },
-    };
+    const InkFont tries[] = { TEKO_46_INK, TEKO_42_INK, TEKO_34_INK, TEKO_26_INK };
     PickedRow picks[2];
     GhRow readings[2];
     bool fits = false;
@@ -1726,8 +1672,7 @@ static void corner_block(GridCtx *gctx, const GhBlock *block, int top)
     int end = gctx->bounds.size.w;
     int label_w = trailing_width(block->label);
     int unit_w = block->unit ? TRAIL_GAP + trailing_width(block->unit) : 0;
-    int value_w = graphics_text_layout_get_content_size(block->value, fonts_get(FONT_TEKO_26), GRect(0, 0, 1000, 30),
-                                                        GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int value_w = gh_text_w(block->value, fonts_get(FONT_TEKO_26));
     int label_y = top + (block->label_under ? BLOCK_VALUE_H + BLOCK_GAP : 0);
     int value_y = top + (block->label_under ? 0 : BLOCK_LABEL_H + BLOCK_GAP);
 
@@ -1826,7 +1771,7 @@ void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const Icon
     {
         // the bar rides the ring, so the rest of the corner is the plain tile's
         grid_rim_bar(gctx, pct, 0);
-        gh_stat_1x2(gctx, val, trailing, FONT_TEKO_26, icon);
+        gh_stat_1x2(gctx, val, trailing, icon);
         return;
     }
     fill_small(gctx, val, trailing, icon, pct, 0);
@@ -1837,17 +1782,9 @@ void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const Icon
 
     // a headed body is only about 25px tall, so the value tops out at Teko 22 to leave the bar
     // room. with no header the tile is taller, so it starts at Teko 26 and steps down to fit
-    FontId rungs[3];
-    int rung_count = 0;
-    if (gctx->headerless)
-    {
-        rungs[rung_count++] = FONT_TEKO_26;
-        rungs[rung_count++] = FONT_TEKO_24;
-    }
-    rungs[rung_count++] = FONT_TEKO_22;
+    FontId top = gctx->headerless ? FONT_TEKO_26 : FONT_TEKO_22;
     int text_w = 0;
-    FontId font = fit_value_font(val, rungs, rung_count, avail, trail_w, icon_w != 0,
-                                 gctx->headerless, rungs[0], &text_w);
+    FontId font = fit_value_font(val, top, avail, trail_w, icon_w != 0, &text_w);
 
     // a value that still crowds the icon on the smallest rung drops its unit. the number is what
     // the tile is for, and the unit would land on the icon. the ladder runs again without the
@@ -1855,8 +1792,7 @@ void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const Icon
     if (trail_w && text_w + trail_w > avail)
     {
         trail_w = 0;
-        font = fit_value_font(val, rungs, rung_count, avail, 0, icon_w != 0, gctx->headerless,
-                              rungs[0], &text_w);
+        font = fit_value_font(val, top, avail, 0, icon_w != 0, &text_w);
     }
 
     // the value draws full width, the same as gh_stat_1x2. clipping it to avail would cut a
@@ -1896,7 +1832,7 @@ void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const Icon
 // value sits under it along the wide edge, with its unit, in the middle of the watch
 static void cap_bar(GridCtx *gctx, const char *val, const char *trailing, int pct)
 {
-    const InkFont tries[] = { { fonts_get(FONT_TEKO_34), 12, 22, NULL, 34 }, { fonts_get(FONT_TEKO_26), 9, 17, NULL, 26 } };
+    const InkFont tries[] = { TEKO_34_INK, TEKO_26_INK };
     grid_rim_bar(gctx, pct, 0);
 
     int after = trailing_width(trailing);
@@ -1907,7 +1843,7 @@ static void cap_bar(GridCtx *gctx, const char *val, const char *trailing, int pc
     {
         int left = 0;
         int right = 0;
-        text_w = line_width(val, tries[size].font);
+        text_w = gh_text_w(val, tries[size].font);
         top = gh_out(gctx, ROW_EDGE, tries[size].ink_h);
         grid_span(gctx, top, top + tries[size].ink_h, &left, &right);
         if (text_w + after <= right - left || size == (int)ARRAY_LENGTH(tries) - 1)
@@ -1931,7 +1867,7 @@ void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const Icon
     }
 
     // the whole row, out to the ring on both sides. the reading and the icon go at its ends
-    const InkFont ink = { fonts_get(FONT_TEKO_34), 12, 22, NULL, 34 };
+    const InkFont ink = TEKO_34_INK;
     int middle = gctx->body.origin.y + gctx->body.size.h / 2 - (gctx->flat_below ? 1 : 0);
     int top = middle - ink.ink_h / 2;
     int left = 0;
@@ -1940,12 +1876,12 @@ void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const Icon
     left += BAR_1X4_GAP;
     right -= BAR_1X4_GAP;
 
-    int text_w = line_width(val, ink.font);
+    int text_w = gh_text_w(val, ink.font);
     draw_value(gctx, val, &ink, trailing, GRect(left, top, text_w, ink.ink_h));
     GSize art = icon ? icon_art(icon->res) : GSizeZero;
     if (art.w)
     {
-        draw_art(gctx, icon->res, right - art.w, middle - art.h / 2);
+        icon_draw_art(gctx, icon->res, right - art.w, middle - art.h / 2);
     }
 
     int bar_x = left + text_w + trailing_width(trailing) + BAR_1X4_GAP;
@@ -1956,10 +1892,9 @@ void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const Icon
 
     int icon_w = icon ? icon_size(icon->res).w : 0;
     int trail_w = trailing_width(trailing);
-    GSize text = graphics_text_layout_get_content_size(val, fonts_get(FONT_TEKO_26),
-                     GRect(0, 0, 1000, value_h), GTextOverflowModeFill, GTextAlignmentLeft);
+    int text_w = gh_text_w(val, fonts_get(FONT_TEKO_26));
 
-    GRect box = grid_anchor(gctx, GSize(text.w + 2, value_h), GAlignLeft, EDGE_PAD(gctx), 0);
+    GRect box = grid_anchor(gctx, GSize(text_w + 2, value_h), GAlignLeft, EDGE_PAD(gctx), 0);
     box = metric_baseline(FONT_TEKO_26, box);
     graphics_context_set_text_color(gctx->ctx, gctx->color_value);
     graphics_draw_text(gctx->ctx, val, fonts_get(FONT_TEKO_26), box, GTextOverflowModeFill,
@@ -1967,7 +1902,7 @@ void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const Icon
 
     if (trail_w)
     {
-        draw_trailing(gctx, trailing, trail_w, box, FONT_TEKO_26, text.w);
+        draw_trailing(gctx, trailing, trail_w, box, FONT_TEKO_26, text_w);
     }
 
     if (icon)
@@ -1976,7 +1911,7 @@ void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const Icon
     }
 
     // the bar fills whatever the value and the icon leave, centred on the row
-    int left = gctx->body.origin.x + EDGE_PAD(gctx) + text.w + trail_w + BAR_1X4_GAP;
+    int left = gctx->body.origin.x + EDGE_PAD(gctx) + text_w + trail_w + BAR_1X4_GAP;
     int right = gctx->body.origin.x + gctx->body.size.w - EDGE_PAD(gctx) - icon_w
                 - (icon ? BAR_1X4_GAP : 0);
     if (right - left < 8)
@@ -1989,11 +1924,9 @@ void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const Icon
 #endif
 }
 
-void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId font,
-                 const IconSpec *icon)
+void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, const IconSpec *icon)
 {
 #if defined(PBL_ROUND)
-    (void)font;
     if (!gctx->narrow)
     {
         fill_small(gctx, val, trailing, icon, -1, 0);
@@ -2019,7 +1952,6 @@ void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId fo
     // plus the icon's matching right inset (same as gh_mini_row)
     int icon_w = icon_room(icon);
     int avail  = gctx->body.size.w - icon_w - PANEL_PAD * 2;
-    bool must_fit = icon_w != 0;
 
     // the trailing unit (AM/PM, MIN, ...) is pinned just past the value, so it slides left
     // when the value font shrinks. measure it once and fold it into the collision test
@@ -2029,19 +1961,9 @@ void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId fo
     // mirroring the date ladder in time_date.c. no-header tiles are taller, so they get an
     // extra bigger rung on top (Teko 34). short values grow into the space and long ones fall
     // back to the same sizes as a headed tile so they still clear the icon
-    FontId rungs[5];
-    int rung_count = 0;
-    if (gctx->headerless)
-    {
-        rungs[rung_count++] = FONT_TEKO_34;
-    }
-    rungs[rung_count++] = font;          // usually Teko 26
-    rungs[rung_count++] = FONT_TEKO_24;
-    rungs[rung_count++] = FONT_TEKO_22;
-
     int    text_w = 0;
-    FontId draw_font = fit_value_font(val, rungs, rung_count, avail, trail_w,
-                                      must_fit, gctx->headerless, font, &text_w);
+    FontId draw_font = fit_value_font(val, gctx->headerless ? FONT_TEKO_34 : FONT_TEKO_26, avail, trail_w,
+                                      icon_w != 0, &text_w);
 
     // the big rung is taller, so its box needs the taller height to centre right
     int value_h = (draw_font == FONT_TEKO_34) ? 38 : 30;
@@ -2081,7 +2003,7 @@ void gh_mono_1x2(GridCtx *gctx, const char *val)
             top = gh_out(gctx, ROW_GAP, cap_h);
         }
         grid_span(gctx, top, top + cap_h, &left, &right);
-        int text_w = line_width(val, fonts_get(FONT_STM_12));
+        int text_w = gh_text_w(val, fonts_get(FONT_STM_12));
         graphics_context_set_text_color(gctx->ctx, gctx->color_value);
         graphics_draw_text(gctx->ctx, val, fonts_get(FONT_STM_12),
                            GRect(spine_x(gctx, left, right, text_w, 1, 1), top - cap_top, text_w + 2, 14),
@@ -2094,8 +2016,7 @@ void gh_mono_1x2(GridCtx *gctx, const char *val)
     int width = gctx->body.size.w - PANEL_PAD;
     int pad = PANEL_PAD;
 #if defined(PBL_ROUND)
-    width = graphics_text_layout_get_content_size(val, fonts_get(font), GRect(0, 0, 1000, 14),
-                                                  GTextOverflowModeFill, GTextAlignmentLeft).w;
+    width = gh_text_w(val, fonts_get(font));
     pad = pad_from_spine(gctx, width, PANEL_PAD);
 #endif
 

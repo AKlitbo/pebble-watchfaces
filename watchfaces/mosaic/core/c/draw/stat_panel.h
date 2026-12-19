@@ -7,7 +7,7 @@
  * table entry. The STAT_PANEL macros write each module's mod_<name>_def symbol, which is the
  * name the catalogue switch returns.
  *
- * A 1x2-only panel needs just the four StatPanel1x2 fields. A goal panel that also draws a 2x2
+ * A 1x2-only panel needs just the three StatPanel1x2 fields. A goal panel that also draws a 2x2
  * nests that as its `base` and adds the 2x2 half, so a one-size panel carries no dead 2x2 slots.
  *
  * @ingroup mosaic_draw
@@ -31,7 +31,6 @@ typedef struct
     void (*value_1x2)(char *out, size_t n, const char **unit_out);
     const IconSpec *icon;      ///< static right-hand icon, or NULL for none or a dynamic one
     IconSpec (*icon_fn)(void); ///< dynamic icon worked out from the value (wind direction). NULL means use icon
-    FontId font;               ///< the 1x2 value font
 } StatPanel1x2;
 
 /**

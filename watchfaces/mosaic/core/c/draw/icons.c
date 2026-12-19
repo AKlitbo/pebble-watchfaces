@@ -9,26 +9,25 @@
 #include "mosaic/draw/wind_arrow.h"
 
 // --- named specs ---
-// each is a resource and then its dx and dy, which go unused while ICON_NUDGES is 0
-const IconSpec ICON_HEART           = { RESOURCE_ID_ICON_HEALTH_HEART, -1, 0, NULL };
-const IconSpec ICON_UV              = { RESOURCE_ID_ICON_WEATHER_UV, 0, 0, NULL };
-const IconSpec ICON_RAIN            = { RESOURCE_ID_ICON_WEATHER_NOW_RAIN, 0, 0, NULL };
-const IconSpec ICON_FEET            = { RESOURCE_ID_ICON_HEALTH_STEPS, 0, -1, NULL };
-const IconSpec ICON_DISTANCE        = { RESOURCE_ID_ICON_HEALTH_DISTANCE, 0, 0, NULL };
-const IconSpec ICON_FIRE            = { RESOURCE_ID_ICON_HEALTH_CALORIES, 0, -1, NULL };
-const IconSpec ICON_SNOOZE          = { RESOURCE_ID_ICON_SYSTEM_SNOOZE, -1, 0, NULL };
-const IconSpec ICON_ALARM           = { RESOURCE_ID_ICON_SYSTEM_ALARM, 0, 0, NULL };
-const IconSpec ICON_TIME_LATE       = { RESOURCE_ID_ICON_TIME_LATE, -1, 0, NULL };
-const IconSpec ICON_THERMOMETER     = { RESOURCE_ID_ICON_WEATHER_THERMOMETER, 1, 0, NULL };
-const IconSpec ICON_CLOCK           = { RESOURCE_ID_ICON_TIME_CLOCK, -1, -1, NULL };
-const IconSpec ICON_DATE_TIME       = { RESOURCE_ID_ICON_DATE_TIME, 0, 0, NULL };
-const IconSpec ICON_GLOBE           = { RESOURCE_ID_ICON_SYSTEM_GLOBE, -1, -1, NULL };
-const IconSpec ICON_HUMIDITY        = { RESOURCE_ID_ICON_WEATHER_HUMIDITY, 4, 0, NULL };   // about 4px of empty space on the side
-const IconSpec ICON_SUNRISE         = { RESOURCE_ID_ICON_WEATHER_SUNRISE, 1, 4, NULL };
-const IconSpec ICON_SUNSET          = { RESOURCE_ID_ICON_WEATHER_SUNSET, 1, 0, NULL };
-const IconSpec ICON_WIND            = { RESOURCE_ID_ICON_WEATHER_WIND, 6, 0, NULL };       // lots of empty space built in
-const IconSpec ICON_BLUETOOTH       = { RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_ON, 0, 0, NULL };
-const IconSpec ICON_BLUETOOTH_SLASH = { RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF, 0, 0, NULL };
+const IconSpec ICON_HEART           = { .res = RESOURCE_ID_ICON_HEALTH_HEART };
+const IconSpec ICON_UV              = { .res = RESOURCE_ID_ICON_WEATHER_UV };
+const IconSpec ICON_RAIN            = { .res = RESOURCE_ID_ICON_WEATHER_NOW_RAIN };
+const IconSpec ICON_FEET            = { .res = RESOURCE_ID_ICON_HEALTH_STEPS };
+const IconSpec ICON_DISTANCE        = { .res = RESOURCE_ID_ICON_HEALTH_DISTANCE };
+const IconSpec ICON_FIRE            = { .res = RESOURCE_ID_ICON_HEALTH_CALORIES };
+const IconSpec ICON_SNOOZE          = { .res = RESOURCE_ID_ICON_SYSTEM_SNOOZE };
+const IconSpec ICON_ALARM           = { .res = RESOURCE_ID_ICON_SYSTEM_ALARM };
+const IconSpec ICON_TIME_LATE       = { .res = RESOURCE_ID_ICON_TIME_LATE };
+const IconSpec ICON_THERMOMETER     = { .res = RESOURCE_ID_ICON_WEATHER_THERMOMETER };
+const IconSpec ICON_CLOCK           = { .res = RESOURCE_ID_ICON_TIME_CLOCK };
+const IconSpec ICON_DATE_TIME       = { .res = RESOURCE_ID_ICON_DATE_TIME };
+const IconSpec ICON_GLOBE           = { .res = RESOURCE_ID_ICON_SYSTEM_GLOBE };
+const IconSpec ICON_HUMIDITY        = { .res = RESOURCE_ID_ICON_WEATHER_HUMIDITY };
+const IconSpec ICON_SUNRISE         = { .res = RESOURCE_ID_ICON_WEATHER_SUNRISE };
+const IconSpec ICON_SUNSET          = { .res = RESOURCE_ID_ICON_WEATHER_SUNSET };
+const IconSpec ICON_WIND            = { .res = RESOURCE_ID_ICON_WEATHER_WIND };
+const IconSpec ICON_BLUETOOTH       = { .res = RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_ON };
+const IconSpec ICON_BLUETOOTH_SLASH = { .res = RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF };
 
 #if defined(PBL_ROUND)
 uint32_t icon_corner_res(uint32_t res)
@@ -129,7 +128,7 @@ void icon_draw_res(GridCtx *gctx, uint32_t res, GAlign align, int dx, int dy)
 
 void icon_draw(GridCtx *gctx, const IconSpec *spec, GAlign align, int dx, int dy)
 {
-    icon_draw_res(gctx, spec->res, align, dx + ICON_DX(spec), dy + ICON_DY(spec));
+    icon_draw_res(gctx, spec->res, align, dx, dy);
 }
 
 void icon_draw_rect(GridCtx *gctx, uint32_t res, GRect dst)
@@ -137,11 +136,26 @@ void icon_draw_rect(GridCtx *gctx, uint32_t res, GRect dst)
     blit_tinted(gctx, icon_get(res), dst);
 }
 
+GSize icon_art(uint32_t res)
+{
+    GSize size = icon_size(res);
+    IconMargins trim = icon_margins(res);
+    return GSize(size.w - trim.e - trim.w, size.h - trim.n - trim.s);
+}
+
 int icon_visible_width(uint32_t res)
 {
-    IconMargins m = icon_margins(res);
-    return icon_size(res).w - m.e - m.w;
+    return icon_art(res).w;
 }
+
+#if defined(PBL_ROUND)
+void icon_draw_art(GridCtx *gctx, uint32_t res, int x, int y)
+{
+    GSize size = icon_size(res);
+    IconMargins trim = icon_margins(res);
+    icon_draw_rect(gctx, res, GRect(x - trim.w, y - trim.n, size.w, size.h));
+}
+#endif
 
 static uint32_t wind_arrow_res(int point)
 {
@@ -169,5 +183,5 @@ IconSpec icon_wind_spec(const char *dir, uint8_t show)
         return ICON_WIND;
     }
 
-    return (IconSpec){ wind_arrow_res(point), ICON_WIND.dx, ICON_WIND.dy, show == WIND_SHOW_LETTERS ? dir : NULL };
+    return (IconSpec){ wind_arrow_res(point), show == WIND_SHOW_LETTERS ? dir : NULL };
 }

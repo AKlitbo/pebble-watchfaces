@@ -19,7 +19,6 @@ static void weeksleft_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 weeksleft_desc = {
     .value_1x2 = weeksleft_value,
     .icon = &ICON_DATE_TIME,
-    .font = FONT_TEKO_26,
 };
 
 // borrow the Week colour so the two week tiles read as one family

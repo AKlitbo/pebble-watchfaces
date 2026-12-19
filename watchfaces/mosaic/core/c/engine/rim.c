@@ -26,6 +26,8 @@ static int along_ring(int out, int down, int radius)
     return atan2_lookup((int16_t)out, (int16_t)down) * radius / RADIAN;
 }
 
+#define RIM_LINES ROUND_RING ///< more than a bar covers, since no panel at the top or bottom reaches the middle
+
 // a bar riding the ring, as the sums that place it
 typedef struct
 {
@@ -40,6 +42,8 @@ typedef struct
     int  length;
     int  segments; ///< how many cells it is cut into, or 0
     bool half;     ///< whether it is one side only
+    uint8_t outer[RIM_LINES]; ///< how far out its outer edge is on each line from the first, so it is worked out once
+    uint8_t inner[RIM_LINES]; ///< and its inner one
 } RimBar;
 
 // which cell of the bar a pixel is in, and how far along the bar that is from the left. -1 is none, and an
@@ -51,8 +55,8 @@ static int rim_cell(const RimBar *bar, int out, int line, int side, int *at)
         out = -1 - out; // over the middle, onto the other side
         side = !side;
     }
-    if (line < bar->first || line >= bar->last || out < bar->spine || out >= round_reach_at(bar->outside, line) ||
-        out < round_reach_at(bar->inside, line))
+    int row = line - bar->first;
+    if (line < bar->first || line >= bar->last || out < bar->spine || out >= bar->outer[row] || out < bar->inner[row])
     {
         return -1;
     }
@@ -101,9 +105,15 @@ static void draw_rim_bar(GridCtx *gctx, int pct, int segments, int thick, const 
 
     for (int line = bar.first; line < bar.last; line++)
     {
+        bar.outer[line - bar.first] = round_reach_at(bar.outside, line);
+        bar.inner[line - bar.first] = round_reach_at(bar.inside, line);
+    }
+
+    for (int line = bar.first; line < bar.last; line++)
+    {
         GBitmapDataRowInfo info = gbitmap_get_data_row_info(screen, line);
-        int outer = round_reach_at(bar.outside, line);
-        int inner = round_reach_at(bar.inside, line);
+        int outer = bar.outer[line - bar.first];
+        int inner = bar.inner[line - bar.first];
 
         for (int out = inner > bar.spine ? inner : bar.spine; out < outer; out++)
         {

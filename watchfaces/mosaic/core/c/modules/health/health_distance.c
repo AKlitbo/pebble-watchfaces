@@ -55,7 +55,6 @@ static const StatPanelDesc distance_desc = {
     .base = {
         .value_1x2 = dist_value_1x2,
         .icon = &ICON_DISTANCE,
-        .font = FONT_TEKO_26,
     },
     .value_2x2 = dist_value_2x2,
     .goal_2x2 = dist_goal,

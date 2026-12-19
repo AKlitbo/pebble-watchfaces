@@ -16,7 +16,6 @@ static void temperature_value(char *out, size_t n, const char **unit_out)
 static const StatPanel1x2 temperature_desc = {
     .value_1x2 = temperature_value,
     .icon = &ICON_THERMOMETER,
-    .font = FONT_TEKO_26,
 };
 
 STAT_PANEL_1X2(weather_temperature, "TEMPERATURE", SZ_1x2, FEATURE_WEATHER, 0, &temperature_desc);

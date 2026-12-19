@@ -32,6 +32,15 @@
 // --- primitives ---
 
 /**
+ * @brief How wide a text draws on one line.
+ *
+ * @param text The text.
+ * @param font The font it draws in.
+ * @return The width in pixels.
+ */
+int gh_text_w(const char *text, GFont font);
+
+/**
  * @brief Draws a value lined up to the left and centred top to bottom, with the font's
  * top padding taken off so it sits where you expect.
  *
@@ -371,14 +380,12 @@ void gh_stat_2x2(GridCtx *gctx, const char *val, const char *line1, const char *
  *
  * @param gctx The grid context.
  * @param time_str The clock time without any am/pm suffix (e.g. "12:32").
- * @param meridiem True to draw an AM/PM label (a 12h clock), or false for none (a 24h clock).
- * @param is_am True for AM, false for PM (ignored when meridiem is false).
+ * @param ampm The label after it, or NULL for none (a 24h clock).
  * @param font The value font.
  * @param v_h The value box height.
  * @param v_dy The value's vertical nudge from the top.
  */
-void gh_value_top_time(GridCtx *gctx, const char *time_str, bool meridiem, bool is_am,
-                       FontId font, int v_h, int v_dy);
+void gh_value_top_time(GridCtx *gctx, const char *time_str, const char *ampm, FontId font, int v_h, int v_dy);
 
 /**
  * @brief A gh_stat_2x2 whose value is a clock time with a small grey AM/PM after it, the same
@@ -386,15 +393,14 @@ void gh_value_top_time(GridCtx *gctx, const char *time_str, bool meridiem, bool 
  *
  * @param gctx The grid context.
  * @param time_str The clock time without any am/pm suffix (e.g. "12:32").
- * @param meridiem True to draw an AM/PM label (a 12h clock), or false for none (a 24h clock).
- * @param is_am True for AM, false for PM (ignored when meridiem is false).
+ * @param ampm The label after it, or NULL for none (a 24h clock).
  * @param line1 The first caption line.
  * @param line2 The second caption line.
  * @param icon The corner icon.
  * @param progress_pct How full the progress bar is from 0 to 100.
  */
-void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, bool meridiem, bool is_am,
-                      const char *line1, const char *line2, const IconSpec *icon, int progress_pct);
+void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, const char *ampm, const char *line1,
+                      const char *line2, const IconSpec *icon, int progress_pct);
 
 /**
  * @brief A gh_stat_2x2 for the goal-tracking panels (steps, calories, distance, sleep,
@@ -464,11 +470,9 @@ void gh_mono_1x2(GridCtx *gctx, const char *val);
  * @param val The value text.
  * @param trailing A small label after the value if you want one. Pass NULL or "" for
  * none. For example "BPM".
- * @param font The font for the value. A round watch picks its own by what fits.
  * @param icon The right-hand icon.
  */
-void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, FontId font,
-                 const IconSpec *icon);
+void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, const IconSpec *icon);
 
 /**
  * @brief One stacked "mini row" used by the 2x2 conditions and daylight panels. It

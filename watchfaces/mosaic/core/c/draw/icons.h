@@ -21,28 +21,15 @@
  */
 
 /**
- * @brief An icon resource together with a placement nudge, which only counts while ICON_NUDGES is on.
+ * @brief An icon resource, and the letters that can stand in its place.
  */
 typedef struct
 {
     uint32_t res;
-    int8_t   dx;
-    int8_t   dy;
     /// a few letters to draw in the icon's place, or NULL for the icon. icon_draw does not read them and draws
     /// the icon either way
     const char *letters;
 } IconSpec;
-
-/// 0 leaves every IconSpec dx/dy out, so an icon goes where the auto-trim puts its art. the dx/dy in
-/// icons.c allow for the see-through margins too, so with both on an icon would move twice
-#define ICON_NUDGES 0
-#if ICON_NUDGES
-#define ICON_DX(spec) ((spec)->dx)
-#define ICON_DY(spec) ((spec)->dy)
-#else
-#define ICON_DX(spec) 0
-#define ICON_DY(spec) 0
-#endif
 
 // fixed icons with one resource each
 extern const IconSpec ICON_HEART;
@@ -101,6 +88,14 @@ void icon_draw_res(GridCtx *gctx, uint32_t res, GAlign align, int dx, int dy);
 void icon_draw_rect(GridCtx *gctx, uint32_t res, GRect dst);
 
 /**
+ * @brief The size of an icon's own pixels, without the see-through margin around them.
+ *
+ * @param res The resource id.
+ * @return The size, or 0 by 0 for an icon that could not load.
+ */
+GSize icon_art(uint32_t res);
+
+/**
  * @brief Visible width of an icon: its art minus the transparent margins on each side.
  *
  * @param res The resource id.
@@ -120,6 +115,16 @@ int icon_visible_width(uint32_t res);
 IconSpec icon_wind_spec(const char *dir, uint8_t show);
 
 #if defined(PBL_ROUND)
+/**
+ * @brief Draws an icon with its own pixels starting at a point, whatever margin it has.
+ *
+ * @param gctx The grid context.
+ * @param res The resource id.
+ * @param x The first column its pixels touch.
+ * @param y The first line they touch.
+ */
+void icon_draw_art(GridCtx *gctx, uint32_t res, int x, int y);
+
 /**
  * @brief The cut of an icon that suits a round watch's corner, where about 14px is left for one.
  *

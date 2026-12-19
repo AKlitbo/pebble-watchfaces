@@ -1,8 +1,8 @@
 /**
  * @file calendar_format.h
  * @brief Small formatting and drawing helpers shared by the calendar modules: an event's clock
- * time (or day word for an all-day event), a two-letter weekday code, the shared text drawer, and
- * one agenda-list row.
+ * time (or day word for an all-day event), a two-letter weekday code, the shared text drawer,
+ * an event on one line, and one agenda-list row.
  *
  * @ingroup gridlock_mod_calendar
  */
@@ -49,6 +49,18 @@ void cal_fmt_day_code(char *out, size_t n, time_t start);
  */
 void cal_draw_text(GridCtx *gctx, const char *text, FontId font, GColor color, GRect box,
                    GTextAlignment align);
+
+/**
+ * @brief Draws an event on one line: a grey day code, the accent clock time, then the title clipped to
+ * what is left. An all-day event has no time, so its title follows the day code.
+ *
+ * @param gctx The grid context.
+ * @param event The event to draw.
+ * @param font The font for all three.
+ * @param gap The room between them.
+ * @param line The box the line goes in.
+ */
+void cal_draw_event_line(GridCtx *gctx, const CalendarEvent *event, FontId font, int gap, GRect line);
 
 /**
  * @brief Draws one agenda row at y: a grey day code, the accent clock time (blank for an all-day

@@ -30,7 +30,6 @@ static const StatPanelDesc activity_desc = {
     .base = {
         .value_1x2 = act_value_1x2,
         .icon = &ICON_TIME_LATE,
-        .font = FONT_TEKO_26,
     },
     .goal_2x2 = act_goal,
     .goal_caption = "GOAL",

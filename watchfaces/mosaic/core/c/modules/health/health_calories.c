@@ -35,7 +35,6 @@ static const StatPanelDesc calories_desc = {
     .base = {
         .value_1x2 = cal_value_1x2,
         .icon = &ICON_FIRE,
-        .font = FONT_TEKO_26,
     },
     .goal_2x2 = cal_goal,
     .goal_caption = "GOAL",
