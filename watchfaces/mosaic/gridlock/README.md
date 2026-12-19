@@ -52,7 +52,7 @@ Open Gridlock's settings in the Pebble app.
 | :-- | :-- |
 | Edit Panel Colours & Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
 | Header Font | From eight. Share Tech Mono by default. |
-| Panel Style | Square, the default, or Rounded. |
+| Panel Style | Square, the default, or Rounded. The Round 2's panels follow its curve, so it hides this. |
 | Analog Clock Style | The Analog Clock's dial, from nine. Classic (Round) by default. |
 
 ### Clock

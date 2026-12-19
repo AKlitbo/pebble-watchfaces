@@ -48,7 +48,7 @@ Open Sidereel's settings in the Pebble app.
 | Pointer Colour, Pointer Text Colour, Reel Colour, and Reel Text Colour | The four face colours. A red pointer with white text and a white reel with black minutes by default, which Reset Face Colours puts back. |
 | Edit Panel Colours & Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
 | Header Font | From eight. Share Tech Mono by default. |
-| Panel Style | Square, the default, or Rounded. |
+| Panel Style | Square, the default, or Rounded. The Round 2's panels follow its curve, so it hides this. |
 | Show Connection Icon | A bluetooth glyph on the pointer, slashed when the phone drops. On by default. |
 | Show Quiet Time Icon | A speaker on the pointer, muted during Quiet Time. Off by default. |
 

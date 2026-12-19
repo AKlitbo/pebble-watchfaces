@@ -854,11 +854,14 @@ void panel_engine_begin(const PanelSlot *slots)
     // the user's Header Font pick (the font handle itself lives under FONT_HEADER, set by the face)
     s_header = header_font_spec(mosaic_header_font());
 
-    // and the same for the Panel Style pick, so draw_frame reads a plain radius per cell
-    s_radius = panel_style_radius(mosaic_panel_style());
-
 #if defined(PBL_ROUND)
+    // a panel that follows the ring has no corners to round, so the Panel Style pick is left alone and the settings
+    // page hides it there
+    s_radius = 0;
     memset(s_wants, 0, sizeof(s_wants));
     free_labels(); // a layout with fewer headers on the ring would keep the old ones' pictures for nothing
+#else
+    // and the same for the Panel Style pick, so draw_frame reads a plain radius per cell
+    s_radius = panel_style_radius(mosaic_panel_style());
 #endif
 }

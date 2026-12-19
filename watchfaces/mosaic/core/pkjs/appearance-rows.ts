@@ -49,7 +49,8 @@ export function headerFontItem(): ClayConfigItem {
 }
 
 /**
- * The panel corner picker.
+ * The panel corner picker. A round watch's panels follow the ring and have no corners to round, so the row stays off
+ * its page.
  *
  * @return The Panel Style select, square corners by default.
  */
@@ -64,5 +65,6 @@ export function panelStyleItem(): ClayConfigItem {
       { label: 'Square (Default)', value: 0 },
       { label: 'Rounded', value: 1 },
     ],
+    capabilities: ['NOT_PLATFORM_GABBRO'],
   };
 }
