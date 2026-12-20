@@ -1,14 +1,20 @@
 # Gridlock
 
+**Pebble Time 2**
+
 <img src="../../../.github/images/gridlock/layout_everyday.png" width="100" title="Everyday"> <img src="../../../.github/images/gridlock/layout_heart.png" width="100" title="Heart"> <img src="../../../.github/images/gridlock/layout_weather-hourly.png" width="100" title="Weather"> <img src="../../../.github/images/gridlock/layout_now-playing.png" width="100" title="Now playing"> <img src="../../../.github/images/gridlock/layout_agenda.png" width="100" title="Agenda"> <img src="../../../.github/images/gridlock/layout_goals.png" width="100" title="Goals"> <img src="../../../.github/images/gridlock/layout_stocks.png" width="100" title="Stocks"> <img src="../../../.github/images/gridlock/layout_terminal.png" width="100" title="Terminal">
 
-A grid watchface for the Pebble Time 2 that you fill with the panels you want. It's one of the Mosaic faces, which share their panels with [Sidereel](../sidereel/).
+**Pebble Round 2**
+
+<img src="../../../.github/images/gridlock/layout_everyday_gabbro.png" width="100" title="Everyday"> <img src="../../../.github/images/gridlock/layout_stacked_gabbro.png" width="100" title="Stacked Clock"> <img src="../../../.github/images/gridlock/layout_weather-hourly_gabbro.png" width="100" title="Weather"> <img src="../../../.github/images/gridlock/layout_now-playing_gabbro.png" width="100" title="Now playing"> <img src="../../../.github/images/gridlock/layout_agenda_gabbro.png" width="100" title="Agenda"> <img src="../../../.github/images/gridlock/layout_goals_gabbro.png" width="100" title="Goals"> <img src="../../../.github/images/gridlock/layout_stocks_gabbro.png" width="100" title="Stocks"> <img src="../../../.github/images/gridlock/layout_terminal_gabbro.png" width="100" title="Terminal">
+
+A grid watchface for the Pebble Time 2 and the Pebble Round 2 that you fill with the panels you want. It's one of the Mosaic faces, which share their panels with [Sidereel](../sidereel/).
 
 ## Features
 
 - A grid four cells wide and five tall, filled by dragging panels in four sizes onto it on the settings page.
 - Up to five layouts, with a Night layout and a Quiet Time layout that can take over on their own.
-- Clocks in many styles, including nine analog dials, big digits, .beats, and a second time zone.
+- Clocks in many styles, including nine analog dials, a stacked clock on the Round 2, big digits, .beats, and a second time zone.
 - The date, a month grid, and progress through the hour, day, week, and year.
 - The weather now, hourly and four-day forecasts, and the sun and the moon.
 - Heart rate, HRV, steps, distance, calories, sleep, and active minutes, with goals and a buzz when you reach one.
@@ -20,7 +26,7 @@ A grid watchface for the Pebble Time 2 that you fill with the panels you want. I
 
 ## Installation
 
-Gridlock comes as a watchface (`gridlock-face-emery-<version>.pbw`), which is the one on the appstore, and a watchapp (`gridlock-app-emery-<version>.pbw`) that lives in the launcher. They share a UUID, so only one can be on the watch at a time. Both run on the Pebble Time 2 (Emery) only, with watch firmware 4.44.3 or later.
+Gridlock comes as a watchface (`gridlock-face-<version>.pbw`), which is the one on the appstore, and a watchapp (`gridlock-app-<version>.pbw`) that lives in the launcher. They share a UUID, so only one can be on the watch at a time. Both run on the Pebble Time 2 (Emery) and the Pebble Round 2 (Gabbro), with watch firmware 4.44.3 or later.
 
 1. **Install Gridlock.** Get it from the Pebble app store, or download the file you want from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
 2. **Turn Plugins On** for the calendar, stock, Phone Battery, Battery Battery, and Now Playing panels, or for the weather from a plugin. In the Pebble app, go to Settings, Plugins, and turn on Plugins / permissions preview. Everything else works with plugins off.
@@ -44,7 +50,13 @@ Open Gridlock's settings in the Pebble app.
 
 **Panels That Need a Plugin.** A warning under the watch names any placed panel whose plugin is turned off or missing, and says what to do in the Pebble app.
 
+**Pebble Time 2**
+
 <img src="../../../.github/images/gridlock/day-night.gif" width="100" title="The Night layout taking over at 22:00"> <img src="../../../.github/images/gridlock/layout_quiet-time.png" width="100" title="A Quiet Time layout">
+
+**Pebble Round 2**
+
+<img src="../../../.github/images/gridlock/day-night_gabbro.gif" width="100" title="The Night layout taking over at 22:00"> <img src="../../../.github/images/gridlock/layout_quiet-time_gabbro.png" width="100" title="A Quiet Time layout">
 
 ### Appearance
 
@@ -53,7 +65,7 @@ Open Gridlock's settings in the Pebble app.
 | Edit Panel Colours & Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
 | Header Font | From eight. Share Tech Mono by default. |
 | Panel Style | Square, the default, or Rounded. The Round 2's panels follow its curve, so it hides this. |
-| Analog Clock Style | The Analog Clock's dial, from nine. Classic (Round) by default. |
+| Analog Clock Style | The Analog Clock's dial, from nine. Classic (Round) by default. The Round 2 has one dial of its own, so it hides this. |
 
 ### Clock
 
@@ -140,13 +152,25 @@ Sizes are rows by columns. `1×2` and `2×2` are half the screen wide, and `1×4
 
 The settings page offers these to start from, shown here in the Vibrant theme. Change any panel and the layout is yours.
 
+**Pebble Time 2**
+
 <img src="../../../.github/images/gridlock/preset_default.png" width="105" title="Default"> <img src="../../../.github/images/gridlock/preset_activity.png" width="105" title="Activity"> <img src="../../../.github/images/gridlock/preset_weather.png" width="105" title="Weather"> <img src="../../../.github/images/gridlock/preset_data.png" width="105" title="Data"> <img src="../../../.github/images/gridlock/preset_sleep.png" width="105" title="Sleep"> <img src="../../../.github/images/gridlock/preset_creator.png" width="105" title="Creator">
+
+**Pebble Round 2**
+
+<img src="../../../.github/images/gridlock/preset_default_gabbro.png" width="105" title="Default"> <img src="../../../.github/images/gridlock/preset_activity_gabbro.png" width="105" title="Activity"> <img src="../../../.github/images/gridlock/preset_weather_gabbro.png" width="105" title="Weather"> <img src="../../../.github/images/gridlock/preset_data_gabbro.png" width="105" title="Data"> <img src="../../../.github/images/gridlock/preset_sleep_gabbro.png" width="105" title="Sleep"> <img src="../../../.github/images/gridlock/preset_creator_gabbro.png" width="105" title="Creator">
 
 ### Example Layouts
 
 A few more layouts built from the panels below.
 
+**Pebble Time 2**
+
 <img src="../../../.github/images/gridlock/layout_calendar.png" width="100" title="Calendar"> <img src="../../../.github/images/gridlock/layout_commute.png" width="100" title="Commute"> <img src="../../../.github/images/gridlock/layout_forecast.png" width="100" title="Forecast"> <img src="../../../.github/images/gridlock/layout_month.png" width="100" title="Month"> <img src="../../../.github/images/gridlock/layout_two-clocks.png" width="100" title="Two clocks"> <img src="../../../.github/images/gridlock/layout_outdoors.png" width="100" title="Outdoors"> <img src="../../../.github/images/gridlock/layout_time-units.png" width="100" title="Time units"><br><img src="../../../.github/images/gridlock/layout_sun-moon.png" width="100" title="Sun and moon"> <img src="../../../.github/images/gridlock/layout_bpm-today.png" width="100" title="BPM today"> <img src="../../../.github/images/gridlock/layout_dense.png" width="100" title="Dense"> <img src="../../../.github/images/gridlock/layout_progress.png" width="100" title="Progress"> <img src="../../../.github/images/gridlock/layout_analog.png" width="100" title="Analog"> <img src="../../../.github/images/gridlock/layout_big-clock.png" width="100" title="Big clock"> <img src="../../../.github/images/gridlock/layout_mixed-rounded.png" width="100" title="Mixed, rounded"> <img src="../../../.github/images/gridlock/layout_minimal.png" width="100" title="Minimal">
+
+**Pebble Round 2**
+
+<img src="../../../.github/images/gridlock/layout_calendar_gabbro.png" width="100" title="Calendar"> <img src="../../../.github/images/gridlock/layout_commute_gabbro.png" width="100" title="Commute"> <img src="../../../.github/images/gridlock/layout_forecast_gabbro.png" width="100" title="Forecast"> <img src="../../../.github/images/gridlock/layout_month_gabbro.png" width="100" title="Month"> <img src="../../../.github/images/gridlock/layout_two-clocks_gabbro.png" width="100" title="Two clocks"> <img src="../../../.github/images/gridlock/layout_outdoors_gabbro.png" width="100" title="Outdoors"> <img src="../../../.github/images/gridlock/layout_time-units_gabbro.png" width="100" title="Time units"><br><img src="../../../.github/images/gridlock/layout_sun-moon_gabbro.png" width="100" title="Sun and moon"> <img src="../../../.github/images/gridlock/layout_dense_gabbro.png" width="100" title="Dense"> <img src="../../../.github/images/gridlock/layout_progress_gabbro.png" width="100" title="Progress"> <img src="../../../.github/images/gridlock/layout_analog_gabbro.png" width="100" title="Analog"> <img src="../../../.github/images/gridlock/layout_big-clock_gabbro.png" width="100" title="Big clock"> <img src="../../../.github/images/gridlock/layout_mixed-rounded_gabbro.png" width="100" title="Mixed"> <img src="../../../.github/images/gridlock/layout_minimal_gabbro.png" width="100" title="Minimal">
 
 ### 1×2
 
@@ -197,7 +221,7 @@ Mono (White on Black) is the classic look, and Mono (Black on White) flips it. V
 
 | Themes | Header Fonts | Panel Styles | Analog Dials |
 | :-: | :-: | :-: | :-: |
-| <img src="../../../.github/images/gridlock/themes.gif" width="100" title="The four themes"> | <img src="../../../.github/images/gridlock/header-fonts.gif" width="100" title="The eight header fonts"> | <img src="../../../.github/images/gridlock/borders.gif" width="100" title="Square, rounded, headers off, borders off, and bare"> | <img src="../../../.github/images/gridlock/dials.gif" width="100" title="The nine analog dials"> |
+| <img src="../../../.github/images/gridlock/themes.gif" width="100" title="The four themes"><br><img src="../../../.github/images/gridlock/themes_gabbro.gif" width="100" title="The four themes"> | <img src="../../../.github/images/gridlock/header-fonts.gif" width="100" title="The eight header fonts"><br><img src="../../../.github/images/gridlock/header-fonts_gabbro.gif" width="100" title="The eight header fonts"> | <img src="../../../.github/images/gridlock/borders.gif" width="100" title="Square, rounded, headers off, borders off, and bare"><br><img src="../../../.github/images/gridlock/borders_gabbro.gif" width="100" title="Square, headers off, borders off, and bare"> | <img src="../../../.github/images/gridlock/dials.gif" width="100" title="The nine analog dials"> |
 
 ## Weather Sources
 
@@ -235,6 +259,11 @@ Phone Battery and Battery Battery read your phone's battery from the Pebble app'
 Now Playing shows the song your phone is playing, with its title, artist, and album art, and the 2×4 adds whether it's paused. It reads the Pebble app's music plugin, which is built in on Android, so it needs plugins turned on too.
 
 ## Known Limitations
+
+**Pebble Round 2**
+
+- It has no heart rate sensor, so it leaves out the Heart Rate, HR Graph, BPM Today, and HRV panels, and their settings.
+- It has only run in an emulator so far, since my own Round 2 has not arrived. Please [open an issue](https://github.com/AKlitbo/pebble-watchfaces/issues) if anything looks off on yours.
 
 **Weather**
 

@@ -1,8 +1,14 @@
 # Sidereel
 
+**Pebble Time 2**
+
 <img src="../../../.github/images/sidereel/layout_everyday.png" width="100" title="Everyday"> <img src="../../../.github/images/sidereel/layout_weather.png" width="100" title="Weather station"> <img src="../../../.github/images/sidereel/layout_health.png" width="100" title="Health graphs"> <img src="../../../.github/images/sidereel/layout_sun-moon.png" width="100" title="Sun and moon"> <img src="../../../.github/images/sidereel/layout_daylight.png" width="100" title="Daylight"> <img src="../../../.github/images/sidereel/layout_training.png" width="100" title="Training"> <img src="../../../.github/images/sidereel/layout_recovery.png" width="100" title="Recovery"> <img src="../../../.github/images/sidereel/layout_forecast.png" width="100" title="Forecast"><br><img src="../../../.github/images/sidereel/layout_two-zones.png" width="100" title="Two zones"> <img src="../../../.github/images/sidereel/layout_calendar.png" width="100" title="Calendar"> <img src="../../../.github/images/sidereel/layout_time-units.png" width="100" title="Time units"> <img src="../../../.github/images/sidereel/layout_dense.png" width="100" title="Dense"> <img src="../../../.github/images/sidereel/layout_minimal.png" width="100" title="Minimal"> <img src="../../../.github/images/sidereel/layout_bare.png" width="100" title="Bare"> <img src="../../../.github/images/sidereel/layout_rounded.png" width="100" title="Rounded panels"> <img src="../../../.github/images/sidereel/layout_rounded-plain.png" width="100" title="Rounded, no headers"><br><img src="../../../.github/images/sidereel/layout_inverse.png" width="100" title="Inverse"> <img src="../../../.github/images/sidereel/layout_inverse-bare.png" width="100" title="Inverse, bare"> <img src="../../../.github/images/sidereel/layout_hot.png" width="100" title="Hot"> <img src="../../../.github/images/sidereel/layout_cold.png" width="100" title="Cold"> <img src="../../../.github/images/sidereel/layout_neon.png" width="100" title="Neon"> <img src="../../../.github/images/sidereel/layout_terminal.png" width="100" title="Terminal"> <img src="../../../.github/images/sidereel/layout_amber.png" width="100" title="Amber"> <img src="../../../.github/images/sidereel/layout_mixed.png" width="100" title="Mixed">
 
-A film reel watchface for the Pebble Time 2, where the minutes roll past a pointer carrying the hour. It's one of the Mosaic faces, which share their panels with [Gridlock](../gridlock/).
+**Pebble Round 2**
+
+<img src="../../../.github/images/sidereel/layout_everyday_gabbro.png" width="100" title="Everyday"> <img src="../../../.github/images/sidereel/layout_weather_gabbro.png" width="100" title="Weather station"> <img src="../../../.github/images/sidereel/layout_health_gabbro.png" width="100" title="Health graphs"> <img src="../../../.github/images/sidereel/layout_sun-moon_gabbro.png" width="100" title="Sun and moon"> <img src="../../../.github/images/sidereel/layout_daylight_gabbro.png" width="100" title="Daylight"> <img src="../../../.github/images/sidereel/layout_training_gabbro.png" width="100" title="Training"> <img src="../../../.github/images/sidereel/layout_recovery_gabbro.png" width="100" title="Recovery"> <img src="../../../.github/images/sidereel/layout_forecast_gabbro.png" width="100" title="Forecast"><br><img src="../../../.github/images/sidereel/layout_two-zones_gabbro.png" width="100" title="Two zones"> <img src="../../../.github/images/sidereel/layout_calendar_gabbro.png" width="100" title="Calendar"> <img src="../../../.github/images/sidereel/layout_time-units_gabbro.png" width="100" title="Time units"> <img src="../../../.github/images/sidereel/layout_dense_gabbro.png" width="100" title="Dense"> <img src="../../../.github/images/sidereel/layout_minimal_gabbro.png" width="100" title="Minimal"> <img src="../../../.github/images/sidereel/layout_bare_gabbro.png" width="100" title="Bare"> <img src="../../../.github/images/sidereel/layout_rounded-plain_gabbro.png" width="100" title="No headers"><br><img src="../../../.github/images/sidereel/layout_inverse_gabbro.png" width="100" title="Inverse"> <img src="../../../.github/images/sidereel/layout_inverse-bare_gabbro.png" width="100" title="Inverse, bare"> <img src="../../../.github/images/sidereel/layout_hot_gabbro.png" width="100" title="Hot"> <img src="../../../.github/images/sidereel/layout_cold_gabbro.png" width="100" title="Cold"> <img src="../../../.github/images/sidereel/layout_neon_gabbro.png" width="100" title="Neon"> <img src="../../../.github/images/sidereel/layout_terminal_gabbro.png" width="100" title="Terminal"> <img src="../../../.github/images/sidereel/layout_amber_gabbro.png" width="100" title="Amber"> <img src="../../../.github/images/sidereel/layout_mixed_gabbro.png" width="100" title="Mixed">
+
+A film reel watchface for the Pebble Time 2 and the Pebble Round 2, where the minutes roll past a pointer carrying the hour. It's one of the Mosaic faces, which share their panels with [Gridlock](../gridlock/).
 
 ## Features
 
@@ -19,7 +25,7 @@ A film reel watchface for the Pebble Time 2, where the minutes roll past a point
 
 ## Installation
 
-1. **Install Sidereel.** Download `sidereel-emery-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone. It runs on the Pebble Time 2 (Emery) only, with watch firmware 4.44.3 or later.
+1. **Install Sidereel.** Download `sidereel-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone. It runs on the Pebble Time 2 (Emery) and the Pebble Round 2 (Gabbro), with watch firmware 4.44.3 or later.
 2. **Turn Plugins On** for the weather from a plugin, or for the Phone Battery and Battery Battery panels. In the Pebble app, go to Settings, Plugins, and turn on Plugins / permissions preview. Everything else works with plugins off.
 3. **Build Your Layouts** on Sidereel's settings page in the Pebble app.
 
@@ -128,7 +134,13 @@ Panels marked \* only work with a Pebble app plugin, as [Phone Battery](#phone-b
 
 The settings page offers these to start from, shown here in the Vibrant theme. Change any panel and the layout is yours.
 
+**Pebble Time 2**
+
 <img src="../../../.github/images/sidereel/preset_default.png" width="105" title="Default"> <img src="../../../.github/images/sidereel/preset_health.png" width="105" title="Health"> <img src="../../../.github/images/sidereel/preset_weather.png" width="105" title="Weather"> <img src="../../../.github/images/sidereel/preset_solar.png" width="105" title="Solar"> <img src="../../../.github/images/sidereel/preset_activity.png" width="105" title="Activity">
+
+**Pebble Round 2**
+
+<img src="../../../.github/images/sidereel/preset_default_gabbro.png" width="105" title="Default"> <img src="../../../.github/images/sidereel/preset_health_gabbro.png" width="105" title="Health"> <img src="../../../.github/images/sidereel/preset_weather_gabbro.png" width="105" title="Weather"> <img src="../../../.github/images/sidereel/preset_solar_gabbro.png" width="105" title="Solar"> <img src="../../../.github/images/sidereel/preset_activity_gabbro.png" width="105" title="Activity">
 
 ### 1×2
 
@@ -174,6 +186,8 @@ Phone Battery and Battery Battery read your phone's battery from the Pebble app'
 
 ## Known Limitations
 
+- The Pebble Round 2 has no heart rate sensor, so it leaves out the Heart Rate and HR Graph panels, and the Heart Rate Limit.
+- The round version has only run in an emulator so far, since my own Round 2 has not arrived. Please [open an issue](https://github.com/AKlitbo/pebble-watchfaces/issues) if anything looks off on yours.
 - With the weather plugin picked and plugins turned off in the Pebble app, the weather reads No Plugin until they are back on.
 
 ## Credits
