@@ -1,19 +1,35 @@
-# Frames
+# Runtime Frames
 
-`vscode~emery.html` is the VS Code desktop, baked once per `css/theme_<name>.css` sheet, as `frame.config.json` sets up:
+HTML and CSS templates used to bake the static desktop background PNGs for Runtime.
+
+## VS Code Themes
+
+`vscode~emery.html` renders the VS Code desktop and bakes once per `css/theme_<name>.css` stylesheet, as `frame.config.json` sets up:
 
 ```sh
 export FONTCONFIG_FILE=$PWD/frame/fonts.conf
 paf gen runtime background --frame vscode --theme all
 ```
 
-`fonts.conf` turns off the browser's text smoothing, so the baked text matches the text the watch draws beside it. Set it before every bake on this page. It works on Linux, which includes WSL.
+`fonts.conf` turns off browser font anti-aliasing so baked text matches the crisp bitmap text the watch draws beside it. Export `FONTCONFIG_FILE` before every bake on this page. It works on Linux and WSL.
 
-The DOS pages draw their small text in VT323 at 15px, where an M or a W has too few pixels and fills in. `fonts/dos-wide.ttf` holds those letters drawn by hand. `python tools/dos-wide-font.py` writes it.
+## DOS Wide Font
 
-Every other page here is a desktop of its own, and links its own `css/desktop_<name>.css`. That name has no `theme_` in it, so the theme swap leaves the sheet alone. The sheet sets its colours by job in variables named with the desktop's prefix. `css/desktop_<name>_dark.css` sets them again for the Dark look, `css/desktop_<name>_terminal.css` in greens for the Terminal look, and `css/desktop_<name>_amber.css` in ambers for the Amber look.
+The DOS desktops draw small text in VT323 at 15px, where `M` and `W` lack enough horizontal pixels and fill in. `fonts/dos-wide.ttf` holds hand-drawn replacements for those letters. Regenerate it with:
 
-The frame plugin bakes a face with themes one theme at a time, so each desktop is baked under a theme and the PNG copied into place by hand. Under `light` the page keeps its Classic colours, since that sheet sets only VS Code's variables. `theme_dark.css` imports every desktop's Dark sheet, `theme_terminal.css` every Terminal sheet, and `theme_amber.css` every Amber sheet, so under `dark`, `terminal`, and `amber` the page takes those looks.
+```sh
+python tools/dos-wide-font.py
+```
+
+## Other Desktops
+
+Every other HTML file defines a standalone desktop linked to its own `css/desktop_<name>.css`. Because that filename has no `theme_` in it, theme swaps leave the base sheet intact. Each base sheet sets role-based CSS variables prefixed with the desktop name, overridden by:
+
+- `css/desktop_<name>_dark.css` (Dark)
+- `css/desktop_<name>_terminal.css` (Terminal greens)
+- `css/desktop_<name>_amber.css` (Amber)
+
+Because the frame plugin currently bakes one theme at a time, each non-VS Code desktop is baked per theme and copied into `resources/images/` by hand. Baking with `--theme light` keeps Classic colours because `theme_light.css` sets VS Code variables only, while `theme_dark.css`, `theme_terminal.css`, and `theme_amber.css` import every desktop's matching override sheet:
 
 ```sh
 paf gen runtime background --frame win95 --theme light --out targets/bake/win95.png
@@ -26,6 +42,7 @@ paf gen runtime background --frame win95 --theme amber --out targets/bake/win95-
 cp targets/bake/win95-amber~emery.png resources/images/background-win95-amber~emery.png
 ```
 
-`paf gen runtime all` refuses this face, since it has themes and more than one frame. Bake the VS Code themes and each desktop with the commands above instead.
+> [!NOTE]
+> `paf gen runtime all` refuses this face because it combines multiple frames with themes. Use the per-frame commands above instead.
 
-TODO: bake the desktops through the frame plugin once it bakes themes per frame, and drop the hand copy.
+**TODO:** Bake all desktops directly through the frame plugin once it supports per-frame themes, and drop the hand copy.

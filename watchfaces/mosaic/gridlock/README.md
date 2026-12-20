@@ -8,30 +8,27 @@
 
 <img src="../../../.github/images/gridlock/layout_everyday_gabbro.png" width="100" title="Everyday"> <img src="../../../.github/images/gridlock/layout_stacked_gabbro.png" width="100" title="Stacked Clock"> <img src="../../../.github/images/gridlock/layout_weather-hourly_gabbro.png" width="100" title="Weather"> <img src="../../../.github/images/gridlock/layout_now-playing_gabbro.png" width="100" title="Now playing"> <img src="../../../.github/images/gridlock/layout_agenda_gabbro.png" width="100" title="Agenda"> <img src="../../../.github/images/gridlock/layout_goals_gabbro.png" width="100" title="Goals"> <img src="../../../.github/images/gridlock/layout_stocks_gabbro.png" width="100" title="Stocks"> <img src="../../../.github/images/gridlock/layout_terminal_gabbro.png" width="100" title="Terminal">
 
-A grid watchface for the Pebble Time 2 and the Pebble Round 2 that you fill with the panels you want. It's one of the Mosaic faces, which share their panels with [Sidereel](../sidereel/).
+A customizable grid watchface for the Pebble Time 2 and Pebble Round 2 that you fill with the panels you want. It is part of the **Mosaic** family and shares its panel library with [Sidereel](../sidereel/).
 
 ## Features
 
-- A grid four cells wide and five tall, filled by dragging panels in four sizes onto it on the settings page.
-- Up to five layouts, with a Night layout and a Quiet Time layout that can take over on their own.
-- Clocks in many styles, including nine analog dials, a stacked clock on the Round 2, big digits, .beats, and a second time zone.
-- The date, a month grid, and progress through the hour, day, week, and year.
-- The weather now, hourly and four-day forecasts, and the sun and the moon.
-- Heart rate, HRV, steps, distance, calories, sleep, and active minutes, with goals and a buzz when you reach one.
-- Your next events, with reminders before they start.
-- A single stock, or a watchlist of up to four.
-- The song your phone is playing, with its album art.
-- The watch's battery and the phone's, the connection, Quiet Time, and your next alarm.
-- Four themes, eight header fonts, and square or rounded panels.
+- **Flexible Panel Grid:** A grid four cells wide and five tall, built by dragging panels in four sizes onto the watch preview in settings.
+- **Multiple Layouts:** Save up to 5 layouts, with automatic switching for Night and Quiet Time.
+- **Clocks and Calendars:** Multiple clock styles (including 9 analog dials on Pebble Time 2, a stacked clock on Pebble Round 2, big digits, .beats, and a second time zone), plus date, month grid, and hour, day, week, and year progress panels.
+- **Weather and Sky:** Current conditions, hourly and 4-day forecasts, sunrise, sunset, daylight, and moon phases.
+- **Health and HRV:** Heart rate, HRV, steps, distance, calories, sleep, and active minutes, with daily goals and goal-met vibrations. *(Heart rate and HRV panels are Pebble Time 2 only.)*
+- **Calendar and Stocks:** Upcoming events with vibration reminders, plus a single stock tile or a 4-ticker watchlist.
+- **Media and System:** Now Playing with album art, watch battery, phone battery, connection status, Quiet Time, and next alarm.
+- **Full Styling:** 4 themes, per-panel custom colours and header or border toggles, 8 header fonts, and square or rounded corners.
 
 ## Installation
 
-Gridlock comes as a watchface (`gridlock-face-<version>.pbw`), which is the one on the appstore, and a watchapp (`gridlock-app-<version>.pbw`) that lives in the launcher. They share a UUID, so only one can be on the watch at a time. Both run on the Pebble Time 2 (Emery) and the Pebble Round 2 (Gabbro), with watch firmware 4.44.3 or later.
+Gridlock ships as a **watchface** (`gridlock-face-<version>.pbw`, also on the Pebble app store) and a **watchapp** (`gridlock-app-<version>.pbw`, which lives in the watch launcher). Both share the same UUID, so only one can be installed at a time. Requires **Pebble Time 2 (Emery)** or **Pebble Round 2 (Gabbro)** on firmware **4.44.3** or later.
 
-1. **Install Gridlock.** Get it from the Pebble app store, or download the file you want from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
-2. **Turn Plugins On** for the calendar, stock, Phone Battery, Battery Battery, and Now Playing panels, or for the weather from a plugin. In the Pebble app, go to Settings, Plugins, and turn on Plugins / permissions preview. Everything else works with plugins off.
-3. **Build Your Layout.** Open Gridlock's settings in the Pebble app, pick a starter layout or drag panels onto the watch, and save.
-4. **Fill In What Your Panels Need.** A calendar panel needs a calendar plugin, and a stock panel needs a stock plugin with your tickers in it. The weather works with nothing filled in.
+1. **Install Gridlock.** Get it from the Pebble app store, or download your preferred `.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app.
+2. **Enable Plugins (If Needed).** Calendar, Stocks, Phone Battery, Battery Battery, Now Playing, and plugin-based weather require Pebble app plugins. In the Pebble app, go to **Settings, Plugins** and turn plugins on. Everything else works without plugins.
+3. **Build Your Layout.** Open Gridlock's settings in the Pebble app, pick a starter preset or drag panels onto the watch, then tap **Save & Apply to Watch**.
+4. **Configure Data Sources.** Calendar and Stock panels read from their respective Pebble app plugins. Weather works out of the box with Open-Meteo or via a weather plugin.
 
 ## Configuration
 
@@ -41,14 +38,14 @@ Open Gridlock's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Layouts | Up to five, each with a name and a theme. Tap one to edit it, and the dots on it rename, copy, or remove it. |
-| Day Layout, Night Layout, and Quiet Time Layout | Which one the watch shows when. Night and Quiet Time start on None. |
-| Theme | The theme of the layout you are editing, one of four, as [Themes](#themes) covers. Mono (White on Black) by default. |
-| The Layout Editor | Drag panels onto the watch, or start from one of the starter layouts. Undo, Import / Export, and Clear sit over the watch. |
-| Swap Day & Night Layouts | Never, the default, At Sunset & Sunrise, or At Custom Times. |
-| Night Starts and Night Ends | The custom times, 21:00 and 07:00 by default. At Sunset & Sunrise uses them too until the weather brings the sun times. |
+| Layouts | Save up to 5 layouts, each with its own name and theme. Tap a layout to edit it, or tap `⋮` to rename, copy, or remove it. |
+| Day Layout, Night Layout, and Quiet Time Layout | Choose which layout is active during the day, at night, and during Quiet Time. Night and Quiet Time default to None. |
+| Theme | Theme for the layout currently being edited (see [Themes](#themes)). Defaults to Mono (White on Black). |
+| Layout Editor | Drag panels onto the watch, or start from a preset. Undo, Import / Export, and Clear sit above the watch preview. |
+| Swap Day & Night Layouts | Choose when the watch switches between Day and Night layouts: Never (default), At Sunset & Sunrise, or At Custom Times. |
+| Night Starts and Night Ends | Custom switch times (defaults: 21:00 and 07:00). At Sunset & Sunrise also uses them as a fallback until weather data provides sun times. |
 
-**Panels That Need a Plugin.** A warning under the watch names any placed panel whose plugin is turned off or missing, and says what to do in the Pebble app.
+**Plugin Warnings:** If a placed panel needs a plugin that is turned off or missing, a notice appears under the watch preview explaining what to enable in the Pebble app.
 
 **Pebble Time 2**
 
@@ -62,95 +59,95 @@ Open Gridlock's settings in the Pebble app.
 
 | Setting | What It Does |
 | :-- | :-- |
-| Edit Panel Colours & Headers | Sets each panel's colours for the Custom theme, and turns its header and border on or off in every theme. |
-| Header Font | From eight. Share Tech Mono by default. |
-| Panel Style | Square, the default, or Rounded. The Round 2's panels follow its curve, so it hides this. |
-| Analog Clock Style | The Analog Clock's dial, from nine. Classic (Round) by default. The Round 2 has one dial of its own, so it hides this. |
+| Edit Panel Colours & Headers | Customize per-panel colours (for the Custom theme) and toggle headers and borders per panel size (applies to all themes). |
+| Header Font | Choose from 8 header fonts (default: Share Tech Mono). |
+| Panel Style | Square (default) or Rounded corners. *Pebble Time 2 only, since Round 2 panels follow the circular bezel.* |
+| Analog Clock Style | Choose from 9 dial styles for the Analog Clock panel (default: Classic (Round)). *Pebble Time 2 only, since Round 2 has one dial of its own.* |
 
 ### Clock
 
 | Setting | What It Does |
 | :-- | :-- |
-| Time Format | System Default, the default, 12-hour, or 24-hour. |
-| Date Format | Such as THU JUN 18, the default, or 2026-06-18. |
-| Week Starts On | Sunday, the default, or Monday. |
-| Alternate Time Zone | The time on the Time Zone 1 panel. Search a city, or type UTC or an offset like UTC+05:30. |
-| Hourly Vibration | A Short, Long, or Double buzz on the hour, except during Quiet Time. None by default. |
+| Time Format | System Default (default), 12-hour (`08:30` or `8:30`), or 24-hour (`20:30`). |
+| Date Format | Date style for date panels, such as `THU JUN 18` (default) or `2026-06-18`. |
+| Week Starts On | First day of the week on Month Grid, Weekday Dots, and Week Progress: Sunday (default) or Monday. |
+| Alternate Time Zone | Time shown on the **Time Zone 1** panel. Search a city or IANA zone (such as `Europe/London`), or enter `UTC` or an offset like `UTC+05:30`. |
+| Hourly Vibration | Short, Long, or Double vibration on the hour (default: None). Muted during Quiet Time. |
 
 ### Weather
 
 | Setting | What It Does |
 | :-- | :-- |
-| Data Source | Open-Meteo or Pebble App: Preferred Source, as [Weather Sources](#weather-sources) covers. It shows only while a weather plugin is on offer, and then the plugin is the default on a new install. |
-| Temperature Unit | Celsius, the default, or Fahrenheit. |
-| Wind Speed Unit | km/h, the default, mph, knots, or m/s. |
-| Wind Direction | An arrow pointing where the wind comes from, the default, an arrow pointing where it is going, or the compass letters, such as NW. |
+| Data Source | Choose Open-Meteo or Pebble App: Preferred Source (see [Weather Sources](#weather-sources)). Shown when a weather plugin is available, and defaults to the plugin on fresh installs when one is active. |
+| Temperature Unit | Celsius (default) or Fahrenheit. |
+| Wind Speed Unit | km/h (default), mph, knots, or m/s. |
+| Wind Direction | Arrow pointing where wind comes from (default), arrow pointing where wind is going, or compass letters such as `NW`. |
 
 ### Weather Location
 
 | Setting | What It Does |
 | :-- | :-- |
-| Use Phone GPS | The phone looks up where you are for the weather. On by default. |
-| Fall Back to Manual Location | Uses the Manual Location when GPS cannot find you. On by default. |
-| Manual Location | The city for the weather when GPS is off or cannot find you. |
+| Use Phone GPS | Uses your phone's GPS for local weather (default: On). |
+| Fall Back to Manual Location | Uses the manual city below if GPS is unavailable (default: On). |
+| Manual Location | City used when GPS is off or unavailable. |
 
 ### Calendar
 
 | Setting | What It Does |
 | :-- | :-- |
-| Event Reminders | Buzzes before a timed event while a calendar panel is placed, at 15 minutes, 5 minutes, and the start, at 5 minutes and the start, or at the start only. None by default, and quiet during Quiet Time. |
-| 15-Minute Reminder, 5-Minute Reminder, and Start Reminder | The buzz for each reminder. Short, Double, and Long by default. |
+| Event Reminders | Vibrates before timed events while a calendar panel is on your Day, Night, or Quiet Time layout: None (default), 15 min / 5 min / Start, 5 min / Start, or Start Only. Muted during Quiet Time. |
+| 15-Minute, 5-Minute, and Start Reminder | Vibration pattern for each active reminder (defaults: Short, Double, Long). |
 
 ### Health
 
 | Setting | What It Does |
 | :-- | :-- |
-| Step Goal | 5,000 to 25,000 steps, 10,000 by default. |
-| Steps Panel Shows | Steps, the default, or the distance walked in miles or kilometres. |
-| Distance Goal | 2 to 20 km, 5 km by default. |
-| Distance Unit | Kilometres, the default, or miles. |
-| Calorie Goal | 500 to 3,000 kcal, 2,000 by default. |
-| Activity Goal | 15 to 120 active minutes, 30 by default. |
-| Sleep Goal | 6 to 10 hours, 8 by default. |
-| Heart Rate Limit | The top of the 2×2 Heart Rate panel's bar, 120 to 200 bpm. 180 by default. |
-| HRV Readings | Which readings the HRV panels count: Not While Walking, the default, Only When Still, or Any Time. Readings taken while walking run high. |
-| Still Up To | How much your wrist can move for a reading to count as still, 30 to 200. 60 by default. |
-| Walking From | How many steps during a reading make it a walk, 5 to 30. 10 by default. |
-| Skip at Start | How many gaps between heartbeats each reading drops while the sensor settles, 3 to 20. 10 by default. |
-| Goal Met Vibration | Buzzes the first time each day you reach a step, distance, calorie, or activity goal. Short, Long, Double, one of five fanfares, or Custom. None by default. |
-| Custom Vibration Pattern | Your own buzz, as on and off times in milliseconds separated by commas, starting with a buzz. |
+| Step Goal | 5,000 to 25,000 steps (default: 10,000). |
+| Steps Panel Shows | Steps (default), or walking distance in miles or kilometres. |
+| Distance Goal | 2 to 20 km (default: 5 km). |
+| Distance Unit | Kilometres (default) or Miles. |
+| Calorie Goal | 500 to 3,000 kcal (default: 2,000 kcal). |
+| Activity Goal | 15 to 120 active minutes (default: 30 min). |
+| Sleep Goal | 6 to 10 hours (default: 8 h). |
+| Heart Rate Limit | Heart rate that fills the 2×2 Heart Rate bar, from 120 to 200 bpm (default: 180 bpm). *Pebble Time 2 only.* |
+| HRV Readings | Which readings count toward HRV: Not While Walking (default), Only When Still, or Any Time. Walking skews HRV high. *Pebble Time 2 only.* |
+| Still Up To | Max wrist movement allowed for a "still" reading, from 30 to 200 (default: 60). A higher number lets more readings in. *Pebble Time 2 only.* |
+| Walking From | Minimum steps during a reading to classify it as walking rather than typing or desk movement, from 5 to 30 (default: 10). *Pebble Time 2 only.* |
+| Skip at Start | Initial heartbeat intervals to skip while the sensor settles, from 3 to 20 (default: 10). Raise this if early readings are uneven. *Pebble Time 2 only.* |
+| Goal Met Vibration | Vibrates once per day for each step, distance, calorie, or activity goal reached: None (default), Short, Long, Double, Fanfare VII, VIII, X, XII, or XIII, or Custom. |
+| Custom Vibration Pattern | Alternating buzz and pause lengths in milliseconds, comma-separated, starting with a buzz (such as `100,80,100,80,300`). |
 
-The HRV Tuning panel shows each reading's movement, steps, and skip count, to help set the last three HRV rows.
+Use the **HRV Tuning** panel to view your own movement, step, and kept-interval numbers when adjusting the HRV thresholds above.
 
 ### Bluetooth
 
 | Setting | What It Does |
 | :-- | :-- |
-| Vibrate on Connect and Vibrate on Disconnect | A Short, Long, or Double buzz when the phone reconnects or drops. None by default. |
+| Vibrate on Connect and Vibrate on Disconnect | Short, Long, or Double vibration when your phone connects or disconnects (default: None). |
 
-**Plugins This Face Supports.** A panel at the foot of the page lists the plugins tested with Gridlock and marks the ones on your phone.
+**Plugins This Face Supports:** An expandable section at the bottom of the settings page lists all tested plugins and marks which ones are installed on your phone.
 
 ## Permissions
 
-The Pebble app holds Gridlock to these while plugins are turned on.
+The Pebble app asks for each permission as needed when plugins are enabled:
 
-- **Location:** for Use Phone GPS and for a weather plugin. Without it, a plugin's weather reads No Permission. Gridlock's own sources work without it while GPS is off and a Manual Location is set.
-- **Internet for `open-meteo.com`:** the weather, and the searches on the settings page.
-- **Calendar:** for the calendar panels.
-- **Read Music:** for the Now Playing panels. The Pebble app shows it as "See what music is playing".
+- **Location:** Required for Use Phone GPS and weather plugins. Without it, plugin weather displays `No Permission`. Open-Meteo works without Location permission when GPS is off and a Manual Location is set.
+- **Internet (`open-meteo.com`):** Required for Open-Meteo weather and location or time zone search on the settings page.
+- **Calendar:** Required for Calendar panels.
+- **Read Music:** Required for Now Playing panels (shown in the Pebble app as *"See what music is playing"*).
 
-The Phone Battery panels and the stock plugins need no permission.
+Phone Battery panels and stock plugins need no extra permissions.
 
 ## Panels
 
-Sizes are rows by columns. `1×2` and `2×2` are half the screen wide, and `1×4` and `2×4` span it. Panels marked \* only work with a Pebble app plugin, as [Calendar](#calendar-1), [Stocks](#stocks), and [Phone Battery and Now Playing](#phone-battery-and-now-playing) cover.
+Panel sizes are **rows × columns**. `1×2` and `2×2` are half the screen wide, while `1×4` and `2×4` span the full width. Panels marked **\*** require a Pebble app plugin (see [Calendar](#calendar-1), [Stocks](#stocks), and [Phone Battery and Now Playing](#phone-battery-and-now-playing)). Heart rate and HRV panels are available on Pebble Time 2 only.
 
 > [!WARNING]
-> Outside the panels marked \*, Gridlock does not need plugins today. If the Pebble app ever makes them the default, the face's own weather may go, and the weather panels would need a plugin as well.
+> Outside the panels marked \*, Gridlock does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove built-in Open-Meteo weather in a later release, and weather panels would then need a weather plugin as well.
 
 ### Starter Layouts
 
-The settings page offers these to start from, shown here in the Vibrant theme. Change any panel and the layout is yours.
+The settings page includes these presets to start from, shown in the Vibrant theme. Any panel can be swapped or removed.
 
 **Pebble Time 2**
 
@@ -162,7 +159,7 @@ The settings page offers these to start from, shown here in the Vibrant theme. C
 
 ### Example Layouts
 
-A few more layouts built from the panels below.
+More layouts built from the panels below:
 
 **Pebble Time 2**
 
@@ -217,7 +214,10 @@ A few more layouts built from the panels below.
 
 ## Themes
 
-Mono (White on Black) is the classic look, and Mono (Black on White) flips it. Vibrant colours each panel by what it shows. Custom uses the colours you set under Edit Panel Colours & Headers.
+- **Mono (White on Black):** High-contrast dark look.
+- **Mono (Black on White):** Inverted light look.
+- **Vibrant:** Colour-codes each panel by category.
+- **Custom:** Uses the per-panel colours you configure under **Edit Panel Colours & Headers**.
 
 | Themes | Header Fonts | Panel Styles | Analog Dials |
 | :-: | :-: | :-: | :-: |
@@ -225,75 +225,72 @@ Mono (White on Black) is the classic look, and Mono (Black on White) flips it. V
 
 ## Weather Sources
 
-- **Pebble App: Preferred Source:** the weather plugin you prefer in the Pebble app, such as its own Weather or Weather Enhanced. It needs plugins turned on.
-- **Open-Meteo:** free, with no account or key.
+- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or **Weather Enhanced**. Requires plugins enabled.
+- **Open-Meteo:** Free weather data with no account or API key required.
 
-For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source. The Plugins This Face Supports panel on the settings page links it.
+Want OpenWeatherMap or WeatherAPI.com? Install the **Weather Enhanced** plugin (linked under *Plugins This Face Supports* on the settings page), add your API key in its settings, and select **Pebble App: Preferred Source**.
 
-**From a Plugin.** The weather and forecasts follow the Pebble app's first weather location and its units, so Gridlock hides its own unit and location settings. The Pressure and Dew Point panels need a plugin that sends them, such as Weather Enhanced.
-
-**From Open-Meteo.** With Use Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location.
-
-**When It Refreshes.** Every 30 minutes, and straight away after you save a weather setting. The watch keeps the last good reading while a fetch fails.
+- **Plugin Weather:** Follows the Pebble app's first weather location and units, so Gridlock hides its own unit and location rows. The **Pressure** and **Dew Point** panels require a plugin that provides them, such as Weather Enhanced.
+- **Open-Meteo:** Uses your phone's GPS when **Use Phone GPS** is enabled, or your **Manual Location** otherwise.
+- **Refresh Schedule:** Updates every 30 minutes and immediately when you save a weather setting. If a fetch fails, the watch keeps the last good reading.
 
 ## Calendar
 
-The Next Event, Agenda, and Timeline panels read from a calendar plugin in the Pebble app, so they need plugins turned on.
+The **Next Event**, **Agenda**, and **Timeline** panels read from a Pebble app calendar plugin and require plugins enabled:
 
-- **Pebble's Calendar** reads the calendars on your phone, the ones switched on in the Pebble app's calendar settings.
-- **Calendar Enhanced + iCal** adds up to two iCal links to them. The Plugins This Face Supports panel on the settings page links it.
+- **Pebble's Calendar:** Reads the calendars enabled in your Pebble app's calendar settings.
+- **Calendar Enhanced + iCal:** Adds up to 2 iCal feeds alongside your phone calendars (linked under *Plugins This Face Supports*).
 
 ## Stocks
 
-The Stock and Watchlist panels read from a stock plugin in the Pebble app, so they need plugins turned on. Your tickers live in the plugin's own settings. Stock shows the first one, and Watchlist the first four.
+The **Stock** and **Watchlist** panels read from a Pebble app stock plugin and require plugins enabled. Configure your tickers inside the plugin's own settings. **Stock** shows the first ticker and **Watchlist** shows the first four.
 
-- **Stocks + Crypto** can use your own Finnhub, Twelve Data, or Alpha Vantage key. The Plugins This Face Supports panel on the settings page links it.
-- **Pebble's Stocks** needs no key.
+- **Stocks + Crypto:** Supports crypto, market status, and your own Finnhub, Twelve Data, or Alpha Vantage key (linked under *Plugins This Face Supports*).
+- **Pebble's Stocks:** Works with no API key required.
 
-A ticker the plugin cannot fetch shows why, such as RATE LIMIT.
+If a ticker fails to load, the panel displays the reason, such as `RATE LIMIT`.
 
 ## Phone Battery and Now Playing
 
-Phone Battery and Battery Battery read your phone's battery from the Pebble app's Phone plugin, so they need plugins turned on. With plugins off, Phone Battery reads PLUGINS OFF and Battery Battery's phone half reads OFF. Both show two dashes while your phone is away.
-
-Now Playing shows the song your phone is playing, with its title, artist, and album art, and the 2×4 adds whether it's paused. It reads the Pebble app's music plugin, which is built in on Android, so it needs plugins turned on too.
+- **Phone Battery and Battery Battery:** Read your phone's battery level from the Pebble app's Phone plugin and require plugins enabled. When plugins are off, Phone Battery shows `PLUGINS OFF` and Battery Battery's phone half shows `OFF`. Both show two dashes while your phone is disconnected.
+- **Now Playing:** Displays the current track's title, artist, and album art (plus play/pause state on the `2×4` panel) using the Pebble app's music plugin. The music plugin is built in on Android and requires plugins enabled.
 
 ## Known Limitations
 
-**Pebble Round 2**
-
-- It has no heart rate sensor, so it leaves out the Heart Rate, HR Graph, BPM Today, and HRV panels, and their settings.
-- It has only run in an emulator so far, since my own Round 2 has not arrived. Please [open an issue](https://github.com/AKlitbo/pebble-watchfaces/issues) if anything looks off on yours.
-
 **Weather**
 
-- With the plugin picked and plugins turned off in the Pebble app, the weather reads No Plugin until they are back on.
+- If **Pebble App: Preferred Source** is selected while plugins are turned off, weather displays `No Plugin` until plugins are back on.
 
 **Calendar**
 
-- The watch holds the next six events, from today through the next six days. Titles are cut to 24 characters and places to 16.
-- With plugins turned off in the Pebble app, the calendar panels keep the events they have until plugins are back on.
+- The watch stores up to the next 6 events across today and the next 6 days. Titles truncate at 24 characters and locations at 16.
+- If plugins are turned off, calendar panels keep their last synced events until plugins are back on.
 
 **Stocks**
 
-- With plugins turned off in the Pebble app, the first slot reads NO PLUGIN until they are back on.
+- When plugins are turned off, the first ticker slot displays `NO PLUGIN` until plugins are back on.
 
 **Phone Battery and Now Playing**
 
-- On an iPhone, the phone's battery moves in steps of 5 percent, and Now Playing has no music plugin and no album art yet.
-- The watch fonts carry plain Latin letters only, so a title or artist in another script, such as Japanese, comes through blank.
+- On iOS, phone battery reports in 5% increments, and Now Playing does not yet have a music plugin or album art.
+- Watch fonts support basic Latin characters only, so titles or artists in other scripts (such as Japanese) appear blank.
+
+**Pebble Round 2**
+
+- The Pebble Round 2 has no heart rate sensor, so Heart Rate and HRV panels and settings are hidden.
+- It has only run in an emulator so far, since my own Round 2 has not arrived. Please [open an issue](https://github.com/AKlitbo/pebble-watchfaces/issues) if anything looks off on yours.
 
 ## Credits
 
-- **Typography:** [Teko](https://fonts.google.com/specimen/Teko) and [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono) for the clock and values, with [LECO 2014](https://www.1001fonts.com/leco-2014-font.html), [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), [Aldrich](https://fonts.google.com/specimen/Aldrich), [Kode Mono](https://fonts.google.com/specimen/Kode+Mono), [Electrolize](https://fonts.google.com/specimen/Electrolize), and [Quantico](https://fonts.google.com/specimen/Quantico) as header options.
-- **Glyphs:** Heart, step, distance, thermometer, UV, fire, snooze, late, clock, globe, calendar, alarm, volume, and watch and phone charging icons from [UXWing](https://uxwing.com).
-- **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons), for the weather and the moon phases.
-- **Bluetooth Icons:** Bluetooth on and slash icons from [SVG Repo](https://www.svgrepo.com).
-- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Typography:** [Teko](https://fonts.google.com/specimen/Teko) and [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono) for clocks and values, with [LECO 2014](https://www.1001fonts.com/leco-2014-font.html), [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), [Aldrich](https://fonts.google.com/specimen/Aldrich), [Kode Mono](https://fonts.google.com/specimen/Kode+Mono), [Electrolize](https://fonts.google.com/specimen/Electrolize), and [Quantico](https://fonts.google.com/specimen/Quantico) as header font options.
+- **Icons:** Heart, step, distance, thermometer, UV, fire, snooze, late, clock, globe, calendar, alarm, volume, and watch and phone charging icons from [UXWing](https://uxwing.com).
+- **Weather Icons:** [Erik Flowers](https://github.com/erikflowers/weather-icons) for weather conditions and moon phases.
+- **Bluetooth Icons:** Bluetooth connected and disconnected icons from [SVG Repo](https://www.svgrepo.com).
+- **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
 
-The licences these come under are in [NOTICES](../../../NOTICES.md).
+Full licence details are in [NOTICES](../../../NOTICES.md).
 
 ## Changelog
 
-Each release is in [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md) for release history.

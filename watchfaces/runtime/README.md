@@ -2,23 +2,25 @@
 
 <img src="../../.github/images/runtime/desktops-classic.gif" width="100" title="Classic"> <img src="../../.github/images/runtime/desktops-dark.gif" width="100" title="Dark"> <img src="../../.github/images/runtime/desktops-terminal.gif" width="100" title="Terminal"> <img src="../../.github/images/runtime/desktops-amber.gif" width="100" title="Amber"><br><img src="../../.github/images/runtime/desktop_vscode.png" width="100" title="VSCode IDE: Dark"> <img src="../../.github/images/runtime/desktop_vscode_light.png" width="100" title="VSCode IDE: Light"> <img src="../../.github/images/runtime/desktop_vscode_terminal.png" width="100" title="VSCode IDE: Terminal"> <img src="../../.github/images/runtime/desktop_vscode_cyberpunk.png" width="100" title="VSCode IDE: Cyberpunk"> <img src="../../.github/images/runtime/desktop_vscode_synthwave.png" width="100" title="VSCode IDE: Synthwave '84"> <img src="../../.github/images/runtime/desktop_vscode_mono.png" width="100" title="VSCode IDE: Mono"> <img src="../../.github/images/runtime/desktop_vscode_amber.png" width="100" title="VSCode IDE: Amber">
 
-A watchface for the Pebble Time 2 that puts the time on an old or new computer screen, from a VS Code editor to a DOS prompt. It was called IDE VSCode before 2.0.0.
+A Pebble Time 2 watchface styled after six classic and modern computer screens, from VS Code to a DOS prompt. *(Formerly **IDE VSCode** before 2.0.0.)*
 
 ## Features
 
-- Six desktops: VSCode IDE, Desktop 95, Desktop 2000, DOS Norton Commander, DOS Turbo C++ IDE, and NetBeans IDE.
-- Seven themes for VSCode IDE, and a Classic, Dark, green on black Terminal, and orange on black Amber look for each of the others.
-- The time in 12-hour, 24-hour, or Swatch Internet Time (.beats), and the date in the format you pick.
-- Four readout slots you fill yourself, from the weather, wind, and sunrise to your steps, sleep, and next alarm.
-- The battery, the phone connection, and Quiet Time, each shown the way that desktop would.
-- An optional buzz when the phone reconnects. For a buzz on the hour or when the phone drops, turn on Hourly Notice or On Disconnect in the watch's Settings, under Sounds & Haptics or Vibrations.
+- **Desktops:** VSCode IDE, Desktop 95, Desktop 2000, DOS Norton Commander, DOS Turbo C++ IDE, and NetBeans IDE.
+- **Themes:** 7 editor themes for VSCode IDE, plus Classic, Dark, green-on-black Terminal, and orange-on-black Amber for every other desktop.
+- **Time and Date:** 12-hour, 24-hour, or Swatch Internet Time (.beats), with configurable date formats.
+- **Customizable Readout Slots:** Fill 4 slots with weather, wind, sunrise, sunset, steps, sleep, heart rate, next alarm, and more.
+- **Themed System Indicators:** Battery, phone connection, and Quiet Time styled to match each desktop.
+- **Connection Alert:** Optional vibration when your phone reconnects. For hourly or disconnect vibrations, turn on **Hourly Notice** or **On Disconnect** in your watch's **Settings, Sounds & Haptics** (or **Vibrations**).
 
 ## Installation
 
-1. **Install the Watchface.** Download `runtime-emery-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone. It runs on the Pebble Time 2 (Emery) only, and needs watch firmware 4.44.3 or later.
-2. **Allow Its Permissions** when the Pebble app asks, as [Permissions](#permissions) covers.
-3. **Set Up the Weather.** Enable Phone GPS is off on a new install, so pick a Manual Location or turn GPS on before the weather can show.
-4. **Use a Weather Plugin** if you like. Pick Pebble App: Preferred Source as the Data Source, which shows once a plugin on your phone serves the weather.
+Runs on **Pebble Time 2 (Emery)** with watch firmware **4.44.3** or later.
+
+1. **Install Runtime.** Download `runtime-emery-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
+2. **Allow Permissions** when the Pebble app asks (see [Permissions](#permissions)).
+3. **Set Up Weather.** **Enable Phone GPS** starts off on a fresh install, so enter a **Manual Location** or turn GPS on for weather to appear.
+4. **Use a Weather Plugin (Optional).** Pick **Pebble App: Preferred Source** under Data Source (shown once a weather plugin is active in the Pebble app).
 
 ## Configuration
 
@@ -26,81 +28,80 @@ Open Runtime's settings in the Pebble app.
 
 | Section | Setting | What It Does |
 | :-- | :-- | :-- |
-| Appearance | Desktop | Which computer the watchface is drawn as. VSCode IDE by default. |
-| Appearance | Editor Theme | One of seven for VSCode IDE, with a picture of each. Dark by default. |
-| Appearance | Desktop Theme | Classic, Dark, Terminal, or Amber for every other desktop, with a picture of each. Classic by default. |
-| Appearance | Battery | Icon + Percent, the default, Icon Only, or Percent Only. DOS Norton Commander and DOS Turbo C++ IDE always show the percentage. |
-| Readouts | Slot 1 to Slot 4 | What each of the four readouts shows, as [Readouts](#readouts) covers. Default, the default, keeps what the desktop starts with there. |
-| Bluetooth | Show Connection Icon | Shows when the phone is out of reach, as [Connection and Quiet Time](#connection-and-quiet-time) covers. On by default. |
-| Bluetooth | Vibrate on Connect | A Short, Long, or Double buzz when the phone reconnects. None by default. |
-| Clock | Date Format | Such as JUN 18, the default, 2026-06-18, THU 18 JUN, or 2026.169 for the day of the year. |
-| Clock | Time Format | System Default, the default, 12-hour, 24-hour, or .beats. |
-| Weather | Temperature Unit | Celsius, the default, or Fahrenheit. |
-| Weather | Wind Speed Unit | Kilometres or miles per hour, knots, or metres per second. |
-| Weather | Data Source | Where the weather comes from, as [Weather Sources](#weather-sources) covers. Open-Meteo by default, or the plugin on a new install while one serves the weather. |
-| Location Settings | Enable Phone GPS | The phone looks up where you are for the weather. Off by default. |
-| Location Settings | Fallback to Manual Location | Uses the Manual Location when GPS cannot find you. On by default. |
-| Location Settings | Manual Location | The city the weather is for when GPS is off or cannot find you. |
+| Appearance | Desktop | Choose which desktop environment to display (default: VSCode IDE). |
+| Appearance | Editor Theme | Choose from 7 VSCode IDE themes, with live previews (default: Dark). |
+| Appearance | Desktop Theme | Classic (default), Dark, Terminal, or Amber for all other desktops, with live previews. |
+| Appearance | Battery | Icon + Percent (default), Icon Only, or Percent Only. *(DOS Norton Commander and DOS Turbo C++ IDE always show the percentage.)* |
+| Readouts | Slot 1 to Slot 4 | Choose what each of the 4 slots shows (see [Readouts](#readouts)). *Default* keeps each desktop's built-in readout. |
+| Bluetooth | Show Connection Icon | Shows when your phone disconnects (see [Connection and Quiet Time](#connection-and-quiet-time), default: On). |
+| Bluetooth | Vibrate on Connect | Short, Long, or Double vibration when your phone reconnects (default: None). |
+| Clock | Date Format | Choose from formats such as `JUN 18` (default), `2026-06-18`, `THU 18 JUN`, or `2026.169` (day of year). |
+| Clock | Time Format | System Default (default), 12-hour, 24-hour, or .beats. |
+| Weather | Temperature Unit | Celsius (default) or Fahrenheit. |
+| Weather | Wind Speed Unit | km/h (default), mph, knots, or m/s. |
+| Weather | Data Source | Open-Meteo (default) or Pebble App: Preferred Source (see [Weather Sources](#weather-sources)). Defaults to the plugin on fresh installs when one is active. |
+| Location Settings | Enable Phone GPS | Uses your phone's GPS for local weather (default: Off). |
+| Location Settings | Fallback to Manual Location | Uses the manual city below if GPS is unavailable (default: On). |
+| Location Settings | Manual Location | City used for weather when GPS is off or unavailable. |
 
-**Plugins This Face Supports.** A closed panel at the foot of the page lists the weather plugins tested with Runtime and marks the ones on your phone.
+**Plugins This Face Supports:** An expandable section at the bottom of the settings page lists tested weather plugins and marks which ones are installed on your phone.
 
 ## Readouts
 
-The slots are numbered left to right, then down. Each one can show any of these, or nothing.
+Slots are numbered left to right, then top to bottom. Any slot can display one of the options below or be left blank:
 
-- **Weather:** the conditions, the temperature, the high and low, feels like, humidity, wind, UV index, rain chance, pressure, dew point, sunrise, and sunset.
-- **Health:** heart rate, steps, distance in kilometres or miles, sleep, calories, and active time.
-- **Clock:** the next alarm, the week number, and the day of the year.
+- **Weather:** Conditions, temperature, high, low, feels like, humidity, wind, UV index, rain chance, pressure, dew point, sunrise, and sunset.
+- **Health:** Heart rate, steps, distance (km or mi), sleep, calories, and active time.
+- **Clock:** Next alarm, week number, and day of the year.
 
 ## Connection and Quiet Time
 
-| Desktop | Phone Out of Reach | Quiet Time |
+| Desktop | Phone Disconnected | Quiet Time Active |
 | :-- | :-- | :-- |
-| VSCode IDE | The error count turns to 1 on a red block | The bell gets a line through it |
-| Desktop 95 and Desktop 2000 | The tray's network gets a red cross | The tray's speaker gets a red cross |
-| DOS Norton Commander and DOS Turbo C++ IDE | DOWN | ON |
-| NetBeans IDE | BUILD FAILED: NO PHONE | A crossed-out bell in the status bar |
+| VSCode IDE | Error count turns to `1` on a red badge | Crossed-out bell icon |
+| Desktop 95 and Desktop 2000 | System tray network icon gets a red X | System tray speaker gets a red X |
+| DOS Norton Commander and DOS Turbo C++ IDE | `DOWN` | `ON` |
+| NetBeans IDE | `BUILD FAILED: NO PHONE` | Crossed-out bell in status bar |
 
-VSCode IDE also counts a battery at 20% or lower as a warning, and DOS Turbo C++ IDE shows AC while the watch is on its charger.
+VSCode IDE also flags battery at 20% or lower as a warning, and DOS Turbo C++ IDE displays `AC` while charging.
 
 ## Permissions
 
-The Pebble app asks for each of these when the face first needs it. None is required, so allow only what you use. After an update that asks for new permissions, a readout stays empty until you allow the one it needs. The health readouts need Health, and the weather needs Location or Internet.
+The Pebble app asks for each permission only when needed. None are required, so allow only what you use. After an update that asks for new permissions, affected readouts stay blank until you allow them:
 
-- **Location:** for Enable Phone GPS and for a weather plugin.
-- **Health:** for the heart rate, steps, distance, sleep, calories, and active time readouts.
-- **Internet for `open-meteo.com`:** for its weather, and the Manual Location search.
+- **Location:** Required for Enable Phone GPS and weather plugins.
+- **Health:** Required for heart rate, steps, distance, sleep, calories, and active time readouts.
+- **Internet (`open-meteo.com`):** Required for Open-Meteo weather and Manual Location search.
 
 ## Weather Sources
 
-- **Open-Meteo:** free, with no account or key.
-- **Pebble App: Preferred Source:** the weather plugin you prefer in the Pebble app, such as its built-in Weather or one from the Pebble app store. It shows once a plugin on your phone serves the weather.
+- **Open-Meteo:** Free weather data with no account or API key required.
+- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or a store plugin. Shown once a weather plugin is active.
 
-For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source. The Plugins This Face Supports panel on the settings page links it.
+Want OpenWeatherMap or WeatherAPI.com? Install the **Weather Enhanced** plugin (linked under *Plugins This Face Supports* on the settings page), enter your API key in its settings, and select **Pebble App: Preferred Source**.
 
 > [!WARNING]
-> Runtime does not need plugins today. Plugins are now on for everyone in the Pebble app, so Open-Meteo may be removed in a later release, and the weather would then need a plugin.
+> Runtime does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove built-in Open-Meteo support in a later release, and weather would then need a plugin.
 
-**The Place.** With Enable Phone GPS on, the weather is for where the phone is, and otherwise for the Manual Location. A plugin's weather follows the Pebble app's first weather location and its units, so the face hides its own unit and location settings.
-
-**Refreshing.** Every 30 minutes, and straight away after you save a weather setting. The watch keeps the last good weather while a fetch fails.
+- **Location and Units:** Uses GPS when **Enable Phone GPS** is on, or **Manual Location** otherwise. Plugin weather follows the Pebble app's first weather location and units, so Runtime hides its own unit and location rows.
+- **Refresh Schedule:** Updates every 30 minutes and immediately when you save a weather setting. If a fetch fails, the watch keeps the last good reading.
 
 ## Known Limitations
 
-* The Quiet Time sign appears or goes at the next minute's redraw, not the moment Quiet Time changes.
+- The Quiet Time indicator updates at the next minute tick rather than immediately when Quiet Time toggles.
 
 ## Credits
 
 - **Typography:** [Teko](https://fonts.google.com/specimen/Teko), [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono), [VT323](https://fonts.google.com/specimen/VT323), and [Cousine](https://fonts.google.com/specimen/Cousine).
-- **Glyphs:** Open folder, save, and hammer icons from [UXWing](https://uxwing.com). The rest are drawn for Runtime.
-- **Weather Data:** [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Icons:** Open folder, save, and hammer icons from [UXWing](https://uxwing.com). All other icons are drawn for Runtime.
+- **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
 
-The licences these come under are in [NOTICES](../../NOTICES.md).
+Full licence details are in [NOTICES](../../NOTICES.md).
 
 ## Changelog
 
-Each release is in [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Disclaimer
 
