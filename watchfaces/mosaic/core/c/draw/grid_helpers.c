@@ -1263,9 +1263,18 @@ static void draw_value(GridCtx *gctx, const char *val, const InkFont *ink, const
         value_x = ink_box.origin.x + unit_room(gctx, trailing);
     }
     int unit_y = unit_top(gctx, ink_box.origin.y, ink->ink_h, UNIT_INK_H) - UNIT_INK_TOP;
+    GRect line = GRect(value_x, ink_box.origin.y - ink->ink_top, ink_box.size.w + 2, 40);
 
-    gh_text(gctx, val, ink->font, gctx->color_value, GRect(value_x, ink_box.origin.y - ink->ink_top, ink_box.size.w + 2, 40),
-            GTextAlignmentLeft);
+    // an @ hangs under its line. in a corner at the top of the watch that is into the border, so it goes up by as
+    // much and the number stays on its line
+    if (gctx->narrow && gctx->flat_below && val[0] == '@')
+    {
+        gh_text(gctx, "@", ink->font, gctx->color_value, GRect(line.origin.x, line.origin.y - 2, line.size.w, 40),
+                GTextAlignmentLeft);
+        line.origin.x += gh_text_w("@", ink->font);
+        val++;
+    }
+    gh_text(gctx, val, ink->font, gctx->color_value, line, GTextAlignmentLeft);
     if (trailing && trailing[0])
     {
         gh_text(gctx, trailing, FONT_STM_12, gctx->color_subtitle, GRect(unit_x, unit_y, trailing_width(trailing), 14),
@@ -1297,7 +1306,6 @@ static GRect corner_reading(GridCtx *gctx, const char *val, const char *trailing
     {
         edge = gh_out(gctx, 0, 0);
     }
-    edge -= gctx->flat_below && strchr(val, '@') ? 2 : 0; // which hangs under its line
 
     bool unit_past = gctx->unit_at == UNIT_PAST && trailing && trailing[0];
     // the size goes by the plain width. a unit that goes first lies along the wide edge, where the ring is
