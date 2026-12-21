@@ -1,6 +1,6 @@
 {
-  "framework": "v7.6.0-ring.8",
-  "commit": "5dcfef587e790fb79b4662c29a1a64e926022091",
+  "framework": "v7.6.0",
+  "commit": "5f203dc8cfb4959417cd27910305c783efb6f9bb",
   "plugins": {
     "icons": {
       "sources": "../../vendor"
