@@ -1,14 +1,14 @@
 /**
  * @file weather_now.h
- * @brief The Weather Now bar.
+ * @brief The Weather Now panel.
  * @ingroup gridlock_mod_weather
  */
 #pragma once
 #include "mosaic/engine/catalog.h"
 
 /**
- * @brief The Weather Now bar. The current temperature, today's high and low, and the condition
- * icon with a short word for it.
+ * @brief The Weather Now panel. The temperature and the sky, how it feels, today's high and low, the humidity,
+ * the wind, and the UV index with a bar in its own panel's colour.
  * @ingroup gridlock_mod_weather
  */
 extern const ModuleDef mod_weather_now_def;

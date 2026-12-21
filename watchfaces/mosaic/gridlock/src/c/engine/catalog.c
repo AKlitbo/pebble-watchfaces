@@ -36,6 +36,7 @@
 #include "mosaic/modules/weather/weather_daylight.h"
 #include "mosaic/modules/weather/weather_conditions.h"
 #include "mosaic/modules/weather/weather_current.h"
+#include "modules/health/health_goals.h"
 #include "modules/weather/weather_now.h"
 #include "mosaic/modules/weather/weather_solar.h"
 #include "modules/weather/weather_forecast_hourly.h"
@@ -143,6 +144,7 @@ const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT] = {
     [MOD_HEALTH_CALORIES_GOAL] = &mod_health_calories_goal_def,
     [MOD_HEALTH_SLEEP_GOAL] = &mod_health_sleep_goal_def,
     [MOD_HEALTH_ACTIVITY_GOAL] = &mod_health_activity_goal_def,
+    [MOD_HEALTH_GOALS] = &mod_health_goals_def,
     [MOD_SYSTEM_STATUS] = &mod_system_status_def,
     [MOD_SYSTEM_PHONE_BATTERY] = &mod_system_phone_battery_def,
     [MOD_SYSTEM_BATTERY_PAIR] = &mod_system_battery_pair_def,

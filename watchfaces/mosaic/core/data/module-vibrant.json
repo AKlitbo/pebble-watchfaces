@@ -26,7 +26,7 @@
   "MOD_HEALTH_DISTANCE": { "color": "Jaeger Green" },
   "MOD_WEATHER_FORECAST_HOURLY": { "color": "Medium Aquamarine" },
   "MOD_WEATHER_FORECAST_DAILY": { "alias": "MOD_WEATHER_FORECAST_HOURLY" },
-  "MOD_WEATHER_NOW": { "color": "Medium Aquamarine" },
+  "MOD_WEATHER_NOW": { "alias": "MOD_WEATHER_CURRENT" },
   "MOD_WEATHER_SOLAR": { "color": "Yellow" },
   "MOD_STOCK_QUOTE": { "accent": "Medium Spring Green", "value": "White", "icon": "White" },
   "MOD_STOCK_WATCHLIST": { "alias": "MOD_STOCK_QUOTE" },
@@ -77,5 +77,6 @@
   "MOD_SYSTEM_PHONE_BATTERY": { "color": "Electric Blue" },
   "MOD_SYSTEM_BATTERY_PAIR": { "alias": "MOD_SYSTEM_BATTERY" },
   "MOD_MUSIC_NOW_PLAYING": { "color": "Shocking Pink" },
-  "MOD_TIME_STACKED": { "alias": "MOD_COMPOSITE_DATETIME" }
+  "MOD_TIME_STACKED": { "alias": "MOD_COMPOSITE_DATETIME" },
+  "MOD_HEALTH_GOALS": { "alias": "MOD_HEALTH_STEPS" }
 }

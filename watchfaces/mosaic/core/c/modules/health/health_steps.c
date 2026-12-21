@@ -97,7 +97,7 @@ static void steps_count_1x2(char *out, size_t n, const char **unit_out)
     format_step_count(out, n);
 }
 
-static const StatPanelDesc steps_goal_desc = {
+const StatPanelDesc health_steps_goal_desc = {
     .base = {
         .value_1x2 = steps_count_1x2,
         .icon = &ICON_FEET,
@@ -105,4 +105,4 @@ static const StatPanelDesc steps_goal_desc = {
     .goal_2x2 = steps_goal,
 };
 
-STAT_PANEL_GOAL_BAR(health_steps_goal, "STEP GOAL", FEATURE_HEALTH, MOD_HEALTH_STEPS, &steps_goal_desc);
+STAT_PANEL_GOAL_BAR(health_steps_goal, "STEP GOAL", FEATURE_HEALTH, MOD_HEALTH_STEPS, &health_steps_goal_desc);

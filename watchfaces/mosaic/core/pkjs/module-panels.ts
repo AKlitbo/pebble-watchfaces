@@ -132,7 +132,17 @@ const modulePanels: RawModule[] = [
     ],
   },
   { label: 'Watchlist', value: 30, sizes: ['2x4'], themeHidden: true },
-  { label: 'Weather', value: 3, sizes: ['1x2', '2x2'] },
+  {
+    label: 'Weather',
+    value: 3,
+    sizes: ['1x2', '2x2'],
+    themeRows: [
+      { size: '1x2', thumb: 'Weather' },
+      { size: '2x2', thumb: 'Weather' },
+      { size: '2x4', thumb: 'Weather Now' },
+    ],
+  },
+  { label: 'Weather Now', value: 27, sizes: ['2x4'], themeHidden: true },
   { label: 'Conditions', value: 15, sizes: ['2x2'] },
   {
     label: 'Temperature',
@@ -210,8 +220,10 @@ const modulePanels: RawModule[] = [
       { size: '2x2', thumb: 'Steps Graph' },
       { size: '1x2', thumb: 'Step Goal' },
       { size: '1x4', thumb: 'Step Goal' },
+      { size: '2x4', thumb: 'Daily Goals' },
     ],
   },
+  { label: 'Daily Goals', value: 79, sizes: ['2x4'], themeHidden: true },
   // the goal bar panels borrow their health panel's colour set (see theme_alias in C), so each hides
   // under that panel's swatch. each still gets its own row there, because the header and border
   // toggles act on the module a row names
@@ -344,8 +356,6 @@ const modulePanels: RawModule[] = [
     ],
   },
   { label: 'Quiet Time', value: 34, sizes: ['1x2'], themeHidden: true },
-  // "Weather Now" (module 27) is built in C but is not ready to ship, so it is left out of this
-  // list and the layout builder does not offer it
 ];
 
 export default modulePanels;

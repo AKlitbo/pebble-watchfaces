@@ -4,6 +4,7 @@
  * @ingroup mosaic_mod_health
  */
 #pragma once
+#include "mosaic/draw/stat_panel.h"
 #include "mosaic/engine/catalog.h"
 
 /**
@@ -17,3 +18,9 @@ extern const ModuleDef mod_health_calories_def;
  * @ingroup mosaic_mod_health
  */
 extern const ModuleDef mod_health_calories_goal_def;
+
+/**
+ * @brief The calories and its goal, for a panel that shows more than one goal.
+ * @ingroup mosaic_mod_health
+ */
+extern const StatPanelDesc health_calories_desc;

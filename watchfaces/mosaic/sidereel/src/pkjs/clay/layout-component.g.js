@@ -1819,6 +1819,7 @@ module.exports = {
             "Battery Battery": "phone",
             "Now Playing": "music",
             "Weather": "weather",
+            "Weather Now": "weather",
             "Conditions": "weather",
             "Temperature": "weather",
             "Feels Like": "weather",

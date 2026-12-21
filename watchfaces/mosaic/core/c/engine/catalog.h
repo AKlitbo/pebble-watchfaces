@@ -98,6 +98,7 @@ typedef enum
     MOD_SYSTEM_BATTERY_PAIR,
     MOD_MUSIC_NOW_PLAYING,
     MOD_TIME_STACKED,
+    MOD_HEALTH_GOALS,
     MOD_TYPE_COUNT
 } ModuleType;
 

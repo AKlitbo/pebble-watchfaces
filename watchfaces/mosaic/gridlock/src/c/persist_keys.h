@@ -37,15 +37,17 @@
 
 // the version of each shared blob, and its size in its first release, which a save from before an append
 // still has. the night and Quiet Time ones grew a byte when the theme was appended. version 2 of the
-// custom colours changed the format inside the same struct
+// custom colours changed the format inside the same struct, and of the custom flags made room for more panels
 #define MOSAIC_NIGHT_VERSION           2
 #define MOSAIC_NIGHT_FIRST_SIZE        132
 #define MOSAIC_QUIET_VERSION           2
 #define MOSAIC_QUIET_FIRST_SIZE        129
 #define MOSAIC_CUSTOM_THEME_VERSION    2
-#define MOSAIC_CUSTOM_FLAGS_VERSION    1
+#define MOSAIC_CUSTOM_FLAGS_VERSION    2
 #define MOSAIC_CUSTOM_FLAGS_FIRST_SIZE 251
-#define MOSAIC_CUSTOM_FLAGS_LEN        250 ///< how long the flag half of the custom colours can be, with its end
+/// how long the flag half of the custom colours can be, with its end. it fills a key, so past this the flags
+/// need a second one. config.spec.ts checks every panel's record fits
+#define MOSAIC_CUSTOM_FLAGS_LEN        255
 
 // --- store snapshots (high band, handed to each store's init) ---
 // 253 is the location store's slot, left reserved: this face doesn't wire location

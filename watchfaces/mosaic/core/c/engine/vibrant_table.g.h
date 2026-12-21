@@ -82,4 +82,5 @@ static const ModuleColors MODULE_VIBRANT[MOD_TYPE_COUNT] = {
     [MOD_SYSTEM_BATTERY_PAIR] = { .accent = GColorGreen, .value = GColorGreen, .icon = GColorGreen },
     [MOD_MUSIC_NOW_PLAYING] = { .accent = GColorShockingPink, .value = GColorShockingPink, .icon = GColorShockingPink },
     [MOD_TIME_STACKED] = { .accent = GColorVividCerulean, .value = GColorVividCerulean, .icon = GColorVividCerulean },
+    [MOD_HEALTH_GOALS] = { .accent = GColorKellyGreen, .value = GColorKellyGreen, .icon = GColorKellyGreen },
 };

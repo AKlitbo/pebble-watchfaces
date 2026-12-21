@@ -26,7 +26,7 @@ static void act_goal(char *out, size_t n, int *value, int *goal)
     *goal = target;
 }
 
-static const StatPanelDesc activity_desc = {
+const StatPanelDesc health_activity_desc = {
     .base = {
         .value_1x2 = act_value_1x2,
         .icon = &ICON_TIME_LATE,
@@ -35,5 +35,5 @@ static const StatPanelDesc activity_desc = {
     .goal_caption = "GOAL",
 };
 
-STAT_PANEL_GOAL(health_activity, "ACTIVITY", SZ_1x2 | SZ_2x2, FEATURE_HEALTH, 0, &activity_desc);
-STAT_PANEL_GOAL_BAR(health_activity_goal, "ACTIVE GOAL", FEATURE_HEALTH, MOD_HEALTH_ACTIVITY, &activity_desc);
+STAT_PANEL_GOAL(health_activity, "ACTIVITY", SZ_1x2 | SZ_2x2, FEATURE_HEALTH, 0, &health_activity_desc);
+STAT_PANEL_GOAL_BAR(health_activity_goal, "ACTIVE GOAL", FEATURE_HEALTH, MOD_HEALTH_ACTIVITY, &health_activity_desc);

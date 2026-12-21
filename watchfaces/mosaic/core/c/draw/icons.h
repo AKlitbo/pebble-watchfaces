@@ -131,7 +131,6 @@ int icon_visible_width(uint32_t res);
  */
 IconSpec icon_wind_spec(const char *dir, uint8_t show);
 
-#if defined(PBL_ROUND)
 /**
  * @brief Draws an icon with its own pixels starting at a point, whatever margin it has.
  *
@@ -142,6 +141,7 @@ IconSpec icon_wind_spec(const char *dir, uint8_t show);
  */
 void icon_draw_art(GridCtx *gctx, uint32_t res, int x, int y);
 
+#if defined(PBL_ROUND)
 /**
  * @brief The cut of an icon that suits a round watch's corner, where about 14px is left for one.
  *

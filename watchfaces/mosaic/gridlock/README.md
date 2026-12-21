@@ -210,7 +210,8 @@ More layouts built from the panels below:
 | **Big Time**<br>![](resources/thumbnails/big-time-2x4.png) | **Forecast (Hourly)**<br>![](resources/thumbnails/forecast-hourly-2x4.png) | **Forecast (4-Day)**<br>![](resources/thumbnails/forecast-daily-2x4.png) |
 | **Agenda** \*<br>![](resources/thumbnails/agenda-2x4.png) | **Timeline** \*<br>![](resources/thumbnails/timeline-2x4.png) | **Watchlist** \*<br>![](resources/thumbnails/watchlist-2x4.png) |
 | **Month Grid**<br>![](resources/thumbnails/month-2x4.png) | **HRV Today**<br>![](resources/thumbnails/hrv-day-2x4.png) | **BPM Today**<br>![](resources/thumbnails/bpm-day-2x4.png) |
-| **HRV Tuning**<br>![](resources/thumbnails/hrv-tuning-2x4.png) | **Now Playing** \*<br>![](resources/thumbnails/now-playing-2x4.png) | |
+| **Weather Now**<br>![](resources/thumbnails/weather-now-2x4.png) | **Daily Goals**<br>![](resources/thumbnails/daily-goals-2x4.png) | **Now Playing** \*<br>![](resources/thumbnails/now-playing-2x4.png) |
+| **HRV Tuning**<br>![](resources/thumbnails/hrv-tuning-2x4.png) | | |
 
 ## Themes
 

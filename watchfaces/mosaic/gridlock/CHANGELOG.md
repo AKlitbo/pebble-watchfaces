@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Added support for the Pebble Round 2. The panels follow the curve of the watch, and the layout builder shows your layout as the round watch draws it.
+- Added a 2x4 Weather Now panel with the temperature, feels like, high and low, humidity, wind, and UV index together.
+- Added a 2x4 Daily Goals panel that shows your steps, calories, and active minutes filling toward their goals.
 - Added 120 min to the Activity Goal, and 120, 130, and 140 bpm to the Heart Rate Limit.
 - Added a theme to each layout, so the night or Quiet Time one can look different from the day one.
 

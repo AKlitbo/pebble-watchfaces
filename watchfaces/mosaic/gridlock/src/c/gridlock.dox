@@ -20,7 +20,7 @@
  * @defgroup gridlock_draw Draw Helpers
  * @ingroup gridlock
  *
- * The face's font slots. The helpers the panels draw with are shared with Sidereel and live in
+ * The face's font slots, and the text helpers its full width panels stack lines with. The helpers the panels draw with are shared with Sidereel and live in
  * @ref mosaic_draw.
  */
 
@@ -56,10 +56,17 @@
  */
 
 /**
+ * @defgroup gridlock_mod_health Health
+ * @ingroup gridlock_modules
+ *
+ * The Daily Goals panel. The single readings and goals are shared with Sidereel.
+ */
+
+/**
  * @defgroup gridlock_mod_weather Weather
  * @ingroup gridlock_modules
  *
- * The hourly and daily forecast strips, and the Weather Now bar.
+ * The hourly and daily forecast strips, and the Weather Now panel.
  */
 
 /**

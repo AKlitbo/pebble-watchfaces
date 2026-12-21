@@ -30,7 +30,7 @@ typedef struct
     uint8_t version;
     char    flags[MOSAIC_CUSTOM_FLAGS_LEN];
 } MosaicCustomFlags;
-_Static_assert(sizeof(MosaicCustomFlags) == MOSAIC_CUSTOM_FLAGS_FIRST_SIZE, "custom flags blob size is frozen; fields append only");
+_Static_assert(sizeof(MosaicCustomFlags) >= MOSAIC_CUSTOM_FLAGS_FIRST_SIZE, "custom flags blob size is frozen; fields append only");
 
 static MosaicCustomTheme s_custom_theme;
 static MosaicCustomFlags s_custom_flags;

@@ -28,6 +28,8 @@ import { checkPage } from '../../../core/pkjs/testing/page-checks';
 import { layoutModules, sectionHolding } from '../../../core/pkjs/testing/page-keys';
 import type { PageModule } from '../../../core/pkjs/testing/page-keys';
 import { HEART_PANELS } from '../../../core/pkjs/clay/builder/ts/layout/watch';
+import { serializeAppearance, setFlag } from '../../../core/pkjs/clay/builder/ts/theme/codec';
+import type { FlagMap } from '../../../core/pkjs/clay/builder/ts/types';
 import { pluginSourcePage } from '../../../paf/ts/plugin-sources/page';
 import { WEATHER_STANDARD } from '../../../paf/ts/plugin-sources/standard';
 import { allItems, conditionsOf, ruleNames } from '../../../paf/ts/clay/rows';
@@ -380,6 +382,23 @@ describe('layout panels against the watch catalogue', () => {
       .map((module) => module.label);
 
     expect(result).toEqual([]);
+  });
+
+  /**
+   * The watch cuts a list of header and border switches too long for its buffer, so the last panel would
+   * lose its switches for a wearer who changed them all.
+   */
+  test('the switches for every panel at once fit the watch', () => {
+    const keys = fs.readFileSync(path.resolve(import.meta.dirname, '../c/persist_keys.h'), 'utf8');
+    const room = Number((/#define MOSAIC_CUSTOM_FLAGS_LEN\s+(\d+)/.exec(keys) || [])[1]);
+    const borderless: FlagMap = {};
+
+    placeable.forEach((module) => (module.sizes || []).forEach((size) => setFlag(borderless, module.value, size, true)));
+
+    const result = serializeAppearance({}, {}, borderless).split('|')[1];
+
+    expect(result.length).toBeGreaterThan(placeable.length * 3);
+    expect(result.length).toBeLessThan(room);
   });
 
   /** The size and colour checks pass just as happily on panels they could not read, which would prove nothing. */

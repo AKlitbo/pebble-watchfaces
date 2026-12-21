@@ -31,7 +31,7 @@ static void cal_goal(char *out, size_t n, int *value, int *goal)
     *goal = target;
 }
 
-static const StatPanelDesc calories_desc = {
+const StatPanelDesc health_calories_desc = {
     .base = {
         .value_1x2 = cal_value_1x2,
         .icon = &ICON_FIRE,
@@ -40,5 +40,5 @@ static const StatPanelDesc calories_desc = {
     .goal_caption = "GOAL",
 };
 
-STAT_PANEL_GOAL(health_calories, "CALORIES", SZ_1x2 | SZ_2x2, FEATURE_HEALTH, 0, &calories_desc);
-STAT_PANEL_GOAL_BAR(health_calories_goal, "CALORIE GOAL", FEATURE_HEALTH, MOD_HEALTH_CALORIES, &calories_desc);
+STAT_PANEL_GOAL(health_calories, "CALORIES", SZ_1x2 | SZ_2x2, FEATURE_HEALTH, 0, &health_calories_desc);
+STAT_PANEL_GOAL_BAR(health_calories_goal, "CALORIE GOAL", FEATURE_HEALTH, MOD_HEALTH_CALORIES, &health_calories_desc);

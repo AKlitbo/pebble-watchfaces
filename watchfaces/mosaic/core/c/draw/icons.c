@@ -146,14 +146,12 @@ int icon_visible_width(uint32_t res)
     return icon_art(res).w;
 }
 
-#if defined(PBL_ROUND)
 void icon_draw_art(GridCtx *gctx, uint32_t res, int x, int y)
 {
     GSize size = icon_size(res);
     IconMargins trim = icon_margins(res);
     icon_draw_rect(gctx, res, GRect(x - trim.w, y - trim.n, size.w, size.h));
 }
-#endif
 
 // pebble.appinfo.json lists the arrows in the order wind_arrow_point counts, clockwise from straight up
 _Static_assert(RESOURCE_ID_ICON_WEATHER_WIND_NNW - RESOURCE_ID_ICON_WEATHER_WIND_N == WIND_ARROW_POINTS - 1,

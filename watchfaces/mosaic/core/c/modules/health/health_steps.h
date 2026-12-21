@@ -4,6 +4,7 @@
  * @ingroup mosaic_mod_health
  */
 #pragma once
+#include "mosaic/draw/stat_panel.h"
 #include "mosaic/engine/catalog.h"
 
 /**
@@ -17,3 +18,9 @@ extern const ModuleDef mod_health_steps_def;
  * @ingroup mosaic_mod_health
  */
 extern const ModuleDef mod_health_steps_goal_def;
+
+/**
+ * @brief The step count and its goal, for a panel that shows more than one goal.
+ * @ingroup mosaic_mod_health
+ */
+extern const StatPanelDesc health_steps_goal_desc;
