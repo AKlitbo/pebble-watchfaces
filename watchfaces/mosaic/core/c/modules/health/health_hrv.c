@@ -4,6 +4,7 @@
  * @ingroup mosaic_mod_health
  */
 #include "health_hrv.h"
+#include "health_charts.h"
 #include "engine/grid_engine.h"
 #include "mosaic/draw/stat_panel.h"
 #include "mosaic/draw/grid_helpers.h"
@@ -12,7 +13,6 @@
 #include "io/stores/health_store.h"
 #include "health/hrv_log.h"
 #include "math/series.h"
-#include "math/scale.h"
 #include "mosaic/theme.h"
 #include "settings_schema.h"
 #include <stdio.h>
@@ -232,9 +232,7 @@ static void health_hrv_trend_body(GridCtx *gctx)
     int line_h = metric_for(FONT_STM_12)->line_h;
     GRect row = GRect(gctx->body.origin.x + PANEL_PAD, gctx->body.origin.y + gctx->body.size.h - line_h - 5,
                       gctx->body.size.w - EDGE_PAD(gctx) - PANEL_PAD, line_h);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_text(gctx->ctx, avgbuf, fonts_get(FONT_STM_12), row, GTextOverflowModeFill,
-                       GTextAlignmentRight, NULL);
+    gh_text(gctx, avgbuf, FONT_STM_12, gctx->color_subtitle, row, GTextAlignmentRight);
 
     if (ms != avg)
     {
@@ -253,50 +251,6 @@ const ModuleDef mod_health_hrv_trend_def = {
 };
 
 // --- Heart (2x2) ---
-
-/**
- * @brief Draws the last hour of heart rate as a line across area, scaled to the hour's own low and
- * high so its shape shows. A minute with no reading breaks the line.
- *
- * @param gctx The grid context.
- * @param area Where the line goes.
- * @param history The last hour, a reading a minute, with 0 for none.
- * @param lo The hour's lowest reading.
- * @param hi The hour's highest reading.
- */
-static void heart_draw_spark(GridCtx *gctx, GRect area, const uint8_t *history, int lo, int hi)
-{
-    // a flat hour still draws as a line through the middle rather than a divide by nothing
-    int floor = lo - 3;
-    int top = hi + 3;
-    bool have_prev = false;
-    GPoint prev = GPointZero;
-
-    graphics_context_set_stroke_color(gctx->ctx, gctx->color_value);
-    for (int minute = 0; minute < 60; minute++)
-    {
-        int bpm = history[minute];
-        if (bpm <= 0)
-        {
-            have_prev = false;
-            continue;
-        }
-
-        int x = area.origin.x + (minute * (area.size.w - 1)) / 59;
-        int y = plot_y(area.origin.y, area.size.h, floor, top, clamp_int(bpm, floor, top));
-        GPoint point = GPoint(x, y);
-        if (have_prev)
-        {
-            graphics_draw_line(gctx->ctx, prev, point);
-        }
-        else
-        {
-            graphics_draw_pixel(gctx->ctx, point);
-        }
-        prev = point;
-        have_prev = true;
-    }
-}
 
 // where the glyphs really sit, measured on a Pebble Time 2. Teko 34's digits start 12px below
 // where they are drawn and stand 22px tall. Share Tech Mono 12's capitals start 4px below and
@@ -330,18 +284,13 @@ static void heart_row(GridCtx *gctx, int digit_top, const char *value, const cha
     int caption_h = metric_for(FONT_STM_12)->line_h;
     int big_h = metric_for(FONT_TEKO_34)->line_h;
 
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, value, fonts_get(FONT_TEKO_34),
-                       GRect(left, digit_top - HEART_DIGIT_DROP, width, big_h), GTextOverflowModeFill,
-                       GTextAlignmentLeft, NULL);
+    gh_text(gctx, value, FONT_TEKO_34, gctx->color_value, GRect(left, digit_top - HEART_DIGIT_DROP, width, big_h),
+            GTextAlignmentLeft);
 
     int lower_top = digit_top + HEART_DIGIT_H - HEART_CAPTION_H - HEART_CAPTION_DROP;
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_text(gctx->ctx, upper, fonts_get(FONT_STM_12),
-                       GRect(left, digit_top - HEART_CAPTION_DROP, width, caption_h), GTextOverflowModeFill,
-                       GTextAlignmentRight, NULL);
-    graphics_draw_text(gctx->ctx, lower, fonts_get(FONT_STM_12), GRect(left, lower_top, width, caption_h),
-                       GTextOverflowModeFill, GTextAlignmentRight, NULL);
+    gh_text(gctx, upper, FONT_STM_12, gctx->color_subtitle,
+            GRect(left, digit_top - HEART_CAPTION_DROP, width, caption_h), GTextAlignmentRight);
+    gh_text(gctx, lower, FONT_STM_12, gctx->color_subtitle, GRect(left, lower_top, width, caption_h), GTextAlignmentRight);
 }
 
 /**
@@ -353,11 +302,6 @@ static void heart_row(GridCtx *gctx, int digit_top, const char *value, const cha
  */
 static void health_heart_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x2)
-    {
-        return;
-    }
-
     GRect body = gctx->body;
 
     // the heart rate, with the last hour's low and high
@@ -365,7 +309,7 @@ static void health_heart_body(GridCtx *gctx)
     int lo = 0;
     int hi = 0;
     int last = 0;
-    int valid = series_range(history, 60, 0, &lo, &hi, &last);
+    int valid = series_range(history, HEALTH_LINE_MINUTES, 0, &lo, &hi, &last);
     int live = health_store_hr();
     char bpm[8];
     char range[12] = "";
@@ -410,7 +354,9 @@ static void health_heart_body(GridCtx *gctx)
                         body.size.w - HEART_INSET_LEFT - HEART_INSET_RIGHT - HEART_PAD * 2, spark_bottom - spark_top);
     if (valid > 0 && spark.size.h > 2)
     {
-        heart_draw_spark(gctx, spark, history, lo, hi);
+        // scaled to the hour's own low and high so its shape shows, with room either side so a flat hour still
+        // draws as a line through the middle
+        health_draw_line(gctx, spark, history, lo - 3, hi + 3, 1);
     }
 }
 
@@ -442,11 +388,6 @@ STAT_PANEL_1X2(health_hrv_night, "NIGHT HRV", SZ_1x2, FEATURE_HEALTH, MOD_HEALTH
 
 static void health_hrv_history_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x2)
-    {
-        return;
-    }
-
     const HrvLog *log = health_store_hrv_log();
     uint32_t now_min = (uint32_t)time(NULL) / 60;
     int ms = 0;
@@ -462,11 +403,9 @@ static void health_hrv_history_body(GridCtx *gctx)
     if (any)
     {
         hrv_age(age, sizeof(age), at);
-        graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
         GRect row = GRect(gctx->body.origin.x + PANEL_PAD, gctx->body.origin.y,
                           gctx->body.size.w - PANEL_PAD * 2, 14);
-        graphics_draw_text(gctx->ctx, age, fonts_get(FONT_STM_12), row, GTextOverflowModeFill,
-                           GTextAlignmentRight, NULL);
+        gh_text(gctx, age, FONT_STM_12, gctx->color_subtitle, row, GTextAlignmentRight);
     }
 
     GRect plot = gctx->body;
@@ -528,20 +467,14 @@ const ModuleDef mod_health_hrv_history_def = {
 
 static void health_hrv_states_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x2)
-    {
-        return;
-    }
-
     const HrvLog *log = health_store_hrv_log();
     int row_h = gctx->body.size.h / HRV_STATE_COUNT;
     int caption_h = metric_for(FONT_STM_12)->line_h;
     int value_h = metric_for(FONT_TEKO_22)->line_h;
 
     // the ages line up in a column just past the widest label, so they read down as one list
-    GSize label_w = graphics_text_layout_get_content_size("STILL", fonts_get(FONT_STM_12), gctx->body,
-                                                           GTextOverflowModeFill, GTextAlignmentLeft);
-    int age_x = gctx->body.origin.x + PANEL_PAD + label_w.w + 6;
+    int label_w = gh_text_w("STILL", FONT_STM_12);
+    int age_x = gctx->body.origin.x + PANEL_PAD + label_w + 6;
 
     for (int state = 0; state < HRV_STATE_COUNT; state++)
     {
@@ -560,19 +493,14 @@ static void health_hrv_states_body(GridCtx *gctx)
         // the kind on the left, its age in the column beside it, and the reading on the right
         int top = gctx->body.origin.y + state * row_h;
         int caption_top = top + (row_h - caption_h) / 2;
-        GRect label = GRect(gctx->body.origin.x + PANEL_PAD, caption_top, label_w.w + 6, caption_h);
+        GRect label = GRect(gctx->body.origin.x + PANEL_PAD, caption_top, label_w + 6, caption_h);
         GRect age_box = GRect(age_x, caption_top, gctx->body.size.w - (age_x - gctx->body.origin.x), caption_h);
         GRect right = GRect(gctx->body.origin.x + PANEL_PAD, top + (row_h - value_h) / 2 - 3,
                             gctx->body.size.w - PANEL_PAD - EDGE_PAD(gctx), value_h);
 
-        graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-        graphics_draw_text(gctx->ctx, hrv_state_short((uint8_t)state), fonts_get(FONT_STM_12), label, GTextOverflowModeFill,
-                           GTextAlignmentLeft, NULL);
-        graphics_draw_text(gctx->ctx, age, fonts_get(FONT_STM_12), age_box, GTextOverflowModeFill,
-                           GTextAlignmentLeft, NULL);
-        graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-        graphics_draw_text(gctx->ctx, val, fonts_get(FONT_TEKO_22), right, GTextOverflowModeFill,
-                           GTextAlignmentRight, NULL);
+        gh_text(gctx, hrv_state_short((uint8_t)state), FONT_STM_12, gctx->color_subtitle, label, GTextAlignmentLeft);
+        gh_text(gctx, age, FONT_STM_12, gctx->color_subtitle, age_box, GTextAlignmentLeft);
+        gh_text(gctx, val, FONT_TEKO_22, gctx->color_value, right, GTextAlignmentRight);
     }
 }
 
@@ -586,82 +514,31 @@ const ModuleDef mod_health_hrv_states_def = {
 
 // --- HRV today (1x4, 2x4) ---
 
-/**
- * @brief Draws today's hours as 24 bars into area, the hour now in the icon colour so it stands
- * out.
- *
- * @param gctx The grid context.
- * @param area Where the bars go.
- * @param log The HRV log to read the hours from.
- */
-static void hrv_draw_day(GridCtx *gctx, GRect area, const HrvLog *log)
-{
-    time_t now = time(NULL);
-    int hour_now = localtime(&now)->tm_hour;
-    int highest = 0;
-
-    for (int hour = 0; hour < HRV_LOG_HOURS; hour++)
-    {
-        int avg = hrv_log_hour_avg(log, hour);
-        if (avg > highest)
-        {
-            highest = avg;
-        }
-    }
-
-    int top = hrv_plot_top(highest);
-    int col_w = area.size.w / HRV_LOG_HOURS;
-    int base_y = area.origin.y + area.size.h;
-
-    graphics_context_set_stroke_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_line(gctx->ctx, GPoint(area.origin.x, base_y), GPoint(area.origin.x + area.size.w - 1, base_y));
-
-    for (int hour = 0; hour < HRV_LOG_HOURS; hour++)
-    {
-        int avg = hrv_log_hour_avg(log, hour);
-        if (avg < 0)
-        {
-            continue;
-        }
-
-        int h = hrv_bar_h(avg, top, area.size.h);
-        GRect bar = GRect(area.origin.x + hour * col_w, base_y - h, col_w > 1 ? col_w - 1 : 1, h);
-        graphics_context_set_fill_color(gctx->ctx, hour == hour_now ? gctx->color_icon : gctx->color_value);
-        graphics_fill_rect(gctx->ctx, bar, 0, GCornerNone);
-    }
-}
+_Static_assert(HRV_LOG_HOURS == HEALTH_DAY_HOURS, "a bar for each hour the log keeps");
 
 static void health_hrv_day_body(GridCtx *gctx)
 {
     const HrvLog *log = health_store_hrv_log();
-    GRect area = gctx->body;
-    area.origin.x += PANEL_PAD;
-    area.size.w -= PANEL_PAD * 2;
-
-    if (gctx->size == MSIZE_1x4)
-    {
-        area.origin.y += 3;
-        area.size.h -= 6;
-        hrv_draw_day(gctx, area, log);
-        return;
-    }
-
-    if (gctx->size != MSIZE_2x4)
-    {
-        return;
-    }
-
-    // the day's low, average, and high and the latest reading across the top, the hours below
     int low = -1;
     int avg = -1;
     int high = -1;
     hrv_log_today(log, &low, &avg, &high);
-    static const char *const labels[4] = { "LOW", "AVG", "HIGH", "NOW" };
-    const int values[4] = { low, avg, high, health_store_hrv_ms() };
-    int stats_h = gh_stat_row4(gctx, area, labels, values);
-    area.origin.y += stats_h;
-    area.size.h -= stats_h + 3;
-    hrv_draw_day(gctx, area, log);
+    GRect area = health_day_area(gctx, (const int[]){ low, avg, high, health_store_hrv_ms() });
+
+    int highest = 0;
+    for (int hour = 0; hour < HRV_LOG_HOURS; hour++)
+    {
+        int ms = hrv_log_hour_avg(log, hour);
+        highest = ms > highest ? ms : highest;
+    }
+
+    int heights[HRV_LOG_HOURS];
+    for (int hour = 0; hour < HRV_LOG_HOURS; hour++)
+    {
+        int ms = hrv_log_hour_avg(log, hour);
+        heights[hour] = ms < 0 ? 0 : hrv_bar_h(ms, hrv_plot_top(highest), area.size.h);
+    }
+    health_day_bars(gctx, area, heights);
 }
 
 const ModuleDef mod_health_hrv_day_def = {
@@ -690,10 +567,8 @@ static void tuning_line(GridCtx *gctx, int cap_top, const char *text, GColor col
 {
     int left = gctx->body.origin.x + HEART_INSET_LEFT + HEART_PAD;
     int width = gctx->body.size.w - HEART_INSET_LEFT - HEART_INSET_RIGHT - HEART_PAD * 2;
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(FONT_STM_12),
-                       GRect(left, cap_top - HEART_CAPTION_DROP, width, metric_for(FONT_STM_12)->line_h),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, text, FONT_STM_12, color,
+            GRect(left, cap_top - HEART_CAPTION_DROP, width, metric_for(FONT_STM_12)->line_h), GTextAlignmentLeft);
 }
 
 /**
@@ -728,11 +603,6 @@ static void tuning_kept(char *out, size_t n, int kept, int gaps)
  */
 static void health_hrv_tuning_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x4)
-    {
-        return;
-    }
-
     int top = gctx->body.origin.y + HEART_PAD;
     int bottom = gctx->body.origin.y + gctx->body.size.h - HEART_INSET_BOTTOM - HEART_PAD - HEART_CAPTION_H;
     char line[48];

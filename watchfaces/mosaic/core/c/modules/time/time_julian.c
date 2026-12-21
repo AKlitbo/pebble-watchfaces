@@ -13,11 +13,6 @@
 
 static void julian_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     // read the epoch off the time store so it freezes with the dev clock. a copy so mktime can
     // take a non-const pointer
     struct tm now = *time_store_tm();

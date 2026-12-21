@@ -2,16 +2,24 @@
 // Do not edit by hand. Rerun the generator after changing the value font.
 //
 // The blank edge each Teko character has on its left and on its right, in thousandths of the font's
-// size, so a round watch can line a reading up by what is drawn. Indexed by (char - 32).
+// size, so a panel can line a reading up by what is drawn. Indexed by (char - 32).
 #pragma once
 #include <stdint.h>
 
-static const int8_t s_value_sides[95][2] = { {0, 0}, {50, 50}, {39, 38}, {30, 30}, {33, 33}, {26, 27}, {33, -43}, {39, 39}, {43, -1}, {-2, 43}, {17, 17}, {18, 18}, {37, 37}, {30, 31}, {37, 37}, {-12, -1}, {41, 41}, {19, 45}, {24, 27}, {26, 40}, {9, 0}, {40, 32}, {41, 35}, {9, 5}, {39, 40}, {33, 41}, {37, 37}, {37, 37}, {26, 26}, {26, 26}, {26, 26}, {20, 28}, {53, 46}, {4, 4}, {44, 40}, {39, 29}, {51, 41}, {44, 17}, {44, 12}, {39, 35}, {44, 45}, {47, 48}, {11, 40}, {44, 8}, {44, 1}, {44, 45}, {44, 44}, {41, 41}, {44, 23}, {41, 0}, {44, 4}, {33, 33}, {5, 5}, {44, 44}, {6, 6}, {10, 10}, {1, 1}, {1, 1}, {16, 16}, {47, 30}, {-1, -12}, {23, 54}, {78, 109}, {0, 0}, {103, 127}, {33, 42}, {41, 33}, {33, 24}, {33, 42}, {34, 28}, {9, 5}, {33, 42}, {41, 38}, {39, 39}, {-13, 39}, {41, -2}, {41, 42}, {41, 37}, {41, 38}, {36, 37}, {41, 33}, {33, 42}, {41, 5}, {28, 28}, {5, 10}, {38, 42}, {1, 1}, {5, 5}, {4, 1}, {3, 3}, {11, 12}, {13, 10}, {51, 59}, {9, 13}, {83, 85} };
+static const int8_t s_value_left[95] = { 0, 50, 39, 30, 33, 26, 33, 39, 43, -2, 17, 18, 37, 30, 37, -12, 41, 19, 24, 26, 9, 40, 41, 9, 39, 33, 37, 37, 26, 26, 26, 20, 53, 4, 44, 39, 51, 44, 44, 39, 44, 47, 11, 44, 44, 44, 44, 41, 44, 41, 44, 33, 5, 44, 6, 10, 1, 1, 16, 47, -1, 23, 78, 0, 103, 33, 41, 33, 33, 34, 9, 33, 41, 39, -13, 41, 41, 41, 41, 36, 41, 33, 41, 28, 5, 38, 1, 5, 4, 3, 11, 13, 51, 9, 83 };
+static const int8_t s_value_right[95] = { 0, 50, 38, 30, 33, 27, -43, 39, -1, 43, 17, 18, 37, 31, 37, -1, 41, 45, 27, 40, 0, 32, 35, 5, 40, 41, 37, 37, 26, 26, 26, 28, 46, 4, 40, 29, 41, 17, 12, 35, 45, 48, 40, 8, 1, 45, 44, 41, 23, 0, 4, 33, 5, 44, 6, 10, 1, 1, 16, 30, -12, 54, 109, 0, 127, 42, 33, 24, 42, 28, 5, 42, 38, 39, 39, -2, 42, 37, 38, 37, 33, 42, 5, 28, 10, 42, 1, 5, 1, 3, 12, 10, 59, 13, 85 };
 
-// a character's blank edge in pixels at a size. a text's width is rounded up, so its right edge comes out
-// a little wider than the font has it, which the larger rounding there allows for
-static inline int value_side(char character, int size, bool right)
+// the blank edge on a character's left in pixels at a size
+static inline int value_left(char character, int size)
 {
     unsigned index = (unsigned char)character - 32u;
-    return index < 95u ? (s_value_sides[index][right ? 1 : 0] * size + (right ? 700 : 500)) / 1000 : 0;
+    return index < 95u ? (s_value_left[index] * size + 500) / 1000 : 0;
+}
+
+// and on its right. a text's width is rounded up, so this edge comes out a little wider than the font has
+// it, which the larger rounding allows for
+static inline int value_right(char character, int size)
+{
+    unsigned index = (unsigned char)character - 32u;
+    return index < 95u ? (s_value_right[index] * size + 700) / 1000 : 0;
 }

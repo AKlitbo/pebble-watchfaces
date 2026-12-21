@@ -32,7 +32,7 @@ describe('panels on a round watch', () => {
     const catalog = fs.readFileSync(path.resolve(import.meta.dirname, '../c/engine/catalog.c'), 'utf8');
     const check = /#if !defined\(PBL_PLATFORM_GABBRO\)([\s\S]*?)#endif/.exec(catalog);
 
-    const result = [...(check ? check[1] : '').matchAll(/case (MOD_\w+):/g)].map((match) => match[1]);
+    const result = [...(check ? check[1] : '').matchAll(/\[(MOD_\w+)\]/g)].map((match) => match[1]);
 
     expect(layoutModules(config).map((module) => module.label).filter((label) => HEART_PANELS.includes(label))).toEqual(['Heart Rate', 'HR Graph']);
     expect(result).toEqual(['MOD_HEALTH_HEARTRATE', 'MOD_HEALTH_HR_GRAPH']);

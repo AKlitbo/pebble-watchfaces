@@ -84,7 +84,7 @@ const SettingsSchema mosaic_custom_theme_schema = {
 static const char s_color_alphabet[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-static MosaicCustomColor s_custom[MOD_TYPE_COUNT];
+static ModuleColors s_custom[MOD_TYPE_COUNT];
 // one packed byte of per-size flags per module: bit s is "hide header" for size s, and bit 4+s
 // is "hide border". kept packed (rather than a bool per size) to stay small in RAM
 static uint8_t s_flags[MOD_TYPE_COUNT];
@@ -132,24 +132,17 @@ static int read_id(const char *text, size_t len, size_t off, bool escapes, size_
 }
 
 /**
- * @brief Reads one colour channel char into col.
+ * @brief Reads one colour channel char.
  *
  * The alpha bits are forced opaque so a bad byte can never paint a panel invisible.
  *
  * @param ch The channel character.
- * @param col Filled in with the colour when the char names one.
- * @return True when a real colour was read.
+ * @return Its colour, or GColorClear when it names none.
  */
-static bool read_channel(char ch, GColor *col)
+static GColor read_channel(char ch)
 {
     int idx = color_index(ch);
-    if (idx < 0)
-    {
-        return false;
-    }
-
-    col->argb = (uint8_t)(idx | 0xC0);
-    return true;
+    return idx < 0 ? GColorClear : (GColor){ .argb = (uint8_t)(idx | 0xC0) };
 }
 
 /**
@@ -256,12 +249,10 @@ static void ensure_custom_parsed(void)
             continue;
         }
 
-        MosaicCustomColor color = {0};
-        color.accent_set   = read_channel(rec[0], &color.accent);
-        color.value_set    = read_channel(rec[1], &color.value);
-        color.icon_set     = read_channel(rec[2], &color.icon);
-        color.subtitle_set = read_channel(rec[3], &color.subtitle);
-        s_custom[id] = color;
+        // the caption follows the accent unless it has a colour of its own
+        int caption = color_index(rec[3]) < 0 ? 0 : 3;
+        s_custom[id] = (ModuleColors){ .accent = read_channel(rec[0]), .value = read_channel(rec[1]),
+                                       .icon = read_channel(rec[2]), .subtitle = read_channel(rec[caption]) };
     }
 
     off = 0;
@@ -285,14 +276,11 @@ static void ensure_custom_parsed(void)
     }
 }
 
-MosaicCustomColor mosaic_custom_color(uint8_t module)
+const ModuleColors *mosaic_custom_color(uint8_t module)
 {
+    // no record is kept for the empty module, so an id past the catalogue reads as unset through it
     ensure_custom_parsed();
-    if (module < MOD_TYPE_COUNT)
-    {
-        return s_custom[module];
-    }
-    return (MosaicCustomColor){0};
+    return &s_custom[module < MOD_TYPE_COUNT ? module : MOD_EMPTY];
 }
 
 bool mosaic_headerless(uint8_t module, ModuleSize size)

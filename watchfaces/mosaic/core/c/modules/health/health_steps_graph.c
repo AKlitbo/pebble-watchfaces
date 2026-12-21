@@ -97,22 +97,12 @@ static void steps_graph_quarter(GridCtx *gctx, const uint16_t *hourly, int hours
 // TODO: re-tune for the taller body when gctx->headerless
 static void health_steps_graph_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x2)
-    {
-        return;
-    }
-
     const uint16_t *hourly = health_store_step_hourly();
     int hours = health_store_step_hours();
 
 #if defined(PBL_ROUND)
-    if (gctx->narrow)
-    {
-        steps_graph_quarter(gctx, hourly, hours);
-        return;
-    }
-#endif
-
+    steps_graph_quarter(gctx, hourly, hours);
+#else
     // the bars fill the lower part of the body, leaving the total and goal line up top
     if (hours >= 1)
     {
@@ -134,6 +124,7 @@ static void health_steps_graph_body(GridCtx *gctx)
     char goalline[24];
     steps_goal_line(goalline, sizeof(goalline));
     gh_caption(gctx, goalline, 20);
+#endif
 }
 
 const ModuleDef mod_health_steps_graph_def = {

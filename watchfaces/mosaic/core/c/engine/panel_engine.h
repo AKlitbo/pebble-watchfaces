@@ -281,24 +281,14 @@ void panel_engine_cleanup(void);
 // --- the custom colours, from mosaic/custom_colors.c ---
 
 /**
- * @brief One module's custom colours, plus a flag per channel saying whether it was set.
- *
- * A channel the user never picked keeps its flag false so the panel leaves it mono. The
- * subtitle caption follows the accent unless its own colour is set.
- */
-typedef struct
-{
-    uint8_t accent_set : 1, value_set : 1, icon_set : 1, subtitle_set : 1;
-    GColor  accent, value, icon, subtitle;
-} MosaicCustomColor;
-
-/**
  * @brief The custom colours chosen for a module on the settings page. They only apply under THEME_CUSTOM.
  *
+ * The caption follows the accent unless the user gave it a colour of its own.
+ *
  * @param module The module type (a ModuleType value).
- * @return The module's colours and which channels were set.
+ * @return The module's colours, with GColorClear for a channel the user never picked, which stays mono.
  */
-MosaicCustomColor mosaic_custom_color(uint8_t module);
+const ModuleColors *mosaic_custom_color(uint8_t module);
 
 /**
  * @brief Whether the user turned a panel's header off at one size.

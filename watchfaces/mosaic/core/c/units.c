@@ -28,7 +28,7 @@ bool mosaic_clock_is_24h(void)
     }
 }
 
-bool mosaic_format_clock(char *out, size_t n, int hour24, int minute)
+const char *mosaic_format_clock(char *out, size_t n, int hour24, int minute)
 {
     // keep the numbers in range so the formatted string can never overrun
     if (hour24 < 0 || hour24 > 23)
@@ -43,14 +43,28 @@ bool mosaic_format_clock(char *out, size_t n, int hour24, int minute)
     if (mosaic_clock_is_24h())
     {
         snprintf(out, n, "%02d:%02d", hour24, minute);
-        return false;
+        return NULL;
     }
 
     // 0 and 12 both read as 12
     int h12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
     bool lead = settings_u8(SETTING_TIME_FORMAT) != TIME_FORMAT_12H_NO_LEAD;
     snprintf(out, n, lead ? "%02d:%02d" : "%d:%02d", h12, minute);
-    return true;
+    return hour24 < 12 ? "AM" : "PM";
+}
+
+int mosaic_date_field_at(char field)
+{
+    // looked for by hand, since the firmware does not export strstr and linking it costs over 1 KB
+    const char *format = settings_str(SETTING_DATE_FORMAT);
+    for (int at = 0; format[at]; at++)
+    {
+        if (format[at] == '%' && format[at + 1] == field)
+        {
+            return at;
+        }
+    }
+    return -1;
 }
 
 bool mosaic_distance_in_miles(void)

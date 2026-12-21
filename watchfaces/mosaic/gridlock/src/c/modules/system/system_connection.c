@@ -11,11 +11,6 @@
 // TODO: re-tune for the taller body when gctx->headerless
 static void system_connection_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     bool linked = system_store_bluetooth();
 
     // the icon carries the state too: a plain bluetooth glyph when linked, the

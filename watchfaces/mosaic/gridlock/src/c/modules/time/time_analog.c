@@ -86,10 +86,8 @@ static int draw_number(GridCtx *gctx, const EdgeDial *dial, int quarter, int rea
     int middle = near - deep / 2;
     GPoint at = dial_point(dial, quarter * (TRIG_MAX_ANGLE / 4), middle);
 
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, numbers[quarter], fonts_get(FONT_STM_12),
-                       GRect(at.x - 10, at.y - NUMBER_H / 2 - NUMBER_DROP, 21, NUMBER_H + NUMBER_DROP * 2), GTextOverflowModeFill,
-                       GTextAlignmentCenter, NULL);
+    gh_text(gctx, numbers[quarter], FONT_STM_12, gctx->color_value,
+            GRect(at.x - 10, at.y - NUMBER_H / 2 - NUMBER_DROP, 21, NUMBER_H + NUMBER_DROP * 2), GTextAlignmentCenter);
     return near - deep - NUMBER_GAP;
 }
 

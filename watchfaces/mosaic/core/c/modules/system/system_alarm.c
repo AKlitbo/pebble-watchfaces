@@ -37,8 +37,7 @@ static void system_alarm_body(GridCtx *gctx)
     if (has_alarm)
     {
         struct tm lt = *localtime(&alarm);
-        bool meridiem = mosaic_format_clock(val, sizeof(val), lt.tm_hour, lt.tm_min);
-        ampm = meridiem ? (lt.tm_hour < 12 ? "AM" : "PM") : NULL;
+        ampm = mosaic_format_clock(val, sizeof(val), lt.tm_hour, lt.tm_min);
 
         long remaining = (long)(alarm - time(NULL));
         if (remaining < 0)
@@ -63,7 +62,7 @@ static void system_alarm_body(GridCtx *gctx)
     {
         gh_stat_1x2(gctx, val, ampm, &ICON_ALARM);
     }
-    else if (gctx->size == MSIZE_2x2)
+    else
     {
         gh_stat_time_2x2(gctx, val, ampm, caption, "", &ICON_ALARM, progress);
     }

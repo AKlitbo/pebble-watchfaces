@@ -31,33 +31,24 @@ static void draw_corner(GridCtx *gctx, const char *rise, const char *set)
 // TODO: re-tune for the taller body when gctx->headerless
 static void weather_daylight_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x2)
-    {
-        return;
-    }
-
     char rise[8];
     char set[8];
     gh_format_hhmm(rise, sizeof(rise), weather_store_sunrise());
     gh_format_hhmm(set, sizeof(set), weather_store_sunset());
 
 #if defined(PBL_ROUND)
-    if (gctx->narrow && !gctx->level)
+    if (!gctx->level)
     {
         draw_corner(gctx, rise, set);
         return;
     }
-    if (gctx->narrow)
-    {
-        const GhPairRow rows[2] = { { rise, NULL, ICON_SUNRISE.res, NULL }, { set, NULL, ICON_SUNSET.res, NULL } };
-        gh_quarter_pair(gctx, rows);
-        return;
-    }
-#endif
-
+    const GhPairRow rows[2] = { { rise, NULL, ICON_SUNRISE.res, NULL }, { set, NULL, ICON_SUNSET.res, NULL } };
+    gh_quarter_pair(gctx, rows);
+#else
     int half_h = gctx->body.size.h / 2;
     gh_mini_row(gctx, "SUNRISE", rise, NULL, &ICON_SUNRISE, 0);
     gh_mini_row(gctx, "SUNSET", set, NULL, &ICON_SUNSET, half_h - 3);
+#endif
 }
 
 const ModuleDef mod_weather_daylight_def = {

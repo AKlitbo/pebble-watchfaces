@@ -18,7 +18,7 @@
  *   night and Quiet Time layouts and the custom colours
  * - the functions `mosaic/layout_switch.h`, `mosaic/units.h`, and `mosaic/engine/panel_engine.h` list for the
  *   face to answer, such as the day layout and the header font pick
- * - `module_def`, the face's own catalogue
+ * - `mosaic_module_defs`, the face's own catalogue
  * - `dev/dev.h`, the face's dev hooks
  * - anything from the framework, the same as any face
  *

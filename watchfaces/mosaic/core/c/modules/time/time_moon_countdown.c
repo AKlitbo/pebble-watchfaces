@@ -13,11 +13,6 @@
 
 static void moon_countdown_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     time_t now = time(NULL);
     int to_full = moon_days_to_phase(now, true);
     int to_new = moon_days_to_phase(now, false);

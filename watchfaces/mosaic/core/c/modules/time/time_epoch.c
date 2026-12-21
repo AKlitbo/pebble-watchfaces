@@ -12,11 +12,6 @@
 
 static void epoch_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     // read the epoch off the time store so it tracks the minute tick like the other panels
     // and freezes with the dev clock for deterministic screenshots. a copy so mktime can take
     // a non-const pointer

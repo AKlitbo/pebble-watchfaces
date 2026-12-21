@@ -60,7 +60,7 @@ static void battery_row(GridCtx *gctx, int level, const char *text)
  */
 static void battery_row(GridCtx *gctx, int level, const char *text)
 {
-    int value_w = gh_text_w(text, fonts_get(FONT_TEKO_26)) + 2;
+    int value_w = gh_text_w(text, FONT_TEKO_26) + 2;
     gh_value_left(gctx, text, FONT_TEKO_26, value_w, BATTERY_VALUE_H, PANEL_PAD);
 
     // gauge takes up the room to the right of the number
@@ -89,15 +89,10 @@ static void battery_row(GridCtx *gctx, int level, const char *text)
 static void battery_inner_2x2(GridCtx *gctx, int level, const char *text, const char *caption, const IconSpec *device)
 {
 #if defined(PBL_ROUND)
-    if (gctx->narrow)
-    {
-        const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = text }, { .kind = GH_ROW_LINE, .text = caption } };
-        gh_quarter_gauge(gctx, rows, ARRAY_LENGTH(rows), 10, level, &device->res);
-        return;
-    }
+    const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = text }, { .kind = GH_ROW_LINE, .text = caption } };
+    gh_quarter_gauge(gctx, rows, ARRAY_LENGTH(rows), 10, level, &device->res);
 #else
     (void)device;
-#endif
 
     // number sits up top in the middle
     // a reading is shoved right 4px so the % sign doesn't look left-heavy. the dashes have no sign
@@ -107,6 +102,7 @@ static void battery_inner_2x2(GridCtx *gctx, int level, const char *text, const 
 
     GRect gauge_rect = grid_anchor(gctx, GSize(gctx->body.size.w - 16, 16), GAlignTop, 0, 46);
     gh_gauge(gctx, gauge_rect, 10, level);
+#endif
 }
 
 // TODO: re-tune for the taller body when gctx->headerless
@@ -119,13 +115,10 @@ void battery_body(GridCtx *gctx, int level, const IconSpec *device)
     {
         battery_row(gctx, level, text);
     }
-    else if (gctx->size == MSIZE_2x2)
+    else
     {
-        const char *caption = "OF 100% LEFT";
-#if defined(PBL_ROUND)
         // a shorter caption leaves the ring room for a bigger number
-        caption = gctx->narrow ? "OF 100%" : caption;
-#endif
+        const char *caption = PBL_IF_ROUND_ELSE("OF 100%", "OF 100% LEFT");
         battery_inner_2x2(gctx, level, text, level < 0 ? "NO READING" : caption, device);
     }
 }
@@ -147,11 +140,9 @@ void battery_body_plugins_off(GridCtx *gctx)
     {
         // the words take the whole row, since an empty gauge beside them would read as a flat battery
         GRect line = grid_anchor(gctx, GSize(gctx->body.size.w - PANEL_PAD * 2, PLUGINS_OFF_LINE_H), GAlignCenter, 0, 0);
-        graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-        graphics_draw_text(gctx->ctx, "PLUGINS OFF", fonts_get(FONT_STM_14), line, GTextOverflowModeTrailingEllipsis,
-                           GTextAlignmentCenter, NULL);
+        gh_text_dots(gctx, "PLUGINS OFF", FONT_STM_14, gctx->color_subtitle, line, GTextAlignmentCenter);
     }
-    else if (gctx->size == MSIZE_2x2)
+    else
     {
         battery_inner_2x2(gctx, -1, "--", "PLUGINS OFF", &phone);
     }

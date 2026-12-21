@@ -33,17 +33,15 @@ static void draw_text_at(GridCtx *gctx, int rel_x, int baseline, const char *tex
 {
     const FontMetric *m = metric_for(font);
     int y = baseline - (m->top_pad + m->cap_h);
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(font),
-                       GRect(gctx->body.origin.x + rel_x, y, gh_text_w(text, fonts_get(font)) + 8, m->line_h + 4),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, text, font, color,
+            GRect(gctx->body.origin.x + rel_x, y, gh_text_w(text, font) + 8, m->line_h + 4), GTextAlignmentLeft);
 }
 
 // draws the temperature number on the shared baseline with the small "°C"/"°F" bottom-aligned
 // to it (3px lift, matching gh_stat_1x2). returns the body-relative x just past the unit
 static int draw_temp(GridCtx *gctx, int rel_x, int baseline, const char *num, const char *unit)
 {
-    int num_w = gh_text_w(num, fonts_get(TEMP_FONT));
+    int num_w = gh_text_w(num, TEMP_FONT);
     draw_text_at(gctx, rel_x, baseline, num, TEMP_FONT, gctx->color_value);
 
     int end = rel_x + num_w;
@@ -51,11 +49,9 @@ static int draw_temp(GridCtx *gctx, int rel_x, int baseline, const char *num, co
     {
         const FontMetric *tm = metric_for(UNIT_FONT);
         int unit_y = baseline - (tm->top_pad + tm->cap_h) - 3;
-        graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-        graphics_draw_text(gctx->ctx, unit, fonts_get(UNIT_FONT),
-                           GRect(gctx->body.origin.x + rel_x + num_w + 1, unit_y, 40, 14),
-                           GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-        end += 1 + gh_text_w(unit, fonts_get(UNIT_FONT));
+        gh_text(gctx, unit, UNIT_FONT, gctx->color_subtitle,
+                GRect(gctx->body.origin.x + rel_x + num_w + 1, unit_y, 40, 14), GTextAlignmentLeft);
+        end += 1 + gh_text_w(unit, UNIT_FONT);
     }
     return end;
 }
@@ -70,7 +66,7 @@ static int draw_hilo(GridCtx *gctx, int rel_x, int baseline)
 
     int up_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_UP);
     int dn_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_DOWN);
-    int hi_w = gh_text_w(hi, fonts_get(HILO_FONT));
+    int hi_w = gh_text_w(hi, HILO_FONT);
 
     // bottom-align the arrows onto the shared baseline too. GAlignBottomLeft anchors the icon
     // box to the body bottom, nudged up by the baseline's margin from that edge
@@ -81,7 +77,7 @@ static int draw_hilo(GridCtx *gctx, int rel_x, int baseline)
     icon_draw_res(gctx, RESOURCE_ID_ICON_WEATHER_HILO_DOWN, GAlignBottomLeft, lo_start, arrow_dy);
     draw_text_at(gctx, lo_start + dn_w + HILO_GAP, baseline, lo, HILO_FONT, gctx->color_value);
 
-    return lo_start + dn_w + HILO_GAP + gh_text_w(lo, fonts_get(HILO_FONT));
+    return lo_start + dn_w + HILO_GAP + gh_text_w(lo, HILO_FONT);
 }
 
 // draws the short condition code beside the icon in the small caption font, only when it still
@@ -91,13 +87,13 @@ static void draw_status(GridCtx *gctx, int rel_x, int baseline, int avail, const
     char label[16];
     wx_label_short(label, sizeof(label), cond);
 
-    if (gh_text_w(label, fonts_get(STATUS_FONT)) <= avail)
+    if (gh_text_w(label, STATUS_FONT) <= avail)
     {
         draw_text_at(gctx, rel_x, baseline, label, STATUS_FONT, gctx->color_subtitle);
     }
 }
 
-static void weather_now_draw(GridCtx *gctx)
+static void weather_now_body(GridCtx *gctx)
 {
     GRect body = gctx->body;
     int width = body.size.w;
@@ -130,14 +126,6 @@ static void weather_now_draw(GridCtx *gctx)
     if (raw[0])
     {
         draw_status(gctx, cursor, baseline, width - EDGE_PAD(gctx) - cursor, raw);
-    }
-}
-
-static void weather_now_body(GridCtx *gctx)
-{
-    if (gctx->size == MSIZE_1x4)
-    {
-        weather_now_draw(gctx);
     }
 }
 

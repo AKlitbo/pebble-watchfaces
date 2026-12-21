@@ -18,13 +18,6 @@
 #include "settings_schema.h"
 #include <stdio.h>
 
-// how wide a line of text draws, so the 2x2 can tell whether its glyph clears the words
-static int text_width(const char *text, GFont font)
-{
-    return graphics_text_layout_get_content_size(text, font, GRect(0, 0, 200, 40), GTextOverflowModeFill,
-                                                 GTextAlignmentLeft).w;
-}
-
 static void weather_current_inner_2x2(GridCtx *gctx)
 {
     // the number rides big with the "°C"/"°F" alongside, formatted from the setting like the panels
@@ -48,28 +41,18 @@ static void weather_current_inner_2x2(GridCtx *gctx)
     const char *cond = !raw[0] ? "--" : (label[0] ? label : word);
 
 #if defined(PBL_ROUND)
-    if (gctx->narrow)
-    {
-        const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = temp, .tall = true }, { .kind = GH_ROW_LINE, .text = cond } };
-        const uint32_t skies[] = { wx_icon_big_res(), raw[0] ? wx_resource_for(raw) : 0 };
-        gh_quarter(gctx, rows, ARRAY_LENGTH(rows), 0, skies, raw[0] ? ARRAY_LENGTH(skies) : 0, NULL);
-        return;
-    }
-#endif
-
+    const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = temp, .tall = true }, { .kind = GH_ROW_LINE, .text = cond } };
+    const uint32_t skies[] = { wx_icon_big_res(), raw[0] ? wx_resource_for(raw) : 0 };
+    gh_quarter(gctx, rows, ARRAY_LENGTH(rows), 0, skies, raw[0] ? ARRAY_LENGTH(skies) : 0, NULL);
+#else
     // big temperature up in the top-left
     // the -7 nudges the big number up so it looks right
     GRect t_val_rect = grid_anchor(gctx, GSize(gctx->body.size.w, 38), GAlignTopLeft, PANEL_PAD, -7);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, temp, fonts_get(FONT_TEKO_34), t_val_rect,
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, temp, FONT_TEKO_34, gctx->color_value, t_val_rect, GTextAlignmentLeft);
 
     // the condition text sits under it
     GRect cond_rect = grid_anchor(gctx, GSize(gctx->body.size.w, 14), GAlignLeft, PANEL_PAD, -1);
-    GFont cond_font = fonts_get_system_font(FONT_KEY_GOTHIC_14);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_text(gctx->ctx, cond, cond_font, cond_rect,
-                       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+    gh_text_dots(gctx, cond, FONT_GOTHIC_14, gctx->color_subtitle, cond_rect, GTextAlignmentLeft);
 
     // the 40px glyph fills the room under the temperature. a tall one, such as the sun, reaches up
     // into the text's rows, and then it is only kept when both texts end short of it. otherwise
@@ -86,9 +69,9 @@ static void weather_current_inner_2x2(GridCtx *gctx)
         int art_left = icon_rect.origin.x + margin.w;
         // Teko 34's digits end about 34px into their box
         int temp_bottom = t_val_rect.origin.y + 34;
-        int temp_right = t_val_rect.origin.x + text_width(temp, fonts_get(FONT_TEKO_34));
+        int temp_right = t_val_rect.origin.x + gh_text_w(temp, FONT_TEKO_34);
         int cond_bottom = cond_rect.origin.y + cond_rect.size.h;
-        int cond_right = cond_rect.origin.x + text_width(cond, cond_font);
+        int cond_right = cond_rect.origin.x + gh_text_w(cond, FONT_GOTHIC_14);
 
         bool hits_temp = art_top < temp_bottom && temp_right > art_left - 2;
         bool hits_cond = art_top < cond_bottom && cond_right > art_left - 2;
@@ -107,6 +90,7 @@ static void weather_current_inner_2x2(GridCtx *gctx)
     {
         blit_tinted(gctx, bmp, icon_rect);
     }
+#endif
 }
 
 static void weather_current_inner_1x2(GridCtx *gctx)
@@ -133,9 +117,7 @@ static void weather_current_inner_1x2(GridCtx *gctx)
     int text_w = gctx->body.size.w - (gs.w ? gs.w + PANEL_PAD * 2 : PANEL_PAD * 2);
 
     // use the skinny font if the condition is too wide to fit
-    GSize ts = graphics_text_layout_get_content_size(cond, fonts_get(FONT_TEKO_26),
-                   GRect(0, 0, 1000, value_h), GTextOverflowModeFill, GTextAlignmentLeft);
-    FontId v_font = (ts.w > text_w) ? FONT_TEKO_22 : FONT_TEKO_26;
+    FontId v_font = gh_text_w(cond, FONT_TEKO_26) > text_w ? FONT_TEKO_22 : FONT_TEKO_26;
 
     int pad = PANEL_PAD;
     gh_value_left(gctx, cond, v_font, text_w, value_h, pad);
@@ -159,7 +141,7 @@ static void weather_current_body(GridCtx *gctx)
     {
         weather_current_inner_1x2(gctx);
     }
-    else if (gctx->size == MSIZE_2x2)
+    else
     {
         weather_current_inner_2x2(gctx);
     }

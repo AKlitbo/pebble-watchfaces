@@ -260,27 +260,22 @@ static void draw_2x2(GridCtx *gctx)
     }
 
 #if defined(PBL_ROUND)
-    if (gctx->narrow)
+    char when[12];
+    struct tm start = *localtime(&event->start);
+    const char *ampm = NULL;
+    if (event->all_day)
     {
-        char when[12];
-        struct tm start = *localtime(&event->start);
-        bool h12 = false;
-        if (event->all_day)
-        {
-            cal_fmt_time(when, sizeof(when), event->start, true);
-        }
-        else
-        {
-            h12 = mosaic_format_clock(when, sizeof(when), start.tm_hour, start.tm_min);
-        }
-        const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = when, .unit = h12 ? (start.tm_hour < 12 ? "AM" : "PM") : NULL },
-                               { .kind = GH_ROW_LINE, .text = event->title } };
-        GRect strip = gh_quarter(gctx, rows, ARRAY_LENGTH(rows), BAR_H, &ICON_DATE_TIME.res, 1, NULL);
-        draw_timeline(gctx, strip, NEXT_HOURS);
-        return;
+        cal_fmt_time(when, sizeof(when), event->start, true);
     }
-#endif
-
+    else
+    {
+        ampm = mosaic_format_clock(when, sizeof(when), start.tm_hour, start.tm_min);
+    }
+    const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = when, .unit = ampm },
+                           { .kind = GH_ROW_LINE, .text = event->title } };
+    GRect strip = gh_quarter(gctx, rows, ARRAY_LENGTH(rows), BAR_H, &ICON_DATE_TIME.res, 1, NULL);
+    draw_timeline(gctx, strip, NEXT_HOURS);
+#else
     // the event's clock time (or day word for an all-day event) up top in the same hero size as
     // the Next Event panel, then the title as a caption
     if (event->all_day)
@@ -294,8 +289,8 @@ static void draw_2x2(GridCtx *gctx)
         // a timed event headlines the clock time with the small grey am/pm, matching Next Event
         struct tm lt = *localtime(&event->start);
         char time_buf[8] = "--:--";
-        bool meridiem = mosaic_format_clock(time_buf, sizeof(time_buf), lt.tm_hour, lt.tm_min);
-        gh_value_top_time(gctx, time_buf, meridiem ? (lt.tm_hour < 12 ? "AM" : "PM") : NULL, FONT_TEKO_34, 38, -7);
+        const char *ampm = mosaic_format_clock(time_buf, sizeof(time_buf), lt.tm_hour, lt.tm_min);
+        gh_value_top_time(gctx, time_buf, ampm, FONT_TEKO_34, 38, -7);
     }
     gh_caption(gctx, event->title, 27);
 
@@ -311,6 +306,7 @@ static void draw_2x2(GridCtx *gctx)
         GRect bar = grid_anchor(gctx, GSize(bar_w, BAR_H), GAlignBottomLeft, PANEL_PAD + 1, -5);
         draw_timeline(gctx, bar, NEXT_HOURS);
     }
+#endif
 }
 
 // --- dispatch ---
@@ -338,7 +334,7 @@ static void calendar_freebusy_body(GridCtx *gctx)
     {
         draw_2x4(gctx);
     }
-    else if (gctx->size == MSIZE_2x2)
+    else
     {
         draw_2x2(gctx);
     }

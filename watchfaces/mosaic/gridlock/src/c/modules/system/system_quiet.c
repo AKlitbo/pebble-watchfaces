@@ -10,11 +10,6 @@
 // TODO: re-tune for the taller body when gctx->headerless
 static void system_quiet_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     bool quiet = quiet_time_is_active();
 
     // muted speaker while quiet time holds, a full one when sound is back on

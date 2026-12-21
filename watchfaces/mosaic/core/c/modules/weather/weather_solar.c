@@ -62,15 +62,6 @@ static void fmt_countdown(char *out, size_t n, SolarTimes s, bool *is_sunrise)
     duration_hm_compact(out, n, delta);
 }
 
-// draws text into a box with the font's top padding taken off so it lands where the box says
-static void draw_text(GridCtx *gctx, const char *text, FontId font, GColor color, GRect box,
-                      GTextAlignment align)
-{
-    box = metric_baseline(font, box);
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(font), box, GTextOverflowModeFill, align, NULL);
-}
-
 // --- 1x2: the countdown ---
 
 static void draw_countdown_tile(GridCtx *gctx)
@@ -187,8 +178,7 @@ static void draw_arc_panel(GridCtx *gctx)
     int count_y = centre.y - 28;
 #if defined(PBL_ROUND)
     // the taller dome has room for a bigger one when its top corners clear the dome, 3px inside its line
-    int count_w = graphics_text_layout_get_content_size(count, fonts_get(FONT_TEKO_34), GRect(0, 0, 200, 40), GTextOverflowModeFill,
-                                                        GTextAlignmentLeft).w;
+    int count_w = gh_text_w(count, FONT_TEKO_34);
     int lift = ARC_COUNT_UP - 12; // the bigger one's first line with ink on it, up from the dome's foot
     int inside = radius - 2 - 3;
     if (lift < inside && (count_w / 2) * (count_w / 2) + lift * lift <= inside * inside)
@@ -197,8 +187,8 @@ static void draw_arc_panel(GridCtx *gctx)
         count_y = centre.y - ARC_COUNT_UP;
     }
 #endif
-    draw_text(gctx, count, count_font, gctx->color_value,
-              GRect(body.origin.x, count_y, width, 26), GTextAlignmentCenter);
+    gh_text(gctx, count, count_font, gctx->color_value,
+            metric_baseline(count_font, GRect(body.origin.x, count_y, width, 26)), GTextAlignmentCenter);
 
     // the rise and set times sit in the bottom corners, under the dome's feet. by day they
     // read chronologically as sunrise then sunset. at night they flip to sunset then next
@@ -211,11 +201,10 @@ static void draw_arc_panel(GridCtx *gctx)
     const char *left = is_night ? set : rise;
     const char *right = is_night ? rise : set;
     int label_y = body.origin.y + height - 16;
-    draw_text(gctx, left, FONT_STM_12, gctx->color_subtitle,
-              GRect(body.origin.x + PANEL_PAD, label_y, width / 2, 14), GTextAlignmentLeft);
-    draw_text(gctx, right, FONT_STM_12, gctx->color_subtitle,
-              GRect(body.origin.x + width / 2 - PANEL_PAD, label_y, width / 2, 14),
-              GTextAlignmentRight);
+    GRect label = metric_baseline(FONT_STM_12, GRect(body.origin.x + PANEL_PAD, label_y, width / 2, 14));
+    gh_text(gctx, left, FONT_STM_12, gctx->color_subtitle, label, GTextAlignmentLeft);
+    label.origin.x = body.origin.x + width / 2 - PANEL_PAD;
+    gh_text(gctx, right, FONT_STM_12, gctx->color_subtitle, label, GTextAlignmentRight);
 }
 
 // the header says what is being counted down to, so it flips with the tracking state
@@ -261,24 +250,19 @@ static void draw_sun_quarter(GridCtx *gctx)
 // its own
 static void weather_solar_body(GridCtx *gctx)
 {
-    switch (gctx->size)
+    if (gctx->size == MSIZE_1x2)
     {
-        case MSIZE_1x2:
-            draw_countdown_tile(gctx);
-            break;
-        case MSIZE_2x2:
-#if defined(PBL_ROUND)
-            if (gctx->narrow)
-            {
-                draw_sun_quarter(gctx);
-                break;
-            }
-#endif
-            draw_arc_panel(gctx);
-            break;
-        default:
-            break;
+        draw_countdown_tile(gctx);
+        return;
     }
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        draw_sun_quarter(gctx);
+        return;
+    }
+#endif
+    draw_arc_panel(gctx);
 }
 
 const ModuleDef mod_weather_solar_def = {

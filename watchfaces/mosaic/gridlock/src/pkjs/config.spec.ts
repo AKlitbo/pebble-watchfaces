@@ -227,12 +227,12 @@ function watchModuleIds(): string[] {
     .map((match) => match[0]);
 }
 
-/** Which def each ModuleType resolves to in Gridlock's catalogue switch. */
+/** Which def each ModuleType resolves to in Gridlock's catalogue table. */
 function catalogDefs(): Map<string, string> {
   const source = fs.readFileSync(path.resolve(import.meta.dirname, '../c/engine/catalog.c'), 'utf8');
   const defs = new Map<string, string>();
 
-  for (const match of source.matchAll(/case\s+(MOD_[A-Z0-9_]+):\s*return\s*&(\w+);/g)) {
+  for (const match of source.matchAll(/\[(MOD_[A-Z0-9_]+)\]\s*=\s*&(\w+),/g)) {
     defs.set(match[1], match[2]);
   }
 
@@ -396,7 +396,7 @@ describe('layout panels against the watch catalogue', () => {
   test('the round watch skips the same heart panels the palette leaves out', () => {
     const catalog = fs.readFileSync(path.resolve(import.meta.dirname, '../c/engine/catalog.c'), 'utf8');
     const check = /#if !defined\(PBL_PLATFORM_GABBRO\)([\s\S]*?)#endif/.exec(catalog);
-    const skipped = [...(check ? check[1] : '').matchAll(/case (MOD_\w+):/g)].map((match) => match[1]);
+    const skipped = [...(check ? check[1] : '').matchAll(/\[(MOD_\w+)\]/g)].map((match) => match[1]);
 
     const result = placeable.filter((module) => skipped.includes(ids[module.value])).map((module) => module.label);
 

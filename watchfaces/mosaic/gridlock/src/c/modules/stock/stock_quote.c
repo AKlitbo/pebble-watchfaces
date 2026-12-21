@@ -50,14 +50,7 @@ static void draw_quarter(GridCtx *gctx, const StockSlot *slot, const char *ticke
 // TODO: re-tune for the taller body when gctx->headerless
 static void stock_quote_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x2)
-    {
-        return;
-    }
-
     const StockSlot *slot = stock_store_slot(0);
-    int body_w = gctx->body.size.w;
-    int text_w = body_w - PANEL_PAD * 2;
 
     // ticker up top. a failed fetch put its status word in here so it shows either way
     const char *ticker = (slot && slot->symbol[0]) ? slot->symbol : "--";
@@ -73,30 +66,22 @@ static void stock_quote_body(GridCtx *gctx)
     }
 
 #if defined(PBL_ROUND)
-    if (gctx->narrow)
-    {
-        draw_quarter(gctx, slot, ticker, price);
-        return;
-    }
-#endif
-
+    draw_quarter(gctx, slot, ticker, price);
+#else
+    int text_w = gctx->body.size.w - PANEL_PAD * 2;
     GRect trect = grid_anchor(gctx, GSize(text_w, 16), GAlignTopLeft, PANEL_PAD, 0);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_text(gctx->ctx, ticker, fonts_get(FONT_STM_14), trect,
-                       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+    gh_text_dots(gctx, ticker, FONT_STM_14, gctx->color_subtitle, trect, GTextAlignmentLeft);
 
     // price big under the ticker. step the font down for an expensive one so a four-digit price does not clip
     FontId price_font = FONT_TEKO_34;
-    if (gh_text_w(price, fonts_get(FONT_TEKO_34)) > text_w)
+    if (gh_text_w(price, FONT_TEKO_34) > text_w)
     {
         price_font = FONT_TEKO_26;
     }
 
     GRect prect = grid_anchor(gctx, GSize(text_w, 38), GAlignTopLeft, PANEL_PAD, 14);
     prect = metric_baseline(price_font, prect);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, price, fonts_get(price_font), prect,
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, price, price_font, gctx->color_value, prect, GTextAlignmentLeft);
 
     // percent along the bottom with the trend triangle ahead of it, both in the trend
     // colour. only when there is a live reading
@@ -121,10 +106,9 @@ static void stock_quote_body(GridCtx *gctx)
         int pct_w = gctx->body.origin.x + gctx->body.size.w - PANEL_PAD - text_x;
         GRect pr = GRect(text_x, row_y, pct_w, 20);
         pr = metric_baseline(FONT_TEKO_22, pr);
-        graphics_context_set_text_color(gctx->ctx, stock_trend_color(gctx, slot->change_pct));
-        graphics_draw_text(gctx->ctx, pct, fonts_get(FONT_TEKO_22), pr,
-                           GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+        gh_text(gctx, pct, FONT_TEKO_22, stock_trend_color(gctx, slot->change_pct), pr, GTextAlignmentLeft);
     }
+#endif
 }
 
 const ModuleDef mod_stock_quote_def = {

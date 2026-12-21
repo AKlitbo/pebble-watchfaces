@@ -86,11 +86,6 @@ static void status_corner(GridCtx *gctx, uint32_t link, uint32_t volume)
 // TODO: re-tune for the taller body when gctx->headerless
 static void system_status_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     bool linked = system_store_bluetooth();
     uint32_t vol = quiet_time_is_active() ? RESOURCE_ID_ICON_SYSTEM_VOLUME_MUTED
                                           : RESOURCE_ID_ICON_SYSTEM_VOLUME_FULL;

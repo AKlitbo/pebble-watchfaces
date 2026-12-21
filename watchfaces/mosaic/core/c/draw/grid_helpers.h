@@ -31,14 +31,41 @@
 
 // --- primitives ---
 
+/// Gothic 14, the system font captions draw in. it has no slot of its own, so it takes the number past the last one
+#define FONT_GOTHIC_14 FONT_COUNT
+
 /**
  * @brief How wide a text draws on one line.
  *
  * @param text The text.
- * @param font The font it draws in.
+ * @param font The font it draws in, a slot or FONT_GOTHIC_14.
  * @return The width in pixels.
  */
-int gh_text_w(const char *text, GFont font);
+int gh_text_w(const char *text, FontId font);
+
+/**
+ * @brief Draws a text in a box that has the room for it, such as a reading.
+ *
+ * @param gctx The grid context.
+ * @param text The text.
+ * @param font Its font, a slot or FONT_GOTHIC_14.
+ * @param color Its colour.
+ * @param box The box it goes in.
+ * @param align Which side of the box it keeps to.
+ */
+void gh_text(GridCtx *gctx, const char *text, FontId font, GColor color, GRect box, GTextAlignment align);
+
+/**
+ * @brief Draws a text that may be too long for its box, such as an event's title, which then ends in dots.
+ *
+ * @param gctx The grid context.
+ * @param text The text.
+ * @param font Its font, a slot or FONT_GOTHIC_14.
+ * @param color Its colour.
+ * @param box The box it goes in.
+ * @param align Which side of the box it keeps to.
+ */
+void gh_text_dots(GridCtx *gctx, const char *text, FontId font, GColor color, GRect box, GTextAlignment align);
 
 /**
  * @brief Draws a value lined up to the left and centred top to bottom, with the font's
@@ -490,18 +517,5 @@ void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, const Ico
  */
 void gh_mini_row(GridCtx *gctx, const char *label, const char *value, const char *trailing,
                  const IconSpec *icon, int top);
-
-/**
- * @brief A row of four figures across the top of a wide panel, each a small grey caption over a
- * value, such as LOW, AVG, HIGH, and NOW over a day chart. HRV Today and BPM Today both draw it, so
- * the pair line up.
- *
- * @param gctx The grid context.
- * @param area Where the row and whatever sits under it go. The row takes the top of it.
- * @param labels The four captions.
- * @param values The four figures, with -1 drawn as a dash.
- * @return How tall the row is, so the caller can start what sits under it there.
- */
-int gh_stat_row4(GridCtx *gctx, GRect area, const char *const labels[4], const int values[4]);
 
 /** @} */

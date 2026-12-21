@@ -44,11 +44,6 @@ static void draw_corner(GridCtx *gctx, int today)
 
 static void weekday_dots_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     // the row runs from the configured first day of the week to six days later
     int first = mosaic_week_start();
     int today = (time_store_tm()->tm_wday - first + 7) % 7;

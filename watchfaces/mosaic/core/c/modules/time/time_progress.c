@@ -19,32 +19,24 @@ static void progress_draw(GridCtx *gctx, int pct, const char *line1, const char 
                           const IconSpec *icon)
 {
     char val[8];
+    snprintf(val, sizeof(val), "%d%%", pct);
 
-    switch (gctx->size)
+    if (gctx->size == MSIZE_1x2)
     {
-    case MSIZE_1x2:
-        snprintf(val, sizeof(val), "%d%%", pct);
         gh_bar_1x2(gctx, val, NULL, icon, pct);
-        break;
-    case MSIZE_2x2:
-        snprintf(val, sizeof(val), "%d%%", pct);
-#if defined(PBL_ROUND)
-        // the header already names the period, and one caption leaves the ring room for a bigger percent
-        if (gctx->narrow)
-        {
-            line1 = line2;
-            line2 = NULL;
-        }
-#endif
-        gh_stat_2x2(gctx, val, line1, line2, icon, pct);
-        break;
-    case MSIZE_1x4:
-        snprintf(val, sizeof(val), "%d%%", pct);
-        gh_bar_1x4(gctx, val, NULL, icon, pct);
-        break;
-    default:
-        break;
+        return;
     }
+    if (gctx->size == MSIZE_1x4)
+    {
+        gh_bar_1x4(gctx, val, NULL, icon, pct);
+        return;
+    }
+#if defined(PBL_ROUND)
+    // the header already names the period, and one caption leaves the ring room for a bigger percent
+    line1 = line2;
+    line2 = NULL;
+#endif
+    gh_stat_2x2(gctx, val, line1, line2, icon, pct);
 }
 
 static void year_progress_body(GridCtx *gctx)

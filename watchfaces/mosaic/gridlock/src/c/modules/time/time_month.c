@@ -35,9 +35,7 @@
 
 static void cap_word(GridCtx *gctx, const char *text, GColor color, int x, int width, int top)
 {
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(FONT_STM_12), GRect(x, top - CAP_DIGIT_IN, width, 14), GTextOverflowModeFill,
-                       GTextAlignmentCenter, NULL);
+    gh_text(gctx, text, FONT_STM_12, color, GRect(x, top - CAP_DIGIT_IN, width, 14), GTextAlignmentCenter);
 }
 
 // the month at the top or bottom of the watch: how far through it is along the ring, and inside that the weeks with
@@ -119,11 +117,6 @@ static void draw_cap(GridCtx *gctx, const struct tm *now, int first, int days, i
 
 static void time_month_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x4)
-    {
-        return;
-    }
-
     const struct tm *t = time_store_tm();
     int first = mosaic_week_start();
     int days = date_days_in_month(t->tm_year + 1900, t->tm_mon);
@@ -139,8 +132,6 @@ static void time_month_body(GridCtx *gctx)
     }
 #endif
 
-    GFont font = fonts_get(FONT_STM_12);
-
     // seven equal columns centred in the body
     int inner_w = gctx->body.size.w - PANEL_PAD * 2;
     int col_w = inner_w / 7;
@@ -148,13 +139,11 @@ static void time_month_body(GridCtx *gctx)
     int y0 = gctx->body.origin.y;
     int pitch = (gctx->body.size.h - MONTH_HEAD_H) / rows;
     // single letter weekday strip in the caption colour
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
     for (int col = 0; col < 7; col++)
     {
         char letter[2] = { weekday_short((col + first) % 7)[0], '\0' };
         GRect box = GRect(x0 + col * col_w, y0 - 2, col_w, MONTH_LINE_H);
-        graphics_draw_text(gctx->ctx, letter, font, box,
-                           GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
+        gh_text_dots(gctx, letter, FONT_STM_12, gctx->color_subtitle, box, GTextAlignmentCenter);
     }
 
     for (int day = 1; day <= days; day++)
@@ -164,6 +153,7 @@ static void time_month_body(GridCtx *gctx)
         GRect box = GRect(x0 + (cell % 7) * col_w, y0 + MONTH_HEAD_H - 1 + (cell / 7) * pitch,
                           col_w, MONTH_LINE_H);
 
+        GColor ink = gctx->color_value;
         if (day == t->tm_mday)
         {
             // fill behind today and flip its number to the background colour. the +3 seats the
@@ -171,18 +161,12 @@ static void time_month_body(GridCtx *gctx)
             graphics_context_set_fill_color(gctx->ctx, gctx->color_value);
             graphics_fill_rect(gctx->ctx, GRect(box.origin.x, box.origin.y + 3, col_w, pitch),
                                0, GCornerNone);
-            graphics_context_set_text_color(gctx->ctx,
-                                            theme_background(mosaic_theme()));
-        }
-        else
-        {
-            graphics_context_set_text_color(gctx->ctx, gctx->color_value);
+            ink = theme_background(mosaic_theme());
         }
 
         char num[12];
         snprintf(num, sizeof(num), "%d", day);
-        graphics_draw_text(gctx->ctx, num, font, box,
-                           GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
+        gh_text_dots(gctx, num, FONT_STM_12, ink, box, GTextAlignmentCenter);
     }
 }
 

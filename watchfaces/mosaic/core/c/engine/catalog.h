@@ -144,8 +144,8 @@ typedef enum
 } ModuleFeature;
 
 /**
- * @brief A module's colours for the VIBRANT theme. Any field left as GColorClear just
- * uses the mono base, so a module only needs to set the bits it wants coloured.
+ * @brief A module's own colours, from the VIBRANT table or the wearer's picks for CUSTOM. Any field
+ * left as GColorClear just uses the mono base, so a module only needs to set the bits it wants coloured.
  */
 typedef struct
 {
@@ -186,7 +186,8 @@ typedef struct
     /// those of them that keep it at the top or bottom of a round watch, where it follows the ring
     uint8_t curved_sizes;
     uint8_t theme_alias;                  ///< borrow this module's colours (0 means use its own)
-    /// keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line
+    /// keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line.
+    /// a panel without it only builds that layout for a square watch
     bool        own_quarter;
 } ModuleDef;
 
@@ -199,11 +200,15 @@ typedef struct
  */
 bool module_allows_size(ModuleType type, ModuleSize size);
 
+/** @brief The panels a face carries, by module type. Each face has its own, in its engine/catalog.c, and a panel it
+ * leaves out is NULL. */
+extern const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT];
+
 /**
- * @brief Looks up the description for a module type. Each face has its own, in its engine/catalog.c.
+ * @brief Looks up the description for a module type.
  *
  * @param type The module type.
- * @return The description (the MOD_EMPTY one for an unknown or empty type).
+ * @return The description, or an empty one that comes in no size for a panel the face leaves out.
  */
 const ModuleDef *module_def(ModuleType type);
 

@@ -17,11 +17,6 @@
 
 static void calendar_agenda_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x4)
-    {
-        return;
-    }
-
     GRect body = gctx->body;
     time_t now = time(NULL);
 

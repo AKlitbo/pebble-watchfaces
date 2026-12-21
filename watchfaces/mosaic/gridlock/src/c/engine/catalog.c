@@ -69,97 +69,90 @@
 // core/pkjs/module-panels.ts. a reading with nothing beside it sticks to the half sizes (1x2/2x2), since a
 // lonely "80%" in a full-width panel just looks like a mistake
 
-static const ModuleDef s_mod_empty_def = {.label = "EMPTY", .sizes = 0};
-
-const ModuleDef *module_def(ModuleType type)
-{
-    switch (type)
-    {
+const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT] = {
 #if !defined(PBL_PLATFORM_GABBRO)
-        // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
-        // app. HEART_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps the same ones out of the palette
-        case MOD_HEALTH_HEARTRATE: return &mod_health_heartrate_def;
-        case MOD_HEALTH_HR_GRAPH: return &mod_health_hr_graph_def;
-        case MOD_HEALTH_HRV: return &mod_health_hrv_def;
-        case MOD_HEALTH_HRV_TREND: return &mod_health_hrv_trend_def;
-        case MOD_HEALTH_HEART: return &mod_health_heart_def;
-        case MOD_HEALTH_HRV_NIGHT: return &mod_health_hrv_night_def;
-        case MOD_HEALTH_HRV_HISTORY: return &mod_health_hrv_history_def;
-        case MOD_HEALTH_HRV_STATES: return &mod_health_hrv_states_def;
-        case MOD_HEALTH_HRV_DAY: return &mod_health_hrv_day_def;
-        case MOD_HEALTH_HRV_TUNING: return &mod_health_hrv_tuning_def;
-        case MOD_HEALTH_HR_DAY: return &mod_health_hr_day_def;
+    // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
+    // app. HEART_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps the same ones out of the palette
+    [MOD_HEALTH_HEARTRATE] = &mod_health_heartrate_def,
+    [MOD_HEALTH_HR_GRAPH] = &mod_health_hr_graph_def,
+    [MOD_HEALTH_HRV] = &mod_health_hrv_def,
+    [MOD_HEALTH_HRV_TREND] = &mod_health_hrv_trend_def,
+    [MOD_HEALTH_HEART] = &mod_health_heart_def,
+    [MOD_HEALTH_HRV_NIGHT] = &mod_health_hrv_night_def,
+    [MOD_HEALTH_HRV_HISTORY] = &mod_health_hrv_history_def,
+    [MOD_HEALTH_HRV_STATES] = &mod_health_hrv_states_def,
+    [MOD_HEALTH_HRV_DAY] = &mod_health_hrv_day_def,
+    [MOD_HEALTH_HRV_TUNING] = &mod_health_hrv_tuning_def,
+    [MOD_HEALTH_HR_DAY] = &mod_health_hr_day_def,
 #endif
-        case MOD_SYSTEM_BATTERY: return &mod_system_battery_def;
-        case MOD_SYSTEM_ALARM: return &mod_system_alarm_def;
-        case MOD_WEATHER_TEMPERATURE: return &mod_weather_temperature_def;
-        case MOD_HEALTH_STEPS: return &mod_health_steps_def;
-        case MOD_HEALTH_DISTANCE: return &mod_health_distance_def;
-        case MOD_HEALTH_CALORIES: return &mod_health_calories_def;
-        case MOD_HEALTH_SLEEP: return &mod_health_sleep_def;
-        case MOD_HEALTH_ACTIVITY: return &mod_health_activity_def;
-        case MOD_WEATHER_HUMIDITY: return &mod_weather_humidity_def;
-        case MOD_WEATHER_WIND: return &mod_weather_wind_def;
-        case MOD_WEATHER_SUNRISE: return &mod_weather_sunrise_def;
-        case MOD_WEATHER_SUNSET: return &mod_weather_sunset_def;
-        case MOD_COMPOSITE_DATETIME: return &mod_composite_datetime_def;
-        case MOD_WEATHER_CURRENT: return &mod_weather_current_def;
-        case MOD_WEATHER_DAYLIGHT: return &mod_weather_daylight_def;
-        case MOD_WEATHER_CONDITIONS: return &mod_weather_conditions_def;
-        case MOD_TIME_BEATS: return &mod_time_beats_def;
-        case MOD_TIME_DATE: return &mod_time_date_def;
-        case MOD_TIME_CLOCK: return &mod_time_clock_def;
-        case MOD_TIME_ZONE_1: return &mod_time_zone_1_def;
-        case MOD_TIME_ANALOG: return &mod_time_analog_def;
-        case MOD_WEATHER_UV: return &mod_weather_uv_def;
-        case MOD_WEATHER_HILO: return &mod_weather_hilo_def;
-        case MOD_WEATHER_PRECIP: return &mod_weather_precip_def;
-        case MOD_WEATHER_FORECAST_HOURLY: return &mod_weather_forecast_hourly_def;
-        case MOD_WEATHER_FORECAST_DAILY: return &mod_weather_forecast_daily_def;
-        case MOD_WEATHER_NOW: return &mod_weather_now_def;
-        case MOD_WEATHER_SOLAR: return &mod_weather_solar_def;
-        case MOD_STOCK_QUOTE: return &mod_stock_quote_def;
-        case MOD_STOCK_WATCHLIST: return &mod_stock_watchlist_def;
-        case MOD_SYSTEM_CONNECTION: return &mod_system_connection_def;
-        case MOD_TIME_MOON: return &mod_time_moon_def;
-        case MOD_SYSTEM_QUIET: return &mod_system_quiet_def;
-        case MOD_WEATHER_FEELS_LIKE: return &mod_weather_feels_like_def;
-        case MOD_WEATHER_PRESSURE: return &mod_weather_pressure_def;
-        case MOD_WEATHER_DEW_POINT: return &mod_weather_dew_point_def;
-        case MOD_HEALTH_STEPS_GRAPH: return &mod_health_steps_graph_def;
-        case MOD_CALENDAR_COUNTDOWN: return &mod_calendar_countdown_def;
-        case MOD_CALENDAR_AGENDA: return &mod_calendar_agenda_def;
-        case MOD_CALENDAR_FREEBUSY: return &mod_calendar_freebusy_def;
-        case MOD_TIME_WEEKNUM: return &mod_time_weeknum_def;
-        case MOD_TIME_DAYOFYEAR: return &mod_time_dayofyear_def;
-        case MOD_TIME_EPOCH: return &mod_time_epoch_def;
-        case MOD_TIME_YEAREND: return &mod_time_yearend_def;
-        case MOD_TIME_WEEKDAY_DOTS: return &mod_time_weekday_dots_def;
-        case MOD_TIME_MOON_COUNTDOWN: return &mod_time_moon_countdown_def;
-        case MOD_TIME_MONTH: return &mod_time_month_def;
-        case MOD_TIME_JULIAN: return &mod_time_julian_def;
-        case MOD_TIME_WEEKSLEFT: return &mod_time_weeksleft_def;
-        case MOD_TIME_YEAR_PROGRESS: return &mod_time_year_progress_def;
-        case MOD_TIME_DAY_PROGRESS: return &mod_time_day_progress_def;
-        case MOD_TIME_HOUR_PROGRESS: return &mod_time_hour_progress_def;
-        case MOD_TIME_WEEK_PROGRESS: return &mod_time_week_progress_def;
-        case MOD_HEALTH_STEPS_GOAL: return &mod_health_steps_goal_def;
-        case MOD_HEALTH_DISTANCE_GOAL: return &mod_health_distance_goal_def;
-        case MOD_HEALTH_CALORIES_GOAL: return &mod_health_calories_goal_def;
-        case MOD_HEALTH_SLEEP_GOAL: return &mod_health_sleep_goal_def;
-        case MOD_HEALTH_ACTIVITY_GOAL: return &mod_health_activity_goal_def;
-        case MOD_SYSTEM_STATUS: return &mod_system_status_def;
-        case MOD_SYSTEM_PHONE_BATTERY: return &mod_system_phone_battery_def;
-        case MOD_SYSTEM_BATTERY_PAIR: return &mod_system_battery_pair_def;
-        case MOD_MUSIC_NOW_PLAYING: return &mod_music_now_playing_def;
+    [MOD_SYSTEM_BATTERY] = &mod_system_battery_def,
+    [MOD_SYSTEM_ALARM] = &mod_system_alarm_def,
+    [MOD_WEATHER_TEMPERATURE] = &mod_weather_temperature_def,
+    [MOD_HEALTH_STEPS] = &mod_health_steps_def,
+    [MOD_HEALTH_DISTANCE] = &mod_health_distance_def,
+    [MOD_HEALTH_CALORIES] = &mod_health_calories_def,
+    [MOD_HEALTH_SLEEP] = &mod_health_sleep_def,
+    [MOD_HEALTH_ACTIVITY] = &mod_health_activity_def,
+    [MOD_WEATHER_HUMIDITY] = &mod_weather_humidity_def,
+    [MOD_WEATHER_WIND] = &mod_weather_wind_def,
+    [MOD_WEATHER_SUNRISE] = &mod_weather_sunrise_def,
+    [MOD_WEATHER_SUNSET] = &mod_weather_sunset_def,
+    [MOD_COMPOSITE_DATETIME] = &mod_composite_datetime_def,
+    [MOD_WEATHER_CURRENT] = &mod_weather_current_def,
+    [MOD_WEATHER_DAYLIGHT] = &mod_weather_daylight_def,
+    [MOD_WEATHER_CONDITIONS] = &mod_weather_conditions_def,
+    [MOD_TIME_BEATS] = &mod_time_beats_def,
+    [MOD_TIME_DATE] = &mod_time_date_def,
+    [MOD_TIME_CLOCK] = &mod_time_clock_def,
+    [MOD_TIME_ZONE_1] = &mod_time_zone_1_def,
+    [MOD_TIME_ANALOG] = &mod_time_analog_def,
+    [MOD_WEATHER_UV] = &mod_weather_uv_def,
+    [MOD_WEATHER_HILO] = &mod_weather_hilo_def,
+    [MOD_WEATHER_PRECIP] = &mod_weather_precip_def,
+    [MOD_WEATHER_FORECAST_HOURLY] = &mod_weather_forecast_hourly_def,
+    [MOD_WEATHER_FORECAST_DAILY] = &mod_weather_forecast_daily_def,
+    [MOD_WEATHER_NOW] = &mod_weather_now_def,
+    [MOD_WEATHER_SOLAR] = &mod_weather_solar_def,
+    [MOD_STOCK_QUOTE] = &mod_stock_quote_def,
+    [MOD_STOCK_WATCHLIST] = &mod_stock_watchlist_def,
+    [MOD_SYSTEM_CONNECTION] = &mod_system_connection_def,
+    [MOD_TIME_MOON] = &mod_time_moon_def,
+    [MOD_SYSTEM_QUIET] = &mod_system_quiet_def,
+    [MOD_WEATHER_FEELS_LIKE] = &mod_weather_feels_like_def,
+    [MOD_WEATHER_PRESSURE] = &mod_weather_pressure_def,
+    [MOD_WEATHER_DEW_POINT] = &mod_weather_dew_point_def,
+    [MOD_HEALTH_STEPS_GRAPH] = &mod_health_steps_graph_def,
+    [MOD_CALENDAR_COUNTDOWN] = &mod_calendar_countdown_def,
+    [MOD_CALENDAR_AGENDA] = &mod_calendar_agenda_def,
+    [MOD_CALENDAR_FREEBUSY] = &mod_calendar_freebusy_def,
+    [MOD_TIME_WEEKNUM] = &mod_time_weeknum_def,
+    [MOD_TIME_DAYOFYEAR] = &mod_time_dayofyear_def,
+    [MOD_TIME_EPOCH] = &mod_time_epoch_def,
+    [MOD_TIME_YEAREND] = &mod_time_yearend_def,
+    [MOD_TIME_WEEKDAY_DOTS] = &mod_time_weekday_dots_def,
+    [MOD_TIME_MOON_COUNTDOWN] = &mod_time_moon_countdown_def,
+    [MOD_TIME_MONTH] = &mod_time_month_def,
+    [MOD_TIME_JULIAN] = &mod_time_julian_def,
+    [MOD_TIME_WEEKSLEFT] = &mod_time_weeksleft_def,
+    [MOD_TIME_YEAR_PROGRESS] = &mod_time_year_progress_def,
+    [MOD_TIME_DAY_PROGRESS] = &mod_time_day_progress_def,
+    [MOD_TIME_HOUR_PROGRESS] = &mod_time_hour_progress_def,
+    [MOD_TIME_WEEK_PROGRESS] = &mod_time_week_progress_def,
+    [MOD_HEALTH_STEPS_GOAL] = &mod_health_steps_goal_def,
+    [MOD_HEALTH_DISTANCE_GOAL] = &mod_health_distance_goal_def,
+    [MOD_HEALTH_CALORIES_GOAL] = &mod_health_calories_goal_def,
+    [MOD_HEALTH_SLEEP_GOAL] = &mod_health_sleep_goal_def,
+    [MOD_HEALTH_ACTIVITY_GOAL] = &mod_health_activity_goal_def,
+    [MOD_SYSTEM_STATUS] = &mod_system_status_def,
+    [MOD_SYSTEM_PHONE_BATTERY] = &mod_system_phone_battery_def,
+    [MOD_SYSTEM_BATTERY_PAIR] = &mod_system_battery_pair_def,
+    [MOD_MUSIC_NOW_PLAYING] = &mod_music_now_playing_def,
 #if defined(PBL_ROUND)
-        // only drawn for a round watch. ROUND_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps it out of
-        // the palette anywhere else
-        case MOD_TIME_STACKED: return &mod_time_stacked_def;
+    // only drawn for a round watch. ROUND_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps it out of
+    // the palette anywhere else
+    [MOD_TIME_STACKED] = &mod_time_stacked_def,
 #endif
-        case MOD_TIME_HOUR_BIG: return &mod_time_hour_big_def;
-        case MOD_TIME_MIN_BIG: return &mod_time_min_big_def;
-        case MOD_TIME_BIGCLOCK: return &mod_time_bigclock_def;
-        default: return &s_mod_empty_def;
-    }
-}
+    [MOD_TIME_HOUR_BIG] = &mod_time_hour_big_def,
+    [MOD_TIME_MIN_BIG] = &mod_time_min_big_def,
+    [MOD_TIME_BIGCLOCK] = &mod_time_bigclock_def,
+};

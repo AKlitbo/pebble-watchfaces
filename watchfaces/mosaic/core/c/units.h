@@ -31,9 +31,18 @@ bool mosaic_clock_is_24h(void);
  * @param n The size of the buffer.
  * @param hour24 The hour from 0 to 23.
  * @param minute The minute from 0 to 59.
- * @return True when the written time is a 12 hour one, so the caller can add AM or PM.
+ * @return "AM" or "PM" to go after a 12 hour time, or NULL for a 24 hour one.
  */
-bool mosaic_format_clock(char *out, size_t n, int hour24, int minute);
+const char *mosaic_format_clock(char *out, size_t n, int hour24, int minute);
+
+/**
+ * @brief Where a field is in the wearer's date format, so a panel that writes the date its own way can keep the
+ * day and the month the same way round.
+ *
+ * @param field The field's strftime letter, such as 'd' for the day.
+ * @return How far into the format it is, or -1 when the format leaves it out.
+ */
+int mosaic_date_field_at(char field);
 
 /**
  * @brief Whether distances read in miles.

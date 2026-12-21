@@ -64,7 +64,7 @@ static void phone_glyph(GridCtx *gctx, GRect slot)
 static void pair_half(GridCtx *gctx, int x0, int w, void (*glyph)(GridCtx *, GRect), const char *text,
                       FontId font)
 {
-    int tw = gh_text_w(text, fonts_get(font));
+    int tw = gh_text_w(text, font);
     int left = x0 + (w - (GLYPH_W + GLYPH_GAP + tw)) / 2;
 
     GRect slot = GRect(gctx->body.origin.x + left, gctx->body.origin.y + (gctx->body.size.h - GLYPH_H) / 2,
@@ -106,8 +106,8 @@ static void pair_corner(GridCtx *gctx, GridCtx *phone, const char *watch_text, c
         int right = 0;
         int height = sizes[size].ink_h;
         top = gctx->flat_below ? gctx->bounds.size.h - 1 - CORNER_OUT - height : 1 + CORNER_OUT;
-        watch_w = gh_text_w(watch_text, fonts_get(sizes[size].font));
-        width = watch_w + CORNER_RULE_GAP * 2 + 1 + gh_text_w(phone_text, fonts_get(sizes[size].font));
+        watch_w = gh_text_w(watch_text, sizes[size].font);
+        width = watch_w + CORNER_RULE_GAP * 2 + 1 + gh_text_w(phone_text, sizes[size].font);
         start = gctx->spine_right ? gctx->bounds.size.w - CORNER_PAD - width : CORNER_PAD;
         grid_span(gctx, top, top + height, &left, &right);
         if ((start >= left && start + width <= right) || size == ARRAY_LENGTH(sizes) - 1)
@@ -118,12 +118,10 @@ static void pair_corner(GridCtx *gctx, GridCtx *phone, const char *watch_text, c
 
     int rule = start + watch_w + CORNER_RULE_GAP;
     int box_y = top - sizes[size].ink_top;
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, watch_text, fonts_get(sizes[size].font), GRect(start, box_y, watch_w + 2, 40),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-    graphics_context_set_text_color(gctx->ctx, phone->color_value);
-    graphics_draw_text(gctx->ctx, phone_text, fonts_get(sizes[size].font), GRect(rule + 1 + CORNER_RULE_GAP, box_y, width, 40),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, watch_text, sizes[size].font, gctx->color_value, GRect(start, box_y, watch_w + 2, 40),
+            GTextAlignmentLeft);
+    gh_text(gctx, phone_text, sizes[size].font, phone->color_value, GRect(rule + 1 + CORNER_RULE_GAP, box_y, width, 40),
+            GTextAlignmentLeft);
     graphics_context_set_stroke_color(gctx->ctx, gctx->color_subtitle);
     graphics_draw_line(gctx->ctx, GPoint(rule, top), GPoint(rule, top + sizes[size].ink_h - 1));
 }
@@ -151,8 +149,8 @@ static void pair_1x2(GridCtx *gctx, GridCtx *phone, const char *watch_text, cons
 
     // Teko 26 keeps both numbers as big as the other 1x2 values. a full battery's three digits can
     // overrun its half, and then both drop to Teko 22 so the pair stays the same size
-    int widest = gh_text_w(watch_text, fonts_get(FONT_TEKO_26));
-    int phone_w = gh_text_w(phone_text, fonts_get(FONT_TEKO_26));
+    int widest = gh_text_w(watch_text, FONT_TEKO_26);
+    int phone_w = gh_text_w(phone_text, FONT_TEKO_26);
     if (phone_w > widest)
     {
         widest = phone_w;

@@ -31,6 +31,23 @@ typedef struct
     const char *letters;
 } IconSpec;
 
+/** @brief An icon and the cut of it that takes its place somewhere, as resource ids. */
+typedef struct
+{
+    uint16_t from;
+    uint16_t to;
+} IconSwap;
+
+/**
+ * @brief Looks an icon up in a table of swaps.
+ *
+ * @param swaps The table.
+ * @param count How many swaps it has.
+ * @param res The icon's resource id.
+ * @return The cut that takes its place, or the same id for an icon the table leaves out.
+ */
+uint32_t icon_swap(const IconSwap *swaps, size_t count, uint32_t res);
+
 // fixed icons with one resource each
 extern const IconSpec ICON_HEART;
 extern const IconSpec ICON_UV;

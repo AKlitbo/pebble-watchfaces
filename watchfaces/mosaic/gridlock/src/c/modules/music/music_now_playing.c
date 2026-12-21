@@ -17,6 +17,7 @@
 #include "music_now_playing.h"
 
 #include "io/stores/music_store.h"
+#include "mosaic/draw/grid_helpers.h"
 #include "ui/fonts.h"
 
 #include <string.h>
@@ -92,9 +93,7 @@ static void draw_line(GridCtx *gctx, const char *text, FontId font, GColor color
     int drop = font == BIG_FONT ? BIG_DROP : font == TINY_FONT ? TINY_DROP : SMALL_DROP;
     int box_h = font == BIG_FONT ? BIG_BOX_H : font == TINY_FONT ? TINY_BOX_H : SMALL_BOX_H;
 
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(font), GRect(x, cap_y - drop, right - x, box_h),
-                       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+    gh_text_dots(gctx, text, font, color, GRect(x, cap_y - drop, right - x, box_h), GTextAlignmentLeft);
 }
 
 /**
@@ -230,9 +229,8 @@ static void draw_state(GridCtx *gctx, int x, int cap_y, int width)
         graphics_fill_rect(gctx->ctx, GRect(x + 4, cap_y, 2, STATE_CAP_H), 0, GCornerNone);
     }
 
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_text(gctx->ctx, state_word(), fonts_get(FONT_STM_12), GRect(x + MARK_W, cap_y - STATE_DROP, width - MARK_W, 14),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, state_word(), FONT_STM_12, gctx->color_subtitle,
+            GRect(x + MARK_W, cap_y - STATE_DROP, width - MARK_W, 14), GTextAlignmentLeft);
 }
 
 /**
@@ -276,9 +274,7 @@ static void draw_state_row(GridCtx *gctx, int x, int cap_y)
  */
 static FontId big_title_font(const char *title, int width)
 {
-    GSize size = graphics_text_layout_get_content_size(title, fonts_get(BIG_FONT), GRect(0, 0, 1000, BIG_BOX_H),
-                                                       GTextOverflowModeFill, GTextAlignmentLeft);
-    return size.w <= width ? BIG_FONT : TINY_FONT;
+    return gh_text_w(title, BIG_FONT) <= width ? BIG_FONT : TINY_FONT;
 }
 
 #if defined(PBL_ROUND)
@@ -291,11 +287,10 @@ static int draw_wrapped(GridCtx *gctx, const char *text, FontId font, GColor col
 {
     char first[64];
     size_t fits = 0;
-    GSize whole = graphics_text_layout_get_content_size(text, fonts_get(font), GRect(0, 0, 1000, BIG_BOX_H),
-                                                        GTextOverflowModeFill, GTextAlignmentLeft);
+    int whole = gh_text_w(text, font);
 
     // the longest run of whole words that fits on the first line
-    for (size_t index = 1; whole.w > width && text[index] && index < sizeof(first); index++)
+    for (size_t index = 1; whole > width && text[index] && index < sizeof(first); index++)
     {
         if (text[index] != ' ')
         {
@@ -303,9 +298,7 @@ static int draw_wrapped(GridCtx *gctx, const char *text, FontId font, GColor col
         }
         memcpy(first, text, index);
         first[index] = '\0';
-        GSize size = graphics_text_layout_get_content_size(first, fonts_get(font), GRect(0, 0, 1000, BIG_BOX_H),
-                                                           GTextOverflowModeFill, GTextAlignmentLeft);
-        if (size.w > width)
+        if (gh_text_w(first, font) > width)
         {
             break;
         }
@@ -353,9 +346,7 @@ static void draw_centred(GridCtx *gctx, const char *text, FontId font, GColor co
         cap_h = STATE_CAP_H;
     }
     grid_span(gctx, cap_y, cap_y + cap_h, &left, &right);
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(font), GRect(left + 1, cap_y - drop, right - left - 2, box_h),
-                       GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
+    gh_text_dots(gctx, text, font, color, GRect(left + 1, cap_y - drop, right - left - 2, box_h), GTextAlignmentCenter);
 }
 
 // the mark, the word for it, and the bars, following the ring either side of the cover. without a cover the mark

@@ -13,11 +13,6 @@
 
 static void time_zone_1_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     // no zone picked yet, or the picker was cleared, so there is no clock to show
     if (!zone_setting_is_set(mosaic_time_zone()))
     {
@@ -26,8 +21,7 @@ static void time_zone_1_body(GridCtx *gctx)
     }
 
     char val[16] = "--:--";
-    bool h12 = false;
-    bool is_am = false;
+    const char *ampm = NULL;
 
     // get the current UTC time
     time_t now = time(NULL);
@@ -41,11 +35,10 @@ static void time_zone_1_body(GridCtx *gctx)
     if (t)
     {
         dev_force_time(t);
-        h12 = mosaic_format_clock(val, sizeof(val), t->tm_hour, t->tm_min);
-        is_am = t->tm_hour < 12;
+        ampm = mosaic_format_clock(val, sizeof(val), t->tm_hour, t->tm_min);
     }
 
-    gh_stat_1x2(gctx, val, h12 ? (is_am ? "AM" : "PM") : NULL, &ICON_GLOBE);
+    gh_stat_1x2(gctx, val, ampm, &ICON_GLOBE);
 }
 
 static char s_tz_label[13];

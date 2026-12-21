@@ -54,69 +54,62 @@
 #include "mosaic/modules/weather/weather_uv.h"
 #include "mosaic/modules/weather/weather_wind.h"
 
-static const ModuleDef s_mod_empty_def = {.label = "EMPTY", .sizes = 0};
-
-const ModuleDef *module_def(ModuleType type)
-{
-    switch (type)
-    {
+const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT] = {
 #if !defined(PBL_PLATFORM_GABBRO)
-        // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
-        // app. HEART_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps the same ones out of the palette
-        case MOD_HEALTH_HEARTRATE: return &mod_health_heartrate_def;
-        case MOD_HEALTH_HR_GRAPH: return &mod_health_hr_graph_def;
+    // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
+    // app. HEART_PANELS in core/pkjs/clay/builder/ts/layout/watch.ts keeps the same ones out of the palette
+    [MOD_HEALTH_HEARTRATE] = &mod_health_heartrate_def,
+    [MOD_HEALTH_HR_GRAPH] = &mod_health_hr_graph_def,
 #endif
-        case MOD_SYSTEM_BATTERY: return &mod_system_battery_def;
-        case MOD_SYSTEM_ALARM: return &mod_system_alarm_def;
-        case MOD_SYSTEM_PHONE_BATTERY: return &mod_system_phone_battery_def;
-        case MOD_SYSTEM_BATTERY_PAIR: return &mod_system_battery_pair_def;
+    [MOD_SYSTEM_BATTERY] = &mod_system_battery_def,
+    [MOD_SYSTEM_ALARM] = &mod_system_alarm_def,
+    [MOD_SYSTEM_PHONE_BATTERY] = &mod_system_phone_battery_def,
+    [MOD_SYSTEM_BATTERY_PAIR] = &mod_system_battery_pair_def,
 
-        case MOD_HEALTH_STEPS: return &mod_health_steps_def;
-        case MOD_HEALTH_DISTANCE: return &mod_health_distance_def;
-        case MOD_HEALTH_CALORIES: return &mod_health_calories_def;
-        case MOD_HEALTH_SLEEP: return &mod_health_sleep_def;
-        case MOD_HEALTH_ACTIVITY: return &mod_health_activity_def;
-        case MOD_HEALTH_STEPS_GRAPH: return &mod_health_steps_graph_def;
+    [MOD_HEALTH_STEPS] = &mod_health_steps_def,
+    [MOD_HEALTH_DISTANCE] = &mod_health_distance_def,
+    [MOD_HEALTH_CALORIES] = &mod_health_calories_def,
+    [MOD_HEALTH_SLEEP] = &mod_health_sleep_def,
+    [MOD_HEALTH_ACTIVITY] = &mod_health_activity_def,
+    [MOD_HEALTH_STEPS_GRAPH] = &mod_health_steps_graph_def,
 
-        case MOD_TIME_BEATS: return &mod_time_beats_def;
-        case MOD_TIME_DATE: return &mod_time_date_def;
-        case MOD_TIME_DAYOFYEAR: return &mod_time_dayofyear_def;
-        case MOD_TIME_EPOCH: return &mod_time_epoch_def;
-        case MOD_TIME_JULIAN: return &mod_time_julian_def;
-        case MOD_TIME_MOON: return &mod_time_moon_def;
-        case MOD_TIME_MOON_COUNTDOWN: return &mod_time_moon_countdown_def;
-        case MOD_TIME_WEEKDAY_DOTS: return &mod_time_weekday_dots_def;
-        case MOD_TIME_WEEKNUM: return &mod_time_weeknum_def;
-        case MOD_TIME_WEEKSLEFT: return &mod_time_weeksleft_def;
-        case MOD_TIME_YEAR_PROGRESS: return &mod_time_year_progress_def;
-        case MOD_TIME_DAY_PROGRESS: return &mod_time_day_progress_def;
-        case MOD_TIME_HOUR_PROGRESS: return &mod_time_hour_progress_def;
-        case MOD_TIME_WEEK_PROGRESS: return &mod_time_week_progress_def;
-        case MOD_HEALTH_STEPS_GOAL: return &mod_health_steps_goal_def;
-        case MOD_HEALTH_DISTANCE_GOAL: return &mod_health_distance_goal_def;
-        case MOD_HEALTH_CALORIES_GOAL: return &mod_health_calories_goal_def;
-        case MOD_HEALTH_SLEEP_GOAL: return &mod_health_sleep_goal_def;
-        case MOD_HEALTH_ACTIVITY_GOAL: return &mod_health_activity_goal_def;
-        case MOD_TIME_YEAREND: return &mod_time_yearend_def;
-        case MOD_TIME_ZONE_1: return &mod_time_zone_1_def;
+    [MOD_TIME_BEATS] = &mod_time_beats_def,
+    [MOD_TIME_DATE] = &mod_time_date_def,
+    [MOD_TIME_DAYOFYEAR] = &mod_time_dayofyear_def,
+    [MOD_TIME_EPOCH] = &mod_time_epoch_def,
+    [MOD_TIME_JULIAN] = &mod_time_julian_def,
+    [MOD_TIME_MOON] = &mod_time_moon_def,
+    [MOD_TIME_MOON_COUNTDOWN] = &mod_time_moon_countdown_def,
+    [MOD_TIME_WEEKDAY_DOTS] = &mod_time_weekday_dots_def,
+    [MOD_TIME_WEEKNUM] = &mod_time_weeknum_def,
+    [MOD_TIME_WEEKSLEFT] = &mod_time_weeksleft_def,
+    [MOD_TIME_YEAR_PROGRESS] = &mod_time_year_progress_def,
+    [MOD_TIME_DAY_PROGRESS] = &mod_time_day_progress_def,
+    [MOD_TIME_HOUR_PROGRESS] = &mod_time_hour_progress_def,
+    [MOD_TIME_WEEK_PROGRESS] = &mod_time_week_progress_def,
+    [MOD_HEALTH_STEPS_GOAL] = &mod_health_steps_goal_def,
+    [MOD_HEALTH_DISTANCE_GOAL] = &mod_health_distance_goal_def,
+    [MOD_HEALTH_CALORIES_GOAL] = &mod_health_calories_goal_def,
+    [MOD_HEALTH_SLEEP_GOAL] = &mod_health_sleep_goal_def,
+    [MOD_HEALTH_ACTIVITY_GOAL] = &mod_health_activity_goal_def,
+    [MOD_TIME_YEAREND] = &mod_time_yearend_def,
+    [MOD_TIME_ZONE_1] = &mod_time_zone_1_def,
 
-        case MOD_WEATHER_CURRENT: return &mod_weather_current_def;
-        case MOD_WEATHER_CONDITIONS: return &mod_weather_conditions_def;
-        case MOD_WEATHER_DAYLIGHT: return &mod_weather_daylight_def;
-        case MOD_WEATHER_TEMPERATURE: return &mod_weather_temperature_def;
-        case MOD_WEATHER_FEELS_LIKE: return &mod_weather_feels_like_def;
-        case MOD_WEATHER_HUMIDITY: return &mod_weather_humidity_def;
-        case MOD_WEATHER_WIND: return &mod_weather_wind_def;
-        case MOD_WEATHER_UV: return &mod_weather_uv_def;
-        case MOD_WEATHER_HILO: return &mod_weather_hilo_def;
-        case MOD_WEATHER_PRECIP: return &mod_weather_precip_def;
-        case MOD_WEATHER_PRESSURE: return &mod_weather_pressure_def;
-        case MOD_WEATHER_DEW_POINT: return &mod_weather_dew_point_def;
-        case MOD_WEATHER_SUNRISE: return &mod_weather_sunrise_def;
-        case MOD_WEATHER_SUNSET: return &mod_weather_sunset_def;
-        case MOD_WEATHER_SOLAR: return &mod_weather_solar_def;
+    [MOD_WEATHER_CURRENT] = &mod_weather_current_def,
+    [MOD_WEATHER_CONDITIONS] = &mod_weather_conditions_def,
+    [MOD_WEATHER_DAYLIGHT] = &mod_weather_daylight_def,
+    [MOD_WEATHER_TEMPERATURE] = &mod_weather_temperature_def,
+    [MOD_WEATHER_FEELS_LIKE] = &mod_weather_feels_like_def,
+    [MOD_WEATHER_HUMIDITY] = &mod_weather_humidity_def,
+    [MOD_WEATHER_WIND] = &mod_weather_wind_def,
+    [MOD_WEATHER_UV] = &mod_weather_uv_def,
+    [MOD_WEATHER_HILO] = &mod_weather_hilo_def,
+    [MOD_WEATHER_PRECIP] = &mod_weather_precip_def,
+    [MOD_WEATHER_PRESSURE] = &mod_weather_pressure_def,
+    [MOD_WEATHER_DEW_POINT] = &mod_weather_dew_point_def,
+    [MOD_WEATHER_SUNRISE] = &mod_weather_sunrise_def,
+    [MOD_WEATHER_SUNSET] = &mod_weather_sunset_def,
+    [MOD_WEATHER_SOLAR] = &mod_weather_solar_def,
 
-        // everything else is a panel this face leaves out. the id stays valid and simply draws nothing
-        default: return &s_mod_empty_def;
-    }
-}
+    // everything else is a panel this face leaves out. the id stays valid and simply draws nothing
+};

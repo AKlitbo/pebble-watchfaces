@@ -12,17 +12,11 @@
 // TODO: re-tune for the taller body when gctx->headerless
 static void time_clock_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     char val[16] = "--:--";
     const struct tm *t = time_store_tm();
-    bool h12 = mosaic_format_clock(val, sizeof(val), t->tm_hour, t->tm_min);
-    bool is_am = t->tm_hour < 12;
+    const char *ampm = mosaic_format_clock(val, sizeof(val), t->tm_hour, t->tm_min);
 
-    gh_stat_1x2(gctx, val, h12 ? (is_am ? "AM" : "PM") : NULL, &ICON_CLOCK);
+    gh_stat_1x2(gctx, val, ampm, &ICON_CLOCK);
 }
 
 const ModuleDef mod_time_clock_def = {

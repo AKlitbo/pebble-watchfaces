@@ -4,6 +4,7 @@
  * @ingroup mosaic_draw
  */
 #include "mosaic/draw/wx_icon.h"
+#include "mosaic/draw/icons.h"
 #include "io/stores/weather_store.h"
 #include "ui/weather/icons.h"
 #include <string.h>
@@ -28,7 +29,7 @@ static WxIconSlot s_big;
 
 // each 24px glyph and its 40px twin. the framework's table picks the 24px one for a condition, so
 // the night glyphs and the fallback for an unknown token stay its rules and only the size is ours
-static const uint32_t s_big_for_now[][2] = {
+static const IconSwap s_big_for_now[] = {
     { RESOURCE_ID_ICON_WEATHER_NOW_CLEAR, RESOURCE_ID_ICON_WEATHER_BIG_CLEAR },
     { RESOURCE_ID_ICON_WEATHER_NOW_NIGHT_CLEAR, RESOURCE_ID_ICON_WEATHER_BIG_NIGHT_CLEAR },
     { RESOURCE_ID_ICON_WEATHER_NOW_CLOUDY, RESOURCE_ID_ICON_WEATHER_BIG_CLOUDY },
@@ -56,18 +57,8 @@ static const uint32_t s_big_for_now[][2] = {
 
 static uint32_t big_resource_for(const char *cond)
 {
-    uint32_t now = wx_resource_for(cond);
-
-    for (size_t i = 0; i < ARRAY_LENGTH(s_big_for_now); i++)
-    {
-        if (s_big_for_now[i][0] == now)
-        {
-            return s_big_for_now[i][1];
-        }
-    }
-
     // a glyph the framework adds before this table learns its twin still draws, just at 24px
-    return now;
+    return icon_swap(s_big_for_now, ARRAY_LENGTH(s_big_for_now), wx_resource_for(cond));
 }
 
 static void slot_clear(WxIconSlot *slot)

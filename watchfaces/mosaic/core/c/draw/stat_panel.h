@@ -5,7 +5,7 @@
  * gh_stat_goal_2x2 on the 2x2 goal half). This collapses that repeated body into one shared
  * drawer plus a small per-module descriptor, so a panel is just its value formatting and a
  * table entry. The STAT_PANEL macros write each module's mod_<name>_def symbol, which is the
- * name the catalogue switch returns.
+ * name the catalogue table lists.
  *
  * A 1x2-only panel needs just the three StatPanel1x2 fields. A goal panel that also draws a 2x2
  * nests that as its `base` and adds the 2x2 half, so a one-size panel carries no dead 2x2 slots.
@@ -74,7 +74,7 @@ void stat_panel_draw_goal(GridCtx *gctx, const StatPanelDesc *desc);
 void stat_panel_draw_goal_bar(GridCtx *gctx, const StatPanelDesc *desc);
 
 /// writes the small body wrapper, which the header and headerless looks share, and the module def
-/// under the mod_<name>_def name the catalogue switch returns
+/// under the mod_<name>_def name the catalogue table lists
 #define STAT_PANEL_1X2(name, LABEL, SIZES, FEAT, ALIAS, DESCPTR)                      \
     static void name##_body(GridCtx *gctx) { stat_panel_draw_1x2(gctx, (DESCPTR)); }  \
     const ModuleDef mod_##name##_def = {                                              \

@@ -39,13 +39,11 @@ static void draw_tile(GridCtx *gctx, GRect box, const StockSlot *slot)
     {
         char pct[16];
         fmt_pct_signed(pct, sizeof(pct), slot->change_pct);
-        int pct_w = gh_text_w(pct, fonts_get(FONT_STM_12));
+        int pct_w = gh_text_w(pct, FONT_STM_12);
         int pct_x = box.origin.x + box.size.w - TILE_PAD - pct_w;
 
-        graphics_context_set_text_color(gctx->ctx, stock_trend_color(gctx, slot->change_pct));
-        graphics_draw_text(gctx->ctx, pct, fonts_get(FONT_STM_12),
-                           GRect(pct_x, stack_top, pct_w + 2, 14),
-                           GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+        gh_text(gctx, pct, FONT_STM_12, stock_trend_color(gctx, slot->change_pct),
+                GRect(pct_x, stack_top, pct_w + 2, 14), GTextAlignmentLeft);
 
         if (slot->change_pct != 0)
         {
@@ -66,10 +64,8 @@ static void draw_tile(GridCtx *gctx, GRect box, const StockSlot *slot)
     {
         ticker_w = 0;
     }
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_text(gctx->ctx, ticker, fonts_get(FONT_STM_12),
-                       GRect(inner_x, stack_top, ticker_w, 14),
-                       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+    gh_text_dots(gctx, ticker, FONT_STM_12, gctx->color_subtitle, GRect(inner_x, stack_top, ticker_w, 14),
+                 GTextAlignmentLeft);
 
     // price on the line below, the whole tile width to itself
     char price[16];
@@ -82,10 +78,7 @@ static void draw_tile(GridCtx *gctx, GRect box, const StockSlot *slot)
         snprintf(price, sizeof(price), "--");
     }
 
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, price, fonts_get(FONT_STM_12),
-                       GRect(inner_x, price_y, inner_w, 14),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, price, FONT_STM_12, gctx->color_value, GRect(inner_x, price_y, inner_w, 14), GTextAlignmentLeft);
 }
 
 // dotted cross between the four tiles, matching the panel border. only when bordered so a
@@ -122,12 +115,6 @@ static void draw_dividers(GridCtx *gctx, int half_w, int half_h)
 #define CAP_LINE (CAP_OUT + CAP_QUOTE_H + CAP_PAD) ///< how far out the line between the two rows is
 #define CAP_TREND_W 8 ///< a triangle with the gap after it
 
-static void cap_text(GridCtx *gctx, const char *text, GColor color, GRect box, GTextAlignment align)
-{
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(FONT_STM_12), box, GTextOverflowModeTrailingEllipsis, align, NULL);
-}
-
 // one line of a quote, against the dotted line down the middle and as far out as the ring lets it go
 static void cap_line(GridCtx *gctx, const char *text, GColor color, bool left_side, int top, int trend)
 {
@@ -136,12 +123,12 @@ static void cap_line(GridCtx *gctx, const char *text, GColor color, bool left_si
     int right = 0;
     grid_span(gctx, top, top + CAP_TEXT_H, &left, &right);
     int room = (left_side ? middle - CAP_PAD - left : right - middle - 1 - CAP_PAD) - (trend ? CAP_TREND_W : 0);
-    int width = gh_text_w(text, fonts_get(FONT_STM_12));
+    int width = gh_text_w(text, FONT_STM_12);
     width = width > room ? room : width;
 
     // a letter ends with a blank pixel, so the left side goes one nearer the line
     int x = left_side ? middle - CAP_PAD + 2 - width : middle + CAP_PAD + (trend ? CAP_TREND_W : 0);
-    cap_text(gctx, text, color, GRect(x, top - 4, width + 1, 14), GTextAlignmentLeft);
+    gh_text_dots(gctx, text, FONT_STM_12, color, GRect(x, top - 4, width + 1, 14), GTextAlignmentLeft);
     if (trend)
     {
         stock_draw_trend_triangle(gctx, GRect(x - CAP_TREND_W, top, 6, 7), trend);
@@ -187,20 +174,13 @@ static void draw_cap_tiles(GridCtx *gctx)
 
 static void stock_watchlist_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x4)
-    {
-        return;
-    }
-
     const StockStrip *strip = stock_store_strip();
     GRect b = gctx->body;
 
     // no reading yet so show one centred placeholder instead of a blank tile
     if (strip->count == 0)
     {
-        graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-        graphics_draw_text(gctx->ctx, "--", fonts_get(FONT_STM_14), b,
-                           GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+        gh_text(gctx, "--", FONT_STM_14, gctx->color_subtitle, b, GTextAlignmentCenter);
         return;
     }
 

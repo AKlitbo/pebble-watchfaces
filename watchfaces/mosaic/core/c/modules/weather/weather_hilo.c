@@ -23,18 +23,11 @@ static void draw_num(GridCtx *gctx, int rel_x, int box_w, const char *num)
 {
     GRect box = grid_anchor(gctx, GSize(box_w + 4, 30), GAlignLeft, rel_x, 0);
     box = metric_baseline(HILO_FONT, box);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, num, fonts_get(HILO_FONT), box,
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, num, HILO_FONT, gctx->color_value, box, GTextAlignmentLeft);
 }
 
 static void weather_hilo_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     char hi[8], lo[8];
     weather_fmt_temp(hi, sizeof(hi), weather_store_temp_max(), "%d");
     weather_fmt_temp(lo, sizeof(lo), weather_store_temp_min(), "%d");
@@ -53,8 +46,8 @@ static void weather_hilo_body(GridCtx *gctx)
 
     int up_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_UP);
     int dn_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_DOWN);
-    int hi_w = gh_text_w(hi, fonts_get(HILO_FONT));
-    int lo_w = gh_text_w(lo, fonts_get(HILO_FONT));
+    int hi_w = gh_text_w(hi, HILO_FONT);
+    int lo_w = gh_text_w(lo, HILO_FONT);
 
     // symmetric around the panel centre: the high group ends just left of centre and the
     // low group starts just right of it, so both grow outward evenly and stay off the edges

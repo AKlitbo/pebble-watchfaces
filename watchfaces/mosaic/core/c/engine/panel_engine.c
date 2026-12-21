@@ -27,19 +27,8 @@
 
 GRect grid_anchor(GridCtx *gctx, GSize size, GAlign anchor, int dx, int dy)
 {
-    GRect r = GRect(0, 0, size.w, size.h);
-    switch (anchor)
-    {
-        case GAlignTopLeft:      r.origin = GPoint(gctx->body.origin.x, gctx->body.origin.y); break;
-        case GAlignTop:          r.origin = GPoint(gctx->body.origin.x + (gctx->body.size.w - size.w) / 2, gctx->body.origin.y); break;
-        case GAlignTopRight:     r.origin = GPoint(gctx->body.origin.x + gctx->body.size.w - size.w, gctx->body.origin.y); break;
-        case GAlignLeft:         r.origin = GPoint(gctx->body.origin.x, gctx->body.origin.y + (gctx->body.size.h - size.h) / 2); break;
-        case GAlignCenter:       r.origin = GPoint(gctx->body.origin.x + (gctx->body.size.w - size.w) / 2, gctx->body.origin.y + (gctx->body.size.h - size.h) / 2); break;
-        case GAlignRight:        r.origin = GPoint(gctx->body.origin.x + gctx->body.size.w - size.w, gctx->body.origin.y + (gctx->body.size.h - size.h) / 2); break;
-        case GAlignBottomLeft:   r.origin = GPoint(gctx->body.origin.x, gctx->body.origin.y + gctx->body.size.h - size.h); break;
-        case GAlignBottom:       r.origin = GPoint(gctx->body.origin.x + (gctx->body.size.w - size.w) / 2, gctx->body.origin.y + gctx->body.size.h - size.h); break;
-        case GAlignBottomRight:  r.origin = GPoint(gctx->body.origin.x + gctx->body.size.w - size.w, gctx->body.origin.y + gctx->body.size.h - size.h); break;
-    }
+    GRect r = { .size = size };
+    grect_align(&r, &gctx->body, anchor, false);
     r.origin.x += dx;
     r.origin.y += dy;
     return r;
@@ -298,6 +287,8 @@ static GRect round_body(GridCtx *gctx, GRect area, bool own_layout)
     grid_span(gctx, top, bottom, &left, &right);
     gctx->narrow = right - left < (half ? HALF_BODY_W : WIDE_LEAST_W);
 
+    // a big half width panel hugs the middle of the watch wherever it is. the ones without own_quarter go by that
+    // and leave their square 2x2 out of a round build, so this has to hold in every row
     if (half && gctx->size == MSIZE_2x2 && !own_layout)
     {
         gctx->narrow = true;
@@ -744,9 +735,9 @@ static GColor label_color_for(GColor accent)
 /**
  * @brief Works out the colours a panel paints with under the current theme.
  *
- * VIBRANT paints each module's own colours on top of the mono base, and GColorClear in its table
- * means keep the base. CUSTOM starts from the plain mono look and takes only the channels the
- * config page set. MONO and MONO_INVERSE stay on the plain base palette.
+ * VIBRANT and CUSTOM paint each module's own colours on top of the mono base, the first from its table and the
+ * second from the config page, and GColorClear in either means keep the base. MONO and MONO_INVERSE stay on the
+ * plain base palette.
  *
  * @param theme_module The module whose colours to use, already resolved through its theme_alias.
  * @return The four colours.
@@ -754,29 +745,16 @@ static GColor label_color_for(GColor accent)
 static Palette module_palette(uint8_t theme_module)
 {
     Palette pal = s_base_pal;
-
-    if (s_theme == THEME_VIBRANT)
+    if (s_theme != THEME_VIBRANT && s_theme != THEME_CUSTOM)
     {
-        const ModuleColors *v = &MODULE_VIBRANT[theme_module];
-        if (!gcolor_equal(v->accent, GColorClear))   pal.accent = v->accent;
-        if (!gcolor_equal(v->value, GColorClear))    pal.value = v->value;
-        if (!gcolor_equal(v->icon, GColorClear))     pal.icon = v->icon;
-        if (!gcolor_equal(v->subtitle, GColorClear)) pal.subtitle = v->subtitle;
+        return pal;
     }
 
-    if (s_theme == THEME_CUSTOM)
-    {
-        MosaicCustomColor custom = mosaic_custom_color(theme_module);
-        if (custom.accent_set)
-        {
-            pal.accent = custom.accent;
-            pal.subtitle = custom.accent; // the caption follows the accent by default
-        }
-        if (custom.value_set)    pal.value = custom.value;
-        if (custom.icon_set)     pal.icon = custom.icon;
-        if (custom.subtitle_set) pal.subtitle = custom.subtitle; // its own colour wins when set
-    }
-
+    const ModuleColors *own = s_theme == THEME_VIBRANT ? &MODULE_VIBRANT[theme_module] : mosaic_custom_color(theme_module);
+    if (!gcolor_equal(own->accent, GColorClear))   pal.accent = own->accent;
+    if (!gcolor_equal(own->value, GColorClear))    pal.value = own->value;
+    if (!gcolor_equal(own->icon, GColorClear))     pal.icon = own->icon;
+    if (!gcolor_equal(own->subtitle, GColorClear)) pal.subtitle = own->subtitle;
     return pal;
 }
 

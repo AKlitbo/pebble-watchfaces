@@ -8,11 +8,11 @@
 #include "time_date.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/metrics.h"
+#include "mosaic/units.h"
 #include "io/stores/time_store.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
 #include "text/text_case.h"
-#include <string.h>
 
 // true when val fits across avail in this font. only the width matters so the measured height
 // goes nowhere. the 1000x30 box is just somewhere roomy to lay the text out in
@@ -37,10 +37,9 @@ static void time_date_round(GridCtx *gctx, const char *val)
     if (gctx->narrow && !date_fits(val, fonts_get(FONT_TEKO_22), gctx->body.size.w - PANEL_PAD))
     {
         // the day stays on the side of the month the wearer's format has it
-        const char *format = settings_str(SETTING_DATE_FORMAT);
-        const char *day = strstr(format, "%d");
-        const char *month = strstr(format, "%b");
-        strftime(day_month, sizeof(day_month), day && month && day < month ? "%d %b" : "%b %d", time_store_tm());
+        int day = mosaic_date_field_at('d');
+        bool day_first = day >= 0 && day < mosaic_date_field_at('b');
+        strftime(day_month, sizeof(day_month), day_first ? "%d %b" : "%b %d", time_store_tm());
         text_to_upper(day_month);
         val = day_month;
     }
@@ -101,11 +100,6 @@ static void time_date_inner_1x2(GridCtx *gctx, const char *val)
 // TODO: re-tune for the taller body when gctx->headerless
 static void time_date_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_1x2)
-    {
-        return;
-    }
-
     char val[24] = "--";
     strftime(val, sizeof(val), settings_str(SETTING_DATE_FORMAT), time_store_tm());
     text_to_upper(val);

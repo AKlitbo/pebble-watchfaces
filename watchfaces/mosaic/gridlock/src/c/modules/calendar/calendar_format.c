@@ -41,17 +41,13 @@ void cal_fmt_time(char *out, size_t n, time_t start, bool all_day)
     if (!all_day)
     {
         struct tm lt = *localtime(&start);
-        // mosaic_format_clock returns true when it wrote a 12h time. it never adds am/pm, so
-        // tack on a compact 'a'/'p' ourselves to keep an agenda time from reading ambiguously
-        bool is_12h = mosaic_format_clock(out, n, lt.tm_hour, lt.tm_min);
-        if (is_12h)
+        // a 12h time gets a compact 'a'/'p' on its end, which keeps an agenda time from reading ambiguously
+        const char *ampm = mosaic_format_clock(out, n, lt.tm_hour, lt.tm_min);
+        size_t len = strlen(out);
+        if (ampm && len + 1 < n)
         {
-            size_t len = strlen(out);
-            if (len + 1 < n)
-            {
-                out[len] = (lt.tm_hour < 12) ? 'a' : 'p';
-                out[len + 1] = '\0';
-            }
+            out[len] = ampm[0] == 'A' ? 'a' : 'p';
+            out[len + 1] = '\0';
         }
         return;
     }
@@ -88,16 +84,14 @@ void cal_draw_text(GridCtx *gctx, const char *text, FontId font, GColor color, G
                    GTextAlignment align)
 {
     box = metric_baseline(font, box);
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(font), box, GTextOverflowModeTrailingEllipsis,
-                       align, NULL);
+    gh_text_dots(gctx, text, font, color, box, align);
 }
 
 // draws one piece of an event's line and moves the line's start past it
 static void draw_segment(GridCtx *gctx, const char *text, FontId font, GColor color, int gap, GRect *line)
 {
     cal_draw_text(gctx, text, font, color, *line, GTextAlignmentLeft);
-    int taken = gh_text_w(text, fonts_get(font)) + gap;
+    int taken = gh_text_w(text, font) + gap;
     line->origin.x += taken;
     line->size.w -= taken;
 }
@@ -183,9 +177,7 @@ void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now)
 
 static void cap_text(GridCtx *gctx, const char *text, GColor color, int x, int right, int top)
 {
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(FONT_STM_12), GRect(x, top - CAP_TEXT_IN, right - x, 14),
-                       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+    gh_text_dots(gctx, text, FONT_STM_12, color, GRect(x, top - CAP_TEXT_IN, right - x, 14), GTextAlignmentLeft);
 }
 
 void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
@@ -219,7 +211,7 @@ void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
 
         char day_code[4];
         cal_fmt_day_code(day_code, sizeof(day_code), event->start);
-        cap_text(gctx, day_code, theme_background(mosaic_theme()), left + (CAP_BADGE_W - gh_text_w(day_code, fonts_get(FONT_STM_12)) + 1) / 2, right, y);
+        cap_text(gctx, day_code, theme_background(mosaic_theme()), left + (CAP_BADGE_W - gh_text_w(day_code, FONT_STM_12) + 1) / 2, right, y);
 
         int x = left + CAP_BADGE_W + CAP_WORD_GAP;
         if (!event->all_day)
@@ -227,7 +219,7 @@ void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
             char time_buf[12];
             cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
             cap_text(gctx, time_buf, badge, x, right, y);
-            x += gh_text_w(time_buf, fonts_get(FONT_STM_12)) + CAP_WORD_GAP;
+            x += gh_text_w(time_buf, FONT_STM_12) + CAP_WORD_GAP;
         }
         cap_text(gctx, event->title, row == 0 ? gh_lit(gctx->color_value) : gctx->color_value, x, right, y);
     }

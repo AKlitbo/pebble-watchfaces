@@ -9,6 +9,14 @@
 #include "mosaic/draw/icons.h"
 #include "mosaic/draw/wx_icon.h"
 
+static const ModuleDef s_empty_def = {.label = "EMPTY", .sizes = 0};
+
+const ModuleDef *module_def(ModuleType type)
+{
+    const ModuleDef *def = type < MOD_TYPE_COUNT ? mosaic_module_defs[type] : NULL;
+    return def ? def : &s_empty_def;
+}
+
 bool module_allows_size(ModuleType type, ModuleSize size)
 {
     return size < MSIZE_COUNT && (module_def(type)->sizes & (1 << size)) != 0;

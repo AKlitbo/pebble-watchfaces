@@ -35,11 +35,6 @@ static void draw_corner(GridCtx *gctx, const char *hum, const char *speed, const
 // TODO: re-tune for the taller body when gctx->headerless
 static void weather_conditions_body(GridCtx *gctx)
 {
-    if (gctx->size != MSIZE_2x2)
-    {
-        return;
-    }
-
     char hum_val[16];
     fmt_int_or_dash(hum_val, sizeof(hum_val), weather_store_humidity(), "%d%%");
 
@@ -49,23 +44,19 @@ static void weather_conditions_body(GridCtx *gctx)
     IconSpec wind = icon_wind_spec(weather_store_wind_dir(), mosaic_wind_show());
 
 #if defined(PBL_ROUND)
-    if (gctx->narrow && !gctx->level)
+    if (!gctx->level)
     {
         draw_corner(gctx, hum_val, wind_val, &wind);
         return;
     }
-    if (gctx->narrow)
-    {
-        const GhPairRow rows[2] = { { hum_val, NULL, ICON_HUMIDITY.res, NULL },
-                                    { wind_val, mosaic_wind_unit_label(), wind.res, wind.letters } };
-        gh_quarter_pair(gctx, rows);
-        return;
-    }
-#endif
-
+    const GhPairRow rows[2] = { { hum_val, NULL, ICON_HUMIDITY.res, NULL },
+                                { wind_val, mosaic_wind_unit_label(), wind.res, wind.letters } };
+    gh_quarter_pair(gctx, rows);
+#else
     int half_h = gctx->body.size.h / 2;
     gh_mini_row(gctx, "HUMIDITY", hum_val, NULL, &ICON_HUMIDITY, 0);
     gh_mini_row(gctx, "WIND SPEED", wind_val, mosaic_wind_unit_label(), &wind, half_h - 3);
+#endif
 }
 
 const ModuleDef mod_weather_conditions_def = {

@@ -69,27 +69,27 @@ void weather_wind_value_str(char *buf, size_t n)
     fmt_int_or_dash(buf, n, kmh < 0 ? -1 : mosaic_wind_value(kmh), "%d");
 }
 
-// in the order of the framework's WxCond codes. the small forecast pictures are the family's own, so
-// the table for them sits here
 uint32_t forecast_small_icon(uint8_t code)
 {
+    // each sky by day and by night, in the order of the framework's WxCond codes. the small forecast pictures
+    // are the family's own, so the table for them sits here
+    static const uint16_t skies[][2] = {
+        { RESOURCE_ID_ICON_WEATHER_FC_CLEAR, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_CLEAR },
+        { RESOURCE_ID_ICON_WEATHER_FC_PARTLY_CLOUDY, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_PARTLY_CLOUDY },
+        { RESOURCE_ID_ICON_WEATHER_FC_CLOUDY, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_CLOUDY },
+        { RESOURCE_ID_ICON_WEATHER_FC_FOG, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_FOG },
+        { RESOURCE_ID_ICON_WEATHER_FC_DRIZZLE, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_DRIZZLE },
+        { RESOURCE_ID_ICON_WEATHER_FC_SLEET, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SLEET },
+        { RESOURCE_ID_ICON_WEATHER_FC_RAIN, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_RAIN },
+        { RESOURCE_ID_ICON_WEATHER_FC_SLEET, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SLEET },
+        { RESOURCE_ID_ICON_WEATHER_FC_SNOW, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SNOW },
+        { RESOURCE_ID_ICON_WEATHER_FC_SHOWERS, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SHOWERS },
+        { RESOURCE_ID_ICON_WEATHER_FC_SNOW_WIND, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SNOW_WIND },
+        { RESOURCE_ID_ICON_WEATHER_FC_THUNDERSTORM, RESOURCE_ID_ICON_WEATHER_FC_NIGHT_THUNDERSTORM },
+    };
     bool night = (code & WX_FORECAST_NIGHT_BIT) != 0;
-    switch (code & ~WX_FORECAST_NIGHT_BIT)
-    {
-    case 0:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_CLEAR         : RESOURCE_ID_ICON_WEATHER_FC_CLEAR;
-    case 1:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_PARTLY_CLOUDY : RESOURCE_ID_ICON_WEATHER_FC_PARTLY_CLOUDY;
-    case 2:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_CLOUDY        : RESOURCE_ID_ICON_WEATHER_FC_CLOUDY;
-    case 3:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_FOG           : RESOURCE_ID_ICON_WEATHER_FC_FOG;
-    case 4:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_DRIZZLE       : RESOURCE_ID_ICON_WEATHER_FC_DRIZZLE;
-    case 5:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SLEET         : RESOURCE_ID_ICON_WEATHER_FC_SLEET;
-    case 6:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_RAIN          : RESOURCE_ID_ICON_WEATHER_FC_RAIN;
-    case 7:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SLEET         : RESOURCE_ID_ICON_WEATHER_FC_SLEET;
-    case 8:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SNOW          : RESOURCE_ID_ICON_WEATHER_FC_SNOW;
-    case 9:  return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SHOWERS       : RESOURCE_ID_ICON_WEATHER_FC_SHOWERS;
-    case 10: return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_SNOW_WIND     : RESOURCE_ID_ICON_WEATHER_FC_SNOW_WIND;
-    case 11: return night ? RESOURCE_ID_ICON_WEATHER_FC_NIGHT_THUNDERSTORM  : RESOURCE_ID_ICON_WEATHER_FC_THUNDERSTORM;
-    default: return RESOURCE_ID_ICON_WEATHER_FC_NA;
-    }
+    uint8_t sky = code & ~WX_FORECAST_NIGHT_BIT;
+    return sky < ARRAY_LENGTH(skies) ? skies[sky][night] : RESOURCE_ID_ICON_WEATHER_FC_NA;
 }
 
 // lays out one tight-layout day inside its own box: the label stacked over the temperature
@@ -109,18 +109,12 @@ static void draw_tight_box(GridCtx *gctx, GRect box, const char *label, const Fo
     int label_y = box.origin.y - 1 + extra;
 
     // day/time label on top
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-    graphics_draw_text(gctx->ctx, label, fonts_get(FONT_STM_12),
-                       GRect(text_x, label_y, text_w, 12),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, label, FONT_STM_12, gctx->color_subtitle, GRect(text_x, label_y, text_w, 12), GTextAlignmentLeft);
 
     // temperature right under the label
     char buf[12];
     weather_fmt_temp(buf, sizeof(buf), cell->temp, "%d°");
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, buf, fonts_get(FONT_STM_12),
-                       GRect(text_x, label_y + 12, text_w, 12),
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    gh_text(gctx, buf, FONT_STM_12, gctx->color_value, GRect(text_x, label_y + 12, text_w, 12), GTextAlignmentLeft);
 
     // small icon centred vertically in the box, to the right of the text
     uint32_t res = forecast_small_icon(cell->code);
@@ -216,9 +210,7 @@ static const CapFont s_cap_label = { FONT_STM_12, 4, CAP_LABEL_H };
 // draws a word with its own pixels starting on a line
 static void cap_text(GridCtx *gctx, const char *text, const CapFont *font, GColor color, int x, int top)
 {
-    graphics_context_set_text_color(gctx->ctx, color);
-    graphics_draw_text(gctx->ctx, text, fonts_get(font->font), GRect(x, top - font->ink_top, 100, 40), GTextOverflowModeFill,
-                       GTextAlignmentLeft, NULL);
+    gh_text(gctx, text, font->font, color, GRect(x, top - font->ink_top, 100, 40), GTextAlignmentLeft);
 }
 
 // whether something this wide clears the ring on its lines, with the 3 pixels everything keeps
@@ -261,7 +253,7 @@ static bool cap_place(GridCtx *gctx, CapColumn *columns, int count, const CapFon
     int middle_w = 0;
     for (int index = 0; index < count; index++)
     {
-        columns[index].temp_w = gh_text_w(columns[index].temp, fonts_get(index == 1 ? middle->font : outer->font));
+        columns[index].temp_w = gh_text_w(columns[index].temp, index == 1 ? middle->font : outer->font);
         middle_w = index == 1 ? columns[index].temp_w + CAP_ICON_GAP + columns[index].art.w : middle_w;
     }
     int room = middle_w + CAP_PAD * 2;
@@ -319,7 +311,7 @@ static void cap_single(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], c
         cap_text(gctx, column->temp, font, gctx->color_value, column->temp_x, gh_out(gctx, CAP_EDGE, font->ink_h));
         icon_draw_art(gctx, forecast_small_icon(cells[index].code), column->sky.x, column->sky.y);
 
-        int label_w = gh_text_w(labels[index], fonts_get(s_cap_label.font));
+        int label_w = gh_text_w(labels[index], s_cap_label.font);
         int x = lines[1] + 1 + CAP_PAD;
         if (index < 2)
         {
@@ -402,8 +394,8 @@ static void cap_stacked(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN], 
         {
             CapCell *cell = &drawn[index];
             weather_fmt_temp(cell->temp, sizeof(cell->temp), cells[index].temp, "%d°");
-            int temp_w = gh_text_w(cell->temp, fonts_get(font->font));
-            int label_w = gh_text_w(labels[index], fonts_get(s_cap_label.font));
+            int temp_w = gh_text_w(cell->temp, font->font);
+            int label_w = gh_text_w(labels[index], s_cap_label.font);
             cell->text_w = temp_w > label_w ? temp_w : label_w;
             cell->art = icon_art(forecast_small_icon(cells[index].code));
             cell->width = cell->text_w + CAP_ICON_GAP + cell->art.w;
@@ -479,9 +471,7 @@ void forecast_row_draw(GridCtx *gctx, const char labels[][FORECAST_LABEL_LEN],
     if (count == 0)
     {
         // no reading yet so show one centred placeholder instead of a blank tile
-        graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
-        graphics_draw_text(gctx->ctx, "--", fonts_get(FONT_STM_14), gctx->body,
-                           GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+        gh_text(gctx, "--", FONT_STM_14, gctx->color_subtitle, gctx->body, GTextAlignmentCenter);
         return;
     }
 

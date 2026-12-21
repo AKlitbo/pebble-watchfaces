@@ -29,12 +29,24 @@ const IconSpec ICON_WIND            = { .res = RESOURCE_ID_ICON_WEATHER_WIND };
 const IconSpec ICON_BLUETOOTH       = { .res = RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_ON };
 const IconSpec ICON_BLUETOOTH_SLASH = { .res = RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF };
 
+uint32_t icon_swap(const IconSwap *swaps, size_t count, uint32_t res)
+{
+    for (size_t i = 0; i < count; i++)
+    {
+        if (swaps[i].from == res)
+        {
+            return swaps[i].to;
+        }
+    }
+    return res;
+}
+
 #if defined(PBL_ROUND)
 uint32_t icon_corner_res(uint32_t res)
 {
     // the tall icons and the smaller cut of each. the rest are short enough as they are. the zz goes the
     // other way, since its thin strokes smear at its own size and a corner has the room for the bigger cut
-    static const uint32_t small[][2] = {
+    static const IconSwap small[] = {
         { RESOURCE_ID_ICON_SYSTEM_SNOOZE, RESOURCE_ID_ICON_SYSTEM_SNOOZE_LG },
         { RESOURCE_ID_ICON_SYSTEM_ALARM, RESOURCE_ID_ICON_SYSTEM_ALARM_SM },
         { RESOURCE_ID_ICON_WEATHER_SUNRISE, RESOURCE_ID_ICON_WEATHER_SUNRISE_SM },
@@ -59,19 +71,12 @@ uint32_t icon_corner_res(uint32_t res)
         return ICON_IN_PACK(RESOURCE_ID_ICONS_WIND_SM, res - RESOURCE_ID_ICON_WEATHER_WIND_N);
     }
 
-    for (size_t i = 0; i < ARRAY_LENGTH(small); i++)
-    {
-        if (small[i][0] == res)
-        {
-            return small[i][1];
-        }
-    }
-    return res;
+    return icon_swap(small, ARRAY_LENGTH(small), res);
 }
 
 uint32_t icon_quarter_res(uint32_t res)
 {
-    static const uint32_t large[][2] = {
+    static const IconSwap large[] = {
         { RESOURCE_ID_ICON_HEALTH_STEPS, RESOURCE_ID_ICON_HEALTH_STEPS_LG },
         { RESOURCE_ID_ICON_HEALTH_DISTANCE, RESOURCE_ID_ICON_HEALTH_DISTANCE_LG },
         { RESOURCE_ID_ICON_HEALTH_CALORIES, RESOURCE_ID_ICON_HEALTH_CALORIES_LG },
@@ -88,14 +93,7 @@ uint32_t icon_quarter_res(uint32_t res)
         { RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF, RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF_LG },
     };
 
-    for (size_t i = 0; i < ARRAY_LENGTH(large); i++)
-    {
-        if (large[i][0] == res)
-        {
-            return large[i][1];
-        }
-    }
-    return res;
+    return icon_swap(large, ARRAY_LENGTH(large), res);
 }
 #endif
 
@@ -157,23 +155,9 @@ void icon_draw_art(GridCtx *gctx, uint32_t res, int x, int y)
 }
 #endif
 
-static uint32_t wind_arrow_res(int point)
-{
-    // in the order wind_arrow_point counts, clockwise from straight up
-    static const uint32_t arrows[] = {
-        RESOURCE_ID_ICON_WEATHER_WIND_N, RESOURCE_ID_ICON_WEATHER_WIND_NNE,
-        RESOURCE_ID_ICON_WEATHER_WIND_NE, RESOURCE_ID_ICON_WEATHER_WIND_ENE,
-        RESOURCE_ID_ICON_WEATHER_WIND_E, RESOURCE_ID_ICON_WEATHER_WIND_ESE,
-        RESOURCE_ID_ICON_WEATHER_WIND_SE, RESOURCE_ID_ICON_WEATHER_WIND_SSE,
-        RESOURCE_ID_ICON_WEATHER_WIND_S, RESOURCE_ID_ICON_WEATHER_WIND_SSW,
-        RESOURCE_ID_ICON_WEATHER_WIND_SW, RESOURCE_ID_ICON_WEATHER_WIND_WSW,
-        RESOURCE_ID_ICON_WEATHER_WIND_W, RESOURCE_ID_ICON_WEATHER_WIND_WNW,
-        RESOURCE_ID_ICON_WEATHER_WIND_NW, RESOURCE_ID_ICON_WEATHER_WIND_NNW,
-    };
-    _Static_assert(ARRAY_LENGTH(arrows) == WIND_ARROW_POINTS, "one arrow for each way it can point");
-
-    return arrows[point];
-}
+// pebble.appinfo.json lists the arrows in the order wind_arrow_point counts, clockwise from straight up
+_Static_assert(RESOURCE_ID_ICON_WEATHER_WIND_NNW - RESOURCE_ID_ICON_WEATHER_WIND_N == WIND_ARROW_POINTS - 1,
+               "one arrow for each way it can point");
 
 IconSpec icon_wind_spec(const char *dir, uint8_t show)
 {
@@ -183,5 +167,5 @@ IconSpec icon_wind_spec(const char *dir, uint8_t show)
         return ICON_WIND;
     }
 
-    return (IconSpec){ wind_arrow_res(point), show == WIND_SHOW_LETTERS ? dir : NULL };
+    return (IconSpec){ RESOURCE_ID_ICON_WEATHER_WIND_N + point, show == WIND_SHOW_LETTERS ? dir : NULL };
 }

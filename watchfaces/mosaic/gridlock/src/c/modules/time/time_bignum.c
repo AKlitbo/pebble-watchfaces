@@ -12,8 +12,6 @@
 #include "ui/fonts.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/metrics.h"
-#include "system/settings/settings.h"
-#include "system/settings/setting_values.h"
 #include "text/text_case.h"
 #include "draw/fonts.h"
 #include <string.h>
@@ -30,7 +28,7 @@ static FontId pick_digit_font(const char *text, GRect box)
     for (unsigned int i = 0; i < ARRAY_LENGTH(s_digit_ladder); i++)
     {
         FontId font = s_digit_ladder[i];
-        if (gh_text_w(text, fonts_get(font)) <= box.size.w && metric_for(font)->cap_h <= box.size.h)
+        if (gh_text_w(text, font) <= box.size.w && metric_for(font)->cap_h <= box.size.h)
         {
             return font;
         }
@@ -60,9 +58,7 @@ static void draw_digits(GridCtx *gctx, const char *text, GRect box)
     }
     GRect rect = GRect(box.origin.x, y, box.size.w, metric->line_h);
 
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, text, fonts_get(font), rect,
-                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+    gh_text(gctx, text, font, gctx->color_value, rect, GTextAlignmentCenter);
 }
 
 #if defined(PBL_ROUND)
@@ -76,13 +72,10 @@ static void draw_digits(GridCtx *gctx, const char *text, GRect box)
 // pair keeps clear of the ring there
 static void draw_quarter_digits(GridCtx *gctx, const char *text)
 {
-    GFont font = fonts_get(FONT_TEKO_80);
-    int width = gh_text_w(text, font);
+    int width = gh_text_w(text, FONT_TEKO_80);
     int top = gh_out(gctx, QUARTER_EDGE, QUARTER_INK_H);
     int x = gh_spine_x(gctx, text, 80, width);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, text, font, GRect(x, top - QUARTER_INK_TOP, width + 4, 120), GTextOverflowModeFill,
-                       GTextAlignmentLeft, NULL);
+    gh_text(gctx, text, FONT_TEKO_80, gctx->color_value, GRect(x, top - QUARTER_INK_TOP, width + 4, 120), GTextAlignmentLeft);
 }
 #endif
 
@@ -123,15 +116,13 @@ static void min_big_body(GridCtx *gctx)
 // the date's second line, the month and the day of the month, whichever way round the date format has them
 static void month_line(char *out, size_t n, const struct tm *tick)
 {
-    const char *format = settings_str(SETTING_DATE_FORMAT);
-    const char *day = strstr(format, "%d");
-    day = day ? day : strstr(format, "%e");
-    const char *month = strstr(format, "%b");
-    month = month ? month : strstr(format, "%m");
+    int day = mosaic_date_field_at('d');
+    int month = mosaic_date_field_at('b');
+    month = month >= 0 ? month : mosaic_date_field_at('m');
 
     char name[16];
     strftime(name, sizeof(name), "%B", tick);
-    if (day && month && day < month)
+    if (day >= 0 && day < month)
     {
         snprintf(out, n, "%d %s", tick->tm_mday, name);
     }
@@ -150,10 +141,8 @@ static void draw_cap_clock(GridCtx *gctx, const char *text, const struct tm *tic
     bool big = gctx->headerless;
     int ink_h = big ? QUARTER_INK_H : CAP_INK_H;
     int top = gh_out(gctx, QUARTER_EDGE, ink_h);
-    graphics_context_set_text_color(gctx->ctx, gctx->color_value);
-    graphics_draw_text(gctx->ctx, text, fonts_get(big ? FONT_TEKO_80 : FONT_TEKO_72),
-                       GRect(0, top - (big ? QUARTER_INK_TOP : CAP_INK_TOP), gctx->bounds.size.w, 120),
-                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+    gh_text(gctx, text, big ? FONT_TEKO_80 : FONT_TEKO_72, gctx->color_value,
+            GRect(0, top - (big ? QUARTER_INK_TOP : CAP_INK_TOP), gctx->bounds.size.w, 120), GTextAlignmentCenter);
 
     char weekday[16] = "";
     strftime(weekday, sizeof(weekday), "%A", tick);

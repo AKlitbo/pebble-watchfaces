@@ -61,16 +61,11 @@ static void weather_uv_2x2(GridCtx *gctx, int uv, const char *val)
     }
 
 #if defined(PBL_ROUND)
-    if (gctx->narrow)
-    {
-        // the band goes beside the number as it does in the small panel, over the scale. an empty reading leaves it out
-        gctx->unit_at = UNIT_OUT;
-        const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = val, .unit = uv >= 0 ? uv_risk(uv) : NULL, .under = "OF 11+" } };
-        gh_quarter_gauge(gctx, rows, ARRAY_LENGTH(rows), UV_SCALE_MAX, level, &ICON_UV.res);
-        return;
-    }
-#endif
-
+    // the band goes beside the number as it does in the small panel, over the scale. an empty reading leaves it out
+    gctx->unit_at = UNIT_OUT;
+    const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = val, .unit = uv >= 0 ? uv_risk(uv) : NULL, .under = "OF 11+" } };
+    gh_quarter_gauge(gctx, rows, ARRAY_LENGTH(rows), UV_SCALE_MAX, level, &ICON_UV.res);
+#else
     gh_value_top(gctx, val, FONT_TEKO_34, 38, 0, -7);
 
     gh_caption(gctx, "OF A MAX OF 11+", 27);
@@ -79,13 +74,11 @@ static void weather_uv_2x2(GridCtx *gctx, int uv, const char *val)
     gh_gauge(gctx, gauge_rect, UV_SCALE_MAX, level);
 
     // low and high sit under the two ends of the bar
-    graphics_context_set_text_color(gctx->ctx, gctx->color_subtitle);
     GRect ends = grid_anchor(gctx, GSize(gctx->body.size.w - PANEL_PAD * 2, 14), GAlignBottomLeft,
                              PANEL_PAD, -EDGE_PAD(gctx) + 2);
-    graphics_draw_text(gctx->ctx, "LOW", fonts_get(FONT_STM_12), ends,
-                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
-    graphics_draw_text(gctx->ctx, "HIGH", fonts_get(FONT_STM_12), ends,
-                       GTextOverflowModeFill, GTextAlignmentRight, NULL);
+    gh_text(gctx, "LOW", FONT_STM_12, gctx->color_subtitle, ends, GTextAlignmentLeft);
+    gh_text(gctx, "HIGH", FONT_STM_12, gctx->color_subtitle, ends, GTextAlignmentRight);
+#endif
 }
 
 static void weather_uv_body(GridCtx *gctx)
@@ -94,7 +87,7 @@ static void weather_uv_body(GridCtx *gctx)
     {
         stat_panel_draw_1x2(gctx, &uv_desc);
     }
-    else if (gctx->size == MSIZE_2x2)
+    else
     {
         int uv = weather_store_uv();
         char val[12];
