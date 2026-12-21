@@ -101,17 +101,6 @@ static void draw_sun(GridCtx *gctx, GPoint c, int disc_r, int ray_r)
     }
 }
 
-// a crescent: a full disc in the icon colour with a second disc in the background colour
-// punched out of it, nudged up and to the right so the bite lands on the top-right
-static void draw_moon(GridCtx *gctx, GPoint c, int r)
-{
-    graphics_context_set_fill_color(gctx->ctx, gctx->color_icon);
-    graphics_fill_circle(gctx->ctx, c, r);
-
-    graphics_context_set_fill_color(gctx->ctx, theme_background(mosaic_theme()));
-    graphics_fill_circle(gctx->ctx, GPoint(c.x + r / 2, c.y - r / 2), r);
-}
-
 static void draw_arc_panel(GridCtx *gctx)
 {
     GRect body = gctx->body;
@@ -161,7 +150,7 @@ static void draw_arc_panel(GridCtx *gctx)
     {
         int32_t ang = DEG_TO_TRIGANGLE(-90 + (nprog * 180) / 100);
         GPoint moon = gpoint_from_polar(arc_rect, GOvalScaleModeFitCircle, ang);
-        draw_moon(gctx, moon, 5);
+        gh_moon(gctx, moon, 5);
     }
 
     // the countdown fills the hollow under the dome. the sunset time in the corner and the

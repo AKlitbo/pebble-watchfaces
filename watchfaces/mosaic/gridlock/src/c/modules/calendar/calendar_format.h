@@ -66,12 +66,15 @@ void cal_draw_event_line(GridCtx *gctx, const CalendarEvent *event, FontId font,
  * @brief Draws one agenda row at y: a grey day code, the accent clock time (blank for an all-day
  * event), then the title filling the rest. Shared by the Agenda 2x4 and the Timeline 2x4 list.
  *
+ * On a round watch the day goes in a filled badge, and the next event is brighter.
+ *
  * @param gctx The grid context.
  * @param event The event to draw.
  * @param body The panel body rect (for the row's left inset and width).
  * @param y The row's top, body-relative already applied by the caller.
+ * @param next Whether this is the next event.
  */
-void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y);
+void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y, bool next);
 
 /**
  * @brief Draws the next few events as agenda rows, in the middle of the lines they are given.

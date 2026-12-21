@@ -51,7 +51,7 @@ static void calendar_agenda_body(GridCtx *gctx)
         {
             break;
         }
-        cal_draw_agenda_row(gctx, event, body, body.origin.y + i * CAL_ROW_H);
+        cal_draw_agenda_row(gctx, event, body, body.origin.y + i * CAL_ROW_H, i == 0);
     }
 #endif
 }

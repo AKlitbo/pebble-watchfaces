@@ -21,6 +21,16 @@ static GFont font_handle(FontId font)
     return font == FONT_GOTHIC_14 ? fonts_get_system_font(FONT_KEY_GOTHIC_14) : fonts_get(font);
 }
 
+void gh_moon(GridCtx *gctx, GPoint centre, int radius)
+{
+    graphics_context_set_fill_color(gctx->ctx, gctx->color_icon);
+    graphics_fill_circle(gctx->ctx, centre, radius);
+
+    // the bite comes out of the top right
+    graphics_context_set_fill_color(gctx->ctx, theme_background(mosaic_theme()));
+    graphics_fill_circle(gctx->ctx, GPoint(centre.x + radius / 2, centre.y - radius / 2), radius);
+}
+
 int gh_text_w(const char *text, FontId font)
 {
     return graphics_text_layout_get_content_size(text, font_handle(font), GRect(0, 0, 1000, 60),

@@ -970,7 +970,17 @@
         "leftOut": {
           "emery": ["stacked-clock"],
           "gabbro": [
-            "bpm-day", "heart", "heartrate", "hrgraph", "hrv", "hrv-day", "hrv-history", "hrv-night", "hrv-states", "hrv-trend", "hrv-tuning"
+            "bpm-day",
+            "heart",
+            "heartrate",
+            "hrgraph",
+            "hrv",
+            "hrv-day",
+            "hrv-history",
+            "hrv-night",
+            "hrv-states",
+            "hrv-trend",
+            "hrv-tuning"
           ]
         },
         "ids": {

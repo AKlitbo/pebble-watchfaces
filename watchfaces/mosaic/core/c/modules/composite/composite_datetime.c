@@ -288,7 +288,7 @@ static int draw_minutes(GridCtx *gctx, const SquareTime *square)
     int minute = square->now->tm_min;
     if (!gctx->level)
     {
-        grid_rim_track(gctx, minute * 100 / 60, gh_dimmed(gctx->color_accent), bright);
+        grid_rim_track(gctx, minute * 100 / 60, gh_dimmed(gctx->color_accent), bright, 0);
         return SQ_EDGE;
     }
 

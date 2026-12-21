@@ -112,17 +112,49 @@ void cal_draw_event_line(GridCtx *gctx, const CalendarEvent *event, FontId font,
     cal_draw_text(gctx, event->title, font, gctx->color_value, line, GTextAlignmentLeft);
 }
 
-void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y)
+#define ROW_INK_TOP 4 ///< the empty lines over a row's capitals
+#define ROW_INK_H 10  ///< how tall a row's capitals are
+
+#if defined(PBL_ROUND)
+#define ROW_BADGE_W 18 ///< a row's day badge
+#define ROW_BADGE_H 12 ///< which goes a line past the capitals each way
+
+// draws an event's day in a filled badge
+static void draw_badge(GridCtx *gctx, const CalendarEvent *event, GRect badge, GColor color, FontId font, int text_top)
+{
+    graphics_context_set_fill_color(gctx->ctx, color);
+    graphics_fill_rect(gctx->ctx, badge, 0, GCornerNone);
+
+    char day_code[4];
+    cal_fmt_day_code(day_code, sizeof(day_code), event->start);
+    int text_w = gh_text_w(day_code, font);
+    gh_text_dots(gctx, day_code, font, theme_background(mosaic_theme()),
+                 GRect(badge.origin.x + (badge.size.w - text_w + 1) / 2, text_top, text_w + 2, CAL_ROW_H), GTextAlignmentLeft);
+}
+#endif
+
+void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y, bool next)
 {
     int day_x = body.origin.x + PANEL_PAD;
     int time_x = day_x + CAL_DAY_COL;
     int title_x = time_x + CAL_TIME_COL;
+    GColor time_ink = gctx->color_accent;
+    GColor title_ink = gctx->color_value;
 
+#if defined(PBL_ROUND)
+    // the next event is the bright one
+    time_ink = next ? gh_lit(time_ink) : time_ink;
+    title_ink = next ? gh_lit(title_ink) : title_ink;
+    draw_badge(gctx, event, GRect(day_x, y + ROW_INK_TOP - 1, ROW_BADGE_W, ROW_BADGE_H), time_ink, FONT_STM_14,
+               metric_baseline(FONT_STM_14, GRect(0, y, 0, 0)).origin.y);
+#else
     // the day code leads the row in grey so a glance places the event on its weekday
+    (void)next;
     char day_code[4];
     cal_fmt_day_code(day_code, sizeof(day_code), event->start);
     cal_draw_text(gctx, day_code, FONT_STM_14, gctx->color_subtitle,
                   GRect(day_x, y, CAL_DAY_COL, CAL_ROW_H), GTextAlignmentLeft);
+#endif
 
     // the clock time next, in the accent colour. an all-day event leaves this blank since its
     // day code already says when it is
@@ -130,7 +162,7 @@ void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, 
     {
         char time_buf[12];
         cal_fmt_time(time_buf, sizeof(time_buf), event->start, false);
-        cal_draw_text(gctx, time_buf, FONT_STM_14, gctx->color_accent,
+        cal_draw_text(gctx, time_buf, FONT_STM_14, time_ink,
                       GRect(time_x, y, CAL_TIME_COL, CAL_ROW_H), GTextAlignmentLeft);
     }
 
@@ -138,12 +170,9 @@ void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, 
     // shifts left into that slot instead of a gap
     int this_title_x = event->all_day ? time_x : title_x;
     int title_w = body.origin.x + body.size.w - PANEL_PAD - this_title_x;
-    cal_draw_text(gctx, event->title, FONT_STM_14, gctx->color_value,
+    cal_draw_text(gctx, event->title, FONT_STM_14, title_ink,
                   GRect(this_title_x, y, title_w, CAL_ROW_H), GTextAlignmentLeft);
 }
-
-#define ROW_INK_TOP 4 ///< the empty lines over a row's capitals
-#define ROW_INK_H 10  ///< how tall a row's capitals are
 
 // how many of the events still to come there are, up to a limit
 static int count_upcoming(int limit, time_t now)
@@ -162,7 +191,7 @@ void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now)
     int top = from + (to - from - (shown - 1) * CAL_ROW_H - ROW_INK_H) / 2 - ROW_INK_TOP;
     for (int row = 0; row < shown; row++)
     {
-        cal_draw_agenda_row(gctx, cal_upcoming(row, now), gctx->body, top + row * CAL_ROW_H);
+        cal_draw_agenda_row(gctx, cal_upcoming(row, now), gctx->body, top + row * CAL_ROW_H, row == 0);
     }
 }
 
@@ -206,12 +235,7 @@ void cal_draw_cap_rows(GridCtx *gctx, int out, int rows, time_t now)
 
         // the next event is the bright one
         GColor badge = row == 0 ? gh_lit(gctx->color_accent) : gctx->color_accent;
-        graphics_context_set_fill_color(gctx->ctx, badge);
-        graphics_fill_rect(gctx->ctx, GRect(left, y, CAP_BADGE_W, CAP_BADGE_H), 0, GCornerNone);
-
-        char day_code[4];
-        cal_fmt_day_code(day_code, sizeof(day_code), event->start);
-        cap_text(gctx, day_code, theme_background(mosaic_theme()), left + (CAP_BADGE_W - gh_text_w(day_code, FONT_STM_12) + 1) / 2, right, y);
+        draw_badge(gctx, event, GRect(left, y, CAP_BADGE_W, CAP_BADGE_H), badge, FONT_STM_12, y - CAP_TEXT_IN);
 
         int x = left + CAP_BADGE_W + CAP_WORD_GAP;
         if (!event->all_day)

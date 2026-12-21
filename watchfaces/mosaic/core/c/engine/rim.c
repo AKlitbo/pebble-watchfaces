@@ -224,29 +224,31 @@ static void track_arc(GridCtx *gctx, int along, int32_t from, int32_t to, int wi
     graphics_context_set_stroke_width(gctx->ctx, 1);
 }
 
-void grid_rim_track(GridCtx *gctx, int pct, GColor dim, GColor dot)
+GPoint grid_rim_track(GridCtx *gctx, int pct, GColor dim, GColor dot, int mark)
 {
     bool full = gctx->bounds.size.w >= FULL_CELL_W;
     int along = ROUND_RING - (gctx->rim ? gctx->rim : 1) - (full ? TRACK_OUT_FULL : TRACK_OUT);
     int32_t near = 0;
     int32_t far = 0;
-    rim_ends(gctx, along, TRACK_DOT, &near, &far);
+    rim_ends(gctx, along, mark > TRACK_DOT ? mark : TRACK_DOT, &near, &far);
 
     // a full width panel's goes over the middle, from one far end to the other
     int32_t left = full || gctx->spine_right ? -far : near;
     int32_t right = full || !gctx->spine_right ? far : -near;
     track_arc(gctx, along, left, right, 1, dim);
 
+    int32_t at = left + (right - left) * pct / 100;
+    bool left_side = at < 0;
+    GPoint middle = rim_point(gctx, along, left_side ? -at : at, left_side);
     if (pct >= 0)
     {
-        int32_t at = left + (right - left) * pct / 100;
-        bool left_side = at < 0;
         track_arc(gctx, along, left, at, 2, gctx->color_accent);
         graphics_context_set_fill_color(gctx->ctx, dot);
-        graphics_fill_circle(gctx->ctx, rim_point(gctx, along, left_side ? -at : at, left_side), full ? TRACK_DOT_FULL : TRACK_DOT);
+        graphics_fill_circle(gctx->ctx, middle, full ? TRACK_DOT_FULL : TRACK_DOT);
     }
     gctx->rim = ROUND_RING - along + 1;
     gctx->rim_bar = true;
+    return middle;
 }
 
 #define RIM_WORD_GAP 3  ///< between the header and the tops or feet of a word inside it

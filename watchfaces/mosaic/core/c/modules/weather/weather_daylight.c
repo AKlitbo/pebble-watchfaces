@@ -1,6 +1,6 @@
 /**
  * @file weather_daylight.c
- * @brief Sunrise and sunset in one 2x2. In a corner of a round watch the day follows the ring.
+ * @brief Sunrise and sunset in one 2x2. In a corner of a round watch the day or the night follows the ring.
  * @ingroup mosaic_mod_weather
  */
 #include "engine/grid_engine.h"
@@ -13,13 +13,28 @@
 #include "mosaic/theme.h"
 
 #if defined(PBL_ROUND)
-// at the top or bottom of the watch the day follows the ring, with the sun on it while it is up
+#define CORNER_MOON 5 ///< the moon's radius, the same as on the Sun panel's dome
+
+// at the top or bottom of the watch the day follows the ring with the sun on it, and the night with the moon
 static void draw_corner(GridCtx *gctx, const char *rise, const char *set)
 {
     const struct tm *now = time_store_tm();
-    int day = solar_day_progress(weather_store_sunrise(), weather_store_sunset(), now->tm_hour * 60 + now->tm_min);
+    int rises = weather_store_sunrise();
+    int sets = weather_store_sunset();
+    int minute = now->tm_hour * 60 + now->tm_min;
+    int day = solar_day_progress(rises, sets, minute);
+    int night = solar_night_progress(rises, sets, minute);
     GColor under = theme_background(mosaic_theme());
-    grid_rim_track(gctx, day, gh_dimmed(gctx->color_accent), gcolor_legible_over(under));
+    bool dark = day < 0 && night >= 0;
+    GPoint at = grid_rim_track(gctx, dark ? night : day, gh_dimmed(gctx->color_accent), gcolor_legible_over(under),
+                               dark ? CORNER_MOON : 0);
+    if (dark)
+    {
+        // the line stops short of the moon, or its bright half runs into the crescent
+        graphics_context_set_fill_color(gctx->ctx, under);
+        graphics_fill_circle(gctx->ctx, at, CORNER_MOON + 2);
+        gh_moon(gctx, at, CORNER_MOON);
+    }
 
     // the times go by the wide edge, where there is the most room
     const GhBlock blocks[2] = { { .label = "RISE", .value = rise, .label_under = !gctx->flat_below },

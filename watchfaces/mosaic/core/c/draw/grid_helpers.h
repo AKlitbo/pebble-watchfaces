@@ -35,6 +35,15 @@
 #define FONT_GOTHIC_14 FONT_COUNT
 
 /**
+ * @brief Draws a small crescent moon, for a panel that shows how far through the night it is.
+ *
+ * @param gctx The grid context.
+ * @param centre Its middle.
+ * @param radius Its radius.
+ */
+void gh_moon(GridCtx *gctx, GPoint centre, int radius);
+
+/**
  * @brief How wide a text draws on one line.
  *
  * @param text The text.

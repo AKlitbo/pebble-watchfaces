@@ -178,8 +178,11 @@ void grid_rim_points(GridCtx *gctx, GPoint *points, int count, int radius);
  * @param pct How far round the dot is, from 0 to 100, or -1 for a dim line with no dot.
  * @param dim The colour past the dot.
  * @param dot The dot's colour.
+ * @param mark The radius of what the panel draws over the dot, so the line's ends leave room for it, or 0 when
+ * it draws nothing there.
+ * @return The middle of the dot.
  */
-void grid_rim_track(GridCtx *gctx, int pct, GColor dim, GColor dot);
+GPoint grid_rim_track(GridCtx *gctx, int pct, GColor dim, GColor dot, int mark);
 
 /**
  * @brief Draws a word along the ring, inside the header, in a full width panel at the top or bottom of the
