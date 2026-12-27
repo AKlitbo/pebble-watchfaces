@@ -1,17 +1,17 @@
 /**
  * @file ink_text.h
- * @brief Text placed by its own pixels, for the full width panels that stack several lines of it.
+ * @brief Text placed by its own pixels, for the panels that stack several lines of it.
  *
  * A font's text box starts a few empty lines over its capitals. These calls take the line the capitals
  * start on, so a panel can add up real heights and gaps.
  *
- * @ingroup gridlock_draw
+ * @ingroup mosaic_draw
  */
 #pragma once
 #include "mosaic/draw/grid_helpers.h"
 
 /**
- * @addtogroup gridlock_draw
+ * @addtogroup mosaic_draw
  * @{
  */
 

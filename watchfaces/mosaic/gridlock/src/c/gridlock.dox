@@ -20,8 +20,7 @@
  * @defgroup gridlock_draw Draw Helpers
  * @ingroup gridlock
  *
- * The face's font slots, and the text helpers its full width panels stack lines with. The helpers the panels draw with are shared with Sidereel and live in
- * @ref mosaic_draw.
+ * The face's font slots. The helpers the panels draw with are shared with Sidereel and live in @ref mosaic_draw.
  */
 
 /**
@@ -95,11 +94,4 @@
  * @ingroup gridlock_modules
  *
  * What the phone is playing, with its album art.
- */
-
-/**
- * @defgroup gridlock_mod_plugin Plugin
- * @ingroup gridlock_modules
- *
- * The Plugin panel, which shows fields of any plugin on the phone, or one of the Pebble app's complications.
  */

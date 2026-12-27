@@ -16,7 +16,6 @@
 #include "io/stores/phone_store.h"
 #include "io/stores/music_store.h"
 #include "io/stores/readings_store.h"
-#include "wire/readings_panels.h"
 #include "ui/fonts.h"
 #include "draw/fonts.h"
 #include "ui/engine/engine.h"
@@ -29,6 +28,7 @@
 #include "mosaic/custom_colors.h"
 #include "mosaic/layout_switch.h"
 #include "mosaic/health_shown.h"
+#include "mosaic/modules/plugin/plugin_panel.h"
 #include "mosaic/phone_gate.h"
 #include "persist_keys.h"
 #include "mosaic/theme.h"
@@ -95,13 +95,6 @@ static bool s_stock_live;    ///< whether the stock store was last started live
 static bool s_calendar_live; ///< whether the calendar store was last started live
 static bool s_stores_seeded; ///< whether dev mode seeded every store, which a save leaves alone
 
-// the icon size the Plugin panels draw at, which the watch sends in its ask so the phone sends icons that fit
-#define READINGS_ICON_SIDE PBL_IF_ROUND_ELSE(19, 14)
-
-// READINGS_PANELS holds one record for each watch number, MOD_PLUGIN_1 first, so the ids and the records
-// have to line up one for one
-_Static_assert(MOD_PLUGIN_16 - MOD_PLUGIN_1 + 1 == READINGS_PANELS_MAX, "one MOD_PLUGIN id for each READINGS_PANELS record");
-
 /**
  * @brief Whether a calendar panel is on any layout.
  *
@@ -114,31 +107,6 @@ static bool calendar_placed(void)
 }
 
 /**
- * @brief The slots the Plugin panels read, across every layout the watch holds.
- *
- * A panel's watch number picks its record in READINGS_PANELS, and the record says which slots its fields
- * sit in. Only the day, night, and Quiet Time layouts reach the watch, so a panel the settings page keeps
- * on a spare layout asks for nothing until that layout is given a job.
- *
- * @return One bit for each slot a placed panel shows, or 0 with none placed.
- */
-static uint16_t readings_mask(void)
-{
-    ReadingsPanels panels;
-    readings_panels_read(settings_plugin_panels(), &panels);
-
-    uint16_t mask = 0;
-    for (uint8_t number = 0; number < READINGS_PANELS_MAX; number++)
-    {
-        if (mosaic_places_module(MOD_PLUGIN_1 + number))
-        {
-            mask |= readings_panel_mask(&panels.panel[number]);
-        }
-    }
-    return mask;
-}
-
-/**
  * @brief Starts the music, stock, and calendar stores live only while a panel that shows them is on any
  * layout, and again when a save adds the first one or takes the last one off. Hands the readings store
  * the slots the placed Plugin panels read.
@@ -147,9 +115,8 @@ static uint16_t readings_mask(void)
  * would wake the watch for each one. A music or stock store started not live tells the phone so, and the
  * phone stops sending. The phone store follows its own panels the same way, in mosaic/phone_gate.h.
  *
- * The readings store always starts live, even with no panel placed. Its mask then says it shows nothing,
- * so the phone ends a subscription an earlier layout asked for and asks for no permission. A save calls
- * reconfigure every time, which returns at once when the mask and the icon size are unchanged.
+ * The readings store always starts live, as plugin_panels_readings() sets out. A save calls reconfigure
+ * every time, which returns at once when the mask and the icon size are unchanged.
  *
  * @param first True at launch, when the stores start whatever they were before.
  */
@@ -182,8 +149,7 @@ static void apply_feed_rules(bool first)
                                              .persist_key = CALENDAR_STORE_KEY}, NULL);
     }
 
-    ReadingsConfig readings = {.live = true, .mask = readings_mask(),
-                               .icon_size = GSize(READINGS_ICON_SIDE, READINGS_ICON_SIDE)};
+    ReadingsConfig readings = plugin_panels_readings();
     if (first)
     {
         readings_store_init(readings, NULL);
@@ -344,29 +310,6 @@ static void calendar_vibe(void)
     }
 }
 
-/**
- * @brief Whether any reading the face shows is a moment the watch writes as a time.
- *
- * A panel's repaint tags come from its def when the grid is built, so a reading cannot add the time tag
- * on its own. A moment reads as a clock time under a day away and a weekday past it, so the minute tick
- * repaints the Plugin panels while one shows.
- *
- * @return True when a shown slot holds a moment.
- */
-static bool readings_show_a_moment(void)
-{
-    for (uint8_t slot = 0; slot < READINGS_FACE_SLOTS; slot++)
-    {
-        bool with_unit;
-        const ReadingSlot *reading = readings_store_slot(slot);
-        if (reading && readings_slot_shows(reading, &with_unit) == READING_SHOWS_MOMENT)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 // a change in a store marks that store's own hub tag, so the engine only repaints the cells that
 // read from it instead of the whole grid
 // vibe_hourly buzzes once at the top of each hour with the pattern the user picked, and its first
@@ -382,7 +325,7 @@ static void on_time_changed(void)
     // minutes off, and costs four draws an hour
     bool quarter = time_store_tm()->tm_min % 15 == 0;
     engine_mark_dirty_tags(FEATURE_TIME | (quarter ? FEATURE_WEATHER : 0) |
-                           (readings_show_a_moment() ? FEATURE_READINGS : 0));
+                           (plugin_panels_show_a_moment() ? FEATURE_READINGS : 0));
 }
 
 static void on_weather_changed(void)

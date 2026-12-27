@@ -12,6 +12,7 @@
 #include "io/appmessage/appmessage.h"
 #include "io/stores/health_store.h"
 #include "io/stores/phone_store.h"
+#include "io/stores/readings_store.h"
 #include "io/stores/system_store.h"
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
@@ -21,6 +22,7 @@
 #include "mosaic/engine/catalog.h"
 #include "mosaic/layout_switch.h"
 #include "mosaic/health_shown.h"
+#include "mosaic/modules/plugin/plugin_panel.h"
 #include "mosaic/phone_gate.h"
 #include "persist_keys.h"
 #include "reel/reel.h"
@@ -76,6 +78,11 @@ static void apply_look(void)
  */
 static void on_settings_changed(bool time_or_date_changed)
 {
+    // a Plugin panel may have been placed, taken off, or pointed at other readings. the store drops the
+    // slots no panel shows any more, so it goes ahead of the redraw. it returns at once when its mask and
+    // icon size are unchanged, and a store dev mode seeded stays on its seed
+    readings_store_reconfigure(plugin_panels_readings());
+
     apply_look();
     engine_rebuild();
 
@@ -92,7 +99,7 @@ static void on_time_tick(void)
     // a plain one-minute step scrolls, unless the wearer turned Reduce Motion on
     reel_set_minute(time_store_tm()->tm_min, !sidereel_reduce_motion());
 
-    engine_mark_dirty_tags(FEATURE_TIME);
+    engine_mark_dirty_tags(FEATURE_TIME | (plugin_panels_show_a_moment() ? FEATURE_READINGS : 0));
 
     // buzzes once at the top of each hour, and stays quiet when the face reopens in minute 0
     vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
@@ -121,6 +128,11 @@ static void on_system_changed(void)
 static void on_phone_changed(void)
 {
     engine_mark_dirty_tags(FEATURE_PHONE);
+}
+
+static void on_readings_changed(void)
+{
+    engine_mark_dirty_tags(FEATURE_READINGS);
 }
 
 /**
@@ -163,6 +175,8 @@ static void init(void)
         vibe_goal();
         weather_store_init((WeatherConfig){.live = true, .poll_min = 30,
                                            .persist_key = WEATHER_STORE_KEY}, NULL);
+        // what the placed Plugin panels show, from plugins on the phone or the Pebble app's complications
+        readings_store_init(plugin_panels_readings(), NULL);
     }
 
     // settle which layout wins before the first build, so a watchface launched after dark comes
@@ -184,6 +198,7 @@ static void init(void)
     weather_store_subscribe(on_weather_changed);
     system_store_subscribe(on_system_changed);
     phone_store_subscribe(on_phone_changed);
+    readings_store_subscribe(on_readings_changed);
 
     // weather_store owns its channel. main only wires settings
     appmessage_on_settings_changed(on_settings_changed);
@@ -202,6 +217,8 @@ static void deinit(void)
     dev_stop();
     reel_cancel();  // the scroll marks the reel layer dirty, and it is about to go away
     system_store_deinit();
+    // the readings store holds its panels' icons
+    readings_store_deinit();
     engine_deinit();
     sidereel_teardown();
     window_destroy(s_window);

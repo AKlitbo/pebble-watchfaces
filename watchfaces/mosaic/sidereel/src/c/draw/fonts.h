@@ -37,12 +37,12 @@ enum
     FONT_TEKO_24,   ///< one step below TEKO_26 (1x2 time shrink)
     FONT_TEKO_34,   ///< big stat values (heartrate / steps)
     FONT_STM_12,    ///< Share Tech Mono caption / AM-PM unit
+    FONT_TEKO_18,   ///< the smallest second reading on a round watch, and a Plugin panel's smallest value
     FONT_HEADER,    ///< panel header label (user-selectable, swapped at runtime)
 #if defined(PBL_ROUND)
     FONT_TEKO_80,   ///< not loaded, a big panel level with the middle of a round watch
     FONT_TEKO_64,   ///< not loaded, one step below TEKO_72 there
     FONT_TEKO_42,   ///< a long number in a corner of a round watch
-    FONT_TEKO_18,   ///< the smallest second reading there
 #endif
     FONT_COUNT
 };

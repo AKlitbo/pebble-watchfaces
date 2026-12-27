@@ -1,9 +1,9 @@
 /**
  * @file ink_text.c
  * @brief Text placed by its own pixels.
- * @ingroup gridlock_draw
+ * @ingroup mosaic_draw
  */
-#include "draw/ink_text.h"
+#include "mosaic/draw/ink_text.h"
 
 #include "draw/fonts.h"
 

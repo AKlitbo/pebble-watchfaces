@@ -84,8 +84,8 @@ static void load_fonts(void)
     load_font(FONT_TEKO_54, RESOURCE_ID_FONT_TEKO_54);
     load_font(FONT_TEKO_46, RESOURCE_ID_FONT_TEKO_46);
     load_font(FONT_TEKO_42, RESOURCE_ID_FONT_TEKO_42);
-    load_font(FONT_TEKO_18, RESOURCE_ID_FONT_TEKO_18);
 #endif
+    load_font(FONT_TEKO_18, RESOURCE_ID_FONT_TEKO_18);
     load_font(FONT_TEKO_34, RESOURCE_ID_FONT_TEKO_34);
     load_font(FONT_TEKO_26, RESOURCE_ID_FONT_TEKO_26);
     load_font(FONT_TEKO_24, RESOURCE_ID_FONT_TEKO_24);

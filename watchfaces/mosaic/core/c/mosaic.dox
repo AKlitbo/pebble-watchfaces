@@ -91,3 +91,10 @@
  *
  * Panels that fold a few readings into one tile, like the combined date and time.
  */
+
+/**
+ * @defgroup mosaic_mod_plugin Plugin
+ * @ingroup mosaic_modules
+ *
+ * The Plugin panel, which shows fields of any plugin on the phone, or one of the Pebble app's complications.
+ */

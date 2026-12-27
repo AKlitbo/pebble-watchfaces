@@ -1,16 +1,17 @@
 /**
  * @file plugin_panel.c
  * @brief The Plugin panel. It reads its record in READINGS_PANELS by its watch number, and draws its fields
- * through the same helpers Gridlock's own panels use, so it lands where they would on either watch.
- * @ingroup gridlock_mod_plugin
+ * through the same helpers the family's own panels use, so it lands where they would on either watch.
+ * @ingroup mosaic_mod_plugin
  */
 #include "plugin_panel.h"
 #include "draw/fonts.h"
-#include "draw/ink_text.h"
+#include "mosaic/draw/ink_text.h"
 #include "engine/grid_engine.h"
 #include "io/stores/readings_store.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/icons.h"
+#include "mosaic/layout_switch.h"
 #include "system/settings/settings.h"
 #include "ui/readouts.h"
 #include "wire/readings_panels.h"
@@ -18,9 +19,16 @@
 #include <string.h>
 
 #define LINE_LEN 32  ///< a caption line, which holds a field with its unit
-#define ROW_BAR_H 6  ///< how thick a row's bar is, the same as Daily Goals'
+#define ROW_BAR_H 6  ///< how thick a row's bar is
 #define ROW_GAP 5    ///< between a row's label, its bar, and its value
 #define CAP_OUT 3    ///< a cap's reading from the panel's wide edge
+
+// the icon size the panels draw at, which the watch sends in its ask so the phone sends icons that fit
+#define ICON_SIDE PBL_IF_ROUND_ELSE(19, 14)
+
+// READINGS_PANELS holds one record for each watch number, MOD_PLUGIN_1 first, so the ids and the records
+// have to line up one for one
+_Static_assert(MOD_PLUGIN_16 - MOD_PLUGIN_1 + 1 == READINGS_PANELS_MAX, "one MOD_PLUGIN id for each READINGS_PANELS record");
 
 /** @brief One field of a panel, read from its slot and ready to draw. */
 typedef struct
@@ -456,3 +464,33 @@ const ModuleDef mod_plugin_def = {
     .theme_alias = MOD_PLUGIN_1,
     .look = plugin_look,
 };
+
+ReadingsConfig plugin_panels_readings(void)
+{
+    ReadingsPanels panels;
+    readings_panels_read(settings_plugin_panels(), &panels);
+
+    uint16_t mask = 0;
+    for (uint8_t number = 0; number < READINGS_PANELS_MAX; number++)
+    {
+        if (mosaic_places_module(MOD_PLUGIN_1 + number))
+        {
+            mask |= readings_panel_mask(&panels.panel[number]);
+        }
+    }
+    return (ReadingsConfig){.live = true, .mask = mask, .icon_size = GSize(ICON_SIDE, ICON_SIDE)};
+}
+
+bool plugin_panels_show_a_moment(void)
+{
+    for (uint8_t slot = 0; slot < READINGS_FACE_SLOTS; slot++)
+    {
+        bool with_unit;
+        const ReadingSlot *reading = readings_store_slot(slot);
+        if (reading && readings_slot_shows(reading, &with_unit) == READING_SHOWS_MOMENT)
+        {
+            return true;
+        }
+    }
+    return false;
+}

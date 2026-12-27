@@ -431,10 +431,7 @@
       {
         "type": "font",
         "name": "FONT_TEKO_18",
-        "file": "fonts/Teko-SemiBold.ttf",
-        "targetPlatforms": [
-          "gabbro"
-        ]
+        "file": "fonts/Teko-SemiBold.ttf"
       },
       {
         "type": "font",

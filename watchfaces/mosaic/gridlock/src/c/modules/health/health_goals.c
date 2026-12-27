@@ -6,7 +6,7 @@
  */
 #include "health_goals.h"
 #include "draw/fonts.h"
-#include "draw/ink_text.h"
+#include "mosaic/draw/ink_text.h"
 #include "engine/grid_engine.h"
 #include "math/pct.h"
 #include "mosaic/draw/icons.h"
