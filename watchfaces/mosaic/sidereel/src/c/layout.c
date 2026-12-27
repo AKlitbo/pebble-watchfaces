@@ -22,6 +22,7 @@
 #include "ui/icon_cache.h"
 #include "reel/reel.h"
 #include "settings_schema.h"
+#include "system/log.h"
 #include "system/settings/settings.h"
 #include "theme/theme.h"
 #include "ui/fonts.h"
@@ -53,7 +54,7 @@ static GPath *s_pennant;
 static PanelSlot s_cells[PANEL_SLOTS_MAX];
 
 /**
- * @brief Register one custom font, saying so when it does not load.
+ * @brief Register one custom font, and in a dev build say so when it does not load.
  *
  * fonts_get quietly hands back a system font for a slot that holds nothing, which is the right
  * behaviour on the screen but hides the cause: the face just renders one line in the wrong
@@ -69,7 +70,7 @@ static void load_font(FontId id, uint32_t res)
 
     if (!handle)
     {
-        APP_LOG(APP_LOG_LEVEL_ERROR, "font slot %d did not load, falling back to a system font", (int)id);
+        LIB_LOG(APP_LOG_LEVEL_ERROR, "font slot %d did not load, falling back to a system font", (int)id);
     }
 
     fonts_register(id, handle);
