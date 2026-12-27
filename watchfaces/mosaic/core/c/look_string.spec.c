@@ -135,6 +135,24 @@ void test_look_string_read_reads_a_6_record_split_across_the_buffers(void)
 }
 
 /**
+ * @brief The second buffer stops at its size even with no end of its own.
+ *
+ * A save hands over the overflow piece straight out of the joined string, with more records' text after it.
+ * Reading past the piece would colour a panel from text that belongs to no buffer.
+ */
+void test_look_string_read_stops_an_unended_second_buffer_at_its_size(void)
+{
+    const char colours[4] = "~6!";
+    const char joined[] = "PCCCCVCCCC";
+
+    look_string_read(colours, sizeof(colours), joined, 5, NULL, 0, s_alias, s_table, TABLE);
+    LookEntry result = s_table[21];
+
+    TEST_ASSERT_EQUAL_HEX8(0, result.accent);
+    TEST_ASSERT_EQUAL_HEX8(0xC2, s_table[79].accent);
+}
+
+/**
  * @brief The second buffer only joins a full first one.
  *
  * A second buffer left over beside a shorter first would tack stray records onto the end, painting a panel the
@@ -195,14 +213,6 @@ void test_look_string_read_paints_a_6_member_with_its_own_record(void)
     TEST_ASSERT_EQUAL_HEX8(0xC2, result.accent);
 }
 
-/** @brief A ~5 Look string, which only dev builds of the page wrote, shows its colours in every theme. */
-void test_look_string_everywhere_is_true_for_a_5_string(void)
-{
-    bool result = look_string_everywhere("~5bBBBB", 16);
-
-    TEST_ASSERT_TRUE(result);
-}
-
 /** @brief A ~6 Look string, which the page writes, shows its colours in every theme. */
 void test_look_string_everywhere_is_true_for_a_6_string(void)
 {
@@ -248,7 +258,6 @@ int main(void)
     RUN_TEST(test_look_string_read_keeps_a_4_members_own_flags);
     RUN_TEST(test_look_string_read_keeps_a_6_heads_colours_off_its_members);
     RUN_TEST(test_look_string_read_paints_a_6_member_with_its_own_record);
-    RUN_TEST(test_look_string_everywhere_is_true_for_a_5_string);
     RUN_TEST(test_look_string_everywhere_is_true_for_a_6_string);
     RUN_TEST(test_look_string_everywhere_is_false_for_a_3_string);
     RUN_TEST(test_look_string_everywhere_is_false_for_a_4_string);

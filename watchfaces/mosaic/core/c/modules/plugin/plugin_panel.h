@@ -41,7 +41,8 @@ void plugin_panel_look(ModuleType module, PanelLook *look);
  * watch, so a panel the settings page keeps on a spare layout asks for nothing until that layout is given
  * a job.
  *
- * @return The store's config: live, the placed panels' slots, and the size the panels draw icons at.
+ * @return The store's config: live, the placed panels' slots, the size the panels draw icons at, and the slots
+ *   past each panel's first field, which draw no icon.
  */
 ReadingsConfig plugin_panels_readings(void);
 

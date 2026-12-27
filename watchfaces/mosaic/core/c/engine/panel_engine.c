@@ -21,6 +21,7 @@
 #include "mosaic/custom_colors.h"
 #include "mosaic/theme.h"
 #include "ui/fonts.h"
+#include "ui/icon_cache.h"
 
 /// the header label sits 2px nearer the block's left edge than the body's PANEL_PAD, since the
 /// header fonts carry their own left-bearing and a full PANEL_PAD read as a gap. the block keeps
@@ -767,7 +768,7 @@ static void lay_colors(Palette *pal, const ModuleColors *own)
  *
  * Every theme starts from its base. VIBRANT lays its table's colours for the panel's group on top, then the
  * panel's own Look colours from the settings page go over that, and GColorClear in either keeps what is under
- * it. A ~5 or ~6 Look string shows in every theme. A ~3 or ~4 one shows only under THEME_CUSTOM, so a watch
+ * it. A ~6 Look string shows in every theme. A ~3 or ~4 one shows only under THEME_CUSTOM, so a watch
  * updated before the page has been through draws as it did.
  *
  * @param own The panel's own id, which its Look colours are kept under.
@@ -790,13 +791,7 @@ static Palette module_palette(uint8_t own, uint8_t group)
     return pal;
 }
 
-/**
- * @brief Sets a context's colours to a module's under the theme and Look.
- *
- * @param gctx The context to set.
- * @param module The module whose colours to take.
- */
-static void paint_colors(GridCtx *gctx, ModuleType module)
+void grid_ctx_use_colors_of(GridCtx *gctx, ModuleType module)
 {
     // an id past the catalogue paints in the plain base colours, the way an empty cell does, so it
     // never reads past the end of the vibrant table
@@ -812,12 +807,6 @@ static void paint_colors(GridCtx *gctx, ModuleType module)
     gctx->color_accent = pal.accent;
     gctx->color_icon = pal.icon;
     gctx->color_label = label_color_for(pal.accent);
-}
-
-void grid_ctx_use_colors_of(GridCtx *gctx, ModuleType module)
-{
-    // a part drawn inside another panel takes its own panel's colours, the same way that panel does
-    paint_colors(gctx, module);
 }
 
 void panel_draw(GContext *ctx, GRect bounds, const void *data)
@@ -850,7 +839,7 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
 
     // the Vibrant colours follow theme_alias, but the Look colours and the header/border flags below stay
     // per module id, so two grouped panels still keep their own
-    paint_colors(&gctx, slot->module);
+    grid_ctx_use_colors_of(&gctx, slot->module);
 
     // a panel's own colours go over the theme's one part at a time, the way the Look colours do, and a
     // part left clear keeps the theme's
@@ -885,6 +874,11 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
 void panel_engine_begin(const PanelSlot *slots)
 {
     s_slots = slots;
+
+    // every rebuild starts the icon cache empty, so the old layout's icons leave the heap before anything
+    // else the new one needs, such as its ring labels or the health read, asks for room. the new layout loads
+    // its own on its first paint
+    icons_cleanup();
 
     // the theme and base palette are the same for every cell, so resolve them once here
     // rather than per cell. this runs again on a theme change via engine_rebuild

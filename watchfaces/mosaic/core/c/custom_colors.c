@@ -55,44 +55,40 @@ const SettingsSchema mosaic_custom_theme_schema = {
 // the alphabet, the id tokens, the tags, and the walk live in look_string.c, which a host spec covers.
 // this file keeps the blobs and the overflow, and hands look_string_read what they hold
 
-// the colour half past key 2's piece. the overflow key sits outside the schema chain, so it is read here the
-// first time anything needs it, and mosaic_set_custom_colors fills it in memory like the blobs
-static char s_custom_more[MOSAIC_CUSTOM_MORE_LEN];
-static bool s_custom_more_read;
-
 // each module's colours and flags as the string sets them, by module_row
 static LookEntry s_looks[MOD_ROW_COUNT];
-// false until the saved blobs have been parsed into s_looks. mosaic_set_custom_colors clears it so the next
-// read parses again. cheaper than holding a copy of the string to compare
+// false until the saved blobs have been parsed into s_looks. mosaic_set_custom_colors parses the string it is
+// handed, so only the first read after a launch parses here
 static bool s_custom_parsed;
 
 /**
- * @brief Reads the overflow key into its buffer, once.
+ * @brief Reads the colour half past key 2's piece out of its own key.
+ *
+ * Nothing holds the piece between reads. The overflow key sits outside the schema chain, and the parse and the
+ * settings reply each read it into a buffer of their own, which keeps 256 bytes of app memory free for the heap.
+ *
+ * @param out Where it goes, with its end.
+ * @param size The buffer's size, at least 1.
+ * @return How many chars it holds, 0 when the key was never written.
  */
-static void ensure_more_read(void)
+static size_t read_more(char *out, size_t size)
 {
-    if (s_custom_more_read)
-    {
-        return;
-    }
-    s_custom_more_read = true;
-
-    // a key that was never written leaves the buffer as it is, which is empty
-    s_custom_more[0] = '\0';
-    persist_read_string(MOSAIC_CUSTOM_MORE_KEY, s_custom_more, sizeof(s_custom_more));
+    // the piece is saved without an end, and one saved with persist_write_string carries its own. either reads
+    // the same once it is ended at what came back
+    int got = persist_read_data(MOSAIC_CUSTOM_MORE_KEY, out, size - 1);
+    out[got > 0 ? got : 0] = '\0';
+    return strlen(out);
 }
 
 /**
- * @brief Parses the custom colour blobs into the per-module cache, unless it is already up to date.
+ * @brief Parses the colour blobs and the overflow piece into the per-module cache.
+ *
+ * @param more The colour half past key 2's piece, which need not be ended.
+ * @param more_cap How many chars of it can be read.
  */
-static void ensure_custom_parsed(void)
+static void parse_looks(const char *more, size_t more_cap)
 {
-    if (s_custom_parsed)
-    {
-        return;
-    }
     s_custom_parsed = true;
-    ensure_more_read();
 
     // an older string's colours are keyed by each group's head, so the walk needs every module's head
     uint8_t alias[MOD_ROW_COUNT];
@@ -101,8 +97,25 @@ static void ensure_custom_parsed(void)
         alias[id] = module_def((ModuleType)id)->theme_alias;
     }
 
-    look_string_read(s_custom_theme.colors, sizeof(s_custom_theme.colors), s_custom_more, sizeof(s_custom_more),
-                     s_custom_flags.flags, sizeof(s_custom_flags.flags), alias, s_looks, MOD_ROW_COUNT);
+    look_string_read(s_custom_theme.colors, sizeof(s_custom_theme.colors), more, more_cap, s_custom_flags.flags,
+                     sizeof(s_custom_flags.flags), alias, s_looks, MOD_ROW_COUNT);
+}
+
+/**
+ * @brief Parses the saved custom colours into the per-module cache, unless it is already up to date.
+ *
+ * The first read after a launch lands here from a panel's paint, so the 256 byte buffer sits on the stack only
+ * for the parse and is gone before the panel's body draws.
+ */
+static void ensure_custom_parsed(void)
+{
+    if (s_custom_parsed)
+    {
+        return;
+    }
+
+    char more[MOSAIC_CUSTOM_MORE_LEN];
+    parse_looks(more, read_more(more, sizeof(more)));
 }
 
 ModuleColors mosaic_custom_color(uint8_t module)
@@ -146,24 +159,21 @@ void mosaic_set_custom_colors(const char *text)
     // key 2's piece before any goes in the overflow, and anything past what both hold is cut
     size_t bar = strcspn(text, "|");
     size_t first = bar < sizeof(s_custom_theme.colors) - 1 ? bar : sizeof(s_custom_theme.colors) - 1;
+    size_t more = bar - first < MOSAIC_CUSTOM_MORE_LEN - 1 ? bar - first : MOSAIC_CUSTOM_MORE_LEN - 1;
     snprintf(s_custom_theme.colors, sizeof(s_custom_theme.colors), "%.*s", (int)first, text);
-    snprintf(s_custom_more, sizeof(s_custom_more), "%.*s", (int)(bar - first), text + first);
     snprintf(s_custom_flags.flags, sizeof(s_custom_flags.flags), "%s", text[bar] ? text + bar + 1 : "");
 
-    s_custom_more_read = true;
-    s_custom_parsed = false;
-}
+    // the overflow piece is read straight out of the string, so no buffer holds it
+    parse_looks(text + first, more);
 
-void mosaic_save_custom_more(void)
-{
-    // a dev build never saves the blobs, since settings_save skips every schema under DEV_MODE. writing the
-    // overflow here anyway would leave it out of step with key 2, and a dev tail could later join a release
-    // key 2, so the dev build leaves the key alone too
+    // the overflow key sits outside the schema chain, so it is saved here rather than by the settings save. a
+    // dev build never saves the blobs, since settings_save skips every schema under DEV_MODE. writing the
+    // overflow anyway would leave it out of step with key 2, and a dev tail could later join a release key 2,
+    // so the dev build leaves the key alone too, and its settings reply carries whatever the key last held
 #if !(defined(DEV_MODE) && DEV_MODE)
-    ensure_more_read();
-    if (s_custom_more[0])
+    if (more)
     {
-        persist_write_string(MOSAIC_CUSTOM_MORE_KEY, s_custom_more);
+        persist_write_data(MOSAIC_CUSTOM_MORE_KEY, text + first, more);
     }
     else if (persist_exists(MOSAIC_CUSTOM_MORE_KEY))
     {
@@ -178,16 +188,19 @@ void mosaic_get_custom_colors(char *out, size_t n)
     // change. the page sends "0" for no colours at all, and every "~" string has the bar even with no flags
     // after it. an older string with no "~" goes back as it was saved. the page reads it as no colours and the
     // watch draws it plain, so the save that puts "0" over it changes nothing on the screen
-    ensure_more_read();
     const char *colors = s_custom_theme.colors[0] ? s_custom_theme.colors : "0";
     bool bar = colors[0] == LOOK_FORMAT_MARKER || s_custom_flags.flags[0];
+    snprintf(out, n, "%.*s", (int)sizeof(s_custom_theme.colors), colors);
+    size_t at = strlen(out);
 
-    // the overflow only carries on from a full key 2 piece, the same rule the parse reads it by. neither blob is
-    // checked for an end on load, so each read stops at its buffer's
-    size_t more = look_string_more_len(s_custom_theme.colors, sizeof(s_custom_theme.colors), s_custom_more,
-                                       sizeof(s_custom_more));
-    snprintf(out, n, "%.*s%.*s%s%.*s", (int)sizeof(s_custom_theme.colors), colors, (int)more, s_custom_more,
-             bar ? "|" : "", (int)sizeof(s_custom_flags.flags), s_custom_flags.flags);
+    // the overflow is read straight into the reply after the colours, so no buffer holds it. it only carries on
+    // from a full key 2 piece, the same rule the parse reads it by. neither blob is checked for an end on load,
+    // so each read stops at its buffer's
+    size_t room = n - at < MOSAIC_CUSTOM_MORE_LEN ? n - at : MOSAIC_CUSTOM_MORE_LEN;
+    read_more(out + at, room);
+    at += look_string_more_len(s_custom_theme.colors, sizeof(s_custom_theme.colors), out + at, room);
+
+    snprintf(out + at, n - at, "%s%.*s", bar ? "|" : "", (int)sizeof(s_custom_flags.flags), s_custom_flags.flags);
 }
 
 /** @} */

@@ -286,7 +286,7 @@ void panel_engine_cleanup(void);
 // --- the custom colours, from mosaic/custom_colors.c ---
 
 /**
- * @brief The Look colours chosen for a module on the settings page. A ~5 or ~6 string's apply in every theme,
+ * @brief The Look colours chosen for a module on the settings page. A ~6 string's apply in every theme,
  * and an older one's only under THEME_CUSTOM, as mosaic_custom_everywhere says.
  *
  * The caption follows the accent unless the user gave it a colour of its own. A panel in a group reads its

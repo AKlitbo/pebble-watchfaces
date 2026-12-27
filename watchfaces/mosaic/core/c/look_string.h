@@ -9,9 +9,9 @@
  * 127, which a ~3 string never holds. A colour char is a base64 palette index, and '.' keeps what the theme
  * gives that part.
  *
- * The tag says what a colour record's id means. In a ~3, ~4, or ~5 string it is a group's head, and every
- * panel in the group reads the head's colours. In a ~6 string it is the panel itself. The colours of a ~5 or
- * ~6 string show in every theme, and those of a ~3 or ~4 string only under the old Custom theme.
+ * The tag says what a colour record's id means. In a ~3 or ~4 string it is a group's head, and every panel
+ * in the group reads the head's colours. In a ~6 string it is the panel itself. The colours of a ~6 string show
+ * in every theme, and those of a ~3 or ~4 string only under the old Custom theme.
  *
  * The colour half can run past what one persist key holds, so it arrives as two buffers, read here as one
  * text. Nothing in this file needs the SDK, so a host spec covers it.
@@ -73,29 +73,26 @@ char look_symbol(uint8_t index);
 size_t look_string_more_len(const char *colours, size_t colours_cap, const char *more, size_t more_cap);
 
 /**
- * @brief Whether a Look string's colours show in every theme, which only a ~5 or ~6 string's do.
+ * @brief Whether a Look string's colours show in every theme, which only a ~6 string's do.
  *
  * A ~3 or ~4 string came from an older page, and its colours stay under the old Custom theme only, so a watch
  * updated before the page has been through draws the same as it did.
  *
  * @param colours The Look string, or its colour half. May be NULL.
  * @param cap How many bytes of it can be read.
- * @return True for a ~5 or ~6 string.
+ * @return True for a ~6 string.
  */
 bool look_string_everywhere(const char *colours, size_t cap);
 
 /**
  * @brief Reads a Look string into one entry a panel.
  *
- * Every entry starts at zero, which keeps every part as the theme gives it. Only a ~3, ~4, ~5, or ~6 string
+ * Every entry starts at zero, which keeps every part as the theme gives it. Only a ~3, ~4, or ~6 string
  * carries records, so anything else leaves them all there. A record that runs past the end of its section, or
  * whose id is 0 or past the table, is left out. A later record for an id goes over an earlier one.
  *
- * For a ~3, ~4, or ~5 string each panel with a group then takes its head's colours, over any record of its own,
+ * For a ~3 or ~4 string each panel with a group then takes its head's colours, over any record of its own,
  * which is how the released watch read them. Its flags stay its own.
- *
- * A '|' inside the colour text ends the colour section there, and the flag records follow it in place of the
- * flag buffer, so a string saved whole in the colour buffers still reads.
  *
  * @param colours The first colour buffer, which starts with the tag. May be NULL.
  * @param colours_cap Its size.

@@ -468,15 +468,20 @@ ReadingsConfig plugin_panels_readings(void)
     ReadingsPanels panels;
     readings_panels_read(settings_plugin_panels(), &panels);
 
+    // a panel draws only its first field's icon, so the store keeps none for the slots of the fields after it
     uint16_t mask = 0;
+    uint16_t icons = 0;
     for (uint8_t number = 0; number < READINGS_PANELS_MAX; number++)
     {
-        if (mosaic_places_module(MOD_PLUGIN_1 + number))
+        const ReadingsPanelPlace *panel = &panels.panel[number];
+        if (mosaic_places_module(MOD_PLUGIN_1 + number) && panel->fields)
         {
-            mask |= readings_panel_mask(&panels.panel[number]);
+            mask |= readings_panel_mask(panel);
+            icons |= (uint16_t)(1u << panel->first_slot);
         }
     }
-    return (ReadingsConfig){.live = true, .mask = mask, .icon_size = GSize(ICON_SIDE, ICON_SIDE)};
+    return (ReadingsConfig){.live = true, .mask = mask, .icon_size = GSize(ICON_SIDE, ICON_SIDE),
+                            .iconless = (uint16_t)(mask & ~icons)};
 }
 
 bool plugin_panels_show_a_moment(void)

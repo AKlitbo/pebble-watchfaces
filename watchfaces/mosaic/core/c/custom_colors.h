@@ -35,9 +35,8 @@
 extern const SettingsSchema mosaic_custom_theme_schema;
 
 /**
- * @brief Takes the joined string and splits it across the two blobs and the overflow. In memory only, so the
- * caller saves. The long text receiver calls mosaic_save_custom_more and the settings save writes the blobs,
- * and the dev walks leave all of it unsaved.
+ * @brief Takes the joined string and splits it across the two blobs and the overflow key. The overflow is saved
+ * at once, outside a dev build, and the settings save writes the blobs. The dev walks leave all of it unsaved.
  *
  * @param text An APPEARANCE_CUSTOM_COLORS wire string: "~3" to "~6", the colour records, "|", then the flag
  *             records, or "0" for none. Anything else leaves every module plain. Never NULL.
@@ -45,22 +44,13 @@ extern const SettingsSchema mosaic_custom_theme_schema;
 void mosaic_set_custom_colors(const char *text);
 
 /**
- * @brief Saves the colour half past what key 2 holds under the overflow key, or deletes the key when there is
- * none.
- *
- * The key sits outside the settings schema chain, so the settings save never writes it and the long text
- * receiver calls this beside it. A dev build writes nothing, the same as the settings save.
- */
-void mosaic_save_custom_more(void);
-
-/**
  * @brief Whether the Look colours show in every theme.
  *
- * Only a ~5 or ~6 string's do. A ~3 or ~4 one came from an older page, and its colours keep to the old Custom
+ * Only a ~6 string's do. A ~3 or ~4 one came from an older page, and its colours keep to the old Custom
  * theme (THEME_CUSTOM), so a watch updated before the page has been through draws the same as it did. The
  * header and border flags read in every theme either way.
  *
- * @return True when the saved string is ~5 or ~6.
+ * @return True when the saved string is ~6.
  */
 bool mosaic_custom_everywhere(void);
 

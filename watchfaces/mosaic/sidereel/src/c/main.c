@@ -135,19 +135,6 @@ static void on_readings_changed(void)
     engine_mark_dirty_tags(FEATURE_READINGS);
 }
 
-/**
- * @brief Takes the custom colours a save or a restore brings. The settings save writes the two blobs after
- * this, and the overflow key, which sits outside the settings chain, is written here. A dev build writes
- * neither.
- *
- * @param value The joined Look string the phone sent.
- */
-static void receive_custom_colors(const char *value)
-{
-    mosaic_set_custom_colors(value);
-    mosaic_save_custom_more();
-}
-
 static void init(void)
 {
     settings_init(sidereel_settings_schema());
@@ -206,7 +193,7 @@ static void init(void)
     // the packed appearance string is too big for one persist slot, so it arrives and leaves
     // through the long text channel rather than the settings field table
     appmessage_set_long_text(MESSAGE_KEY_APPEARANCE_CUSTOM_COLORS, MOSAIC_CUSTOM_COLORS_CAP, mosaic_get_custom_colors,
-                             receive_custom_colors);
+                             mosaic_set_custom_colors);
     appmessage_open(4096);
 
     dev_start(apply_look);

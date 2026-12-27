@@ -29,7 +29,8 @@
   "defines": {
     "PLUGIN_WEATHER": 1,
     "PLUGIN_PHONE": 1,
-    "PLUGIN_READINGS": 1
+    "PLUGIN_READINGS": 1,
+    "ICON_CACHE_MAX": 12
   },
   "providers": {
     "weather": ["plugin", "openmeteo"]

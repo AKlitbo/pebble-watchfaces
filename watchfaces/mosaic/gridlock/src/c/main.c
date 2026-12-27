@@ -170,8 +170,8 @@ static void apply_hrv_rules(void)
 
 /**
  * @brief Takes the custom colours a save or a restore brings. The settings save writes the two blobs after
- * this, and the overflow key, which sits outside the settings chain, is written here. A dev build writes
- * neither.
+ * this, and mosaic_set_custom_colors writes the overflow key, which sits outside the settings chain. A dev
+ * build writes neither.
  *
  * @param value The joined Look string the phone sent.
  */
@@ -185,7 +185,6 @@ static void receive_custom_colors(const char *value)
     (void)value;
 #else
     mosaic_set_custom_colors(value);
-    mosaic_save_custom_more();
 #endif
 }
 

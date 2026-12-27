@@ -99,9 +99,7 @@ bool look_string_everywhere(const char *colours, size_t cap)
 
     // only the two tag chars are read. the second is read only once the first is the marker, so it is never
     // past the end of a shorter string
-    // TODO: drop the ~5 tag here, in look_string_read, and in look_string.spec.c before the release. only dev
-    // builds of the page wrote it
-    return cap >= 2 && colours[0] == LOOK_FORMAT_MARKER && (colours[1] == '5' || colours[1] == '6');
+    return cap >= 2 && colours[0] == LOOK_FORMAT_MARKER && colours[1] == '6';
 }
 
 /**
@@ -216,7 +214,7 @@ void look_string_read(const char *colours, size_t colours_cap, const char *more,
     }
 
     char tag = colours[1];
-    if (tag != '3' && tag != '4' && tag != '5' && tag != '6')
+    if (tag != '3' && tag != '4' && tag != '6')
     {
         return;
     }
@@ -228,21 +226,9 @@ void look_string_read(const char *colours, size_t colours_cap, const char *more,
         .len = colours_len + look_string_more_len(colours, colours_cap, more, more_cap),
     };
 
-    // the flag records normally ride their own buffer. a bar in the colour text ends the colours there and
-    // carries the flags after it instead
-    size_t bar = 2;
-    while (bar < colour_text.len && text_at(&colour_text, bar) != '|')
-    {
-        bar++;
-    }
-
     bool escapes = tag != '3';
-    walk_records(&colour_text, 2, bar, escapes, true, out, count);
-    if (bar < colour_text.len)
-    {
-        walk_records(&colour_text, bar + 1, colour_text.len, escapes, false, out, count);
-    }
-    else if (flags)
+    walk_records(&colour_text, 2, colour_text.len, escapes, true, out, count);
+    if (flags)
     {
         LookText flag_text = { .first = flags, .first_len = look_find_char(flags, flags_cap, '\0') };
         flag_text.len = flag_text.first_len;
