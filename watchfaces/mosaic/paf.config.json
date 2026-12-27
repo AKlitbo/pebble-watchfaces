@@ -1,6 +1,6 @@
 {
-  "framework": "v7.6.0",
-  "commit": "5f203dc8cfb4959417cd27910305c783efb6f9bb",
+  "framework": "v7.7.0",
+  "commit": "1f929425359d9b519bee9267e709ea77da9295bf",
   "plugins": {
     "icons": {
       "sources": "../../vendor"
