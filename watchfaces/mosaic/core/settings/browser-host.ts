@@ -64,7 +64,7 @@ export function standInCatalogue(): PanelCatalogue {
 }
 
 /** The part of localStorage the host uses. */
-export type KeptStorage = Pick<Storage, 'getItem' | 'setItem'>;
+export type KeptStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** Made up plugins and picks for the dev page, so it can be clicked through as if on a phone. */
 export interface BrowserFixture {
@@ -135,6 +135,23 @@ function readKept(storage: KeptStorage, key: string): Record<string, unknown> {
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
+  }
+}
+
+/**
+ * Whether the storage takes a write, tried with a throwaway key it then removes. A browser with site data turned
+ * off can hand over a storage that reads as empty and refuses every write.
+ */
+function takesWrites(storage: KeptStorage, key: string): boolean {
+  const probe = key + ':probe';
+
+  try {
+    storage.setItem(probe, '1');
+    storage.removeItem(probe);
+
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -245,8 +262,9 @@ export function browserHost(options: BrowserHostOptions): Host {
     async getSettings(): Promise<Opened> {
       const page = await options.page();
 
-      // a key with nothing kept is left out, so the app reads the page's own default for it
-      return { page: fixture && fixture.fold ? fixture.fold(page) : page, values: readKept(options.storage, key), platform: options.platform };
+      // a key with nothing kept is left out, so the app reads the page's own default for it. a storage that
+      // refuses a write opens saying Not Saved, rather than Saved until the first change fails
+      return { page: fixture && fixture.fold ? fixture.fold(page) : page, values: readKept(options.storage, key), platform: options.platform, notKept: !takesWrites(options.storage, key) };
     },
     async saveSettings(values: Record<string, SettingValue>) {
       const before = readKept(options.storage, key);

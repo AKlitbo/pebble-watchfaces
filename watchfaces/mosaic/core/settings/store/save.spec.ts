@@ -38,12 +38,12 @@ function recording(answers: ({ error?: string } | void)[] = []) {
 /** A saver whose saves stay out until the test answers the newest one. */
 function holding() {
   const saves: Record<string, unknown>[] = [];
-  const answers: Array<() => void> = [];
+  const answers: Array<(answer?: { error?: string }) => void> = [];
   const saver = createSaver({
     save: (values) => {
       saves.push(values);
 
-      return new Promise<void>((resolve) => {
+      return new Promise<{ error?: string } | void>((resolve) => {
         answers.push(resolve);
       });
     },
@@ -116,5 +116,40 @@ describe('createSaver', () => {
     await settle();
 
     expect(saves).toEqual([{ A: 1 }, { A: 1 }]);
+  });
+
+  /** A reload or the Pebble app closing the page never runs a promise, so a save left for the next tick never went. */
+  test('sends a change for a page about to go in the same call', () => {
+    const { saves, saver } = recording();
+
+    saver.change({ A: 1 }, true);
+
+    expect(saves).toEqual([{ A: 1 }]);
+  });
+
+  /** The page is gone before the save out answers, so the last change would wait for an answer that never comes. */
+  test('sends past a save still out for a page about to go', async () => {
+    const { saves, saver } = holding();
+
+    saver.change({ A: 1 });
+    await settle();
+    saver.change({ A: 2 }, true);
+
+    expect(saves).toEqual([{ A: 1 }, { A: 2 }]);
+  });
+
+  /** The older save failing after the newer went would try it again and leave the phone on the older values. */
+  test('never tries an older save again once a newer one went past it', async () => {
+    const { saves, answers, saver } = holding();
+
+    saver.change({ A: 1 });
+    await settle();
+    saver.change({ A: 2 }, true);
+    answers[0]({ error: 'no phone' });
+    answers[1]();
+    await settle();
+    await vi.advanceTimersByTimeAsync(RETRY_MS);
+
+    expect(saves).toEqual([{ A: 1 }, { A: 2 }]);
   });
 });

@@ -11,24 +11,31 @@ import { useEffect, useRef, useState } from 'preact/hooks';
  *
  * The box saves as it loses the focus, on Enter, as it goes from the page, such as a sheet closing on
  * Escape or the phone's back, which never blur it, and as the page hides. A save that changes nothing is skipped.
+ * On Enter and as the page hides it also sends the save at once, since a reload or the Pebble app closing the
+ * page can come before the page draws the change, and the save only goes after that draw.
  *
  * @param value The saved value.
  * @param commit Saves what was typed.
  * @param draft Hears the text as it is typed, and null once it is saved.
+ * @param saveNow Sends the save in the same call, after a commit on Enter or as the page hides.
  * @return The text the box shows, and what its input, its blur, and a key press call.
  */
-export function useCommitField(value: string, commit: (text: string) => void, draft?: (text: string | null) => void) {
+export function useCommitField(value: string, commit: (text: string) => void, draft?: (text: string | null) => void, saveNow?: () => void) {
   // null while nothing is typed, so the box follows the saved value, such as after an undo
   const [typed, setTyped] = useState<string | null>(null);
-  const live = useRef({ draft: typed, value, commit });
+  const live = useRef({ draft: typed, value, commit, saveNow });
 
-  live.current = { draft: typed, value, commit };
+  live.current = { draft: typed, value, commit, saveNow };
 
-  const flush = () => {
+  const flush = (sendNow = false) => {
     const now = live.current;
 
     if (now.draft !== null && now.draft !== now.value) {
       now.commit(now.draft);
+
+      if (sendNow) {
+        now.saveNow?.();
+      }
     }
 
     live.current.draft = null;
@@ -37,19 +44,20 @@ export function useCommitField(value: string, commit: (text: string) => void, dr
   };
 
   // the phone's web view can hide the page without a blur, and the save on the way out only sends what is in
-  // the Doc, so the typing goes in as the page hides
+  // the Doc, so the typing goes in and goes out as the page hides
   useEffect(() => {
+    const gone = () => flush(true);
     const hidden = () => {
       if (document.visibilityState === 'hidden') {
-        flush();
+        flush(true);
       }
     };
 
-    window.addEventListener('pagehide', flush);
+    window.addEventListener('pagehide', gone);
     document.addEventListener('visibilitychange', hidden);
 
     return () => {
-      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('pagehide', gone);
       document.removeEventListener('visibilitychange', hidden);
     };
   });
@@ -70,10 +78,10 @@ export function useCommitField(value: string, commit: (text: string) => void, dr
       setTyped(text);
       draft?.(text);
     },
-    onBlur: flush,
+    onBlur: () => flush(),
     onKeyDown: (key: string) => {
       if (key === 'Enter') {
-        flush();
+        flush(true);
       }
     },
   };

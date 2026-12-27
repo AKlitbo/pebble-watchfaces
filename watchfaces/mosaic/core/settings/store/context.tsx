@@ -5,7 +5,7 @@
 
 import { createContext } from 'preact';
 import type { ComponentChildren } from 'preact';
-import { useContext, useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { PanelCatalogue, SlotAssignment } from '../../../paf/ts/readings/plugin-panels';
 import type { ModuleData } from '../data';
 import type { FaceSetup } from '../face';
@@ -45,9 +45,25 @@ export interface Store {
   readPlugin: (uuid: string) => Promise<void>;
   /** Sends a save that failed straight away rather than waiting for the next try. */
   retry: () => void;
+  /**
+   * Sends the Doc as it stands in this call, changes not yet drawn included, for a page about to go or a box
+   * the wearer just finished. Does nothing when that Doc is already sent.
+   */
+  saveNow: () => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
+
+/**
+ * The store's saveNow, or one that does nothing outside the provider, for a part that also draws on its own.
+ *
+ * @return What sends the Doc at once.
+ */
+export function useSaveNow(): () => void {
+  const store = useContext(StoreContext);
+
+  return store ? store.saveNow : () => undefined;
+}
 
 /**
  * The store, from anywhere under the provider.
@@ -72,6 +88,8 @@ interface Props {
   doc: Doc;
   /** The line the page opens with, or null for none. */
   toast?: Toast | null;
+  /** True when the host cannot keep a save, so the bar says so from the first paint. */
+  notKept?: boolean;
   /** Where the watch reads each placed Plugin panel from, as the phone keeps it. */
   assignment: SlotAssignment;
   catalogue: PanelCatalogue;
@@ -84,9 +102,27 @@ interface Props {
  * @param props The face, the page, the host, the watch, the Doc, its opening line, the last handout, the catalogue, and what it holds.
  * @return The provider.
  */
-export function StoreProvider({ face, page, host, platform, doc: first, toast = null, assignment, catalogue: firstCatalogue, children }: Props) {
+export function StoreProvider({ face, page, host, platform, doc: first, toast = null, notKept = false, assignment, catalogue: firstCatalogue, children }: Props) {
   const reduce = useMemo(() => makeReducer(face), [face]);
-  const [state, dispatch] = useReducer(reduce, first, (doc) => startState(doc, toast));
+  // the state runs ahead of the drawing, so a page about to go saves a change made in the same moment. a
+  // hidden page never draws again, and the save that follows a draw would never go
+  const latest = useRef<State | null>(null);
+  const reduceNow = useRef(reduce);
+  const [, redraw] = useState(0);
+
+  reduceNow.current = reduce;
+  latest.current = latest.current || { ...startState(first, toast), saveState: notKept ? 'offline' : 'saved' };
+
+  const [dispatch] = useState(() => (action: Action) => {
+    const before = latest.current as State;
+    const after = reduceNow.current(before, action);
+
+    if (after !== before) {
+      latest.current = after;
+      redraw((count) => count + 1);
+    }
+  });
+  const state = latest.current;
   const [catalogue, setCatalogue] = useState(firstCatalogue);
   const doc = state.history.now;
   const shape = useMemo(() => shapeOf(face, platform), [face, platform]);
@@ -116,34 +152,52 @@ export function StoreProvider({ face, page, host, platform, doc: first, toast = 
       }),
     [host],
   );
-  const opening = useRef(true);
+  // the Doc just read is what the phone already keeps, so it is never sent. every later Doc is, an undo back
+  // to the opening one included, so the phone never keeps a change the page dropped
+  const sentDoc = useRef(first);
+  const send = (next: Doc, values: Written, now: boolean) => {
+    sentDoc.current = next;
 
-  useEffect(() => {
-    // the Doc just read is what the phone already keeps, so the first run saves nothing. every later Doc
-    // saves, an undo back to the opening one included, so the phone never keeps a change the page dropped
-    if (opening.current) {
-      opening.current = false;
+    if (values.assignment) {
+      sentWith.current.set(values.values, { handout: values.assignment, generation: handouts.current.generation });
+    }
+
+    saver.change(values.values, now);
+
+    if (values.refused) {
+      dispatch({ type: 'saveState', state: 'refused' });
+    }
+  };
+  const saveNow = () => {
+    const now = (latest.current as State).history.now;
+
+    if (now === sentDoc.current) {
+      saver.flush(true);
       return;
     }
 
-    if (written.assignment) {
-      sentWith.current.set(written.values, { handout: written.assignment, generation: handouts.current.generation });
-    }
+    send(now, now === doc ? written : writeValues(face, now, handouts.current.now), true);
+  };
 
-    saver.change(written.values);
-
-    if (written.refused) {
-      dispatch({ type: 'saveState', state: 'refused' });
+  useEffect(() => {
+    // a Doc saveNow already sent goes no second time
+    if (doc !== sentDoc.current) {
+      send(doc, written, false);
     }
   }, [doc]);
 
-  // a page going away sends a save that failed now rather than after its retry wait. the phone's web
-  // view can hide the page without unloading it, so going out of view counts as well
+  // a page going away sends what it has in this same call, a save that failed included, rather than after
+  // the next draw or the retry wait. the phone's web view can hide the page without unloading it, so going
+  // out of view counts as well
+  const saveNowLatest = useRef(saveNow);
+
+  saveNowLatest.current = saveNow;
+
   useEffect(() => {
-    const flush = () => saver.flush();
+    const flush = () => saveNowLatest.current();
     const hidden = () => {
       if (document.visibilityState === 'hidden') {
-        saver.flush();
+        saveNowLatest.current();
       }
     };
 
@@ -178,7 +232,7 @@ export function StoreProvider({ face, page, host, platform, doc: first, toast = 
     state,
     doc,
     dispatch: (action) => {
-      const { past, now, future } = state.history;
+      const { past, now, future } = (latest.current as State).history;
 
       // a backup's panel ids can name other panels on this phone, so the handout swaps as an import with
       // layouts goes in, and again as an undo or redo steps back across one
@@ -198,6 +252,7 @@ export function StoreProvider({ face, page, host, platform, doc: first, toast = 
     catalogue,
     readPlugin: (uuid) => host.readPlugin(uuid).then(setCatalogue),
     retry: () => saver.flush(),
+    saveNow,
   };
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;

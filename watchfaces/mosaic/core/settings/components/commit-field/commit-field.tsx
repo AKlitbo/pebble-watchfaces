@@ -3,6 +3,7 @@
  */
 
 import type { JSX } from 'preact';
+import { useSaveNow } from '../../store/context';
 import { useCommitField } from './commit-field.ts';
 
 type InputProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onInput' | 'onChange' | 'onBlur' | 'onKeyDown'>;
@@ -22,7 +23,7 @@ interface CommitFieldProps extends InputProps {
  * @return The input.
  */
 export function CommitField({ value, onCommit, onDraft, ...rest }: CommitFieldProps) {
-  const field = useCommitField(value, onCommit, onDraft);
+  const field = useCommitField(value, onCommit, onDraft, useSaveNow());
 
   return <input {...rest} value={field.text} onInput={(event) => field.onInput((event.target as HTMLInputElement).value)} onBlur={field.onBlur} onKeyDown={(event) => field.onKeyDown(event.key)} />;
 }

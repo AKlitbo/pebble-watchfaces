@@ -47,7 +47,7 @@ export async function startSettings(face: FaceSetup, host: Host, root: HTMLEleme
 
   document.title = face.name + ' Settings';
   render(
-    <StoreProvider face={shaped} page={page} host={host} platform={opened.platform} doc={doc} toast={openingToast(moved)} assignment={readAssignment(doc, page, opened.values)} catalogue={catalogue}>
+    <StoreProvider face={shaped} page={page} host={host} platform={opened.platform} doc={doc} toast={openingToast(moved)} notKept={opened.notKept} assignment={readAssignment(doc, page, opened.values)} catalogue={catalogue}>
       <App />
     </StoreProvider>,
     root,

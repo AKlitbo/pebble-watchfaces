@@ -12,6 +12,7 @@ const BLOCKED: KeptStorage = {
   setItem: () => {
     throw new Error('This browser blocks site data');
   },
+  removeItem: () => undefined,
 };
 
 /**

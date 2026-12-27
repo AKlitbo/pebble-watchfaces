@@ -42,6 +42,9 @@ function memoryStorage(full = false): KeptStorage & { items: Map<string, string>
 
       items.set(key, value);
     },
+    removeItem: (key) => {
+      items.delete(key);
+    },
   };
 }
 
@@ -122,6 +125,13 @@ describe('browserHost', () => {
     const result = await hostFor(memoryStorage(true)).saveSettings({ CLOCK_TIME_FORMAT: '1' });
 
     expect(result).toEqual({ error: 'The quota has been exceeded.' });
+  });
+
+  /** A storage that refuses writes opened saying Saved in this browser until the first change failed, though nothing could be kept. */
+  test('opens saying nothing is kept when the storage refuses a write', async () => {
+    const result = await hostFor(memoryStorage(true)).getSettings();
+
+    expect(result.notKept).toBe(true);
   });
 
   /** Text some other page left under the key must open the face's defaults, not stop the page opening. */

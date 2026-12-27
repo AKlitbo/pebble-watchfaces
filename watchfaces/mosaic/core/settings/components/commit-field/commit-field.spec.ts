@@ -5,11 +5,21 @@
  * A layout's name trims its ends as it saves. Saving on every key dropped the space in "Gym Day" before the D
  * arrived, and made every key its own undo step. What is worth pinning is that typing saves nothing, letting
  * go saves once, and a box that goes from the page while still holding typing saves it.
+ *
+ * A reload or the Pebble app closing the page never draws again, and the store only sends a save after a
+ * draw. So a box that saves as the page hides, or on Enter right before a reload, has to send the save in the
+ * same call, or the name never reaches the storage.
  */
 
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { face } from '../../../../gridlock/src/settings/main';
+import { assignmentFrom } from '../../../../paf/ts/readings/plugin-panels';
+import { STORE_PREFIX, browserHost, storageKey } from '../../browser-host';
+import { StoreProvider, useStore } from '../../store/context';
+import { layoutName } from '../../store/doc';
+import { emptyDoc } from '../../testing/fixtures';
 import { CommitField } from './commit-field.tsx';
 
 /** Draws a box over a saved value and hands back the input and what saving calls. */
@@ -19,6 +29,33 @@ function draw(value = '') {
   act(() => render(h(CommitField, { value, onCommit }), document.body));
 
   return { onCommit, input: document.querySelector('input') as HTMLInputElement };
+}
+
+/** Draws the first layout's name box over the store, on a browser host that keeps its settings in a map. */
+function drawOverStore() {
+  const items = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+    removeItem: (key: string) => {
+      items.delete(key);
+    },
+  };
+  const host = browserHost({ uuid: face.uuid, platform: 'emery', page: () => Promise.resolve([]), storage });
+  const page = { sections: [], defaults: {}, unknown: [] };
+  const catalogue = { plugins: [], copy: {}, complications: [] };
+
+  function Name() {
+    const store = useStore();
+
+    return h(CommitField, { value: layoutName(store.doc, 0), onCommit: (name: string) => store.change({ type: 'rename', layout: 0, name }) });
+  }
+
+  act(() => render(h(StoreProvider, { face, page, host, platform: 'emery', doc: emptyDoc(), assignment: assignmentFrom([], []), catalogue, children: h(Name, null) }), document.body));
+
+  return { kept: () => items.get(storageKey(STORE_PREFIX, face.uuid, 'emery')) ?? '', input: document.querySelector('input') as HTMLInputElement };
 }
 
 /** Types each step of the text in turn, as each key would leave it. */
@@ -96,6 +133,30 @@ describe('CommitField', () => {
     });
 
     expect(onCommit.mock.calls).toEqual([['Gym']]);
+  });
+
+  /** Closing the page in the Pebble app or reloading it lost a name still being typed, since the page never drew the change that the save follows. */
+  test('keeps a name typed as the page hides, in the same call', () => {
+    const { kept, input } = drawOverStore();
+
+    type(input, 'Gym Day');
+    window.dispatchEvent(new Event('pagehide'));
+
+    const result = kept();
+
+    expect(result).toContain('Gym Day');
+  });
+
+  /** Enter and then a reload straight away lost the name now and then, when the reload beat the draw. */
+  test('keeps a name on Enter before the page draws again', () => {
+    const { kept, input } = drawOverStore();
+
+    type(input, 'Gym Day');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    const result = kept();
+
+    expect(result).toContain('Gym Day');
   });
 
   /** A blur with nothing typed would make an undo step that changes nothing. */

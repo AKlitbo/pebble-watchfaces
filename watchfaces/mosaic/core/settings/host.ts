@@ -20,6 +20,8 @@ export interface Opened {
   platform: string;
   /** True when the phone keeps nothing yet and the watch did not send its settings in time, so the values are only defaults. */
   awaitingWatch?: boolean;
+  /** True when the host already knows it cannot keep a save, such as a browser with its storage turned off, so the top bar says so from the start. */
+  notKept?: boolean;
 }
 
 /**
