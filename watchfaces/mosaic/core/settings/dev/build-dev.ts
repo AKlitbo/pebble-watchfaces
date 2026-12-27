@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Builds a face's settings app as a page to click through in Chrome, on the fake phone in fake-host.ts.
+ * Builds a face's settings app as a page to click through in a browser, on the browser host with the made
+ * up phone in fixture.ts.
  *
  *   npm run settings:dev -- <face> [--out <folder>] [--watch]
  *

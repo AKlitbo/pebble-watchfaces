@@ -1,28 +1,28 @@
 /**
- * A phone for Chrome: it answers the settings app the way a face's phone code would, so the app can be
- * clicked through on a computer.
+ * The dev page's made up phone: a few plugins and complication picks the browser host serves in place of
+ * the stand ins the site shows, so the plugin pages can be clicked through on a computer.
  *
- * It keeps the settings in the browser's localStorage, logs what would go to the watch, and serves a few
- * made up plugins and complication picks. The page it hands over is the face's own config.ts with the
- * weather provider's plugin choice added, standing in for the fold the phone does each time the page
- * opens. Add `?platform=gabbro` to open as a round watch, or `?fail=1` to have every save fail.
+ * The page the dev page hands the host is the face's own config.ts, and this folds the weather provider's
+ * plugin choice into it, standing in for the fold the phone does each time the page opens. Add `?fail=1`
+ * to have every save fail.
  */
 
 import { dropRows } from '../../../paf/ts/clay/rows';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import type { CopiedInstance } from '../../../paf/ts/plugin-sources/plugin-copy';
 import type { PanelCatalogue } from '../../../paf/ts/readings/plugin-panels';
+import type { BrowserFixture } from '../browser-host';
 import type { SettingValue } from '../data';
-import type { Host, Opened } from '../host';
+import type { Host } from '../host';
 
-/** What the fake phone logs, which the dev page shows in its watch log. */
+/** What the made up phone logs, which the dev page shows in its watch log. */
 export interface LogEntry {
   at: string;
   kind: 'save' | 'read' | 'link';
   text: string;
 }
 
-// how long the fake phone takes to answer, so the page shows its waiting states
+// how long the made up phone takes to answer, so the page shows its waiting states
 const ANSWER_MS = 500;
 const READ_MS = 900;
 
@@ -151,16 +151,6 @@ const COMPLICATIONS: PanelCatalogue['complications'] = [
   { number: 5, label: 'Complication 5', value: '', reading: '' },
 ];
 
-/** The places the fake search knows. */
-const PLACES = [
-  { label: 'London, England', lat: 51.51, lon: -0.13, tz: 'Europe/London', offset: 0 },
-  { label: 'Tokyo, Japan', lat: 35.68, lon: 139.69, tz: 'Asia/Tokyo', offset: 540 },
-  { label: 'Toronto, Ontario', lat: 43.65, lon: -79.38, tz: 'America/Toronto', offset: -300 },
-  { label: 'Vancouver, British Columbia', lat: 49.28, lon: -123.12, tz: 'America/Vancouver', offset: -480 },
-  { label: 'Phoenix, Arizona', lat: 33.45, lon: -112.07, tz: 'America/Phoenix', offset: -420 },
-  { label: 'Sydney, Australia', lat: -33.87, lon: 151.21, tz: 'Australia/Sydney', offset: 660 },
-];
-
 /**
  * The face's page with the plugin choice added to each select that carries a plugin source and to the
  * weather's Data Source, with the notes under them, the way the plugin sources fold adds them on a phone
@@ -216,52 +206,17 @@ function clock(): string {
 }
 
 /**
- * Makes the fake phone for one face.
+ * Makes the dev page's fixture.
  *
- * @param face The face's name, which keeps each face's saved settings apart.
- * @param config The face's own settings page.
- * @param log Hears every entry the fake phone logs.
- * @return The host.
+ * @param log Hears every plugin read the made up phone logs.
+ * @return The fixture.
  */
-export function fakeHost(face: string, config: ClayConfigItem[], log: (entry: LogEntry) => void): Host {
-  const storeKey = 'mosaic-settings-dev:' + face;
-  const query = new URLSearchParams(location.search);
-  const failing = query.get('fail') === '1';
+export function devFixture(log: (entry: LogEntry) => void): BrowserFixture {
   let reads = 0;
   const catalogue = (copy: PanelCatalogue['copy']): PanelCatalogue => ({ plugins: PLUGINS, copy, complications: COMPLICATIONS });
 
-  const kept = (): Record<string, unknown> => {
-    try {
-      return JSON.parse(localStorage.getItem(storeKey) || '{}');
-    } catch {
-      return {};
-    }
-  };
-
   return {
-    async getSettings(): Promise<Opened> {
-      await wait(ANSWER_MS);
-
-      // a key the phone has nothing for is left out, so the app reads the page's own default for it
-      return { page: fold(config), values: kept(), platform: query.get('platform') || 'emery' };
-    },
-    async saveSettings(values: Record<string, SettingValue>) {
-      await wait(ANSWER_MS);
-
-      if (failing) {
-        log({ at: clock(), kind: 'save', text: 'The phone could not be reached, so nothing was saved' });
-        return { error: 'The phone did not answer' };
-      }
-
-      const before = kept();
-      const changed = Object.keys(values).filter((key) => JSON.stringify(before[key]) !== JSON.stringify(values[key]));
-
-      localStorage.setItem(storeKey, JSON.stringify({ ...before, ...values }));
-      console.log('settings sent to the watch', values);
-      log({ at: clock(), kind: 'save', text: changed.length === 0 ? 'Saved, nothing new' : 'Saved ' + changed.map((key) => key + ' = ' + String(values[key]).slice(0, 80)).join('\n') });
-
-      return {};
-    },
+    fold,
     async readCatalogue() {
       await wait(ANSWER_MS);
 
@@ -274,19 +229,42 @@ export function fakeHost(face: string, config: ClayConfigItem[], log: (entry: Lo
 
       return catalogue(copyOf(reads * 0.3));
     },
-    async searchPlaces(text: string) {
-      await wait(300);
+  };
+}
 
-      const wanted = text.trim().toLowerCase();
+/**
+ * The browser host as the dev page uses it: each save and link logged for the watch log, and every save
+ * turned away while `?fail=1` asks for it.
+ *
+ * @param host The browser host with the fixture.
+ * @param failing Whether every save fails.
+ * @param log Hears each save and link.
+ * @return The host.
+ */
+export function loggedHost(host: Host, failing: boolean, log: (entry: LogEntry) => void): Host {
+  let sent: Record<string, SettingValue> = {};
 
-      return PLACES.filter((place) => wanted && place.label.toLowerCase().includes(wanted)).map((place) => ({
-        label: place.label,
-        value: JSON.stringify({ lat: place.lat, lon: place.lon, label: place.label, offset: place.offset, tz: place.tz }),
-      }));
+  return {
+    ...host,
+    async saveSettings(values) {
+      if (failing) {
+        log({ at: clock(), kind: 'save', text: 'The phone could not be reached, so nothing was saved' });
+
+        return { error: 'The phone did not answer' };
+      }
+
+      const answer = await host.saveSettings(values);
+      const changed = Object.keys(values).filter((key) => sent[key] !== values[key]);
+
+      sent = values;
+      console.log('settings sent to the watch', values);
+      log({ at: clock(), kind: 'save', text: changed.length === 0 ? 'Saved, nothing new' : 'Saved ' + changed.map((key) => key + ' = ' + String(values[key]).slice(0, 80)).join('\n') });
+
+      return answer;
     },
-    openLink(url: string) {
+    openLink(url) {
       log({ at: clock(), kind: 'link', text: 'Opened ' + url });
-      window.open(url, '_blank', 'noopener');
+      host.openLink(url);
     },
   };
 }

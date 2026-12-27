@@ -67,7 +67,9 @@ export const PluginArea = memo(function PluginArea() {
 
         {area.tab === 'complications' && (
           <div class="plugin-area-pane">
-            <p class="plugin-area-help">Pick what each one shows in the Pebble app, under Watch Settings, Complications.</p>
+            <p class="plugin-area-help">
+              Pick what each one shows in the Pebble app, under Watch Settings, Complications.{area.away && ' Here each one is a numbered stand in, and the watch shows its pick.'}
+            </p>
             <ul class="plugin-area-slots">
               {area.complications.map((row) => (
                 <ComplicationItem key={row.number} area={area} row={row} />
@@ -78,10 +80,15 @@ export const PluginArea = memo(function PluginArea() {
 
         {area.tab === 'plugins' && (
           <div class="plugin-area-pane">
-            <button type="button" class="plugin-area-new" onClick={area.create}>
-              + New Plugin Panel
-            </button>
-            {area.panels.length === 0 && <p class="plugin-area-empty">A plugin panel shows readings from a plugin on your phone. None made yet.</p>}
+            {/* with no phone there is no plugin to read, so a new panel could never pick a reading */}
+            {area.away ? (
+              <p class="plugin-area-help">Plugin panels are made on your phone, where your plugins are. Import a backup from your phone to place and style the ones you made there.</p>
+            ) : (
+              <button type="button" class="plugin-area-new" onClick={area.create}>
+                + New Plugin Panel
+              </button>
+            )}
+            {area.panels.length === 0 && !area.away && <p class="plugin-area-empty">A plugin panel shows readings from a plugin on your phone. None made yet.</p>}
             <ul class="plugin-area-cards">
               {area.panels.map(({ panel, summary, onLayout, place }) => (
                 <PanelCard key={panel.id} area={area} panel={panel} summary={summary} placing={{ onLayout, place }} />

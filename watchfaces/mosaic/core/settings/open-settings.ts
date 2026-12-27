@@ -11,7 +11,7 @@ import type { Host, Opened } from './host';
 /**
  * Asks the phone for the settings until it has the watch's.
  *
- * @param host The phone, or the fake one in Chrome.
+ * @param host The phone, or the browser host in a browser.
  * @param waitForRetry Tells the wearer the watch has not answered, and resolves once they ask to try again.
  * @return What the phone opened with, once it holds the watch's settings.
  */

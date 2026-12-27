@@ -22,7 +22,7 @@ const EMPTY_CATALOGUE: PanelCatalogue = { plugins: [], copy: {}, complications: 
  * Draws the app into an element once the phone has answered.
  *
  * @param face The face.
- * @param host The phone, or the fake one in Chrome.
+ * @param host The phone, or the browser host in a browser.
  * @param root Where the app goes.
  * @return Resolves once the app is on the page.
  */

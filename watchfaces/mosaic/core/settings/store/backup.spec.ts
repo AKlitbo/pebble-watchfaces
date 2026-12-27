@@ -21,7 +21,7 @@ import type { Doc } from './doc';
 import { makeReducer, startState } from './store';
 import { LIBRARY_MAX, checkPanel } from '../../../paf/ts/readings/plugin-panels';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
-import { BACKUP_BYTES_MAX, BACKUP_FORMAT, LIBRARY_BYTES_MAX, NOT_A_BACKUP, PANELS_NOT_A_BACKUP, applyImport, backupApp, exportBackup, planImport, readBackup } from './backup';
+import { BACKUP_BYTES_MAX, BACKUP_FORMAT, LIBRARY_BYTES_MAX, NOT_A_BACKUP, PANELS_NOT_A_BACKUP, applyImport, backupApp, exportBackup, planImport, readBackup, startTicked } from './backup';
 import type { BackupFile, GroupName } from './backup';
 import { readDoc } from '../testing/fixtures';
 
@@ -427,5 +427,83 @@ describe('what a backup leaves out', () => {
     const result = imported(doc, sneaky, ['layouts', 'look', 'settings']);
 
     expect([result.pin, result.settings.LAYOUT_PIN, result.settings.READINGS_PANELS]).toEqual([false, undefined, undefined]);
+  });
+});
+
+describe('a backup made on the settings site', () => {
+  /** The ticks the summary starts with for a backup made in a browser or on the phone. */
+  function ticked(from: 'browser' | 'phone' | undefined): GroupName[] {
+    const doc = workedDoc();
+    const file = JSON.parse(exportBackup({ face, page, platform: 'emery', values: valuesOf(doc), from }));
+
+    if (from === undefined) {
+      delete file.from;
+    }
+
+    const read = readBackup(JSON.stringify(file), face);
+
+    return startTicked(planImport({ face, page, platform: 'emery', doc: readDoc(face, page, {}), values: valuesOf(readDoc(face, page, {})) }, read.file as BackupFile));
+  }
+
+  /** The site's places, units, and weather source are its own, so a design brought over must not reset the watch's. */
+  test('starts with Settings unticked', () => {
+    const result = ticked('browser');
+
+    expect(result).toEqual(['layouts', 'look']);
+  });
+
+  /** A backup from a phone carries everything the wearer had, so moving to a new phone takes it all by default. */
+  test('starts a phone backup with every group ticked', () => {
+    const result = ticked('phone');
+
+    expect(result).toEqual(['layouts', 'look', 'settings']);
+  });
+
+  /** A backup written before it said where it came from is one the phone made. */
+  test('reads a backup that does not say where it came from as the phone', () => {
+    const result = ticked(undefined);
+
+    expect(result).toEqual(['layouts', 'look', 'settings']);
+  });
+});
+
+describe('what a backup brings to this face and this watch', () => {
+  /** Sidereel has no Big Wide, so a panel at that size sat in its library with + Place greyed on an empty watch. */
+  test('leaves out a plugin panel at a size the face does not take, and says so', () => {
+    const doc = readDoc(sidereel, sidereelPage, {});
+    const values = writeValues(sidereel, doc).values;
+    const file = JSON.parse(exportBackup({ face: sidereel, page: sidereelPage, platform: 'emery', values }));
+
+    file.groups.layouts.READINGS_PANEL_LIBRARY = JSON.stringify({ format: 'pebble-plugin-panels', version: 1, panels: [{ ...HOME, id: 'p2', name: 'Wide One', size: '2x4' }, HOME] });
+    const read = readBackup(JSON.stringify(file), sidereel);
+
+    const result = planImport({ face: sidereel, page: sidereelPage, platform: 'emery', doc, values }, read.file as BackupFile);
+
+    expect([result.read.library.map((panel) => panel.name), result.notes]).toEqual([['Home'], ['Wide One was left out, since Sidereel takes Small and Big only.']]);
+  });
+
+  /** The round watch has no heart rate sensor, so an emery backup brought Heart Rate in as an empty dashed box. */
+  test('leaves out a panel the round watch does not show, and names it', () => {
+    let made = readDoc(face, page, {});
+
+    made = applyChange(face, made, { type: 'clear', layout: made.day }).doc;
+    made = applyChange(face, made, { type: 'place', layout: made.day, tile: { kind: 'module', module: 5, size: '1x2' }, row: 0, col: 0 }).doc;
+
+    const file = roundTrip(made);
+    const onto = readDoc(face, page, {});
+
+    const result = planImport({ face, page, platform: 'gabbro', doc: onto, values: valuesOf(onto) }, file);
+
+    expect([result.read.layouts[result.read.day].blocks.map((block) => block.module), result.notes.includes("Heart Rate isn't on the round watch, so it was left out.")]).toEqual([[], true]);
+  });
+
+  /** Complication variations live in the library too, so three of them read as plugin panels the wearer never made. */
+  test('counts only the wearer\'s own plugin panels in the Layouts line', () => {
+    const file = roundTrip(workedDoc());
+    const onto = readDoc(face, page, {});
+
+    const result = planImport({ face, page, platform: 'emery', doc: onto, values: valuesOf(onto) }, file);
+
+    expect(result.groups.find((group) => group.group === 'layouts')?.line).toContain('and no plugin panels.');
   });
 });

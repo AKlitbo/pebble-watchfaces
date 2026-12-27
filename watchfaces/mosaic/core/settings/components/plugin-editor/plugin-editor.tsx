@@ -182,9 +182,15 @@ export function PluginEditor({ leave }: Props) {
   const readingPart = (
     <Part key="reading" id="editor-reading" title="Reading">
       <div class="plugin-editor-part">
-        <p class="plugin-editor-help plugin-editor-lead">Pick fields from one place. The value beside each is what the phone read last.</p>
+        {!store.host.away && <p class="plugin-editor-help plugin-editor-lead">Pick fields from one place. The value beside each is what the phone read last.</p>}
         {showsInOrder(draft.size) && editor.plugins.length > 0 && <p class="plugin-editor-help plugin-editor-order">{orderHint(draft, round)}</p>}
-        {editor.plugins.length === 0 && <p class="plugin-editor-help">No plugins on your phone serve readings yet. Install one from the Pebble app's store.</p>}
+        {editor.plugins.length === 0 && (
+          <p class="plugin-editor-help">
+            {store.host.away
+              ? 'Plugin panels are made on your phone, where your plugins are. This panel keeps the reading it was made with, and its settings on your phone change it.'
+              : "No plugins on your phone serve readings yet. Install one from the Pebble app's store."}
+          </p>
+        )}
         {editor.plugins.map((plugin) => (
           <div key={plugin.uuid} class="plugin-editor-plugin">
             <button type="button" class="plugin-editor-plugin-name" aria-expanded={editor.open === plugin.uuid} onClick={() => editor.openPlugin(plugin.uuid)}>

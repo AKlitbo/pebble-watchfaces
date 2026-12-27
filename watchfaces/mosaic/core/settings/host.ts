@@ -1,6 +1,6 @@
 /**
  * What the settings app asks of the phone. On a phone the face's phone code answers over the settings
- * page bridge. In Chrome dev/fake-host.ts answers in its place.
+ * page bridge. In a browser browser-host.ts answers in its place and keeps the settings in the browser.
  *
  * The bridge hands a failure back as an answer with an error rather than throwing, so every call that
  * can fail resolves either way.
@@ -22,7 +22,25 @@ export interface Opened {
   awaitingWatch?: boolean;
 }
 
+/**
+ * How a host with no phone behind it words the save, such as the browser's. The top bar says these in place
+ * of the phone's Synced and Offline.
+ */
+export interface AwayWords {
+  /** What the save chip says once a save is kept, such as "Saved in this browser". */
+  saved: string;
+  /** What the save chip says while saves fail. */
+  failed: string;
+  /** The line under the top bar while saves fail. */
+  failedLine: string;
+}
+
 export interface Host {
+  /**
+   * Set by a host with no phone behind it, such as the browser's. The top bar uses its words, and the plugin
+   * editor says plugin panels are made on the phone. Left out on the phone.
+   */
+  away?: AwayWords;
   getSettings(): Promise<Opened>;
   /**
    * Keeps the values on the phone and sends them on to the watch. Only the keys the app holds go, and the

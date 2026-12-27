@@ -49,10 +49,10 @@ export function StatusBar() {
           </span>
         </p>
       )}
-      {/* the save chip already says Offline to a screen reader, so the strip only adds the way to try now */}
+      {/* the save chip already says the save failed to a screen reader, so the strip only adds the way to try now */}
       {bar.offline && (
         <div class="status-bar-alert">
-          <span class="status-bar-alert-text">Can't reach the watch. Keep editing, and the page keeps trying.</span>
+          <span class="status-bar-alert-text">{bar.offlineLine}</span>
           <button type="button" class="status-bar-retry" onClick={bar.retry}>
             Retry
           </button>

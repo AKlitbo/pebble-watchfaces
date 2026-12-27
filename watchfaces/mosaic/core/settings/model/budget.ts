@@ -6,6 +6,7 @@
 import type { Budget } from '../plugin/model';
 import type { Doc, LayoutDoc } from '../store/doc';
 import type { Store } from '../store/context';
+import { standInPick } from '../browser-host';
 import { roomFor } from './grid';
 
 /**
@@ -33,7 +34,8 @@ export function followedOn(doc: Doc, layouts: LayoutDoc[]): Set<number> {
 
 /**
  * The complications picked in the Pebble app that no panel on a layout follows yet, at any size. A
- * complication left unassigned is left out, since nothing places it.
+ * complication left unassigned is left out, since nothing places it. So is a browser's numbered stand in,
+ * which the wearer never picked, so the settings site asks for none.
  *
  * @param store The face, the Doc, and the catalogue naming what each complication is.
  * @param layout The layout.
@@ -45,8 +47,9 @@ export function unplacedPicks(store: Pick<Store, 'face' | 'doc' | 'catalogue'>, 
   }
 
   const followed = followedOn(store.doc, [store.doc.layouts[layout]]);
+  const picked = (entry: { number: number; value?: string }) => Boolean(entry.value) && entry.value !== standInPick(entry.number);
 
-  return store.catalogue.complications.filter((entry) => entry.value && !followed.has(entry.number)).map((entry) => entry.number);
+  return store.catalogue.complications.filter((entry) => picked(entry) && !followed.has(entry.number)).map((entry) => entry.number);
 }
 
 /**

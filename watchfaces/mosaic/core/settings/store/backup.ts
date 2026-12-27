@@ -47,6 +47,9 @@ export const GROUPS: GroupName[] = ['layouts', 'look', 'settings'];
 /** Each group's name as the import's tick boxes show it. */
 export const GROUP_LABELS: Record<GroupName, string> = { layouts: 'Layouts', look: 'Look', settings: 'Settings' };
 
+/** Where a backup was made. */
+export type BackupFrom = 'phone' | 'browser';
+
 /** The face a backup belongs to. */
 export interface BackupApp {
   uuid: string;
@@ -60,6 +63,8 @@ export interface BackupFile {
   app: BackupApp;
   /** The watch it was made on, such as emery or gabbro. */
   platform: string;
+  /** Where it was made: on the phone, or on the settings site in a browser. Left out reads as the phone. */
+  from?: BackupFrom;
   groups: Partial<Record<GroupName, Record<string, SettingValue>>>;
 }
 
@@ -146,6 +151,8 @@ export interface ExportInput {
   platform: string;
   /** Every value as the save writes it, which the store works out once per change. */
   values: Record<string, SettingValue>;
+  /** Where the backup is made, the browser for a host with no phone behind it. Left out, the phone. */
+  from?: BackupFrom;
 }
 
 /**
@@ -174,7 +181,7 @@ export function makeBackup(input: ExportInput): BackupFile {
     groups[group] = values;
   });
 
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, app: backupApp(input.face), platform: input.platform, groups };
+  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, app: backupApp(input.face), platform: input.platform, from: input.from || 'phone', groups };
 }
 
 /**
@@ -364,6 +371,7 @@ export function readBackup(text: string, face: FaceSetup): ReadResult {
       version: parsed.version,
       app: { uuid, name: fileName },
       platform: typeof parsed.platform === 'string' ? parsed.platform : '',
+      from: parsed.from === 'browser' ? 'browser' : 'phone',
       groups,
     },
   };
@@ -651,7 +659,23 @@ export function planImport(input: PlanInput, file: BackupFile): ImportPlan {
     notes.push(left === 1 ? '1 value in this backup is not one this page takes, so it was left out and that setting stays as it is.' : left + ' values in this backup are not ones this page takes, so they were left out and those settings stay as they are.');
   }
 
+  if (file.from === 'browser' && has('settings')) {
+    notes.push('This backup was made on the settings site, so Settings starts unticked and your places, units, and sources stay as they are.');
+  }
+
   return { file, read, groups, notes };
+}
+
+/**
+ * The groups the import's summary starts with ticked. A backup made in a browser leaves Settings unticked,
+ * since its places, units, and sources are the site's own and not what the watch runs on, so designing on
+ * a computer never resets them. The wearer can still tick it.
+ *
+ * @param plan The plan the summary shows.
+ * @return The groups to tick.
+ */
+export function startTicked(plan: ImportPlan): GroupName[] {
+  return plan.groups.map((each) => each.group).filter((group) => plan.file.from !== 'browser' || group !== 'settings');
 }
 
 /**

@@ -20,7 +20,9 @@ export function BackupCard() {
 
   return (
     <Section id="backup" title="Backup">
-      <p class="backup-card-help">Copy every layout, colour, and setting as one piece of text. Keep it somewhere safe, or paste it into {card.name} on another phone.</p>
+      <p class="backup-card-help">
+        Copy every layout, colour, and setting as one piece of text. Keep it somewhere safe, or paste it into {card.name} {card.away ? 'on your phone or in another browser' : 'on another phone'}.
+      </p>
       {card.waits && (
         <p class="backup-card-waits" role="status">
           {card.waits}

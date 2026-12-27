@@ -12,6 +12,7 @@ import { face } from '../../../gridlock/src/settings/main';
 import type { PanelCatalogue } from '../../../paf/ts/readings/plugin-panels';
 import { applyChange } from '../store/doc';
 import type { Doc } from '../store/doc';
+import { standInCatalogue } from '../browser-host';
 import { unplacedPicks, waitingPicks } from './budget';
 import { emptyDoc } from '../testing/fixtures';
 
@@ -44,6 +45,15 @@ describe('unplacedPicks', () => {
     const result = unplacedPicks({ face, doc: placedOn(0), catalogue }, 0);
 
     expect(result).toEqual([2]);
+  });
+
+  /** The settings site showed "5 complications to place" for stand ins the wearer never picked. */
+  test('leaves out the stand ins a browser has', () => {
+    const site = { face, doc: emptyDoc(), catalogue: standInCatalogue() };
+
+    const result = unplacedPicks(site, 0);
+
+    expect(result).toEqual([]);
   });
 
   /** A complication on another layout is not on the watch the wearer is building, so it still counts. */

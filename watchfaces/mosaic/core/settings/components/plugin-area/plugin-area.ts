@@ -339,6 +339,8 @@ export function usePluginArea() {
   const complications = complicationRows(store, layout);
 
   return {
+    /** Whether the page has no phone behind it, so no plugin can be read and no complication shows its pick. */
+    away: store.host.away !== undefined,
     tab: state.areaTab,
     setTab: (next: AreaTab) => dispatch({ type: 'areaTab', tab: next }),
     meter: meterOf(written.readings, written.refused !== null),

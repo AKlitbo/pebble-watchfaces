@@ -5,7 +5,7 @@
 
 import { useState } from 'preact/hooks';
 import { useStore } from '../../store/context';
-import { applyImport, exportBackup, importedNote, planImport, readBackup } from '../../store/backup';
+import { applyImport, exportBackup, importedNote, planImport, readBackup, startTicked } from '../../store/backup';
 import type { GroupName, ImportPlan } from '../../store/backup';
 
 /**
@@ -48,6 +48,8 @@ export function useBackupCard() {
 
   return {
     name: face.name,
+    /** Whether the page is in a browser rather than on the phone, which changes where a backup can go. */
+    away: Boolean(store.host.away),
     waits,
     openExport: () => {
       // the button only looks disabled, so a tap while it waits says why rather than doing nothing
@@ -56,7 +58,7 @@ export function useBackupCard() {
         return;
       }
 
-      dispatch({ type: 'sheet', sheet: 'backup-export', exportText: exportBackup({ face, page, platform, values: written.values }) });
+      dispatch({ type: 'sheet', sheet: 'backup-export', exportText: exportBackup({ face, page, platform, values: written.values, from: store.host.away ? 'browser' : 'phone' }) });
     },
     importing,
     openImport: () => setImporting(true),
@@ -81,8 +83,7 @@ export function useBackupCard() {
 
       setWords('');
       setPlan(planned);
-      // every group in the backup starts ticked
-      setPicked(planned.groups.map((group) => group.group));
+      setPicked(startTicked(planned));
     },
     pasteAgain: () => {
       setPlan(null);

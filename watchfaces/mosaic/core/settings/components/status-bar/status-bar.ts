@@ -2,6 +2,7 @@
 
 import { layoutName } from '../../store/doc';
 import type { Doc } from '../../store/doc';
+import type { AwayWords } from '../../host';
 import type { SaveState } from '../../store/save';
 import type { State } from '../../store/store';
 import { useStore } from '../../store/context';
@@ -49,11 +50,15 @@ export type SaveTone = 'ok' | 'busy' | 'warning' | 'danger';
  * The words for how the save stands. A save the readings budget refused shows over everything else,
  * since the watch keeps its last layouts until the wearer makes room.
  *
+ * A host with no phone behind it, such as the browser's, says where a save went and why one failed in its
+ * own words, since there is no watch to be synced with or out of reach of.
+ *
  * @param state The saver's state.
  * @param refused Why the layouts were left out, or null.
+ * @param away The host's own words, or undefined on the phone.
  * @return The words, a mark drawn after them that a screen reader skips, and the tone.
  */
-export function saveWords(state: SaveState, refused: string | null): { text: string; mark: string; tone: SaveTone } {
+export function saveWords(state: SaveState, refused: string | null, away?: AwayWords): { text: string; mark: string; tone: SaveTone } {
   if (refused) {
     return { text: 'Not Saved', mark: '', tone: 'danger' };
   }
@@ -62,9 +67,9 @@ export function saveWords(state: SaveState, refused: string | null): { text: str
     case 'saving':
       return { text: 'Saving...', mark: '', tone: 'busy' };
     case 'offline':
-      return { text: 'Offline', mark: '⟳', tone: 'warning' };
+      return { text: away ? away.failed : 'Offline', mark: '⟳', tone: 'warning' };
     default:
-      return { text: 'Synced', mark: '✓', tone: 'ok' };
+      return { text: away ? away.saved : 'Synced', mark: '✓', tone: 'ok' };
   }
 }
 
@@ -95,8 +100,9 @@ export function useStatusBar() {
     pill: pillLabel(doc, state.open),
     sheetOpen: state.sheet === 'layouts',
     ...historyButtons(state),
-    save: saveWords(state.saveState, written.refused),
+    save: saveWords(state.saveState, written.refused, store.host.away),
     offline: state.saveState === 'offline',
+    offlineLine: store.host.away ? store.host.away.failedLine : "Can't reach the watch. Keep editing, and the page keeps trying.",
     refused: written.refused,
     openLayouts: () => dispatch({ type: 'sheet', sheet: 'layouts' }),
     undo: () => dispatch({ type: 'undo' }),
