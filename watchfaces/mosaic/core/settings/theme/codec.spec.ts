@@ -145,6 +145,39 @@ describe('serializeAppearance', () => {
     expect(result).toBe('~6!BAB.C|!AP.');
   });
 
+  /**
+   * A watch from before ~7 refuses the tag and draws every panel plain, its switches too, so a string with no
+   * background has to stay ~6 letter for letter.
+   */
+  test('writes ~6 with four chars a record while no panel has a background', () => {
+    const colors = { 1: { accent: 192, value: 193, icon: null, subtitle: 194, background: null } };
+
+    const result = serializeAppearance(colors, {}, {});
+
+    expect(result).toBe('~6BAB.C|');
+  });
+
+  /** One background is enough to move every record to five chars, or the watch would walk the string out of step. */
+  test('writes ~7 with five chars a record once a panel has a background', () => {
+    const colors = {
+      1: { accent: 192, value: null, icon: null, subtitle: null, background: 255 },
+      2: { accent: 193, value: null, icon: null, subtitle: null },
+    };
+
+    const result = serializeAppearance(colors, {}, {});
+
+    expect(result).toBe('~7BA..._CB....|');
+  });
+
+  /** A record that only sets a background still has to be written, or the pick is lost on save. */
+  test('writes a record whose only colour is the background', () => {
+    const colors = { 3: { accent: null, value: null, icon: null, subtitle: null, background: 192 } };
+
+    const result = serializeAppearance(colors, {}, {});
+
+    expect(result).toBe('~7D....A|');
+  });
+
   /** An id no token can carry would wrap onto a real module and paint the wrong panel. */
   test('leaves out an id past MAX_WIRE_ID', () => {
     const headerless = {};
@@ -166,6 +199,47 @@ describe('parseAppearance', () => {
     const result = serializeAppearance(parsed.colors, parsed.headerless, parsed.borderless);
 
     expect(result).toBe(text);
+  });
+
+  /** A ~7 round trip that drops or moves the fifth char would lose every background on the next settings open. */
+  test('round trips a ~7 string unchanged', () => {
+    const text = '~7BAB.C_!BA....|BP.';
+
+    const parsed = parseAppearance(text);
+    const result = serializeAppearance(parsed.colors, parsed.headerless, parsed.borderless);
+
+    expect(result).toBe(text);
+  });
+
+  /** The fifth char of a ~7 record is the background, and reading it as the next id would scramble every panel after it. */
+  test('reads the fifth char of a ~7 record as the background', () => {
+    const result = parseAppearance('~7B...._CA....|').colors;
+
+    expect(result).toEqual({
+      1: { accent: null, value: null, icon: null, subtitle: null, background: 255 },
+      2: { accent: 192, value: null, icon: null, subtitle: null, background: null },
+    });
+  });
+
+  /** A saved ~6 string has no background, so it has to read as four channels with the background on the theme. */
+  test('reads a ~6 record with no background', () => {
+    const result = parseAppearance('~6BAB.C|').colors[1];
+
+    expect(result.background ?? null).toBeNull();
+  });
+
+  /** A ~7 string cut inside a record must not invent a panel from the leftovers. */
+  test('drops a ~7 record cut short at the end', () => {
+    const result = parseAppearance('~7BAB.C_CA...').colors;
+
+    expect(Object.keys(result)).toEqual(['1']);
+  });
+
+  /** A pasted ~7 export has to pass the import's check, or the wearer cannot bring back their own backgrounds. */
+  test('accepts a ~7 string as colours', () => {
+    const result = looksLikeAppearance('~7BAB.C_|BP.');
+
+    expect(result).toBe(true);
   });
 
   /** A ~3, ~4, or ~5 string read wrong would move a wearer's old colours onto other panels as the page moves them to ~6. */

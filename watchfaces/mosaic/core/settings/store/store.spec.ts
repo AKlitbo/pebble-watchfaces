@@ -545,7 +545,7 @@ describe('undo across layouts', () => {
 });
 
 describe('undo in the plugin editor', () => {
-  const COLOURS = { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' };
+  const COLOURS = { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' };
   const SMALL = { id: 'c1', name: 'Complication 1', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: COLOURS, complication: 1 };
   const BIG = { ...SMALL, id: 'c2', size: '2x2' as const };
 

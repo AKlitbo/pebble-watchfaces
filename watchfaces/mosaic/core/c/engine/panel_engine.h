@@ -280,13 +280,25 @@ void panel_engine_begin(const PanelSlot *slots);
  */
 void panel_draw(GContext *ctx, GRect bounds, const void *data);
 
+/**
+ * @brief What the panel being drawn sits on, for a body that paints in the colour under it or picks an ink
+ * that reads on it.
+ *
+ * It is the panel's own background when it has one and the theme's otherwise. A part drawn inside a panel
+ * sits on that panel's background too. Outside a panel's draw it holds the last panel's, so the face's own
+ * chrome reads theme_background instead.
+ *
+ * @return The background colour.
+ */
+GColor panel_background(void);
+
 /** @brief Frees the pictures the headers are drawn from. Call it from the face's deinit. */
 void panel_engine_cleanup(void);
 
 // --- the custom colours, from mosaic/custom_colors.c ---
 
 /**
- * @brief The Look colours chosen for a module on the settings page. A ~6 string's apply in every theme,
+ * @brief The Look colours chosen for a module on the settings page. A ~6 or ~7 string's apply in every theme,
  * and an older one's only under THEME_CUSTOM, as mosaic_custom_everywhere says.
  *
  * The caption follows the accent unless the user gave it a colour of its own. A panel in a group reads its
@@ -296,6 +308,16 @@ void panel_engine_cleanup(void);
  * @return The module's colours, with GColorClear for a channel the user never picked, which keeps the theme's.
  */
 ModuleColors mosaic_custom_color(uint8_t module);
+
+/**
+ * @brief The Look background chosen for a module on the settings page, which fills its box. Only a ~7 string
+ * carries one, and it follows the same theme rule as mosaic_custom_color.
+ *
+ * @param module The module type (a ModuleType value).
+ * @return The background, or GColorClear when the user never picked one or the id is past the catalogue, which
+ *         keeps the theme's.
+ */
+GColor mosaic_custom_background(uint8_t module);
 
 /**
  * @brief Whether the user turned a panel's header off at one size.

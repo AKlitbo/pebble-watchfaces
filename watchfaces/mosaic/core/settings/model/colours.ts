@@ -72,7 +72,7 @@ export function intOfCss(css: string): number {
   return parseInt(css.replace('#', ''), 16);
 }
 
-/** A panel's four channels as css, each the colour the watch paints it. */
+/** A panel's five channels as css, each the colour the watch paints it, the background its box's fill. */
 export type PanelCss = Record<ChannelKey, string>;
 
 /** Each channel's byte laid over the colours under it, a null channel keeping what is there. */
@@ -83,7 +83,7 @@ function layOver(under: PanelCss, record: ColorRecord | undefined): PanelCss {
 
   const lay = (channel: ChannelKey) => byteCss(record[channel]) || under[channel];
 
-  return { accent: lay('accent'), value: lay('value'), icon: lay('icon'), subtitle: lay('subtitle') };
+  return { accent: lay('accent'), value: lay('value'), icon: lay('icon'), subtitle: lay('subtitle'), background: lay('background') };
 }
 
 /**
@@ -91,8 +91,9 @@ function layOver(under: PanelCss, record: ColorRecord | undefined): PanelCss {
  * the watch keeps by colour group. The old Custom theme draws as Mono Dark.
  */
 function themeColours(data: SettingsData, theme: number, module: number): PanelCss {
-  const slot = baseLook(theme).slots[0];
-  const base: PanelCss = { accent: argbToCss(slot.accent), value: argbToCss(slot.value), icon: argbToCss(slot.icon), subtitle: argbToCss(slot.sub) };
+  const look = baseLook(theme);
+  const slot = look.slots[0];
+  const base: PanelCss = { accent: argbToCss(slot.accent), value: argbToCss(slot.value), icon: argbToCss(slot.icon), subtitle: argbToCss(slot.sub), background: argbToCss(look.background) };
   const own = moduleOf(data, colourGroupOf(data, module));
   const vibrant = theme === THEME_VIBRANT && own ? cssByName(own.vibrant) : null;
 
@@ -101,7 +102,7 @@ function themeColours(data: SettingsData, theme: number, module: number): PanelC
   }
 
   // the Vibrant table colours the accent, value, and icon, each the accent unless the panel names its own,
-  // and leaves the sub line on the base
+  // and leaves the sub line and the background on the base
   const value = cssByName(own.vibrantValue) || vibrant;
   const icon = cssByName(own.vibrantIcon) || vibrant;
 
@@ -116,7 +117,7 @@ function themeColours(data: SettingsData, theme: number, module: number): PanelC
  * @param doc The Doc, for the Look colours.
  * @param theme The layout's theme.
  * @param module The panel's id.
- * @return The four channels as css.
+ * @return The five channels as css.
  */
 export function panelColours(data: SettingsData, doc: Pick<Doc, 'colors'>, theme: number, module: number): PanelCss {
   const record = doc.colors[module];
@@ -133,7 +134,7 @@ export function panelColours(data: SettingsData, doc: Pick<Doc, 'colors'>, theme
  * @param doc The Doc, for the Look colours.
  * @param theme The layout's theme.
  * @param module The panel's id.
- * @return The panel's four channels, then each part's.
+ * @return The panel's five channels, then each part's.
  */
 export function panelSlots(data: SettingsData, doc: Pick<Doc, 'colors'>, theme: number, module: number): PanelCss[] {
   return [module, ...innerOf(data, module)].map((each) => panelColours(data, doc, theme, each));

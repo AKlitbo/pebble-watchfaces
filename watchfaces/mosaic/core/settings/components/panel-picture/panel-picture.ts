@@ -6,7 +6,7 @@
 
 import type { Block, SizeKey } from '../../../pkjs/types';
 import { GRID_COLS, GRID_ROWS, sizeKey } from '../../layout/grid';
-import { ROUND_WATCH, pictureAt, roundHeaderBelow, roundRect } from '../../layout/round';
+import { ROUND_WATCH, pictureAt, ringReach, roundHeaderBelow, roundRect } from '../../layout/round';
 import type { RoundGrid } from '../../layout/round';
 import type { PanelCatalogue, PanelColours, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import { THEME_MONO_INVERSE, THEME_MONO, cssByName, panelSlots } from '../../model/colours';
@@ -14,7 +14,8 @@ import { moduleOf, pictureOf } from '../../model/catalogue';
 import { SIZE_PX } from '../../model/grid';
 import { flagOn } from '../../theme/codec';
 import { maskLook } from './paint.ts';
-import type { MaskArea, MaskLook, PanelPaint } from './paint.ts';
+import type { MaskArea, MaskLook, PanelPaint, RingClip } from './paint.ts';
+import { baseLook } from '../../../tools/masks/roles.ts';
 import { panelView } from '../../model/plugin-view';
 import type { PanelView } from '../../model/plugin-view';
 import type { MonoFiles, MonoSet, SettingsData } from '../../data';
@@ -69,6 +70,8 @@ export interface Inset {
   flatBelow: boolean;
   /** Where a bar riding the ring goes, for a box in the top or bottom row, or null. */
   rimBar: RimBar | null;
+  /** The middle of the watch from the box's top left corner and the ring's radius, which the box's fill stops at. */
+  middle: { x: number; y: number; radius: number };
 }
 
 /**
@@ -159,23 +162,12 @@ export const HEADER_HATCH_LEAST = 12; // a straight header with less checker tha
 const TEXT_LEAST_PX = 8;
 
 /**
- * How far the ring reaches either side of the watch's middle on one line, the watch's own sum. It works at
- * twice the size, since a line's own middle sits half a pixel down, and rounds down the way the watch does.
- */
-function reachAt(radius: number, line: number): number {
-  const down = 2 * (line - ROUND_WATCH / 2) + 1;
-  const room = 4 * radius * radius - down * down;
-
-  return room <= 0 ? 0 : Math.floor(Math.floor(Math.sqrt(room)) / 2);
-}
-
-/**
  * The part of a box the ring leaves between two lines, from the box's left. It takes the narrower of the two
  * lines and keeps clear of the ring by RING_CLEAR, as the watch's grid_span does.
  */
 function spanBetween(box: { left: number; top: number; width: number }, radius: number, from: number, to: number): { left: number; right: number } {
   const middle = ROUND_WATCH / 2 - box.left;
-  const reach = Math.min(reachAt(radius, box.top + from), reachAt(radius, box.top + to - 1)) - RING_CLEAR;
+  const reach = Math.min(ringReach(radius, box.top + from), ringReach(radius, box.top + to - 1)) - RING_CLEAR;
 
   return { left: Math.max(0, middle - reach), right: Math.min(box.width, middle + reach) };
 }
@@ -292,7 +284,7 @@ export function roundInset(grid: RoundGrid, spot: { row: number; col: number; w:
     outer: outer,
     below: !flatBelow,
     spine: half ? (spineRight ? 'right' : 'left') : null,
-    arc: Math.atan2(reachAt(middle, wide), Math.abs(wide - ROUND_WATCH / 2)),
+    arc: Math.atan2(ringReach(middle, wide), Math.abs(wide - ROUND_WATCH / 2)),
     lead: ROUND_WATCH / 2 - grid.left + CURVED_LEAD_PAST,
   };
 
@@ -316,6 +308,7 @@ export function roundInset(grid: RoundGrid, spot: { row: number; col: number; w:
     narrow: body.narrow,
     flatBelow: flatBelow,
     rimBar: curves ? { x: ring.x, y: ring.y, below: !flatBelow, outer: barOuter, from: barFrom, to: barTo } : null,
+    middle: { x: ring.x, y: ring.y, radius: outer },
   };
 }
 
@@ -412,12 +405,13 @@ export function themedShot(folder: string, file: string, theme: number, mono: Mo
 }
 
 /**
- * A Plugin panel's four channels for a theme. A channel the panel picked shows in every theme, as the watch
- * draws it, and one left on the theme takes the theme's ink, or Malachite under Vibrant.
+ * A Plugin panel's five channels for a theme. A channel the panel picked shows in every theme, as the watch
+ * draws it, and one left on the theme takes the theme's ink, or Malachite under Vibrant. A background left on
+ * the theme takes the theme's background.
  *
  * @param colours The panel's colours, each `theme` or a css hex.
  * @param theme The layout's theme.
- * @return Each channel's css colour, and the background.
+ * @return Each channel's css colour.
  */
 export function boxColours(colours: PanelColours, theme: number): BoxColours {
   const mono = theme === THEME_MONO || theme === THEME_MONO_INVERSE;
@@ -430,7 +424,7 @@ export function boxColours(colours: PanelColours, theme: number): BoxColours {
     value: pick(colours.value, mono ? ink : fallback),
     icon: pick(colours.icon, mono ? ink : fallback),
     sub: pick(colours.sub, ink),
-    background: theme === THEME_MONO_INVERSE ? '#ffffff' : '#000000',
+    background: pick(colours.background, theme === THEME_MONO_INVERSE ? '#ffffff' : '#000000'),
   };
 }
 
@@ -495,14 +489,17 @@ export function squarePicture(data: SettingsData, file: string, label: string, p
  * @param label The panel's name, which shows when the mask will not load.
  * @param paint The theme, the colours, and the border.
  * @param spot The spot's box in the strip, in watch pixels.
+ * @param watch Where the spot sits on the watch and the ring's radius, so a panel's background stops at the ring.
  * @return The picture.
  */
-export function stripPicture(data: SettingsData, file: string, label: string, paint: PanelPaint, spot: MaskArea): Picture {
+export function stripPicture(data: SettingsData, file: string, label: string, paint: PanelPaint, spot: MaskArea, watch: Omit<RingClip, 'background'>): Picture {
   const masks = data.round.masks;
   const name = 'mask/' + file;
 
   if (masks.files[name]) {
-    return { kind: 'mask', src: ROUND_FOLDER + '-' + name, formulas: masks.files[name].map((at) => masks.formulas[at]), look: maskLook(paint), label, area: spot };
+    const look = { ...maskLook(paint), ring: { ...watch, background: baseLook(paint.theme).background } };
+
+    return { kind: 'mask', src: ROUND_FOLDER + '-' + name, formulas: masks.files[name].map((at) => masks.formulas[at]), look, label, area: spot };
   }
 
   return { kind: 'strip', ...themedShot(ROUND_FOLDER, file, paint.theme, data.round.mono), x: spot.x, y: spot.y, width: spot.width };
@@ -569,7 +566,9 @@ export function roundPicture(data: SettingsData, grid: RoundGrid, block: Placed,
   const corner = pictureAt(grid, '0,0', block.row, block.col, block.w, block.h);
   const box = roundRect(grid, block.row, block.col, block.w, block.h);
 
-  return stripPicture(data, file, label, paint, { x: corner.x, y: corner.y, width: box.width, height: box.height });
+  const watch = { left: box.left, top: box.top, radius: ROUND_WATCH / 2 - grid.top };
+
+  return stripPicture(data, file, label, paint, { x: corner.x, y: corner.y, width: box.width, height: box.height }, watch);
 }
 
 /**

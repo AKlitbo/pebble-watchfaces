@@ -22,11 +22,18 @@ const DIGITAL_CLOCK = 1;
 const RED = { accent: 0xf0, value: null, icon: null, subtitle: null };
 
 describe('panelColours', () => {
+  /** A panel's own background has to win over the theme's, or the preview shows a fill the watch never paints. */
+  test('lays the panel\'s own background over the theme\'s', () => {
+    const result = panelColours(face.data, { colors: { [BIG_HOUR]: { ...RED, background: 0xc3 } } }, THEME_MONO_INVERSE, BIG_HOUR).background;
+
+    expect(result).toBe('#0000FF');
+  });
+
   /** Each theme starts the panel somewhere else, and only Vibrant brings the table's colour. */
   test.each([
-    ['Mono', THEME_MONO, { accent: '#FF0000', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#FF0000' }],
-    ['Black on White', THEME_MONO_INVERSE, { accent: '#FF0000', value: '#000000', icon: '#000000', subtitle: '#FF0000' }],
-    ['Vibrant', THEME_VIBRANT, { accent: '#FF0000', value: '#00AAFF', icon: '#00AAFF', subtitle: '#FF0000' }],
+    ['Mono', THEME_MONO, { accent: '#FF0000', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#FF0000', background: '#000000' }],
+    ['Black on White', THEME_MONO_INVERSE, { accent: '#FF0000', value: '#000000', icon: '#000000', subtitle: '#FF0000', background: '#FFFFFF' }],
+    ['Vibrant', THEME_VIBRANT, { accent: '#FF0000', value: '#00AAFF', icon: '#00AAFF', subtitle: '#FF0000', background: '#000000' }],
   ])('lays the panel\'s own Look colours over %s', (_name, theme, expected) => {
     const result = panelColours(face.data, { colors: { [BIG_HOUR]: RED } }, theme, BIG_HOUR);
 
@@ -37,21 +44,21 @@ describe('panelColours', () => {
   test('leaves a panel plain when only its group\'s head is coloured', () => {
     const result = panelColours(face.data, { colors: { [DIGITAL_CLOCK]: RED } }, THEME_MONO, BIG_HOUR);
 
-    expect(result).toEqual({ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA' });
+    expect(result).toEqual({ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#000000' });
   });
 
   /** The watch keeps the Vibrant table by group, so Big Hour with no Look colours shows the Digital Clock's blue. */
   test('takes the Vibrant colour by the panel\'s group', () => {
     const result = panelColours(face.data, { colors: {} }, THEME_VIBRANT, BIG_HOUR);
 
-    expect(result).toEqual({ accent: '#00AAFF', value: '#00AAFF', icon: '#00AAFF', subtitle: '#AAAAAA' });
+    expect(result).toEqual({ accent: '#00AAFF', value: '#00AAFF', icon: '#00AAFF', subtitle: '#AAAAAA', background: '#000000' });
   });
 
   /** The watch paints Stock's price and icon White under its green accent, so a swatch all in green shows colours it never paints. */
   test('keeps Stock\'s own White value and icon under its Vibrant accent', () => {
     const result = panelColours(face.data, { colors: {} }, THEME_VIBRANT, 29);
 
-    expect(result).toEqual({ accent: '#00FFAA', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA' });
+    expect(result).toEqual({ accent: '#00FFAA', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#000000' });
   });
 });
 

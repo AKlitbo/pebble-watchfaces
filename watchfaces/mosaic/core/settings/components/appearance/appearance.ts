@@ -1,5 +1,5 @@
 /**
- * The Look page's logic: the open layout's theme, then one list of the built-in panels, each with its four
+ * The Look page's logic: the open layout's theme, then one list of the built-in panels, each with its five
  * colours and its header and border at each size, read off the panel as theme/model.ts gives it. A card shows one size
  * at a time under its size tabs, and opens on the size the open layout shows. The open layout's
  * panels come first, in watch order. They show on every layout, in every theme. A plugin or complication panel sets its
@@ -31,12 +31,13 @@ import { defaultPaint, squarePicture } from '../panel-picture/panel-picture.ts';
 import type { Picture } from '../panel-picture/panel-picture.ts';
 import type { PanelPaint } from '../panel-picture/paint.ts';
 
-/** The four channels, in the order the rows and the picker show them. */
+/** The five channels, in the order the rows and the picker show them. */
 export const CHANNELS: { key: ChannelKey; label: string }[] = [
   { key: 'accent', label: 'Accent' },
   { key: 'value', label: 'Value' },
   { key: 'icon', label: 'Icon' },
   { key: 'subtitle', label: 'Sub' },
+  { key: 'background', label: 'Background' },
 ];
 
 /**
@@ -63,7 +64,7 @@ export function channelCss(colors: ColorMap, module: number, channel: ChannelKey
 export function pickerValuesOf(colors: ColorMap, module: number): Record<ChannelKey, string> {
   const at = (channel: ChannelKey) => channelCss(colors, module, channel) || UNSET;
 
-  return { accent: at('accent'), value: at('value'), icon: at('icon'), subtitle: at('subtitle') };
+  return { accent: at('accent'), value: at('value'), icon: at('icon'), subtitle: at('subtitle'), background: at('background') };
 }
 
 /**
@@ -79,7 +80,7 @@ export function colourRecordOf(values: Record<ChannelKey, string>): ColorRecord 
     return entry ? entry.argb : null;
   };
 
-  return { accent: byte(values.accent), value: byte(values.value), icon: byte(values.icon), subtitle: byte(values.subtitle) };
+  return { accent: byte(values.accent), value: byte(values.value), icon: byte(values.icon), subtitle: byte(values.subtitle), background: byte(values.background) };
 }
 
 /**
@@ -270,14 +271,15 @@ export function hasColours(colors: ColorMap, module: number): boolean {
 }
 
 /** A colour record with every channel back on the theme, which Reset Colours saves. */
-export const NO_COLOURS: ColorRecord = { accent: null, value: null, icon: null, subtitle: null };
+export const NO_COLOURS: ColorRecord = { accent: null, value: null, icon: null, subtitle: null, background: null };
 
-/** A plugin panel's four channels, named as the plugin editor names them. */
+/** A plugin panel's five channels, named as the plugin editor names them. */
 export const PANEL_CHANNELS: { key: keyof PanelColours; label: string }[] = [
   { key: 'accent', label: 'Accent' },
   { key: 'value', label: 'Value' },
   { key: 'icon', label: 'Icon' },
   { key: 'sub', label: 'Sub' },
+  { key: 'background', label: 'Background' },
 ];
 
 /**
@@ -289,7 +291,7 @@ export const PANEL_CHANNELS: { key: keyof PanelColours; label: string }[] = [
 export function panelPickerValues(colours: PanelColours): Record<keyof PanelColours, string> {
   const css = (colour: string) => (colour === 'theme' ? UNSET : colour.toUpperCase());
 
-  return { accent: css(colours.accent), value: css(colours.value), icon: css(colours.icon), sub: css(colours.sub) };
+  return { accent: css(colours.accent), value: css(colours.value), icon: css(colours.icon), sub: css(colours.sub), background: css(colours.background) };
 }
 
 /**
@@ -301,7 +303,7 @@ export function panelPickerValues(colours: PanelColours): Record<keyof PanelColo
 export function panelColoursOf(values: Record<keyof PanelColours, string>): PanelColours {
   const colour = (css: string) => (css === UNSET ? 'theme' : css);
 
-  return { accent: colour(values.accent), value: colour(values.value), icon: colour(values.icon), sub: colour(values.sub) };
+  return { accent: colour(values.accent), value: colour(values.value), icon: colour(values.icon), sub: colour(values.sub), background: colour(values.background) };
 }
 
 /**

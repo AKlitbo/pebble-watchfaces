@@ -81,7 +81,7 @@ describe('monoOf', () => {
 
 describe('served pictures', () => {
   const THEMES = [THEME_MONO, THEME_VIBRANT, THEME_MONO_INVERSE];
-  const WHITE = { accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#FFFFFF' };
+  const WHITE = { accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#FFFFFF', background: '#000000' };
 
   /** Every name settingsPage.assets serves the face's pictures under, as the phone build reads it. */
   function served(face: string): Set<string> {
@@ -103,7 +103,8 @@ describe('served pictures', () => {
   function roundAsked(data: SettingsData): string[] {
     const files = Object.values(data.round.pictures).flatMap((sizes) => Object.values(sizes));
     const spot = { x: 0, y: 0, width: 128, height: 42 };
-    const strips = files.flatMap((file) => THEMES.map((theme) => stripPicture(data, file, '', { theme, slots: [WHITE], border: true, header: true }, spot)));
+    const watch = { left: 0, top: 0, radius: 130 };
+    const strips = files.flatMap((file) => THEMES.map((theme) => stripPicture(data, file, '', { theme, slots: [WHITE], border: true, header: true }, spot, watch)));
 
     return [...strips.flatMap((picture) => ('src' in picture ? [picture.src] : [])), ...(data.round.face ? [data.round.face] : [])];
   }

@@ -44,6 +44,21 @@ int round_reach(int y);
 int round_reach_at(int radius, int y);
 
 /**
+ * @brief The part of one line of a cell that is inside the ring, for a panel filling its own background.
+ *
+ * It runs from the ring's left edge to its right edge on that line, the same pixels the border's curve
+ * starts and ends on, and is cut to the cell. Nothing past the ring is in it, so a fill never paints over
+ * what lies outside.
+ *
+ * @param left The cell's left edge on the screen.
+ * @param width The cell's width.
+ * @param y The line on the screen.
+ * @param from Filled with where the span starts, counted from the cell's left edge.
+ * @return How wide the span is, or 0 when no part of the line is inside both the ring and the cell.
+ */
+int round_cell_span(int left, int width, int y, int *from);
+
+/**
  * @brief Finds where a panel sits down the screen.
  *
  * The five rows fill the ring, the top and bottom ones taller than the rest. A reading in a top

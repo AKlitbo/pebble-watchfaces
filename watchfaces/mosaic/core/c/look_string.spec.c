@@ -4,8 +4,8 @@
  *
  * The engine paints every panel from the table this fills. A record read wrong puts colours on the wrong
  * panel, and a walk that misses the end reads off the blob into whatever follows. Worth pinning are the id
- * tokens, the record length, a record lying across the two colour buffers, which tags read a group's head onto
- * its members, and which Look strings show in every theme. The bugs are a panel painted with its neighbour's
+ * tokens, the record length for each tag, a record lying across the two colour buffers, which tags read a
+ * group's head onto its members, and which Look strings show in every theme. The bugs are a panel painted with its neighbour's
  * colours, or a released wearer's grouped panels changing before the page has been opened.
  *
  * Ids used: Steps 6 ('G'), the UV index 21 ('V'), Weather Now 27 ('b'), and Daily Goals 79 ('!' then 'P'),
@@ -213,10 +213,51 @@ void test_look_string_read_paints_a_6_member_with_its_own_record(void)
     TEST_ASSERT_EQUAL_HEX8(0xC2, result.accent);
 }
 
+/** @brief A ~7 record's fifth char is the panel's background, or the Background pick would never reach the watch. */
+void test_look_string_read_sets_the_background_from_a_7_record(void)
+{
+    LookEntry result = read_one("~7bBCDEF", 27);
+
+    TEST_ASSERT_EQUAL_HEX8(0xC5, result.background);
+    TEST_ASSERT_EQUAL_HEX8(0xC1, result.accent);
+    TEST_ASSERT_EQUAL_HEX8(0xC4, result.subtitle);
+}
+
+/** @brief A ~6 record keeps four colours and no background, so an upgrading wearer's panels draw as they did. */
+void test_look_string_read_leaves_a_6_record_without_a_background(void)
+{
+    LookEntry result = read_one("~6bBCDEVCCCC", 27);
+
+    TEST_ASSERT_EQUAL_HEX8(0, result.background);
+    TEST_ASSERT_EQUAL_HEX8(0xC1, result.accent);
+    TEST_ASSERT_EQUAL_HEX8(0xC2, result.value);
+    TEST_ASSERT_EQUAL_HEX8(0xC3, result.icon);
+    TEST_ASSERT_EQUAL_HEX8(0xC4, result.subtitle);
+    TEST_ASSERT_EQUAL_HEX8(0xC2, s_table[21].accent);
+}
+
+/** @brief A ~7 record cut short of its background is left out, or a cut string would fill a panel from the next record. */
+void test_look_string_read_refuses_a_7_record_past_the_end(void)
+{
+    LookEntry result = read_one("~7bBBBBBVCCCC", 21);
+
+    TEST_ASSERT_EQUAL_HEX8(0, result.accent);
+    TEST_ASSERT_EQUAL_HEX8(0, result.background);
+    TEST_ASSERT_EQUAL_HEX8(0xC1, s_table[27].background);
+}
+
 /** @brief A ~6 Look string, which the page writes, shows its colours in every theme. */
 void test_look_string_everywhere_is_true_for_a_6_string(void)
 {
     bool result = look_string_everywhere("~6bBBBB", 16);
+
+    TEST_ASSERT_TRUE(result);
+}
+
+/** @brief A ~7 string shows in every theme too, or one Background pick would hide every Look colour outside Custom. */
+void test_look_string_everywhere_is_true_for_a_7_string(void)
+{
+    bool result = look_string_everywhere("~7bBBBBB", 16);
 
     TEST_ASSERT_TRUE(result);
 }
@@ -258,7 +299,11 @@ int main(void)
     RUN_TEST(test_look_string_read_keeps_a_4_members_own_flags);
     RUN_TEST(test_look_string_read_keeps_a_6_heads_colours_off_its_members);
     RUN_TEST(test_look_string_read_paints_a_6_member_with_its_own_record);
+    RUN_TEST(test_look_string_read_sets_the_background_from_a_7_record);
+    RUN_TEST(test_look_string_read_leaves_a_6_record_without_a_background);
+    RUN_TEST(test_look_string_read_refuses_a_7_record_past_the_end);
     RUN_TEST(test_look_string_everywhere_is_true_for_a_6_string);
+    RUN_TEST(test_look_string_everywhere_is_true_for_a_7_string);
     RUN_TEST(test_look_string_everywhere_is_false_for_a_3_string);
     RUN_TEST(test_look_string_everywhere_is_false_for_a_4_string);
     return UNITY_END();

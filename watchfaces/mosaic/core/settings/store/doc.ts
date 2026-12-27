@@ -440,12 +440,13 @@ export function sizeNote(face: Pick<FaceSetup, 'sizes'>, doc: Doc, panel: PanelD
   return others.some((size) => PANEL_FIELDS[size.key] >= fields) ? SIZE_ON_WATCH : 'Remove fields to make it ' + others.map((size) => size.label).join(' or ') + '.';
 }
 
-/** The four colour channels, with the names a reset note gives them. */
+/** The five colour channels, with the names a reset note gives them. */
 const CHANNEL_NAMES: Array<[keyof ColorRecord, string]> = [
   ['accent', 'accent'],
   ['value', 'value'],
   ['icon', 'icon'],
   ['subtitle', 'sub'],
+  ['background', 'background'],
 ];
 
 /** A built-in panel's name as a note says it. */
@@ -471,7 +472,8 @@ function blockName(face: FaceSetup, library: readonly PanelDef[], block: Placed)
  * that only sets colours gets none.
  */
 function resetNote(face: FaceSetup, before: ColorRecord | undefined, after: ColorRecord, module: number): string | undefined {
-  const cleared = CHANNEL_NAMES.filter(([channel]) => before && before[channel] !== null && after[channel] === null).map(([, name]) => name);
+  // a record saved before the background existed has none, which reads as on the theme
+  const cleared = CHANNEL_NAMES.filter(([channel]) => before && (before[channel] ?? null) !== null && (after[channel] ?? null) === null).map(([, name]) => name);
 
   if (cleared.length === 0) {
     return undefined;
@@ -683,7 +685,7 @@ export function applyChange(face: FaceSetup, doc: Doc, change: Change): Outcome 
 
     case 'colours': {
       const before = doc.colors[change.module];
-      const same = (['accent', 'value', 'icon', 'subtitle'] as const).every((channel) => (before ? before[channel] : null) === change.record[channel]);
+      const same = CHANNEL_NAMES.every(([channel]) => (before ? (before[channel] ?? null) : null) === (change.record[channel] ?? null));
 
       // an Apply that changes no channel leaves the Doc as it is, so it makes no undo step and keeps the
       // opening Bring Back up

@@ -259,7 +259,7 @@ export function checkPanelColours(config: unknown, faceDir: string): void {
     /**
      * The watch keeps the colour half in key 2's piece and the overflow key, and cuts what runs past both. A cut
      * string never matches on the way back, so every save would write flash and the last panels would lose their
-     * colours for a wearer who coloured them all.
+     * colours for a wearer who coloured them all, background included.
      */
     test('the colours for every panel at once fit the watch', () => {
       const keys = fs.readFileSync(path.join(faceDir, 'src', 'c', 'persist_keys.h'), 'utf8');
@@ -269,12 +269,12 @@ export function checkPanelColours(config: unknown, faceDir: string): void {
       const colors: ColorMap = {};
 
       placeable.forEach((module) => {
-        colors[module.value] = { accent: 0xf0, value: 0xf0, icon: 0xf0, subtitle: 0xf0 };
+        colors[module.value] = { accent: 0xf0, value: 0xf0, icon: 0xf0, subtitle: 0xf0, background: 0xf0 };
       });
 
       const result = serializeAppearance(colors, {}, {}).split('|')[0];
 
-      expect(result.length).toBeGreaterThan(placeable.length * 5);
+      expect(result.length).toBeGreaterThan(placeable.length * 6);
       expect(result.length).toBeLessThanOrEqual(first - 1 + more - 1);
     });
   });

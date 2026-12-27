@@ -136,7 +136,7 @@ describe('toggleField', () => {
 
 describe('saveOf', () => {
   /** A panel reading every field it can, from the made up home plugin. */
-  const reading = (id: string, fields: string[]): PanelDef => ({ id, name: id, size: '2x2', style: 'rows', header: 'name', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, from: { plugin: { uuid: UUID, name: 'Home Hub' }, source: 'home/sensors', instance: { id: 'living', label: '' }, fields } });
+  const reading = (id: string, fields: string[]): PanelDef => ({ id, name: id, size: '2x2', style: 'rows', header: 'name', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, from: { plugin: { uuid: UUID, name: 'Home Hub' }, source: 'home/sensors', instance: { id: 'living', label: '' }, fields } });
 
   /** A full watch: four big panels of three readings, one of two, and two small ones, sixteen in all. */
   function fullDoc(): Doc {
@@ -196,7 +196,7 @@ describe('previewSize', () => {
 describe('draftFor', () => {
   /** Panels following one complication share one slot and one bar, so a new variation with its own gauge would fight the others. */
   test('starts a new variation following its complication with the slot gauge', () => {
-    const sharing: PanelDef = { id: 'p1', name: 'Complication 3', size: '1x2', style: 'big', header: 'field', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, complication: 3, gauges: [{ mode: 'goal', goal: 50 }] };
+    const sharing: PanelDef = { id: 'p1', name: 'Complication 3', size: '1x2', style: 'big', header: 'field', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, complication: 3, gauges: [{ mode: 'goal', goal: 50 }] };
 
     const result = draftFor(newEditId('2x4', 3), [sharing]);
 

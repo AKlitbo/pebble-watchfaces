@@ -128,7 +128,7 @@ static void draw_badge(GridCtx *gctx, const CalendarEvent *event, GRect badge, G
     char day_code[4];
     cal_fmt_day_code(day_code, sizeof(day_code), event->start);
     int text_w = gh_text_w(day_code, font);
-    gh_text_dots(gctx, day_code, font, theme_background(mosaic_theme()),
+    gh_text_dots(gctx, day_code, font, panel_background(),
                  GRect(badge.origin.x + (badge.size.w - text_w + 1) / 2, text_top, text_w + 2, CAL_ROW_H), GTextAlignmentLeft);
 }
 #endif

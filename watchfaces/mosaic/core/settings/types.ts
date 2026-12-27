@@ -35,15 +35,19 @@ export interface RawModule extends RawOption {
   inner?: number[];
 }
 
-/** One of a panel's four colour channels. */
-export type ChannelKey = 'accent' | 'value' | 'icon' | 'subtitle';
+/** One of a panel's five colour channels. */
+export type ChannelKey = 'accent' | 'value' | 'icon' | 'subtitle' | 'background';
 
-/** A module's four channel bytes, each an argb byte or null for mono. */
+/**
+ * A module's five channel bytes, each an argb byte or null for mono. The background is the panel's own fill, and a
+ * record without one, such as one a four channel string read into, keeps the theme's.
+ */
 export interface ColorRecord {
   accent: number | null;
   value: number | null;
   icon: number | null;
   subtitle: number | null;
+  background?: number | null;
 }
 
 /** Module id keyed colour records. */

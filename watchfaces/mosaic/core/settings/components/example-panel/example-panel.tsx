@@ -1,6 +1,6 @@
 /**
- * A stand-in panel that shows where each of a wearer's colours lands: the accent on the header and
- * border, then a line each in the value, sub, and icon colours. It names the channels rather than
+ * A stand-in panel that shows where each of a wearer's colours lands: the background behind it all, the
+ * accent on the header and border, then a line each in the value, sub, and icon colours. It names the channels rather than
  * showing a reading. The colour picker draws it for a built-in panel with no mask at the size it opened on.
  */
 
@@ -25,7 +25,7 @@ export function ExamplePanel({ label, colours, header, border }: Props) {
   const accent = colours.accent;
 
   return (
-    <span class="example-panel" style={{ borderColor: border ? accent : 'transparent', '--example-accent': accent }} aria-hidden="true">
+    <span class="example-panel" style={{ borderColor: border ? accent : 'transparent', background: colours.background, '--example-accent': accent }} aria-hidden="true">
       {header && (
         <span class="example-panel-header">
           <span class="example-panel-title" style={{ background: accent, color: titleOn(accent) }}>

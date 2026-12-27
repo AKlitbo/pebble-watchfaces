@@ -1,9 +1,11 @@
 @use 'tokens' as *;
 
-// the swatches take the card's whole width, so each stays wider than a finger at 360
+// the swatches share the card's whole width, however many channels there are, so each stays wider than a
+// finger at 360. none goes narrower than its name, so Background takes its room from the shorter names
 .swatch-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: minmax(min-content, 1fr);
+  grid-auto-flow: column;
   gap: 6px;
 }
 

@@ -9,7 +9,7 @@
 
 import { serializeLayout } from '../layout/wire';
 import { ROLE_NONE, parseLibrary, seedLibrary, watchValues } from '../layout/library';
-import { LOOK_TAG, parseAppearance, savedTag, serializeAppearance } from '../theme/codec';
+import { ownTag, parseAppearance, savedTag, serializeAppearance } from '../theme/codec';
 import { THEME_CUSTOM, THEME_MONO } from '../model/colours';
 import { newPanelId, sizesByNumber } from '../plugin/model';
 import { assignmentFrom, panelSettings, panelsFromKept, readKeptPanels, readLibraryState } from '../../../paf/ts/readings/plugin-panels';
@@ -158,7 +158,7 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
   };
 
   // only a string keyed by colour group has any to move
-  return tag !== null && tag !== LOOK_TAG && Object.keys(doc.colors).length > 0 ? migrateLook(face, doc, tag, leaveOff) : { doc, leftOff: {}, note: null };
+  return tag !== null && !ownTag(tag) && Object.keys(doc.colors).length > 0 ? migrateLook(face, doc, tag, leaveOff) : { doc, leftOff: {}, note: null };
 }
 
 /**
@@ -168,7 +168,7 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
  *
  * @param face The face.
  * @param doc The Doc, for its colours and switches.
- * @return The string, tagged ~6, or 0 when nothing is set.
+ * @return The string, tagged ~6, or ~7 once a panel has a background, or 0 when nothing is set.
  */
 export function writeLook(face: FaceSetup, doc: Pick<Doc, 'colors' | 'headerless' | 'borderless'>): string {
   return serializeAppearance(doc.colors, doc.headerless, doc.borderless, (id) => isPluginModule(face, id) || id === 0 || moduleOf(face.data, id) === undefined);

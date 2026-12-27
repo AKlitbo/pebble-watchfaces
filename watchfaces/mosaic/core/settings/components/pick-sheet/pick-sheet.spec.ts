@@ -226,7 +226,7 @@ describe('pickChange', () => {
 describe('swap through the picker', () => {
   // weather Big at the top left, then two Small progress panels side by side on row 3
   const LAYOUT = '3,1,0,2,2;58,3,0,2,1;59,3,2,2,1';
-  const PANEL = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' } };
+  const PANEL = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
   const reduce = makeReducer(gridlock);
 
   /** The state with a layout's blocks on the first layout, and the library given. */
@@ -350,7 +350,7 @@ describe('pickList with a plugin panel on the layout', () => {
   /** A plugin panel placed at Small in the top left of an otherwise empty layout. */
   function withPanel() {
     const store = storeWith(gridlock, '');
-    const panel = { id: 'p1', name: 'Buckeye', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' } };
+    const panel = { id: 'p1', name: 'Buckeye', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
     const doc = applyChange(gridlock, { ...store.doc, library: [panel] }, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
 
     return { ...store, doc };

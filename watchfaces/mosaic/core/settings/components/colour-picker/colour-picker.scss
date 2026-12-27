@@ -39,6 +39,17 @@
   gap: 6px;
 }
 
+// five channels leave a tab too narrow for a chip beside Background on a 360 px phone, so the chip sits
+// over the name there. the tabs still share the strip evenly, but none goes narrower than its own name, so
+// Background takes the room it needs from the shorter names round it
+.colour-picker-channels.is-five .colour-picker-channel {
+  flex-direction: column;
+  gap: 2px;
+  min-width: auto;
+  padding: 4px 2px;
+  font-size: $text-small;
+}
+
 // the grid needs 7 swatches of 44 px and their gaps across a 360 px phone, so the box keeps only a sliver
 // of side room rather than the tab box's usual inset
 .colour-picker-box {

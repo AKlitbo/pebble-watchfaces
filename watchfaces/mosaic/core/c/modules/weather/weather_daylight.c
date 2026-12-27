@@ -24,7 +24,7 @@ static void draw_corner(GridCtx *gctx, const char *rise, const char *set)
     int minute = now->tm_hour * 60 + now->tm_min;
     int day = solar_day_progress(rises, sets, minute);
     int night = solar_night_progress(rises, sets, minute);
-    GColor under = theme_background(mosaic_theme());
+    GColor under = panel_background();
     bool dark = day < 0 && night >= 0;
     GPoint at = grid_rim_track(gctx, dark ? night : day, gh_dimmed(gctx->color_accent), gcolor_legible_over(under),
                                dark ? CORNER_MOON : 0);

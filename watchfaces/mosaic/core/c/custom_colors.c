@@ -127,6 +127,14 @@ ModuleColors mosaic_custom_color(uint8_t module)
                            .icon = { .argb = entry->icon }, .subtitle = { .argb = entry->subtitle } };
 }
 
+GColor mosaic_custom_background(uint8_t module)
+{
+    // the same empty module stands in for an id past the catalogue, so it reads as unset too
+    ensure_custom_parsed();
+    const LookEntry *entry = &s_looks[module < MOD_TYPE_COUNT ? module_row((ModuleType)module) : MOD_EMPTY];
+    return (GColor){ .argb = entry->background };
+}
+
 bool mosaic_custom_everywhere(void)
 {
     // only the tag is read, so this costs nothing next to the parse

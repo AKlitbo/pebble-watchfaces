@@ -40,7 +40,7 @@ function plainData(file: string): SettingsData {
 }
 
 describe('roundPicture', () => {
-  const WHITE = { accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA' };
+  const WHITE = { accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#000000' };
 
   /** The right column sits beside the left in each strip, so a panel moved right has to show the strip's right half. */
   test('paints a panel in the right column from the right half of its strip', () => {
@@ -71,7 +71,7 @@ describe('roundPicture', () => {
 });
 
 describe('squarePicture', () => {
-  const WHITE = { accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA' };
+  const WHITE = { accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#000000' };
 
   /** A panel whose mask failed its check has no mask to paint, so asking for one would show its name in place of the picture. */
   test('keeps the shot of a panel listed as plain, served under its own name', () => {
@@ -168,14 +168,14 @@ describe('roundInset', () => {
   test('cuts a row 3 body on its own lines and its header on the header lines', () => {
     const result = roundInset(GRID, { row: 3, col: 0, w: 2, h: 1 }, true, -1);
 
-    expect(result).toEqual({ left: 24, right: 0, top: 0, bottom: 0, width: 128, height: 42, header: { left: 11, right: 0, below: false, labelRight: false }, ring: null, narrow: false, flatBelow: false, rimBar: null });
+    expect(result).toEqual({ left: 24, right: 0, top: 0, bottom: 0, width: 128, height: 42, header: { left: 11, right: 0, below: false, labelRight: false }, ring: null, narrow: false, flatBelow: false, rimBar: null, middle: { x: 130, y: -25, radius: 127 } });
   });
 
   /** Above the middle the watch wears the header along the bottom, so a header drawn on top shows a different panel. */
   test('puts a row 1 header along the bottom and cuts the body above it', () => {
     const result = roundInset(GRID, { row: 1, col: 0, w: 2, h: 1 }, true, -1);
 
-    expect(result).toEqual({ left: 24, right: 0, top: 0, bottom: 0, width: 128, height: 42, header: { left: 11, right: 0, below: true, labelRight: false }, ring: null, narrow: false, flatBelow: true, rimBar: null });
+    expect(result).toEqual({ left: 24, right: 0, top: 0, bottom: 0, width: 128, height: 42, header: { left: 11, right: 0, below: true, labelRight: false }, ring: null, narrow: false, flatBelow: true, rimBar: null, middle: { x: 130, y: 67, radius: 127 } });
   });
 
   /** A top row box wears its header along the ring, so its words go in the strip by its wide edge, inside the header. */
@@ -345,8 +345,22 @@ describe('barPlace', () => {
 describe('boxColours', () => {
   /** The watch paints a Plugin panel's picks under Mono too, so a picture in the theme's ink would hide them. */
   test('keeps a Plugin panel\'s picked colours under Mono', () => {
-    const result = boxColours({ accent: '#FF0000', value: 'theme', icon: 'theme', sub: 'theme' }, THEME_MONO);
+    const result = boxColours({ accent: '#FF0000', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, THEME_MONO);
 
     expect([result.accent, result.value]).toEqual(['#FF0000', '#ffffff']);
+  });
+
+  /** The watch fills a Plugin panel with its picked background, so the drawn box has to take it rather than the theme's. */
+  test('fills a Plugin panel with its picked background', () => {
+    const result = boxColours({ accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: '#0000AA' }, THEME_MONO_INVERSE).background;
+
+    expect(result).toBe('#0000AA');
+  });
+
+  /** A background left on the theme has to take the theme's, white under Black on White, or the box shows a fill the watch never paints. */
+  test('fills a Plugin panel on the theme with the theme\'s background', () => {
+    const result = boxColours({ accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, THEME_MONO_INVERSE).background;
+
+    expect(result).toBe('#ffffff');
   });
 });

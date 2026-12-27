@@ -41,6 +41,17 @@ int round_reach_at(int radius, int y)
     return root / 2;
 }
 
+int round_cell_span(int left, int width, int y, int *from)
+{
+    int mid = ROUND_MID - left;
+    int reach = round_reach(y);
+    int start = mid - reach > 0 ? mid - reach : 0;
+    int end = mid + reach < width ? mid + reach : width;
+
+    *from = start;
+    return end > start ? end - start : 0;
+}
+
 int round_row_top(int row, int rows, int *height)
 {
     int top = ROUND_TOP;

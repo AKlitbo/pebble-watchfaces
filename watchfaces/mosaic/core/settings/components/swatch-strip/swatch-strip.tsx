@@ -1,5 +1,5 @@
 /**
- * A panel's four colour swatches in a row, each opening the colour picker on its channel, as the plugin editor
+ * A panel's colour swatches in a row, each opening the colour picker on its channel, as the plugin editor
  * draws them.
  */
 

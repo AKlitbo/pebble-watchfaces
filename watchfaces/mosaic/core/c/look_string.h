@@ -4,14 +4,15 @@
  * and header and border flags.
  *
  * The string is a tag, the colour records, a '|', then the flag records. A colour record is a panel's id token
- * and four chars (accent, value, icon, and sub). A flag record is the id token and two chars that hold the
- * header and border bits for each size. The id is one base64 char for 1 to 63, or '!' and one more for 64 to
- * 127, which a ~3 string never holds. A colour char is a base64 palette index, and '.' keeps what the theme
+ * and four chars (accent, value, icon, and sub), or five in a ~7 string, whose fifth is the panel's background.
+ * A flag record is the id token and two chars that hold the header and border bits for each size. The id is one
+ * base64 char for 1 to 63, or '!' and one more for 64 to 127, which a ~3 string never holds. A colour char is a base64 palette index, and '.' keeps what the theme
  * gives that part.
  *
  * The tag says what a colour record's id means. In a ~3 or ~4 string it is a group's head, and every panel
- * in the group reads the head's colours. In a ~6 string it is the panel itself. The colours of a ~6 string show
- * in every theme, and those of a ~3 or ~4 string only under the old Custom theme.
+ * in the group reads the head's colours. In a ~6 or ~7 string it is the panel itself. The colours of a ~6 or ~7
+ * string show in every theme, and those of a ~3 or ~4 string only under the old Custom theme. The page writes ~7
+ * only when some panel has a background, so a watch that knows no ~7 still reads every other string.
  *
  * The colour half can run past what one persist key holds, so it arrives as two buffers, read here as one
  * text. Nothing in this file needs the SDK, so a host spec covers it.
@@ -42,11 +43,12 @@
  */
 typedef struct
 {
-    uint8_t accent;   ///< the header block, border, and hatch, or 0 to keep it
-    uint8_t value;    ///< the big readout, or 0 to keep it
-    uint8_t icon;     ///< the icon, or 0 to keep it
-    uint8_t subtitle; ///< the caption line. a record that leaves it unset gives it the accent
-    uint8_t flags;    ///< bit s hides the header at size s, and bit 4 + s hides the border
+    uint8_t accent;     ///< the header block, border, and hatch, or 0 to keep it
+    uint8_t value;      ///< the big readout, or 0 to keep it
+    uint8_t icon;       ///< the icon, or 0 to keep it
+    uint8_t subtitle;   ///< the caption line. a record that leaves it unset gives it the accent
+    uint8_t background; ///< what the panel's box is filled with, or 0 to keep the theme's. only a ~7 record sets it
+    uint8_t flags;      ///< bit s hides the header at size s, and bit 4 + s hides the border
 } LookEntry;
 
 /**
@@ -73,21 +75,21 @@ char look_symbol(uint8_t index);
 size_t look_string_more_len(const char *colours, size_t colours_cap, const char *more, size_t more_cap);
 
 /**
- * @brief Whether a Look string's colours show in every theme, which only a ~6 string's do.
+ * @brief Whether a Look string's colours show in every theme, which only a ~6 or ~7 string's do.
  *
  * A ~3 or ~4 string came from an older page, and its colours stay under the old Custom theme only, so a watch
  * updated before the page has been through draws the same as it did.
  *
  * @param colours The Look string, or its colour half. May be NULL.
  * @param cap How many bytes of it can be read.
- * @return True for a ~6 string.
+ * @return True for a ~6 or ~7 string.
  */
 bool look_string_everywhere(const char *colours, size_t cap);
 
 /**
  * @brief Reads a Look string into one entry a panel.
  *
- * Every entry starts at zero, which keeps every part as the theme gives it. Only a ~3, ~4, or ~6 string
+ * Every entry starts at zero, which keeps every part as the theme gives it. Only a ~3, ~4, ~6, or ~7 string
  * carries records, so anything else leaves them all there. A record that runs past the end of its section, or
  * whose id is 0 or past the table, is left out. A later record for an id goes over an earlier one.
  *

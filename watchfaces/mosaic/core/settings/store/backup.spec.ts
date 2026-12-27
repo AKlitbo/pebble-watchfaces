@@ -29,7 +29,7 @@ const page = readPage(config as ClayConfigItem[], 'emery');
 const sidereelPage = readPage(sidereelConfig as ClayConfigItem[], 'emery');
 
 /** A Plugin panel following complication 2. */
-const HOME = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, complication: 2 };
+const HOME = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, complication: 2 };
 
 /** A Doc a wearer has worked on: a plugin panel placed on the day layout, a renamed layout, a coloured panel, a header off, and a setting changed. */
 function workedDoc(): Doc {
@@ -371,7 +371,7 @@ describe('values a row cannot hold', () => {
       groups.settings.CLOCK_HOURLY_VIBE = true;
       groups.settings.HEALTH_GOAL_VIBE_CUSTOM = '1'.repeat(121);
       groups.settings.CLOCK_WEEK_START = '1';
-      groups.look.APPEARANCE_CUSTOM_COLORS = '~6Cw8P|';
+      groups.look.APPEARANCE_CUSTOM_COLORS = '~7Cw8P|';
     });
     const onto = readDoc(face, page, {});
     const plan = planImport({ face, page, platform: 'emery', doc: onto, values: valuesOf(onto) }, readBackup(text, face).file as BackupFile);

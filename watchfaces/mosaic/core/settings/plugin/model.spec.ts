@@ -30,7 +30,7 @@ function panel(id: string, size: PanelDef['size'] = '2x2', fields = ['state', 'c
     style: 'big',
     header: 'name',
     ownText: '',
-    colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' },
+    colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' },
     from: { plugin: { uuid: '0f2a3b4c-5d6e-4f70-8192-a3b4c5d6e7f8', name: 'Home' }, source: 'home/entities', instance: { id: 'garage', label: 'Garage Door' }, fields: fields },
   };
 }

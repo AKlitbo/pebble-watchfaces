@@ -13,14 +13,17 @@
  * @{
  */
 
-/// what follows a colour record's id token: accent, value, icon, and sub
+/// what follows a colour record's id token in a ~3, ~4, or ~6 string: accent, value, icon, and sub
 #define LOOK_COLOUR_BODY 4
+
+/// what follows one in a ~7 string, which adds the background
+#define LOOK_COLOUR_BODY_7 5
 
 /// what follows a flag record's id token: the two chars holding its flag byte
 #define LOOK_FLAG_BODY 2
 
-/// the most one record takes, which is an escaped id and a colour body
-#define LOOK_WINDOW 6
+/// the most one record takes, which is an escaped id and a ~7 colour body
+#define LOOK_WINDOW 7
 
 // the url-safe base64 alphabet, one symbol per 64-colour palette index. keep in step with the page's
 // codec, since both map index 0 to 63 onto the same char
@@ -99,7 +102,7 @@ bool look_string_everywhere(const char *colours, size_t cap)
 
     // only the two tag chars are read. the second is read only once the first is the marker, so it is never
     // past the end of a shorter string
-    return cap >= 2 && colours[0] == LOOK_FORMAT_MARKER && colours[1] == '6';
+    return cap >= 2 && colours[0] == LOOK_FORMAT_MARKER && (colours[1] == '6' || colours[1] == '7');
 }
 
 /**
@@ -138,14 +141,15 @@ static uint8_t read_channel(char ch)
  * @param start Where the first record starts.
  * @param end Where the section ends.
  * @param escapes Whether an id may be the escape and one more char, which a ~3 string never holds.
- * @param colours True for colour records, false for flag records.
+ * @param body How many chars follow each id token. LOOK_FLAG_BODY marks flag records, and the colour bodies
+ *             colour records, where LOOK_COLOUR_BODY_7 carries the background as its fifth.
  * @param out The table to fill.
  * @param count How many entries it holds.
  */
-static void walk_records(const LookText *text, size_t start, size_t end, bool escapes, bool colours, LookEntry *out,
+static void walk_records(const LookText *text, size_t start, size_t end, bool escapes, size_t body, LookEntry *out,
                          size_t count)
 {
-    size_t body = colours ? LOOK_COLOUR_BODY : LOOK_FLAG_BODY;
+    bool colours = body != LOOK_FLAG_BODY;
     size_t off = start;
     while (off < end)
     {
@@ -187,6 +191,7 @@ static void walk_records(const LookText *text, size_t start, size_t end, bool es
             out[id].value = read_channel(record[1]);
             out[id].icon = read_channel(record[2]);
             out[id].subtitle = read_channel(record[caption]);
+            out[id].background = body == LOOK_COLOUR_BODY_7 ? read_channel(record[4]) : 0;
         }
         else
         {
@@ -214,7 +219,7 @@ void look_string_read(const char *colours, size_t colours_cap, const char *more,
     }
 
     char tag = colours[1];
-    if (tag != '3' && tag != '4' && tag != '6')
+    if (tag != '3' && tag != '4' && tag != '6' && tag != '7')
     {
         return;
     }
@@ -227,15 +232,16 @@ void look_string_read(const char *colours, size_t colours_cap, const char *more,
     };
 
     bool escapes = tag != '3';
-    walk_records(&colour_text, 2, colour_text.len, escapes, true, out, count);
+    size_t body = tag == '7' ? LOOK_COLOUR_BODY_7 : LOOK_COLOUR_BODY;
+    walk_records(&colour_text, 2, colour_text.len, escapes, body, out, count);
     if (flags)
     {
         LookText flag_text = { .first = flags, .first_len = look_find_char(flags, flags_cap, '\0') };
         flag_text.len = flag_text.first_len;
-        walk_records(&flag_text, 0, flag_text.len, escapes, false, out, count);
+        walk_records(&flag_text, 0, flag_text.len, escapes, LOOK_FLAG_BODY, out, count);
     }
 
-    if (tag == '6' || !alias)
+    if (tag == '6' || tag == '7' || !alias)
     {
         return;
     }

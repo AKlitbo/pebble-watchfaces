@@ -5,7 +5,7 @@ import { newPanelId } from '../../plugin/model';
 import { IMPORT_BYTES_MAX, emptyPluginRecords, importPanels } from '../../../../paf/ts/readings/plugin-panels';
 import { byteLength } from '../../../../paf/ts/pkjs/wire';
 import { BACKUP_FORMAT } from '../../store/backup';
-import { LOOK_TAG, looksLikeAppearance, parseAppearance, savedTag } from '../../theme/codec';
+import { looksLikeAppearance, ownTag, parseAppearance, savedTag } from '../../theme/codec';
 import type { AppearanceMaps } from '../../theme/codec';
 import { splitGroups } from '../../store/migrate';
 import { isPluginModule, placedFrom } from '../../store/doc';
@@ -125,7 +125,7 @@ export function readLayout(face: FaceSetup, text: string, platform: string): { b
 /**
  * Pasted colours as Look keeps them, by each panel's own id. A string from before ~6 keeps a group's colours on
  * its head, which every panel in the group wore, so each of the face's panels takes its group's. Nothing is left
- * off, since pasting it is the wearer's own choice. A ~6 string comes in as it reads, and the save leaves out any
+ * off, since pasting it is the wearer's own choice. A ~6 or ~7 string comes in as it reads, and the save leaves out any
  * id the face does not have.
  *
  * @param face The face, for its panels and their colour groups.
@@ -138,7 +138,7 @@ export function readColourImport(face: FaceSetup, text: string): AppearanceMaps 
   }
 
   const read = parseAppearance(text);
-  const colors = savedTag(text) === LOOK_TAG ? read.colors : splitGroups(face.data, read.colors);
+  const colors = ownTag(savedTag(text)) ? read.colors : splitGroups(face.data, read.colors);
 
   return { ...read, colors };
 }

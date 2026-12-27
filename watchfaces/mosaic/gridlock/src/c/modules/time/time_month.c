@@ -81,7 +81,7 @@ static int week_number(const MonthGrid *grid, int week)
 // the weeks with their numbers, this week on a band and today on a brighter box
 static void draw_grid(GridCtx *gctx, const MonthGrid *grid)
 {
-    GColor under = theme_background(mosaic_theme());
+    GColor under = panel_background();
     GColor bright = gcolor_legible_over(under);
     // days past the last row go in the empty ones before the 1st, the way some wall calendars have them
     int cells = grid->weeks * 7;
@@ -138,7 +138,7 @@ static void draw_grid(GridCtx *gctx, const MonthGrid *grid)
 // the month at the top or bottom of the watch, with how far through it is along the ring
 static void draw_cap(GridCtx *gctx, MonthGrid *grid)
 {
-    GColor bright = gcolor_legible_over(theme_background(mosaic_theme()));
+    GColor bright = gcolor_legible_over(panel_background());
     grid_rim_track(gctx, (grid->now->tm_mday - 1) * 100 / (grid->days - 1), gh_dimmed(gctx->color_accent), bright, 0);
 
     // a sixth week only ever holds the 30th and 31st, so they fold into the first
@@ -204,7 +204,7 @@ static void draw_square(GridCtx *gctx, const struct tm *t, int first, int days, 
             graphics_context_set_fill_color(gctx->ctx, gctx->color_value);
             graphics_fill_rect(gctx->ctx, GRect(box.origin.x, box.origin.y + 3, col_w, pitch),
                                0, GCornerNone);
-            ink = theme_background(mosaic_theme());
+            ink = panel_background();
         }
 
         char num[12];

@@ -1,6 +1,7 @@
 /**
  * @file panel_engine.c
- * @brief Paints one panel: its border, its header label, the checker past it, and the module's body inside them.
+ * @brief Paints one panel: its background, its border, its header label, the checker past it, and the module's
+ * body inside them.
  *
  * On a round screen each cell is the box around its slice of the ring. The slice's border and header are drawn
  * here and the module gets a body that fits inside the curve. A panel at the top or bottom wears its header along
@@ -53,6 +54,14 @@ static const HeaderFontSpec *s_header;
 // the corner radius from the user's Panel Style pick, resolved once per build like the theme
 // above so the per-cell path reads a number instead of the setting. 0 is the square Classic look
 static uint8_t s_radius;
+
+// what the panel being drawn sits on, worked out at the start of panel_draw so its body can read it
+static GColor s_panel_background;
+
+GColor panel_background(void)
+{
+    return s_panel_background;
+}
 
 // the header dither is a fixed 50% checker. plotting it pixel by pixel every repaint is slow,
 // so it is baked once into a 1-bit palette bitmap and blitted, with the accent swapped in via
@@ -589,6 +598,34 @@ static void draw_outline(GridCtx *gctx)
 #endif
 
 /**
+ * @brief Fills a panel's box with its own background, under the border, the header, and the body.
+ *
+ * On a square watch the fill takes the border's rounded corners, with the border off as well, so switching the
+ * border off moves nothing. On a round one it goes a line at a time from the ring's left edge to its right, the
+ * same lines draw_outline runs along, so nothing past the ring is painted.
+ *
+ * @param gctx The grid context.
+ * @param color The fill.
+ */
+static void fill_background(GridCtx *gctx, GColor color)
+{
+    graphics_context_set_fill_color(gctx->ctx, color);
+#if defined(PBL_ROUND)
+    for (int y = 0; y < gctx->bounds.size.h; y++)
+    {
+        int from = 0;
+        int width = round_cell_span(gctx->screen.x, gctx->bounds.size.w, gctx->screen.y + y, &from);
+        if (width > 0)
+        {
+            graphics_fill_rect(gctx->ctx, GRect(from, y, width, 1), 0, GCornerNone);
+        }
+    }
+#else
+    graphics_fill_rect(gctx->ctx, gctx->bounds, s_radius, GCornersAll);
+#endif
+}
+
+/**
  * @brief Draws a panel's border and header in the layer's own space, and leaves the context's body set to what
  * is left for the module.
  *
@@ -768,7 +805,7 @@ static void lay_colors(Palette *pal, const ModuleColors *own)
  *
  * Every theme starts from its base. VIBRANT lays its table's colours for the panel's group on top, then the
  * panel's own Look colours from the settings page go over that, and GColorClear in either keeps what is under
- * it. A ~6 Look string shows in every theme. A ~3 or ~4 one shows only under THEME_CUSTOM, so a watch
+ * it. A ~6 or ~7 Look string shows in every theme. A ~3 or ~4 one shows only under THEME_CUSTOM, so a watch
  * updated before the page has been through draws as it did.
  *
  * @param own The panel's own id, which its Look colours are kept under.
@@ -789,6 +826,27 @@ static Palette module_palette(uint8_t own, uint8_t group)
         lay_colors(&pal, &look);
     }
     return pal;
+}
+
+/**
+ * @brief Works out what a panel sits on: its own background when it has one, then its Look background, then
+ * the theme's.
+ *
+ * The Look background follows the same theme rule as the Look colours in module_palette.
+ *
+ * @param module The panel's id, which its Look background is kept under.
+ * @param own A Plugin panel's own background, GColorClear to fall back on the rest.
+ * @return The background.
+ */
+static GColor work_out_background(ModuleType module, GColor own)
+{
+    GColor background = theme_background(s_theme);
+    if (s_theme == THEME_CUSTOM || mosaic_custom_everywhere())
+    {
+        lay_color(&background, mosaic_custom_background(module));
+    }
+    lay_color(&background, own);
+    return background;
 }
 
 void grid_ctx_use_colors_of(GridCtx *gctx, ModuleType module)
@@ -862,6 +920,14 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
     gctx.headerless = never_headed || (own_look ? look.headerless : mosaic_headerless(slot->module, slot->msize));
     gctx.borderless = own_look ? look.borderless : mosaic_borderless(slot->module, slot->msize);
     const char *label_text = look.label ? look.label : (def->get_label ? def->get_label(gctx.size) : def->label);
+
+    // the canvas wipes the cell with the theme's background before this draws, so a panel on that one fills
+    // nothing more
+    s_panel_background = work_out_background(slot->module, look.background);
+    if (!gcolor_equal(s_panel_background, theme_background(s_theme)))
+    {
+        fill_background(&gctx, s_panel_background);
+    }
     draw_frame(&gctx, def, label_text);
 
     // a module paints its own body (e.g. the battery gauge) inside the frame
@@ -884,6 +950,7 @@ void panel_engine_begin(const PanelSlot *slots)
     // rather than per cell. this runs again on a theme change via engine_rebuild
     s_theme = mosaic_theme();
     s_base_pal = palette_for_theme(s_theme);
+    s_panel_background = theme_background(s_theme);
 
     // the header font's seating nudge is the same for every cell too, so resolve it here from
     // the user's Header Font pick (the font handle itself lives under FONT_HEADER, set by the face)

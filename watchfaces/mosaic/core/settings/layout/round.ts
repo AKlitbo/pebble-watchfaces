@@ -34,6 +34,22 @@ const GAP = 4;
 /** How wide and tall the round watch is, in its own pixels. */
 export const ROUND_WATCH = 260;
 
+/**
+ * How far a circle round the watch's middle reaches either side of it on one line, the watch's round_reach_at. It
+ * works at twice the size, since a line's own middle sits half a pixel down, and rounds down the way the watch
+ * does.
+ *
+ * @param radius The circle's radius.
+ * @param line The line, from the top of the watch.
+ * @return The reach in pixels, or 0 above and below the circle.
+ */
+export function ringReach(radius: number, line: number): number {
+  const down = 2 * (line - ROUND_WATCH / 2) + 1;
+  const room = 4 * radius * radius - down * down;
+
+  return room <= 0 ? 0 : Math.floor(Math.floor(Math.sqrt(room)) / 2);
+}
+
 const WATCH = ROUND_WATCH;
 
 /** The row in the middle of the watch, which is the one a face can size. */

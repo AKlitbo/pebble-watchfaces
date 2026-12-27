@@ -523,7 +523,7 @@ function layoutsLine(face: FaceSetup, read: Doc): string {
 
 /** The Look group's line. */
 function lookLine(read: Doc): string {
-  const coloured = Object.values(read.colors).filter((record) => record && (record.accent !== null || record.value !== null || record.icon !== null || record.subtitle !== null)).length;
+  const coloured = Object.values(read.colors).filter((record) => record && (record.accent !== null || record.value !== null || record.icon !== null || record.subtitle !== null || (record.background ?? null) !== null)).length;
 
   return 'Replaces every panel colour, header, and border, and the rest of the Look settings. The backup has ' + count(coloured, 'coloured panel') + '.';
 }

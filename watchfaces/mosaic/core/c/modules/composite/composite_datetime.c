@@ -284,7 +284,7 @@ static int square_y(const SquareTime *square, int out, int height)
 // returns how far from its end the time can start
 static int draw_minutes(GridCtx *gctx, const SquareTime *square)
 {
-    GColor bright = gcolor_legible_over(theme_background(mosaic_theme()));
+    GColor bright = gcolor_legible_over(panel_background());
     int minute = square->now->tm_min;
     if (!gctx->level)
     {
@@ -427,7 +427,7 @@ static void draw_stacked(GridCtx *gctx, const SquareTime *square, const char *ti
     int top = square_y(square, from, stack);
     int hour_w = gh_text_w(hour, FONT_TEKO_42);
     int minute_w = gh_text_w(minutes, FONT_TEKO_42);
-    GColor under = theme_background(mosaic_theme());
+    GColor under = panel_background();
     draw_word(gctx, hour, FONT_TEKO_42, gctx->color_value, gh_spine_x(gctx, hour, 42, hour_w), top - SQ_STACK_IN);
     draw_word(gctx, minutes, FONT_TEKO_42, gcolor_legible_over(under), gh_spine_x(gctx, minutes, 42, minute_w),
               top + SQ_STACK_H + SQ_STACK_GAP - SQ_STACK_IN);

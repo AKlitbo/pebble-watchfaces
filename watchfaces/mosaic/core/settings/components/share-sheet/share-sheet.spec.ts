@@ -52,6 +52,7 @@ describe('readColourImport', () => {
    * every panel's, and saved 0. A record cut short anywhere, or a second bar, has to be refused, changing nothing.
    */
   test.each([
+    ['a ~7 colour record', '~7Cw8P|'],
     ['a ~4 colour record', '~4Cw8P|'],
     ['an escaped id', '~6Cw8P.!A|'],
     ['a flag record', '~6Cw8P.|BP'],

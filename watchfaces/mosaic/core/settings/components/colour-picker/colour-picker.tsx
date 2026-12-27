@@ -122,7 +122,7 @@ export function ColourPicker<K extends string>({ title, channels, values, first,
         </div>
       )}
       {channels.length > 1 && (
-        <div class="colour-picker-channels" role="group" aria-label="Colour to edit">
+        <div class={'colour-picker-channels' + (channels.length > 4 ? ' is-five' : '')} role="group" aria-label="Colour to edit">
           {tabs.map((tab) => (
             <button key={tab.key} type="button" class="colour-picker-channel" aria-pressed={tab.key === picker.channel} aria-label={tab.label + ', ' + tab.name} onClick={() => picker.setChannel(tab.key)}>
               <span class={'colour-picker-chip' + (tab.css ? '' : ' is-unset')} style={tab.css ? { background: tab.css } : undefined} aria-hidden="true" />

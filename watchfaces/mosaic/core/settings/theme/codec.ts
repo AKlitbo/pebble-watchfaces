@@ -1,13 +1,17 @@
 /**
- * The APPEARANCE_CUSTOM_COLORS wire string in all its lives: the sparse ~6 format it writes, the ~3, ~4, and ~5
- * strings older pages wrote, and the ~ positional and oldest 5 char per module formats a pasted import can
- * still carry. This whole string is the interchange format the import/export textarea and the one
+ * The APPEARANCE_CUSTOM_COLORS wire string in all its lives: the sparse ~6 and ~7 formats it writes, the ~3, ~4,
+ * and ~5 strings older pages wrote, and the ~ positional and oldest 5 char per module formats a pasted import
+ * can still carry. This whole string is the interchange format the import/export textarea and the one
  * APPEARANCE_CUSTOM_COLORS key carry. The watch splits it across three persist keys internally.
  *
- * The tag says what a colour record's id means and where the colours show. A ~6 record is the panel's own and
- * shows in every theme. A ~3, ~4, or ~5 record is a colour group's head, which every panel in the group wears,
- * and a ~3 or ~4 string's colours show only under the old Custom theme, so a watch updated before the page has
- * been through draws the same. The body of all four is the same sparse records.
+ * The tag says what a colour record's id means and where the colours show. A ~6 or ~7 record is the panel's own
+ * and shows in every theme. A ~3, ~4, or ~5 record is a colour group's head, which every panel in the group
+ * wears, and a ~3 or ~4 string's colours show only under the old Custom theme, so a watch updated before the
+ * page has been through draws the same. A ~7 colour record carries a fifth char, the panel's background, and
+ * the rest carry four. The body of every tag is otherwise the same sparse records.
+ *
+ * A watch from before ~7 refuses a tag it does not know and draws every panel plain, its header and border
+ * switches too. So the page writes ~7 only when some panel has a background of its own, and ~6 otherwise.
  *
  * What this writes has to match the C decoder exactly, so keep the encoder in step with core/c/custom_colors.c
  * and core/c/look_string.c or the watch reads the string wrong.
@@ -17,7 +21,8 @@
  * reads the older formats, since pasting one is the wearer's own choice.
  */
 
-import type { ColorMap, FlagMap } from '../types';
+import { BASE64URL } from '../../../paf/ts/pkjs/wire';
+import type { ColorMap, ColorRecord, FlagMap } from '../types';
 
 /** The colour and flag maps a wire string parses into. */
 export interface AppearanceMaps {
@@ -26,10 +31,9 @@ export interface AppearanceMaps {
   borderless: FlagMap;
 }
 
-// one url-safe base64 char per 64-colour index. "." leaves the channel mono
+// one url-safe base64 char per 64-colour index, the framework's own alphabet. "." leaves the channel mono
 // keep in step with the C decoder
-export const COLOR_ALPHABET =
-  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+export const COLOR_ALPHABET = BASE64URL;
 
 // a tagged string carries this so it cannot be mistaken for the old
 // per-module format. must not be a base64 char or "." so it can never read
@@ -37,15 +41,38 @@ export const COLOR_ALPHABET =
 export const FORMAT_MARKER = '~';
 
 // a module id from 64 up is written as this then one base64 char for id - 64, so ids 64 to 127
-// fit. a ~4, ~5, or ~6 string can hold one, and a ~3 string never does. must not be a base64 char, ".",
+// fit. a ~4, ~5, ~6, or ~7 string can hold one, and a ~3 string never does. must not be a base64 char, ".",
 // "|" or the marker. mirrors the C decoders
 export const ID_ESCAPE = '!';
 
-/** The tag this page writes, whose records are each panel's own and show in every theme. */
+/** The tag this page writes when no panel has a background, whose records are each panel's own and show in every theme. */
 export const LOOK_TAG = '6';
 
+/** The tag this page writes once some panel has a background, the same as ~6 with a fifth char a colour record. */
+export const BACKGROUND_TAG = '7';
+
 /**
- * Which of the tagged formats the watch reads a Look string is in, ~3, ~4, ~5, or ~6.
+ * Whether a tag's records are each panel's own, rather than a colour group head's.
+ *
+ * @param tag The tag char, or null.
+ * @return True for ~6 and ~7.
+ */
+export function ownTag(tag: string | null): boolean {
+  return tag === LOOK_TAG || tag === BACKGROUND_TAG;
+}
+
+/**
+ * How many colour chars follow a colour record's id under a tag.
+ *
+ * @param tag The tag char.
+ * @return Five for ~7, four for the rest.
+ */
+function colourBody(tag: string): number {
+  return tag === BACKGROUND_TAG ? 5 : 4;
+}
+
+/**
+ * Which of the tagged formats the watch reads a Look string is in, ~3, ~4, ~5, ~6, or ~7.
  *
  * @param text The saved or pasted string.
  * @return The tag char, or null for an empty, untagged, or bare ~ string, which the watch reads as nothing.
@@ -53,7 +80,7 @@ export const LOOK_TAG = '6';
 export function savedTag(text: string): string | null {
   const tag = text.charAt(1);
 
-  return text.charAt(0) === FORMAT_MARKER && (tag === '3' || tag === '4' || tag === '5' || tag === LOOK_TAG) ? tag : null;
+  return text.charAt(0) === FORMAT_MARKER && (tag === '3' || tag === '4' || tag === '5' || ownTag(tag)) ? tag : null;
 }
 
 /** The highest module id the wire string can carry. */
@@ -216,29 +243,48 @@ export function unpackFlags(headerless: FlagMap, borderless: FlagMap, id: number
 }
 
 /**
- * Reads the four colour chars of a record starting at offset into the colours map.
+ * Reads the colour chars of a record starting at offset into the colours map.
  *
  * @param colors The colour map, changed in place. A record with every channel mono adds nothing.
  * @param text The string being read.
  * @param id The module id the record is for.
  * @param offset Where its first colour char is.
+ * @param withBackground Whether a fifth char, the background, follows the four. A record without one keeps the
+ *   background on the theme.
  */
-export function readColours(colors: ColorMap, text: string, id: number, offset: number): void {
+export function readColours(colors: ColorMap, text: string, id: number, offset: number, withBackground = false): void {
   const accent = decodeChannel(text.charAt(offset));
   const value = decodeChannel(text.charAt(offset + 1));
   const icon = decodeChannel(text.charAt(offset + 2));
   const subtitle = decodeChannel(text.charAt(offset + 3));
+  const background = withBackground ? decodeChannel(text.charAt(offset + 4)) : null;
 
-  if (accent != null || value != null || icon != null || subtitle != null) {
-    colors[id] = { accent: accent, value: value, icon: icon, subtitle: subtitle };
+  if (accent != null || value != null || icon != null || subtitle != null || background != null) {
+    colors[id] = withBackground ? { accent, value, icon, subtitle, background } : { accent, value, icon, subtitle };
   }
 }
 
 /**
+ * Whether a colour record sets any channel.
+ *
+ * @param record The record, or undefined.
+ * @return True when a channel has a colour.
+ */
+function anyColour(record: ColorRecord | undefined): record is ColorRecord {
+  if (!record) {
+    return false;
+  }
+
+  return record.accent != null || record.value != null || record.icon != null || record.subtitle != null || record.background != null;
+}
+
+/**
  * Builds the sparse wire string: a colour section then "|" then a flag section. Colour records (an id token
- * and four channels) and flag records (an id token and two packed flag chars) are both keyed by each panel's
- * own id, so every panel has its own colours and switches. The string is tagged ~6, so the watch reads each
- * record as its own panel's and shows the colours in every theme. An empty table serializes to "0". An id past
+ * and the channels) and flag records (an id token and two packed flag chars) are both keyed by each panel's
+ * own id, so every panel has its own colours and switches. The string is tagged ~6, or ~7 once some panel has
+ * a background, so the watch reads each record as its own panel's and shows the colours in every theme. A ~6
+ * record carries four channels and a ~7 one five, the background last. A watch from before ~7 draws a ~7 string
+ * plain, so ~6 is kept for a string that has no background to carry. An empty table serializes to "0". An id past
  * MAX_WIRE_ID is left out, since no token can carry it. So is an id `skip` names, such as a Plugin panel's,
  * which carries its own colour and header elsewhere, or one the face does not have, which would only fill the
  * watch's room.
@@ -250,20 +296,15 @@ export function readColours(colors: ColorMap, text: string, id: number, offset: 
  * @return The string to save.
  */
 export function serializeAppearance(colors: ColorMap, headerless: FlagMap, borderless: FlagMap, skip?: (id: number) => boolean): string {
-  const colorIds = Object.keys(colors).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
-  const colorRecs = [];
-
-  for (let i = 0; i < colorIds.length; i++) {
-    const id = parseInt(colorIds[i], 10);
+  const colorIds = Object.keys(colors).map((key) => parseInt(key, 10)).sort((one, two) => one - two);
+  const kept = colorIds.filter((id) => id <= MAX_WIRE_ID && !(skip && skip(id)) && anyColour(colors[id]));
+  const withBackground = kept.some((id) => colors[id].background != null);
+  const colorRecs = kept.map((id) => {
     const c = colors[id];
+    const four = idToken(id) + channelToken(c.accent) + channelToken(c.value) + channelToken(c.icon) + channelToken(c.subtitle);
 
-    if (id > MAX_WIRE_ID || (skip && skip(id)) || !c || (c.accent == null && c.value == null && c.icon == null && c.subtitle == null)) {
-      continue;
-    }
-
-    colorRecs.push(idToken(id) + channelToken(c.accent) + channelToken(c.value) +
-                   channelToken(c.icon) + channelToken(c.subtitle));
-  }
+    return withBackground ? four + channelToken(c.background ?? null) : four;
+  });
 
   const flagSeen: Record<string, boolean> = {};
   let key;
@@ -290,12 +331,12 @@ export function serializeAppearance(colors: ColorMap, headerless: FlagMap, borde
     return '0';
   }
 
-  return FORMAT_MARKER + LOOK_TAG + colorRecs.join('') + '|' + flagRecs.join('');
+  return FORMAT_MARKER + (withBackground ? BACKGROUND_TAG : LOOK_TAG) + colorRecs.join('') + '|' + flagRecs.join('');
 }
 
 /**
- * Reads a wire string back into fresh colour and flag maps. A ~3, ~4, ~5, or
- * ~6 string is the sparse format, a bare ~ one is the positional format, and an
+ * Reads a wire string back into fresh colour and flag maps. A ~3, ~4, ~5, ~6, or
+ * ~7 string is the sparse format, a bare ~ one is the positional format, and an
  * untagged one is the oldest per module format. The older two migrate in
  * place, the single legacy flag applying to every size.
  *
@@ -312,11 +353,12 @@ export function parseAppearance(text: string): AppearanceMaps {
     return result;
   }
 
-  // sparse: "~3" to "~6", then colour records (id token + 4 chars), "|", flag records (id
+  // sparse: "~3" to "~7", then colour records (id token + 4 chars, or 5 for ~7), "|", flag records (id
   // token + 2 chars). a ~3 string never holds an escaped id, so it reads exactly as it always has
   const tag = savedTag(text);
 
   if (tag !== null) {
+    const body = colourBody(tag);
     const sparse = text.substring(2);
     const bar = sparse.indexOf('|');
     const colorPart = bar < 0 ? sparse : sparse.substring(0, bar);
@@ -328,15 +370,15 @@ export function parseAppearance(text: string): AppearanceMaps {
     while (o < colorPart.length) {
       const token = readId(colorPart, o);
 
-      if (o + token.length + 4 > colorPart.length) {
+      if (o + token.length + body > colorPart.length) {
         break;
       }
 
       if (token.id > 0) {
-        readColours(colors, colorPart, token.id, o + token.length);
+        readColours(colors, colorPart, token.id, o + token.length, body === 5);
       }
 
-      o += token.length + 4;
+      o += token.length + body;
     }
 
     o = 0;
@@ -466,7 +508,7 @@ export function looksLikeAppearance(text: string): boolean {
     const flagPart = bar < 0 ? '' : sparse.substring(bar + 1);
     const escapes = tag !== '3';
 
-    return only(sparse, plain + '|' + ID_ESCAPE) && flagPart.indexOf('|') < 0 && wholeRecords(colourPart, escapes, 4) && wholeRecords(flagPart, escapes, 2);
+    return only(sparse, plain + '|' + ID_ESCAPE) && flagPart.indexOf('|') < 0 && wholeRecords(colourPart, escapes, colourBody(tag)) && wholeRecords(flagPart, escapes, 2);
   }
 
   if (text.charAt(0) === FORMAT_MARKER) {

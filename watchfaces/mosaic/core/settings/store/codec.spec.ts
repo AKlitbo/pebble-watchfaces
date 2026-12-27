@@ -39,12 +39,12 @@ const page = readPage(config as ClayConfigItem[], 'emery');
 const LIBRARY = JSON.stringify({
   format: 'pebble-plugin-panels',
   version: 1,
-  panels: [{ id: 'p1', name: 'Home', size: '1x2', style: 'big', header: 'name', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, number: 1, complication: 2 }],
+  panels: [{ id: 'p1', name: 'Home', size: '1x2', style: 'big', header: 'name', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, number: 1, complication: 2 }],
 });
 
 /** A Plugin panel reading one field from the made up home plugin. */
 function homePanel(id: string, field: string) {
-  return { id, name: id, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: [field] } };
+  return { id, name: id, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: [field] } };
 }
 
 /** A Doc with Plugin panels placed side by side down the day layout, one to a row. */
@@ -84,6 +84,25 @@ describe('readDoc and writeValues', () => {
     const result = writeValues(face, doc).values.APPEARANCE_CUSTOM_COLORS;
 
     expect(result).toBe('~6CA..A|');
+  });
+
+  /** A ~7 string is each panel's own like ~6, so moving it as a group head's would spread one panel's colours over its group. */
+  test('writes back a ~7 string unchanged', () => {
+    const doc = readDoc(face, page, { ...SAVED, APPEARANCE_CUSTOM_COLORS: '~7CA..A_|' });
+
+    const result = writeValues(face, doc).values.APPEARANCE_CUSTOM_COLORS;
+
+    expect(result).toBe('~7CA..A_|');
+  });
+
+  /** A library saved before the background had four colours a panel, and reading one has to keep its panels with the background on the theme. */
+  test('reads a library saved with four colours with the background on the theme', () => {
+    const four = LIBRARY.replace(", background: 'theme'", '').replace(',"background":"theme"', '');
+    const doc = readDoc(face, page, { ...SAVED, READINGS_PANEL_LIBRARY: four });
+
+    const result = doc.library.map((panel) => panel.colours.background);
+
+    expect([four.includes('background'), result]).toEqual([false, ['theme']]);
   });
 
   /** A plugin block names its panel by watch number, so the number has to find the library panel on the way in. */
@@ -129,7 +148,7 @@ describe('readDoc and writeValues', () => {
     let doc = readDoc(face, page, {});
 
     for (let index = 0; index < 17; index++) {
-      const panel = { id: 'x' + index, name: 'P' + index, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: ['temperature'] } };
+      const panel = { id: 'x' + index, name: 'P' + index, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: ['temperature'] } };
 
       doc = applyChange(face, doc, { type: 'savePanel', panel }).doc;
       doc = { ...doc, layouts: doc.layouts.map((layout, place) => (place === index % 5 ? { ...layout, blocks: [...layout.blocks, { id: 'b' + index, module: 80, row: 0, col: 0, w: 2, h: 1, plugin: 'x' + index }] } : layout)) };
@@ -145,7 +164,7 @@ describe('readDoc and writeValues', () => {
     let doc: Doc = { ...readDoc(face, page, {}), colors: { 2: { accent: 192, value: null, icon: null, subtitle: null } } };
 
     for (let index = 0; index < 17; index++) {
-      const panel = { id: 'x' + index, name: 'P' + index, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: ['temperature'] } };
+      const panel = { id: 'x' + index, name: 'P' + index, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: ['temperature'] } };
 
       doc = applyChange(face, doc, { type: 'savePanel', panel }).doc;
       doc = { ...doc, layouts: doc.layouts.map((layout, place) => (place === index % 5 ? { ...layout, blocks: [...layout.blocks, { id: 'b' + index, module: 80, row: 0, col: 0, w: 2, h: 1, plugin: 'x' + index }] } : layout)) };
@@ -184,7 +203,7 @@ describe('a plugin panel look from the sheet or Look', () => {
     let doc = withPanels(['a', 'b']);
 
     doc = applyChange(face, doc, { type: 'panelLook', id: 'a', look: { header: 'off' } }).doc;
-    doc = applyChange(face, doc, { type: 'panelLook', id: 'b', look: { border: false, colours: { accent: '#FF5500', value: 'theme', icon: 'theme', sub: 'theme' } } }).doc;
+    doc = applyChange(face, doc, { type: 'panelLook', id: 'b', look: { border: false, colours: { accent: '#FF5500', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } } }).doc;
 
     return doc;
   }

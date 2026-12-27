@@ -30,7 +30,7 @@ function picking(pick: typeof BATTERY | null, value: string): PanelCatalogue {
 
 /** A panel following Complication 2, stamped as made for the battery unless told otherwise. */
 function following(madeFor: LibraryPanel['madeFor'] | null = { ...BATTERY, value: 'Phone: Battery' }): LibraryPanel {
-  const panel: LibraryPanel = { id: 'p1', name: 'Complication 2', size: '1x2', style: 'big', header: 'field', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, complication: 2 };
+  const panel: LibraryPanel = { id: 'p1', name: 'Complication 2', size: '1x2', style: 'big', header: 'field', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, complication: 2 };
 
   if (madeFor) {
     panel.madeFor = madeFor;
@@ -123,7 +123,7 @@ describe('panelView notes', () => {
       style: 'big',
       header,
       ownText: '',
-      colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' },
+      colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' },
       from: { plugin: { uuid: UUID, name: 'Hub' }, source: 'home/sensors', instance: { id: 'living', label: 'Living Room' }, fields: ['level'] },
       gauges: [gauge],
     };
@@ -220,7 +220,7 @@ describe('panelView notes', () => {
 describe('panelView headers', () => {
   const UUID = '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f';
   const NOTES_UUID = '4f7c2a9e-8d1b-4e6a-a5c3-2b9d0e7f1a6c';
-  const colours = { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' } as const;
+  const colours = { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } as const;
 
   /** A panel saved from a source behind a permission the phone had not read, as a wearer exported it. */
   const notification: PanelDef = {
@@ -311,7 +311,7 @@ describe('panelView positions', () => {
       style: 'big',
       header: 'name',
       ownText: '',
-      colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' },
+      colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' },
       from: { plugin: { uuid: UUID, name: 'Hub' }, source: 'home/sensors', instance: { id, label: 'Second Sensors' }, fields: ['temperature'] },
     };
   }

@@ -220,6 +220,7 @@ typedef struct
     bool headerless;   ///< true to draw it with no header
     bool borderless;   ///< true to draw it with no border
     ModuleColors colors; ///< the panel's own colours, each GColorClear to keep the theme's for that part
+    GColor background;   ///< what the panel's box is filled with, or GColorClear to keep the theme's
 } PanelLook;
 
 /**

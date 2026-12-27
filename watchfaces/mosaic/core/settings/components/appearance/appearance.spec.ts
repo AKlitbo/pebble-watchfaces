@@ -37,19 +37,19 @@ describe('pickerValuesOf and colourRecordOf', () => {
 
     const result = colourRecordOf(pickerValuesOf(colors, 7));
 
-    expect(result).toEqual({ accent: RED, value: WHITE, icon: null, subtitle: null });
+    expect(result).toEqual({ accent: RED, value: WHITE, icon: null, subtitle: null, background: null });
   });
 
   /** A panel with no record yet shows every channel as mono in the picker, not as black. */
   test('shows a panel with no colours as mono on every channel', () => {
     const result = pickerValuesOf({}, 7);
 
-    expect(result).toEqual({ accent: UNSET, value: UNSET, icon: UNSET, subtitle: UNSET });
+    expect(result).toEqual({ accent: UNSET, value: UNSET, icon: UNSET, subtitle: UNSET, background: UNSET });
   });
 
   /** A colour outside the Pebble 64 cannot reach the watch, so it saves as mono rather than as a wrong byte. */
   test('saves a colour outside the Pebble 64 as mono', () => {
-    const result = colourRecordOf({ accent: '#123456', value: UNSET, icon: UNSET, subtitle: UNSET });
+    const result = colourRecordOf({ accent: '#123456', value: UNSET, icon: UNSET, subtitle: UNSET, background: UNSET });
 
     expect(result.accent).toBeNull();
   });
@@ -153,25 +153,25 @@ describe('pickerExample', () => {
 
   /** The picker shows what Apply will save, so a staged accent has to paint over the one already saved. */
   test('paints a staged accent in place of the saved one', () => {
-    const staged = { accent: '#0000FF', value: UNSET, icon: UNSET, subtitle: UNSET };
+    const staged = { accent: '#0000FF', value: UNSET, icon: UNSET, subtitle: UNSET, background: UNSET };
 
     const result = pickerExample(face.data, saved, THEME_MONO, panel(BATTERY), '1x2', staged);
 
-    expect([result.picture?.kind, result.paint.slots[0]]).toEqual(['mask', { accent: '#0000FF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#0000FF' }]);
+    expect([result.picture?.kind, result.paint.slots[0]]).toEqual(['mask', { accent: '#0000FF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#0000FF', background: '#000000' }]);
   });
 
   /** Reset to Theme in the picker has to show the theme's colour, or the wearer sees the old colour they just cleared. */
   test("paints a channel reset to Theme in the theme's colour, not the saved one", () => {
-    const staged = { accent: UNSET, value: UNSET, icon: UNSET, subtitle: UNSET };
+    const staged = { accent: UNSET, value: UNSET, icon: UNSET, subtitle: UNSET, background: UNSET };
 
     const result = pickerExample(face.data, saved, THEME_MONO, panel(BATTERY), '1x2', staged);
 
-    expect(result.paint.slots[0]).toEqual({ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA' });
+    expect(result.paint.slots[0]).toEqual({ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#000000' });
   });
 
   /** A shot never repaints, so the picker keeps the stand-in rather than a picture that ignores every pick. */
   test('keeps the stand-in for a panel with no mask', () => {
-    const staged = { accent: '#0000FF', value: UNSET, icon: UNSET, subtitle: UNSET };
+    const staged = { accent: '#0000FF', value: UNSET, icon: UNSET, subtitle: UNSET, background: UNSET };
 
     const result = pickerExample(face.data, saved, THEME_MONO, panel(STACKED_CLOCK), '2x2', staged);
 

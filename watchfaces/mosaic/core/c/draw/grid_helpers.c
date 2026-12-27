@@ -28,7 +28,7 @@ void gh_moon(GridCtx *gctx, GPoint centre, int radius)
     graphics_fill_circle(gctx->ctx, centre, radius);
 
     // the bite comes out of the top right
-    graphics_context_set_fill_color(gctx->ctx, theme_background(mosaic_theme()));
+    graphics_context_set_fill_color(gctx->ctx, panel_background());
     graphics_fill_circle(gctx->ctx, GPoint(centre.x + radius / 2, centre.y - radius / 2), radius);
 }
 
@@ -1613,12 +1613,12 @@ static GColor halfway_to(GColor color, GColor end)
 
 GColor gh_lit(GColor color)
 {
-    return halfway_to(color, gcolor_legible_over(theme_background(mosaic_theme())));
+    return halfway_to(color, gcolor_legible_over(panel_background()));
 }
 
 GColor gh_dimmed(GColor color)
 {
-    GColor under = theme_background(mosaic_theme());
+    GColor under = panel_background();
     color.r = (color.r * 2 + under.r) / 3;
     color.g = (color.g * 2 + under.g) / 3;
     color.b = (color.b * 2 + under.b) / 3;
@@ -1627,7 +1627,7 @@ GColor gh_dimmed(GColor color)
 
 GColor gh_band(GColor color)
 {
-    GColor under = theme_background(mosaic_theme());
+    GColor under = panel_background();
     GColor band = gh_dimmed(color);
 
     // a pale colour is still too bright for words there, so it goes further

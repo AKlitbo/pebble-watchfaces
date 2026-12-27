@@ -5,7 +5,7 @@
  * The joined string runs past the 256 bytes one persist key holds, so it is split on the way in and joined
  * again on the way out. The colour half fills key 2's blob and runs on into the overflow key, and the flag half
  * has a blob of its own. The panel engine reads what they decode to through mosaic_custom_color,
- * mosaic_headerless, and mosaic_borderless, and look_string.c does the decoding.
+ * mosaic_custom_background, mosaic_headerless, and mosaic_borderless, and look_string.c does the decoding.
  *
  * The face's persist_keys.h gives the keys, their versions, and how long each piece can be.
  *
@@ -38,7 +38,7 @@ extern const SettingsSchema mosaic_custom_theme_schema;
  * @brief Takes the joined string and splits it across the two blobs and the overflow key. The overflow is saved
  * at once, outside a dev build, and the settings save writes the blobs. The dev walks leave all of it unsaved.
  *
- * @param text An APPEARANCE_CUSTOM_COLORS wire string: "~3" to "~6", the colour records, "|", then the flag
+ * @param text An APPEARANCE_CUSTOM_COLORS wire string: "~3" to "~7", the colour records, "|", then the flag
  *             records, or "0" for none. Anything else leaves every module plain. Never NULL.
  */
 void mosaic_set_custom_colors(const char *text);
@@ -46,11 +46,11 @@ void mosaic_set_custom_colors(const char *text);
 /**
  * @brief Whether the Look colours show in every theme.
  *
- * Only a ~6 string's do. A ~3 or ~4 one came from an older page, and its colours keep to the old Custom
+ * Only a ~6 or ~7 string's do. A ~3 or ~4 one came from an older page, and its colours keep to the old Custom
  * theme (THEME_CUSTOM), so a watch updated before the page has been through draws the same as it did. The
  * header and border flags read in every theme either way.
  *
- * @return True when the saved string is ~6.
+ * @return True when the saved string is ~6 or ~7.
  */
 bool mosaic_custom_everywhere(void);
 

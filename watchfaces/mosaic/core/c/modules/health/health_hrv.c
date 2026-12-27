@@ -596,7 +596,7 @@ static void tuning_kept(char *out, size_t n, int kept, int gaps)
  * on the first row, live, then the latest bursts with their movement score, steps, what they
  * counted as, the reading, and the share of beats that went into it. The limit in use is along the
  * bottom. A bright row counted for the main reading, and a grey one did not. Bright is white or
- * black, whichever reads on the theme's background, since the small text is hard to read in a
+ * black, whichever reads on the panel's background, since the small text is hard to read in a
  * colour.
  *
  * @param gctx The grid context.
@@ -606,7 +606,7 @@ static void health_hrv_tuning_body(GridCtx *gctx)
     int top = gctx->body.origin.y + HEART_PAD;
     int bottom = gctx->body.origin.y + gctx->body.size.h - HEART_INSET_BOTTOM - HEART_PAD - HEART_CAPTION_H;
     char line[48];
-    GColor bright = gcolor_legible_over(theme_background(mosaic_theme()));
+    GColor bright = gcolor_legible_over(panel_background());
 
     tuning_line(gctx, top, "TIME   MOV STP KIND  HRV KEPT", gctx->color_subtitle);
 

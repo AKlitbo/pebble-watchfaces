@@ -4,7 +4,8 @@
  *
  * Every panel takes its width from these sums, so a reach that comes out too wide draws a reading
  * over the ring and one too narrow throws room away. Worth pinning are the ring's widest and
- * narrowest lines, that the five rows fill it exactly, and which way a header faces. The numbers are for
+ * narrowest lines, that the five rows fill it exactly, which way a header faces, and that a panel's
+ * own background stays inside the ring and its cell. The numbers are for
  * Gridlock's ring. Built against Sidereel's ring.h, only the smaller ring's rows are checked.
  *
  * Run from the unit's folder, with the framework's Unity, once with each face's src/c:
@@ -77,6 +78,38 @@ void test_round_reach_at_is_narrower_for_a_smaller_circle(void)
     TEST_ASSERT_EQUAL_INT(round_reach(40), round_reach_at(ROUND_RING, 40));
 }
 
+/** @brief A full width panel's fill stops at the ring, or its background would paint the black outside it. */
+void test_round_cell_span_stops_at_the_ring(void)
+{
+    int from = 0;
+
+    int result = round_cell_span(0, 260, 130, &from);
+
+    TEST_ASSERT_EQUAL_INT(4, from);
+    TEST_ASSERT_EQUAL_INT(252, result);
+}
+
+/** @brief A half width panel's fill stops at its own cell, or it would spill over the spine into its neighbour. */
+void test_round_cell_span_is_cut_to_the_cell(void)
+{
+    int from = 0;
+
+    int result = round_cell_span(132, 125, 40, &from);
+
+    TEST_ASSERT_EQUAL_INT(0, from);
+    TEST_ASSERT_EQUAL_INT(88, result);
+}
+
+/** @brief A line past the ring fills nothing, rather than a span of a size below zero. */
+void test_round_cell_span_is_nothing_outside_the_ring(void)
+{
+    int from = 0;
+
+    int result = round_cell_span(0, 260, 0, &from);
+
+    TEST_ASSERT_EQUAL_INT(0, result);
+}
+
 /** @brief Only the top and bottom panels have the ring for a label. One in the middle would lose its name. */
 void test_round_header_curves_at_the_top_and_bottom(void)
 {
@@ -127,6 +160,9 @@ int main(void)
     RUN_TEST(test_round_row_top_fills_the_ring_with_five_rows);
     RUN_TEST(test_round_row_top_gives_a_tall_panel_the_gap_it_crosses);
     RUN_TEST(test_round_reach_at_is_narrower_for_a_smaller_circle);
+    RUN_TEST(test_round_cell_span_stops_at_the_ring);
+    RUN_TEST(test_round_cell_span_is_cut_to_the_cell);
+    RUN_TEST(test_round_cell_span_is_nothing_outside_the_ring);
     RUN_TEST(test_round_header_curves_at_the_top_and_bottom);
     RUN_TEST(test_round_header_below_faces_the_clock);
     RUN_TEST(test_round_header_below_faces_the_middle_without_a_clock);

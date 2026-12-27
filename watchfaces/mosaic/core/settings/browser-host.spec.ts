@@ -53,7 +53,7 @@ function hostFor(storage: KeptStorage, uuid = face.uuid, platform = 'emery', req
 /** A plugin panel from a plugin this browser does not have, and a complication panel, both placed, as a phone backup brings them. */
 function phoneDoc(): Doc {
   const from = { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home Hub' }, source: 'home/sensors', instance: { id: 'living', label: 'Living Room' }, fields: ['temperature'] };
-  const colours = { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' };
+  const colours = { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' };
   let doc = readDoc(face, page, {});
 
   doc = applyChange(face, doc, { type: 'clear', layout: doc.day }).doc;

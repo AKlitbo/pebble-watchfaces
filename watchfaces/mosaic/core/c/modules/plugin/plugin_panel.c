@@ -129,6 +129,7 @@ void plugin_panel_look(ModuleType module, PanelLook *look)
     look->colors.value = (GColor8){.argb = place.colours[READINGS_COLOUR_VALUE]};
     look->colors.icon = (GColor8){.argb = place.colours[READINGS_COLOUR_ICON]};
     look->colors.subtitle = (GColor8){.argb = place.colours[READINGS_COLOUR_SUBTITLE]};
+    look->background = (GColor8){.argb = place.colours[READINGS_COLOUR_BACKGROUND]};
     if (place.header == READINGS_HEADER_OFF)
     {
         look->headerless = true;

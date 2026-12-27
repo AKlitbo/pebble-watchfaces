@@ -130,7 +130,7 @@ describe('tilesFor', () => {
 describe('tileCount', () => {
   /** The count line reads `3 of 20`, so its total has to be what All shows at the size, plugin panels included. */
   test('counts what All offers at each size', () => {
-    const doc = applyChange(face, emptyDoc(), { type: 'savePanel', panel: { id: 'p1', name: 'Mine', size: '1x2', style: 'big', header: 'name', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' } } }).doc;
+    const doc = applyChange(face, emptyDoc(), { type: 'savePanel', panel: { id: 'p1', name: 'Mine', size: '1x2', style: 'big', header: 'name', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } } }).doc;
     const sizes = face.sizes.map((size) => size.key);
 
     const result = sizes.map((size) => tileCount({ ...store, doc }, size));

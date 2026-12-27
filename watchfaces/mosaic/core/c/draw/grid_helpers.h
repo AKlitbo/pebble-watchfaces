@@ -308,7 +308,7 @@ typedef struct
 void gh_quarter_pair(GridCtx *gctx, const GhPairRow rows[2]);
 
 /**
- * @brief A colour two thirds of the way from the theme's background, for a part that has yet to fill.
+ * @brief A colour two thirds of the way from the panel's background, for a part that has yet to fill.
  *
  * @param color The full colour.
  * @return The dimmer one.
@@ -316,7 +316,8 @@ void gh_quarter_pair(GridCtx *gctx, const GhPairRow rows[2]);
 GColor gh_dimmed(GColor color);
 
 /**
- * @brief A colour halfway to white, or to black in a light theme, for the one thing in a panel that stands out.
+ * @brief A colour halfway to white, or to black on a light background, for the one thing in a panel that stands
+ * out.
  *
  * @param color The full colour.
  * @return The brighter one.
@@ -324,10 +325,10 @@ GColor gh_dimmed(GColor color);
 GColor gh_lit(GColor color);
 
 /**
- * @brief A colour taken toward the theme's background until words read on it, for a band behind them.
+ * @brief A colour taken toward the panel's background until words read on it, for a band behind them.
  *
  * @param color The full colour.
- * @return The band's colour. White words read on it, or black ones in a light theme.
+ * @return The band's colour. White words read on it, or black ones on a light background.
  */
 GColor gh_band(GColor color);
 

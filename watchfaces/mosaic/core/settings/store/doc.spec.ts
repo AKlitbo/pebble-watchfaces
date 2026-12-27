@@ -23,7 +23,7 @@ import type { State } from './store';
 import { emptyDoc } from '../testing/fixtures';
 
 /** A plain plugin panel with nothing picked. */
-const PANEL = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' } };
+const PANEL = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
 
 /** A Doc whose first layout holds these blocks. */
 function docWith(text: string): Doc {
@@ -97,7 +97,7 @@ describe('plugin panels', () => {
   /** A layout naming a deleted panel would send the watch a number with no record behind it. */
   test('takes a deleted panel off every layout', () => {
     const doc = emptyDoc();
-    const panel = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' } };
+    const panel = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
     let next = applyChange(face, doc, { type: 'savePanel', panel }).doc;
 
     next = applyChange(face, next, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
@@ -122,7 +122,7 @@ describe('plugin panels', () => {
   /** A placed panel's blocks are sized to it, so a size change would leave them the wrong shape on the watch. */
   test('refuses a new size for a panel that is placed', () => {
     const doc = emptyDoc();
-    const panel = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' } };
+    const panel = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
     let next = applyChange(face, doc, { type: 'savePanel', panel }).doc;
 
     next = applyChange(face, next, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
@@ -378,7 +378,7 @@ describe('one complication a layout', () => {
 describe('resizing a plugin panel in place', () => {
   const reduce = makeReducer(face);
   /** Complication 1 at Small with its own look and gauge, as the wearer styled it. */
-  const STYLED = { ...PANEL, complication: 1, header: 'field' as const, colours: { accent: '#FF5500', value: 'theme', icon: 'theme', sub: '#AAAAAA' }, border: false, gauges: [{ mode: 'goal' as const, goal: 10 }], number: 3 };
+  const STYLED = { ...PANEL, complication: 1, header: 'field' as const, colours: { accent: '#FF5500', value: 'theme', icon: 'theme', sub: '#AAAAAA', background: 'theme' }, border: false, gauges: [{ mode: 'goal' as const, goal: 10 }], number: 3 };
 
   /** A Doc whose first layout holds the styled complication in the top left, and the library these panels. */
   function placedWith(library: PanelDef[]): Doc {
@@ -397,7 +397,7 @@ describe('resizing a plugin panel in place', () => {
 
   /** A styled variation at that size would be lost behind a fresh copy, and dropping the one it leaves would lose that styling too. */
   test('moves a complication to its variation at that size when there is one', () => {
-    const wide = { ...PANEL, id: 'p2', size: '1x4' as const, complication: 1, colours: { accent: '#00AAFF', value: 'theme', icon: 'theme', sub: 'theme' } };
+    const wide = { ...PANEL, id: 'p2', size: '1x4' as const, complication: 1, colours: { accent: '#00AAFF', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
     const doc = placedWith([STYLED, wide]);
 
     const result = resized(doc, '1x4');

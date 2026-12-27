@@ -5,6 +5,7 @@ import { ROUND_WATCH } from '../../layout/round';
 import { usePicture } from '../../pictures';
 import { useMask } from './mask-loader.ts';
 import { cropMask, paintPanel } from './paint.ts';
+import { titleOn } from '../example-panel/example-panel.ts';
 import { HEADER_H, RIM_BAR_H, bareValue, barPlace, boxCaption, boxFontSize, headerFit, ringLabel, rowBars, rowCount } from './panel-picture.ts';
 import type { BoxColours, Inset, Picture, RimBar, RingHeader } from './panel-picture.ts';
 import './panel-picture.scss';
@@ -35,7 +36,7 @@ function MaskPicture({ picture, width, height, fill }: { picture: Extract<Pictur
   const { look, formulas, area } = picture;
   // a new picture object comes with every draw, so the painting goes by what it paints
   const spot = area ? [area.x, area.y, area.width, area.height].join(',') : '';
-  const key = picture.src + ' ' + spot + ' ' + look.background + ' ' + look.slots.map((slot) => [slot.accent, slot.value, slot.icon, slot.sub].join(',')).join(' ') + ' ' + look.border;
+  const key = picture.src + ' ' + spot + ' ' + look.background + ' ' + look.slots.map((slot) => [slot.accent, slot.value, slot.icon, slot.sub].join(',')).join(' ') + ' ' + look.border + ' ' + (look.ring ? [look.ring.left, look.ring.top, look.ring.radius, look.ring.background].join(',') : '');
   const painting = useMemo(() => {
     if (!mask || mask === 'failed') {
       return null;
@@ -182,7 +183,7 @@ function RingBand({ ring, inset, label, colours, border }: BandProps) {
         const turn = ((ring.below ? -angle : angle) * 180) / Math.PI;
 
         return (
-          <text key={index} x={x} y={y} transform={`rotate(${turn.toFixed(2)} ${x} ${y})`} font-size={fit.size} font-weight="700" fill={colours.background} text-anchor="middle" dominant-baseline="central">
+          <text key={index} x={x} y={y} transform={`rotate(${turn.toFixed(2)} ${x} ${y})`} font-size={fit.size} font-weight="700" fill={titleOn(colours.accent)} text-anchor="middle" dominant-baseline="central">
             {letter}
           </text>
         );
@@ -265,6 +266,8 @@ export function PanelPicture({ picture, width, height, fill = false }: Props) {
         width: fill ? '100%' : width,
         height: fill ? '100%' : height,
         background: onRing ? 'transparent' : colours.background,
+        // the watch fills a box only inside the ring, so its background stops there
+        clipPath: inset && !fill ? `circle(${inset.middle.radius * cut}px at ${inset.middle.x * cut}px ${inset.middle.y * cut}px)` : undefined,
         borderColor: border ? colours.accent : 'transparent',
         // a box that fills its holder is drawn at the holder's width, not the width given, so its words scale with it
         ...(fill ? { '--box-font': font + 'px', '--box-font-share': (font / width) * 100 } : { fontSize: font }),
@@ -273,7 +276,7 @@ export function PanelPicture({ picture, width, height, fill = false }: Props) {
       {onRing && inset && view.header !== null && <RingBand ring={ring} inset={inset} label={view.header} colours={colours} border={border} />}
       {label && !ring && (
         <span class={'panel-picture-header' + (straight && straight.labelRight ? ' is-label-right' : '')} style={straight ? { marginLeft: straight.left * cut, marginRight: straight.right * cut } : undefined}>
-          <span class={'panel-picture-label' + (label.whole ? ' is-whole' : '')} style={{ background: colours.accent, color: colours.background }}>
+          <span class={'panel-picture-label' + (label.whole ? ' is-whole' : '')} style={{ background: colours.accent, color: titleOn(colours.accent) }}>
             {label.text}
           </span>
           <span class="panel-picture-dither" style={{ color: colours.accent }} />

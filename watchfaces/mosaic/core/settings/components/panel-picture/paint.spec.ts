@@ -99,9 +99,39 @@ describe('paintPanel', () => {
     expect(result).toEqual([...BLACK, ...WHITE]);
   });
 
+  /** The watch fills the panel with its own background, so the background and every blend toward it have to take that colour. */
+  test('paints the background and a blend toward it from the panel\'s own background', () => {
+    const doc = coloured(batteryDoc(), 76, { accent: null, value: null, icon: null, subtitle: null, background: 0xf0 });
+
+    const result = paintRow(doc, doc.layouts[0].blocks[0], ['bg', 'd:a0']);
+
+    expect(result).toEqual([...RED, 0xef, 0xb5, 0xb8, 255]);
+  });
+
+  /** A part drawn inside a panel sits on the outer panel's fill on the watch, so its own background never shows. */
+  test('keeps the outer panel\'s background under a part with one of its own', () => {
+    const doc = coloured(batteryDoc(), 75, { accent: null, value: null, icon: null, subtitle: null, background: 0xc3 });
+
+    const result = paintRow(doc, doc.layouts[0].blocks[0], ['bg']);
+
+    expect(result).toEqual(BLACK);
+  });
+
+  /**
+   * The watch fills a round panel only inside the ring, so a strip's background past the ring has to stay the
+   * theme's. The first pixel here is one past the curve on the top line and the second is on it.
+   */
+  test('paints a round spot\'s background past the ring in the theme\'s', () => {
+    const look = { ...maskLook({ theme: THEME_MONO, slots: [{ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#FF0000' }], border: true, header: true }), ring: { left: 118, top: 0, radius: 130, background: 0 } };
+
+    const result = paintPanel({ width: 2, height: 1, indices: Uint8Array.from([0, 0]) }, ['bg'], look);
+
+    expect(Array.from(result ?? [])).toEqual([...BLACK, ...RED]);
+  });
+
   /** A canvas that hands back other pixels than the file's own reads indices past the table, and painting those would show garbage. */
   test('refuses a mask with an index its table lacks', () => {
-    const look = maskLook({ theme: THEME_MONO, slots: [{ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA' }], border: true, header: true });
+    const look = maskLook({ theme: THEME_MONO, slots: [{ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#000000' }], border: true, header: true });
 
     const result = paintPanel({ width: 2, height: 1, indices: Uint8Array.from([0, 3]) }, ['a0', 'bg'], look);
 
