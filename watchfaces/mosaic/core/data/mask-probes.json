@@ -1,0 +1,20 @@
+{
+  "A": [
+    { "accent": "#aa55ff", "value": "#5555aa", "icon": "#00aa55", "sub": "#ffaa00" },
+    { "accent": "#0000aa", "value": "#ffaa55", "icon": "#aaff55", "sub": "#ff00aa" },
+    { "accent": "#55ffaa", "value": "#ffaaff", "icon": "#ff55aa", "sub": "#aa00ff" },
+    { "accent": "#55aa00", "value": "#00aaff", "icon": "#aaffff", "sub": "#aa0000" }
+  ],
+  "B": [
+    { "accent": "#aaaaff", "value": "#aa00ff", "icon": "#00aaff", "sub": "#00aa00" },
+    { "accent": "#aa5500", "value": "#ff00aa", "icon": "#0055aa", "sub": "#ffaa55" },
+    { "accent": "#aa0000", "value": "#aa55aa", "icon": "#aa0055", "sub": "#00ffaa" },
+    { "accent": "#55aa55", "value": "#0000aa", "icon": "#5500aa", "sub": "#aaff00" }
+  ],
+  "C": [
+    { "accent": "#0055aa", "value": "#aa5555", "icon": "#aa5500", "sub": "#0000aa" },
+    { "accent": "#00aa55", "value": "#aa00aa", "icon": "#ffaa00", "sub": "#5555aa" },
+    { "accent": "#00aaff", "value": "#aaff55", "icon": "#ffaaaa", "sub": "#aa00aa" },
+    { "accent": "#0000aa", "value": "#55ffaa", "icon": "#aa55ff", "sub": "#aa0000" }
+  ]
+}

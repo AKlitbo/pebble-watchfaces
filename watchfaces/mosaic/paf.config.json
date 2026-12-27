@@ -21,6 +21,9 @@
     },
     "round-panels": {
       "script": "core/tools/round-panels/generate-round-panels.ts"
+    },
+    "mask-probes": {
+      "script": "core/tools/masks/generate-probes.ts"
     }
   }
 }
