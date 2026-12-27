@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Changed the scrolling minutes to use less battery. Only the part of the screen that moves is redrawn.
 
+### Fixed
+
+- Fixed dashes, minus signs, superscripts, and joined letters such as ﬁ showing as question marks in place names. They now show as the nearest plain letters.
+
 ## [2.0.0] - 2026-12-21
 
 ### Added

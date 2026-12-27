@@ -1938,7 +1938,7 @@ module.exports = {
         const subject = listed(warning.panels).join("") + (warning.panels.length > 1 ? " need " : " needs ");
         let sentence;
         if (warning.state === "off") {
-          sentence = subject + "plugins turned on in the Pebble app, under Settings, Plugins.";
+          sentence = subject + "a newer Pebble app, or its plugins enabled from its Apps list.";
         } else {
           let needs = "a plugin";
           KIND_NEEDS.forEach(function(entry) {
@@ -2077,14 +2077,15 @@ module.exports = {
           init_control_style();
           KINDS_ROW_CLASS = "pf-plugin-kinds";
           SUGGESTED_ATTRIBUTE = "data-pf-suggested";
-          CHOSEN_KINDS = ["weather", "stocks", "calendar"];
+          CHOSEN_KINDS = ["weather"];
           KIND_NEEDS = [
             ["phone", "the Phone plugin"],
             ["music", "a music plugin"],
             ["weather", "a weather plugin"],
             ["stocks", "a stock plugin"],
             ["crypto", "a crypto plugin"],
-            ["calendar", "a calendar plugin"]
+            ["calendar", "a calendar plugin"],
+            ["readings", "the Preferences plugin"]
           ];
         }
       });

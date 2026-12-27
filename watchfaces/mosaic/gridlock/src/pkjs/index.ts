@@ -20,11 +20,11 @@ import calendar from '../../../paf/ts/calendar/feature';
 import phone from '../../../paf/ts/phone/feature';
 import music from '../../../paf/ts/music/feature';
 import { roundPanels } from '../../../core/pkjs/round-panels';
-import clayConfig from './config';
+import settingsConfig from './config';
 import roundPictures from './clay/round-panels.g';
 
 app.startPebbleApp({
-  clayConfig,
+  settingsConfig,
   components: [controlsComponent, layoutComponent, themeComponent],
   // the art fills the 2x4 Now Playing panel's square, its 83px tile less 2px all round. the 1x4 draws
   // it shrunk, in music_now_playing.c

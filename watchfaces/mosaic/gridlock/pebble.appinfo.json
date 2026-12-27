@@ -15,9 +15,7 @@
     "PLUGIN_MUSIC": 1
   },
   "providers": {
-    "weather": ["plugin", "openmeteo"],
-    "stocks": ["plugin"],
-    "calendar": ["plugin"]
+    "weather": ["plugin", "openmeteo"]
   },
   "capabilities": [
     "health"

@@ -18,11 +18,11 @@ import resetButtonComponent from './clay/reset-button-component';
 import weather from '../../../paf/ts/weather/feature';
 import phone from '../../../paf/ts/phone/feature';
 import { roundPanels } from '../../../core/pkjs/round-panels';
-import clayConfig from './config';
+import settingsConfig from './config';
 import roundPictures from './clay/round-panels.g';
 
 app.startPebbleApp({
-  clayConfig,
+  settingsConfig,
   components: [controlsComponent, layoutComponent, themeComponent, resetButtonComponent],
   features: [weather, phone, roundPanels(roundPictures)],
 });
