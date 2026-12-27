@@ -4,13 +4,32 @@
   "version": "2.0.0",
   "watchface": true,
   "uuid": "c8d3a53e-3ca1-4fb5-8a0a-af7c5fba781c",
+  "settingsPage": {
+    "entry": "src/settings/page.ts",
+    "assets": {
+      "thumbs-mask": "resources/thumbnails/mask",
+      "thumbs-mask-bare": "resources/thumbnails/mask-bare",
+      "round-mask": "resources/round/mask",
+      "round-face.png": "resources/round/face.png",
+      "round-battery-battery-1x2.png": "resources/round/battery-battery-1x2.png",
+      "round-mono-white-battery-battery-1x2.png": "resources/round/mono-white/battery-battery-1x2.png",
+      "round-mono-black-battery-battery-1x2.png": "resources/round/mono-black/battery-battery-1x2.png",
+      "round-hilo-1x2.png": "resources/round/hilo-1x2.png",
+      "round-mono-white-hilo-1x2.png": "resources/round/mono-white/hilo-1x2.png",
+      "round-mono-black-hilo-1x2.png": "resources/round/mono-black/hilo-1x2.png",
+      "face-square.png": "resources/face-square.png"
+    },
+    "plugins": "../core/tools/settings-page/page-plugins.ts",
+    "tsconfig": "../config/tsconfig.settings.json"
+  },
   "targetPlatforms": [
     "emery",
     "gabbro"
   ],
   "defines": {
     "PLUGIN_WEATHER": 1,
-    "PLUGIN_PHONE": 1
+    "PLUGIN_PHONE": 1,
+    "PLUGIN_READINGS": 1
   },
   "providers": {
     "weather": ["plugin", "openmeteo"]
@@ -21,6 +40,7 @@
   "messageKeys": [
     "SETTINGS_REQUEST",
     "SETTINGS_FRESH",
+    "SETTINGS_PREVIEW",
     "APPEARANCE_THEME",
     "APPEARANCE_QUIET_TIME_ICON",
     "APPEARANCE_CUSTOM_COLORS",
@@ -80,7 +100,11 @@
     "APPEARANCE_POINTER_INK",
     "APPEARANCE_REEL_COLOR",
     "APPEARANCE_REEL_INK",
-    "APPEARANCE_REDUCE_MOTION"
+    "APPEARANCE_REDUCE_MOTION",
+    "LAYOUT_PIN",
+    "READINGS_PANELS",
+    "READINGS_PANELS_KEPT",
+    "READINGS_PANEL_LIBRARY"
   ],
   "resources": {
     "media": [

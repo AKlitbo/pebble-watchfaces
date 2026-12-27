@@ -31,8 +31,7 @@ export type ModuleGroup =
   | 'Calendar & Stocks'
   | 'Status';
 
-/**
- * Per-module presentation metadata, keyed by module label. Carries no grid vocabulary, so it is
- * the framework's and re-exported here for the two module-meta.ts files that read it by this path.
- */
-export type { ModuleMeta } from '../../paf/ts/clay/types';
+/** A row of a face's module-meta.ts: the name its panel's pictures start with. */
+export interface ModuleMeta {
+  slug: string;
+}

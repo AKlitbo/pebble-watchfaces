@@ -6,8 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [3.0.0] - Unreleased
 
+### Added
+
+- Added a full backup at the foot of the Settings page. Export every layout, colour, and setting as text, and import it on any phone, picking which parts to take.
+- Added your colours and theme to the panel pictures on the settings page, so each one looks as it does on your watch.
+
 ### Changed
 
+- Changed the settings page to a new one that saves as you go and shows each change on the watch as you make it, with no Save button. Colours set on Look reach the watch a few seconds after you stop editing.
+- Renamed the Mono (White on Black) and Mono (Black on White) themes to Mono Dark and Mono Light.
+- Renamed the Battery Battery panel to Watch & Phone Battery.
+- Changed the settings page to link the weather plugin from the Weather section, so the list of supported plugins at the bottom is gone.
 - Changed the scrolling minutes to use less battery. Only the part of the screen that moves is redrawn.
 
 ### Fixed

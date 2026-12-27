@@ -53,5 +53,5 @@ typedef struct
 static const MaskPanelParts MASK_PANEL_PARTS[MASK_PANEL_PARTS_COUNT] = {
     { 27, { 21, 0, 0 } }, // Weather Now: UV
     { 79, { 6, 7, 9 } }, // Daily Goals: Steps, Calories, Activity
-    { 76, { 75, 0, 0 } }, // Battery Battery: Phone Battery
+    { 76, { 75, 0, 0 } }, // Watch & Phone Battery: Phone Battery
 };

@@ -10,9 +10,9 @@ import { moduleOptions } from './module-options';
 
 /** A face with three of the family's panels at the two half widths. */
 const META = {
-  'Battery': { icon: 'b', blockColor: '#111111', slug: 'battery' },
-  'Steps': { icon: 's', blockColor: '#222222', slug: 'steps' },
-  'Step Goal': { icon: 'g', blockColor: '#333333', slug: 'step-goal' },
+  'Battery': { slug: 'battery' },
+  'Steps': { slug: 'steps' },
+  'Step Goal': { slug: 'step-goal' },
 };
 
 describe('moduleOptions', () => {

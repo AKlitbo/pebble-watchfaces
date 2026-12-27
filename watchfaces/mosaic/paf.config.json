@@ -13,14 +13,10 @@
   },
   "gen": {
     "vibrant": {
-      "script": "core/tools/vibrant/generate-vibrant.ts",
-      "after": "clay"
+      "script": "core/tools/vibrant/generate-vibrant.ts"
     },
     "dials": {
       "script": "core/tools/dials/generate-dials.ts"
-    },
-    "round-panels": {
-      "script": "core/tools/round-panels/generate-round-panels.ts"
     },
     "settings-data": {
       "script": "core/tools/settings-data/generate-settings-data.ts",

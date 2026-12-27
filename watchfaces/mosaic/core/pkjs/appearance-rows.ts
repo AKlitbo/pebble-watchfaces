@@ -7,20 +7,24 @@
 
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
 
+/** MOD_PLUGIN_1 in the watch's catalogue, the first of the sixteen Plugin panel ids. */
+export const PLUGIN_FIRST_ID = 80;
+
 /**
  * The button that opens the colour editor.
  *
  * @param panels The face's panels, from moduleOptions.
- * @param thumbnails Their screenshots, by label and size.
+ * @param pluginFirstId The id of the face's first Plugin panel, whose sixteen ids the editor leaves out, or undefined for none.
  * @return The colour editor's row.
  */
-export function panelColoursItem(panels: object[], thumbnails: object): ClayConfigItem {
+export function panelColoursItem(panels: object[], pluginFirstId?: number): ClayConfigItem {
+  // the settings-data generator reads pluginFirstId off this row
   return {
     type: 'themeBuilder',
     messageKey: 'APPEARANCE_CUSTOM_COLORS',
     moduleOptions: panels,
-    moduleThumbnails: thumbnails,
-  };
+    ...(pluginFirstId !== undefined ? { pluginFirstId: pluginFirstId } : {}),
+  } as ClayConfigItem;
 }
 
 /**

@@ -2,6 +2,32 @@
   "displayName": "Gridlock",
   "version": "2.0.0",
   "uuid": "85ee3144-1c42-486a-b2a4-a74a1efaeb69",
+  "settingsPage": {
+    "entry": "src/settings/page.ts",
+    "assets": {
+      "thumbs-mask": "resources/thumbnails/mask",
+      "thumbs-mask-bare": "resources/thumbnails/mask-bare",
+      "thumbs-stacked-clock-2x2.png": "resources/thumbnails/stacked-clock-2x2.png",
+      "round-mask": "resources/round/mask",
+      "round-alarm-2x2.png": "resources/round/alarm-2x2.png",
+      "round-mono-white-alarm-2x2.png": "resources/round/mono-white/alarm-2x2.png",
+      "round-mono-black-alarm-2x2.png": "resources/round/mono-black/alarm-2x2.png",
+      "round-datetime-2x2.png": "resources/round/datetime-2x2.png",
+      "round-mono-white-datetime-2x2.png": "resources/round/mono-white/datetime-2x2.png",
+      "round-mono-black-datetime-2x2.png": "resources/round/mono-black/datetime-2x2.png",
+      "round-hilo-1x2.png": "resources/round/hilo-1x2.png",
+      "round-mono-white-hilo-1x2.png": "resources/round/mono-white/hilo-1x2.png",
+      "round-mono-black-hilo-1x2.png": "resources/round/mono-black/hilo-1x2.png",
+      "round-next-event-2x2.png": "resources/round/next-event-2x2.png",
+      "round-mono-white-next-event-2x2.png": "resources/round/mono-white/next-event-2x2.png",
+      "round-mono-black-next-event-2x2.png": "resources/round/mono-black/next-event-2x2.png",
+      "round-stacked-clock-2x2.png": "resources/round/stacked-clock-2x2.png",
+      "round-mono-white-stacked-clock-2x2.png": "resources/round/mono-white/stacked-clock-2x2.png",
+      "round-mono-black-stacked-clock-2x2.png": "resources/round/mono-black/stacked-clock-2x2.png"
+    },
+    "plugins": "../core/tools/settings-page/page-plugins.ts",
+    "tsconfig": "../config/tsconfig.settings.json"
+  },
   "targetPlatforms": [
     "emery",
     "gabbro"
@@ -12,7 +38,8 @@
     "PLUGIN_STOCKS": 1,
     "PLUGIN_CALENDAR": 1,
     "PLUGIN_PHONE": 1,
-    "PLUGIN_MUSIC": 1
+    "PLUGIN_MUSIC": 1,
+    "PLUGIN_READINGS": 1
   },
   "providers": {
     "weather": ["plugin", "openmeteo"]
@@ -35,6 +62,7 @@
     "WEATHER_CONDITION_LABEL",
     "SETTINGS_REQUEST",
     "SETTINGS_FRESH",
+    "SETTINGS_PREVIEW",
     "WEATHER_HUMIDITY",
     "WEATHER_WIND_SPEED",
     "WEATHER_WIND_DIR",
@@ -96,7 +124,11 @@
     "LAYOUT_NIGHT_START",
     "LAYOUT_NIGHT_END",
     "LAYOUT_QUIET",
-    "LAYOUT_QUIET_THEME"
+    "LAYOUT_QUIET_THEME",
+    "READINGS_PANELS",
+    "READINGS_PANELS_KEPT",
+    "READINGS_PANEL_LIBRARY",
+    "LAYOUT_PIN"
   ],
   "resources": {
     "media": [

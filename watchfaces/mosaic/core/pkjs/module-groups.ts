@@ -82,7 +82,7 @@ const moduleGroups: Record<string, ModuleGroup> = {
   'Watchlist':         'Calendar & Stocks',
   'Battery':           'Status',
   'Status':            'Status',
-  'Battery Battery':   'Status',
+  'Watch & Phone Battery': 'Status',
   'Phone Battery':     'Status',
   'Now Playing':       'Status',
   'Connection':        'Status',

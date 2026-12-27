@@ -1,4 +1,3 @@
-import moduleThumbnails from './clay/module-thumbnails.g';
 import moduleMeta, { thumbnailSizes } from './clay/module-meta';
 import vibrantByType from './clay/vibrant.g';
 import layoutPresets from '../data/layout-presets.json';
@@ -10,8 +9,9 @@ import { weatherSection } from '../../../core/pkjs/weather-section';
 import { clockSection } from '../../../core/pkjs/clock-section';
 import { layoutSection } from '../../../core/pkjs/layout-section';
 import { bluetoothSection } from '../../../core/pkjs/bluetooth-section';
+import { phoneSection } from '../../../core/pkjs/phone-section';
 import { moduleOptions } from '../../../core/pkjs/module-options';
-import { headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
+import { PLUGIN_FIRST_ID, headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
 
 const MODULE_OPTIONS = moduleOptions(moduleMeta, thumbnailSizes, vibrantByType);
 
@@ -35,27 +35,14 @@ const CALENDAR_VIBE_MODE_OPTIONS: ClayOption[] = [
 // clock, then make each kind of panel work. the panels that need a plugin come ahead of Health, whose
 // defaults work untouched
 const config = [
-  // intro lives in its own section like every other heading so it picks up the same
-  // .section > .component padding. at the top level it misses that and the title bar sits cramped
-  {
-    type: 'section',
-    items: [
-      heading('Gridlock Settings'),
-      {
-        type: 'text',
-        defaultValue: 'Set up your layouts first, then the look, clock, and data sources below. Tap Save & Apply to Watch at the bottom when you are done.',
-      },
-    ],
-  },
-  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, thumbnails: moduleThumbnails }),
+  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, pluginPanels: true }),
   // --- Appearance ---
-  // it sits below Layout, which is safe under Clay's build order since the theme editor reads none
-  // of the layout stores
   {
     type: 'section',
     items: [
       heading('Appearance'),
-      panelColoursItem(MODULE_OPTIONS, moduleThumbnails),
+      // the Plugin panels pick their own colours on the Plugins page
+      panelColoursItem(MODULE_OPTIONS, PLUGIN_FIRST_ID),
       headerFontItem(),
       panelStyleItem(),
       // the Pebble Round 2 has one dial, whose marks follow the panel's edges
@@ -87,8 +74,10 @@ const config = [
       // the page adds where the events come from, or how to get a calendar plugin, under the marked row
       {
         type: 'text',
-        defaultValue: 'The Next Event, Agenda, and Timeline panels show events from a calendar plugin in the Pebble app.',
+        defaultValue: 'Next Event, Agenda, and Timeline are panels made for your calendar. They show events from a calendar plugin in the Pebble app. Calendar Enhanced + iCal adds your own iCal feeds.',
         pluginSourceRows: 'calendar',
+        // the settings app draws this as a button to our plugin's store page. Clay ignores the field
+        link: { label: 'Get Our Calendar Enhanced + iCal Plugin', url: 'https://apps.repebble.com/calendar-ical_22c2e12ca01244bfac7e2660' },
       },
       select('CALENDAR_VIBE_MODE', 'Event Reminders', CALENDAR_VIBE_MODE_OPTIONS, 0, 'Vibrates before timed events while a calendar panel is on your Day, Night, or Quiet Time layout. Stays quiet during Quiet Time.'),
       // each pattern shows only under the reminder modes that fire it
@@ -105,17 +94,16 @@ const config = [
       heading('Stocks'),
       {
         type: 'text',
-        defaultValue: 'The Stock and Watchlist panels show quotes from a stock plugin in the Pebble app.',
+        defaultValue: "Stock and Watchlist are panels made for your stocks. They show the first four tickers on a stock plugin's watchlist. Stocks + Crypto adds crypto, market status, and your own API key.",
         pluginSourceRows: 'stocks',
+        // the settings app draws this as a button to our plugin's store page. Clay ignores the field
+        link: { label: 'Get Our Stocks + Crypto Plugin', url: 'https://apps.repebble.com/stocks-crypto_aabbca2fe4f441deb2b5ace7' },
       },
     ],
   },
+  phoneSection({ music: true }),
   healthSection({ hrv: true }),
   bluetoothSection(),
-  {
-    type: 'submit',
-    defaultValue: 'Save & Apply to Watch',
-  },
 ];
 
 export default config;

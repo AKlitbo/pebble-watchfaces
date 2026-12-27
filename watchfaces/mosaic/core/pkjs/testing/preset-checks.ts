@@ -7,14 +7,14 @@
 
 import { describe, expect, test } from 'vitest';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
-import type { BuilderFace } from '../clay/builder/ts/layout/builder';
-import { sizeKey } from '../clay/builder/ts/layout/grid';
-import { panelsFor } from '../clay/builder/ts/layout/watch';
-import { serializeLayout } from '../clay/builder/ts/layout/wire';
+import type { FaceSetup } from '../../settings/face';
+import { sizeKey } from '../../settings/layout/grid';
+import { panelsFor } from '../../settings/layout/watch';
+import { serializeLayout } from '../../settings/layout/wire';
 import { layoutModules } from './page-keys';
 
-/** A face's starters and the rules its builder places panels by. */
-export type PresetFace = Pick<BuilderFace, 'starters' | 'parse' | 'canPlace'> & {
+/** A face's starters and the rules its settings app places panels by. */
+export type PresetFace = Pick<FaceSetup, 'starters' | 'parse' | 'canPlace'> & {
   /** The settings page, for the panels it lists. */
   config: ClayConfigItem[];
   /** The starters for the Pebble Time 2, by id. */

@@ -1,73 +1,60 @@
 /**
- * The panels this face has and how each looks in the Clay builders, keyed by label (matching the mosaic core's
- * module-panels.ts and module-thumbnails.g.js) so a lookup survives a numeric id drift. A panel
- * with no row here is not on the page.
- *
- * config.ts merges these onto MODULE_OPTIONS so both builders read them straight from their
- * config. They cannot import this file directly: Clay serializes their initialize and runs it
- * in an isolated webview where module scope (and this import) does not exist.
- *
- * Fields per row:
- *   icon        emoji fallback, shown when a module has no real panel thumbnail.
- *   blockColor  the block tint the layout builder paints behind the icon.
- *   slug        the resources/thumbnails/<slug>-<size>.png filename stem. embed-thumbnails.ts
- *               reads it from here so the thumbnail list has one home, not a second copy.
- *
- * The VIBRANT colour is not here: it lives in vibrant.g.js keyed by module id and
- * config.ts merges it onto MODULE_OPTIONS, so the colour has one home shared with the firmware.
+ * The panels this face has, keyed by label as the mosaic core's module-panels.ts names them. A panel with no
+ * row here is not on the page. Each row's slug is the name its pictures start with, as in
+ * resources/thumbnails/<slug>-<size>.png, which the thumbnails plugin and the settings data generator read.
  */
 
 import type { ModuleMeta } from '../../../../core/pkjs/types';
 
 const moduleMeta: Record<string, ModuleMeta> = {
-  'Battery':       { icon: '🔋', blockColor: '#f0a500', slug: 'battery' },
-  'Weather':       { icon: '🌤', blockColor: '#2196f3', slug: 'weather' },
-  'Temperature':   { icon: '🌡', blockColor: '#42a5f5', slug: 'temp' },
-  'Heart Rate':    { icon: '❤️', blockColor: '#e74c3c', slug: 'heartrate' },
-  'Steps':         { icon: '👟', blockColor: '#2ecc71', slug: 'steps' },
-  'Distance':      { icon: '🛣', blockColor: '#16a085', slug: 'distance' },
-  'Calories':      { icon: '🔥', blockColor: '#e67e22', slug: 'calories' },
-  'Sleep':         { icon: '😴', blockColor: '#4a5568', slug: 'sleep' },
-  'Activity':      { icon: '🏃', blockColor: '#1abc9c', slug: 'activity' },
-  'Step Goal':     { icon: '👟', blockColor: '#2ecc71', slug: 'step-goal' },
-  'Distance Goal': { icon: '🛣', blockColor: '#16a085', slug: 'distance-goal' },
-  'Calorie Goal':  { icon: '🔥', blockColor: '#e67e22', slug: 'calorie-goal' },
-  'Sleep Goal':    { icon: '😴', blockColor: '#4a5568', slug: 'sleep-goal' },
-  'Activity Goal': { icon: '🏃', blockColor: '#1abc9c', slug: 'activity-goal' },
-  'Humidity':      { icon: '💧', blockColor: '#00bcd4', slug: 'humidity' },
-  'Wind Speed':    { icon: '💨', blockColor: '#78909c', slug: 'wind' },
-  'Sunrise':       { icon: '🌅', blockColor: '#ff9800', slug: 'sunrise' },
-  'Sunset':        { icon: '🌇', blockColor: '#e64a19', slug: 'sunset' },
-  'Daylight':      { icon: '☀️', blockColor: '#f1c40f', slug: 'daylight' },
-  'Sun':           { icon: '🌞', blockColor: '#f1c40f', slug: 'sun' },
-  'Conditions':    { icon: '☁️', blockColor: '#3498db', slug: 'conditions' },
-  'Beats':         { icon: '🌐', blockColor: '#e91e63', slug: 'beats' },
-  'Date':          { icon: '📅', blockColor: '#9c27b0', slug: 'date' },
-  'Time Zone 1':   { icon: '🌍', blockColor: '#8e44ad', slug: 'tz1' },
-  'UV':            { icon: '☀️', blockColor: '#ff9800', slug: 'uv' },
-  'Hi/Low':        { icon: '🌡', blockColor: '#ff7043', slug: 'hilo' },
-  'Precipitation': { icon: '🌧', blockColor: '#29b6f6', slug: 'precip' },
-  'HR Graph':      { icon: '💓', blockColor: '#e74c3c', slug: 'hrgraph' },
-  'Steps Graph':   { icon: '📈', blockColor: '#2ecc71', slug: 'stepsgraph' },
-  'Moon':          { icon: '🌙', blockColor: '#5c6bc0', slug: 'moon' },
-  'Feels Like':    { icon: '🌡', blockColor: '#ff7043', slug: 'feels' },
-  'Pressure':      { icon: '🧭', blockColor: '#78909c', slug: 'pressure' },
-  'Dew Point':     { icon: '💧', blockColor: '#00bcd4', slug: 'dew' },
-  'Week Number':   { icon: '🔢', blockColor: '#0288d1', slug: 'weeknum' },
-  'Day of Year':   { icon: '📆', blockColor: '#00897b', slug: 'dayofyear' },
-  'Epoch Clock':   { icon: '🕗', blockColor: '#aed581', slug: 'epoch' },
-  'Days Left':     { icon: '⏳', blockColor: '#ffb74d', slug: 'daysleft' },
-  'Weekday Dots':  { icon: '⚪', blockColor: '#90a4ae', slug: 'weekday-dots' },
-  'Next Moon':     { icon: '🌕', blockColor: '#5c6bc0', slug: 'next-moon' },
-  'Julian Date':   { icon: '🔭', blockColor: '#3d5afe', slug: 'julian' },
-  'Weeks Left':    { icon: '🔢', blockColor: '#0288d1', slug: 'weeksleft' },
-  'Next Alarm':    { icon: '🔔', blockColor: '#ef5350', slug: 'alarm' },
-  'Year Progress': { icon: '📈', blockColor: '#00897b', slug: 'year-progress' },
-  'Day Progress':  { icon: '🌗', blockColor: '#ec407a', slug: 'day-progress' },
-  'Hour Progress': { icon: '⌛', blockColor: '#ec407a', slug: 'hour-progress' },
-  'Week Progress': { icon: '🗓', blockColor: '#0288d1', slug: 'week-progress' },
-  'Battery Battery': { icon: '🔋', blockColor: '#f0a500', slug: 'battery-battery' },
-  'Phone Battery': { icon: '📱', blockColor: '#26c6da', slug: 'phone-battery' },
+  'Battery': { slug: 'battery' },
+  'Weather': { slug: 'weather' },
+  'Temperature': { slug: 'temp' },
+  'Heart Rate': { slug: 'heartrate' },
+  'Steps': { slug: 'steps' },
+  'Distance': { slug: 'distance' },
+  'Calories': { slug: 'calories' },
+  'Sleep': { slug: 'sleep' },
+  'Activity': { slug: 'activity' },
+  'Step Goal': { slug: 'step-goal' },
+  'Distance Goal': { slug: 'distance-goal' },
+  'Calorie Goal': { slug: 'calorie-goal' },
+  'Sleep Goal': { slug: 'sleep-goal' },
+  'Activity Goal': { slug: 'activity-goal' },
+  'Humidity': { slug: 'humidity' },
+  'Wind Speed': { slug: 'wind' },
+  'Sunrise': { slug: 'sunrise' },
+  'Sunset': { slug: 'sunset' },
+  'Daylight': { slug: 'daylight' },
+  'Sun': { slug: 'sun' },
+  'Conditions': { slug: 'conditions' },
+  'Beats': { slug: 'beats' },
+  'Date': { slug: 'date' },
+  'Time Zone 1': { slug: 'tz1' },
+  'UV': { slug: 'uv' },
+  'Hi/Low': { slug: 'hilo' },
+  'Precipitation': { slug: 'precip' },
+  'HR Graph': { slug: 'hrgraph' },
+  'Steps Graph': { slug: 'stepsgraph' },
+  'Moon': { slug: 'moon' },
+  'Feels Like': { slug: 'feels' },
+  'Pressure': { slug: 'pressure' },
+  'Dew Point': { slug: 'dew' },
+  'Week Number': { slug: 'weeknum' },
+  'Day of Year': { slug: 'dayofyear' },
+  'Epoch Clock': { slug: 'epoch' },
+  'Days Left': { slug: 'daysleft' },
+  'Weekday Dots': { slug: 'weekday-dots' },
+  'Next Moon': { slug: 'next-moon' },
+  'Julian Date': { slug: 'julian' },
+  'Weeks Left': { slug: 'weeksleft' },
+  'Next Alarm': { slug: 'alarm' },
+  'Year Progress': { slug: 'year-progress' },
+  'Day Progress': { slug: 'day-progress' },
+  'Hour Progress': { slug: 'hour-progress' },
+  'Week Progress': { slug: 'week-progress' },
+  'Watch & Phone Battery': { slug: 'battery-battery' },
+  'Phone Battery': { slug: 'phone-battery' },
 };
 
 // the block sizes this face's layout places, and so the sizes its thumbnails come in.

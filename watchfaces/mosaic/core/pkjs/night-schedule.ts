@@ -41,10 +41,7 @@ export function nightScheduleItems(): ClayConfigItem[] {
       label: 'Swap Day & Night Layouts',
       defaultValue: 0,
       options: MODE_OPTIONS,
-      description: 'Switches between your Day and Night layouts on its own. At Sunset & Sunrise uses your weather source, and the times below until it has them.',
-      // the layout builder finds this select by the marker, since Clay puts no message key in the
-      // page, and warns under its Night picker while the swap is off
-      attributes: { 'data-night-mode': '' },
+      description: 'Switches between your Day and Night layouts on its own. At Sunset & Sunrise uses your weather source, and the Night Starts and Night Ends times until it has them.',
     },
     {
       type: 'select',

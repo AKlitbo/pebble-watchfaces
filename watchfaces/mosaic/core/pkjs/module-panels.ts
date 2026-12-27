@@ -296,8 +296,8 @@ const modulePanels: RawModule[] = [
   { label: 'Still vs Walking', value: 71, sizes: ['2x2'], colourOf: 5 },
   { label: 'HRV Today', value: 72, sizes: ['2x4', '1x4'], colourOf: 5 },
   { label: 'HRV Tuning', value: 73, sizes: ['2x4'], colourOf: 5 },
-  // Status (the combined battery/bluetooth/quiet panel) and Battery Battery (the watch and phone
-  // batteries side by side) take Battery's Vibrant colour (see theme_alias in C). Battery Battery's
+  // Status (the combined battery/bluetooth/quiet panel) and Watch & Phone Battery (the watch and phone
+  // batteries side by side) take Battery's Vibrant colour (see theme_alias in C). Watch & Phone Battery's
   // phone half takes Phone Battery's colours
   {
     label: 'Battery',
@@ -307,11 +307,11 @@ const modulePanels: RawModule[] = [
       { size: '1x2', thumb: 'Battery' },
       { size: '2x2', thumb: 'Battery' },
       { size: '1x2', thumb: 'Status' },
-      { size: '1x2', thumb: 'Battery Battery' },
+      { size: '1x2', thumb: 'Watch & Phone Battery' },
     ],
   },
   { label: 'Status', value: 52, sizes: ['1x2'], colourOf: 2 },
-  { label: 'Battery Battery', value: 76, sizes: ['1x2'], colourOf: 2, inner: [75] },
+  { label: 'Watch & Phone Battery', value: 76, sizes: ['1x2'], colourOf: 2, inner: [75] },
   // the phone's battery comes from the Pebble app's Phone plugin, so it reads NO SOURCE while nothing
   // on the phone serves it. its own rows come first, since the layout builder takes a size's picture
   // from the first match

@@ -97,7 +97,7 @@ export function healthSection(options: { hrv?: boolean } = {}): ClayConfigItem {
       sleepHeading(),
       sleepGoalRow(),
       heartHeading(HEART_WATCHES),
-      heartRateLimitRow({ description: 'The heart rate that fills the bar on the 2x2 Heart Rate panel.', capabilities: HEART_WATCHES }),
+      heartRateLimitRow({ description: 'The heart rate that fills the bar on the 2×2 Heart Rate panel.', capabilities: HEART_WATCHES }),
       ...(options.hrv ? hrvItems() : []),
       ...goalAlertRows({
         description: 'Vibrates once a day for each step, distance, calorie, and activity goal you reach. The fanfares are longer rhythms, and Custom plays your own.',

@@ -1,4 +1,3 @@
-import moduleThumbnails from './clay/module-thumbnails.g';
 import moduleMeta, { thumbnailSizes } from './clay/module-meta';
 import vibrantByType from './clay/vibrant.g';
 import layoutPresets from '../data/layout-presets.json';
@@ -10,15 +9,16 @@ import { weatherSection } from '../../../core/pkjs/weather-section';
 import { clockSection } from '../../../core/pkjs/clock-section';
 import { layoutSection } from '../../../core/pkjs/layout-section';
 import { bluetoothSection } from '../../../core/pkjs/bluetooth-section';
+import { phoneSection } from '../../../core/pkjs/phone-section';
 import { moduleOptions } from '../../../core/pkjs/module-options';
-import { headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
+import { PLUGIN_FIRST_ID, headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
 
 const MODULE_OPTIONS = moduleOptions(moduleMeta, thumbnailSizes, vibrantByType);
 
 // the face colours and their reset only do anything with Custom Face Colours on
 const FACE_COLORS_ON = { key: 'APPEARANCE_FACE_COLORS', in: [true] };
 
-/** A Clay colour swatch row. Sunlight is off so the grid shows the colours as the watch paints them. */
+/** A colour swatch row. */
 function color(messageKey: string, label: string, description: string, def: number): ClayConfigItem {
   return {
     type: 'color',
@@ -26,26 +26,13 @@ function color(messageKey: string, label: string, description: string, def: numb
     label: label,
     description: description,
     defaultValue: def,
-    sunlight: false,
   };
 }
 
 // the sections come in the family's order: build the layout, give it a look, set the clock, then make each kind
 // of panel work
 const config = [
-  // intro lives in its own section like every other heading so it picks up the same
-  // .section > .component padding. at the top level it misses that and the title bar sits cramped
-  {
-    type: 'section',
-    items: [
-      heading('Sidereel Settings'),
-      {
-        type: 'text',
-        defaultValue: 'Set up your layouts first, then the reel, clock, and data sources below. Tap Save & Apply to Watch at the bottom when you are done.',
-      },
-    ],
-  },
-  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, thumbnails: moduleThumbnails }),
+  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, pluginPanels: true }),
   // --- Appearance ---
   {
     type: 'section',
@@ -72,7 +59,8 @@ const config = [
         resetKeys: ['APPEARANCE_POINTER_COLOR', 'APPEARANCE_POINTER_INK', 'APPEARANCE_REEL_COLOR', 'APPEARANCE_REEL_INK'],
         visibleWhen: FACE_COLORS_ON,
       },
-      panelColoursItem(MODULE_OPTIONS, moduleThumbnails),
+      // the Plugin panels pick their own colours on the Plugins page
+      panelColoursItem(MODULE_OPTIONS, PLUGIN_FIRST_ID),
       headerFontItem(),
       panelStyleItem(),
       // this face draws its own status glyphs in the hour pointer rather than carrying gridlock's
@@ -95,13 +83,9 @@ const config = [
   weatherSection(),
   // straight under Weather, since every row in it only feeds the weather
   locationSection(),
+  phoneSection(),
   healthSection(),
   bluetoothSection(),
-
-  {
-    type: 'submit',
-    defaultValue: 'Save & Apply to Watch',
-  },
 ];
 
 export default config;

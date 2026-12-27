@@ -4,7 +4,7 @@ import type { SettingsData } from '../../../core/settings/data';
 
 const data: SettingsData = {
   sizes: ['1x2', '2x2'],
-  pluginFirstId: null,
+  pluginFirstId: 80,
   modules: [
     {
       value: 19,
@@ -565,13 +565,13 @@ const data: SettingsData = {
         },
         {
           size: '1x2',
-          thumb: 'Battery Battery',
+          thumb: 'Watch & Phone Battery',
         },
       ],
     },
     {
       value: 76,
-      label: 'Battery Battery',
+      label: 'Watch & Phone Battery',
       sizes: ['1x2'],
       group: 'Status',
       vibrant: 'Green',
@@ -752,7 +752,7 @@ const data: SettingsData = {
       '1x2': 'week-progress-1x2.png',
       '2x2': 'week-progress-2x2.png',
     },
-    'Battery Battery': {
+    'Watch & Phone Battery': {
       '1x2': 'battery-battery-1x2.png',
     },
     'Phone Battery': {
@@ -1071,7 +1071,7 @@ const data: SettingsData = {
         '1x2': 'week-progress-1x2.png',
         '2x2': 'week-progress-2x2.png',
       },
-      'Battery Battery': {
+      'Watch & Phone Battery': {
         '1x2': 'battery-battery-1x2.png',
       },
       'Phone Battery': {

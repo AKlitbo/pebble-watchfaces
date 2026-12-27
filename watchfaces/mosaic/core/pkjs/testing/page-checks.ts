@@ -22,7 +22,7 @@ import { describe, expect, test } from 'vitest';
 import { allItems } from '../../../paf/ts/clay/rows';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import { messageKeysFrom } from '../../../paf/tools/pkjs/settings-page.ts';
-import { PALETTE_GROUPS } from '../clay/builder/ts/layout/palette-groups';
+import { PALETTE_GROUPS } from '../../settings/layout/palette-groups';
 import { layoutModules, pageKeys, sectionHolding } from './page-keys';
 
 /** A face's settings page and the files it has to agree with. */
@@ -72,7 +72,11 @@ export function checkPage(face: PageFace): void {
       expect(result).toEqual(expect.arrayContaining(['HEALTH_GOAL_STEPS', 'HEALTH_GOAL_VIBE_CUSTOM', 'LOCATION_USE_GPS', 'CLOCK_TIMEZONE_1', 'WEATHER_WIND_UNIT', 'WEATHER_WIND_DIRECTION', 'WEATHER_PROVIDER']));
     });
 
-    /** The night and Quiet Time layout keys in particular, since they span the page, the appinfo, and the C schema. */
+    /**
+     * The night and Quiet Time layout keys in particular, since they span the page, the appinfo, and the C schema.
+     * A layout key missing from the page has no default to save, so the watch keeps the old layout after the
+     * wearer clears it.
+     */
     test('the night layout keys are wired end to end', () => {
       const keys = ['LAYOUT', 'LAYOUT_NIGHT', 'LAYOUT_QUIET', 'LAYOUT_NIGHT_MODE', 'LAYOUT_NIGHT_START', 'LAYOUT_NIGHT_END'];
 

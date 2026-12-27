@@ -21,6 +21,19 @@ import { select, heading, WIND_UNIT_OPTIONS } from '../../paf/ts/pkjs/config-row
 const HIDES = { pluginSourceHides: 'WEATHER_PROVIDER' };
 
 /**
+ * The source picker. The settings app draws its link as a button to our plugin's store page under the
+ * help, and Clay ignores the field. The type carries the link, since a Clay item declares no such field.
+ */
+function dataSource(): ClayConfigItem & { link: { label: string; url: string } } {
+  return {
+    ...select('WEATHER_PROVIDER', 'Data Source', [
+      { label: 'Open-Meteo (Free, No Key)', value: 'openmeteo' },
+    ], 'openmeteo', "Where the weather comes from. Pebble App: Preferred Source uses the first location in the Pebble app's weather settings. For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin and pick Preferred Source."),
+    link: { label: 'Get Our Weather Enhanced Plugin', url: 'https://apps.repebble.com/weather-enhanced_f62c8e74dd3c4157abf09a49' },
+  };
+}
+
+/**
  * The whole section, ready to drop into the page.
  *
  * @return The Weather section with the source picker and the units.
@@ -30,9 +43,7 @@ export function weatherSection(): ClayConfigItem {
     type: 'section',
     items: [
       heading('Weather'),
-      select('WEATHER_PROVIDER', 'Data Source', [
-        { label: 'Open-Meteo (Free, No Key)', value: 'openmeteo' },
-      ], 'openmeteo', 'Where the weather comes from. For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin in the Pebble app, then pick Pebble App: Preferred Source.'),
+      dataSource(),
       {
         ...select('WEATHER_TEMPERATURE_UNIT', 'Temperature Unit', [
           { label: 'Celsius (°C)', value: 0 },

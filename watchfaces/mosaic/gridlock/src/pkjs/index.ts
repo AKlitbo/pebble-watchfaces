@@ -3,43 +3,48 @@
  *
  * Thin wrapper over the shared bootstrap (see paf/ts/pkjs/app.ts). This face shows no
  * coordinates, so it opts into the plain weather feature. The stocks and calendar features read
- * their panels from plugins, the phone feature brings the phone's battery, and the music feature brings the
- * track and its art for Now Playing. roundPanels gives the layout builder its pictures when the
- * page opens for a round watch. The page's custom components register here: the look every control
- * shares, the layout grid, and the panel appearance page. The framework registers the hidden stores
- * that keep the layout library and the night and Quiet Time layouts. Clay stops building the page
- * at the first item whose component is missing, so everything below it never shows.
+ * their panels from plugins, the phone feature brings the phone's battery, the music feature brings the
+ * track and its art for Now Playing, and the readings feature brings what the Plugin panels show.
+ * The settings page is the mosaic settings app, which the build makes from settingsPage in the appinfo,
+ * so no Clay components register here. config.ts stays the list of settings, their keys, and their
+ * defaults, which the phone reads for the save and the restore.
  */
 import app from '../../../paf/ts/pkjs/app';
-import controlsComponent from './clay/controls-component.g';
-import layoutComponent from './clay/layout-component.g';
-import themeComponent from './clay/theme-component.g';
 import weather from '../../../paf/ts/weather/feature';
 import stocks from '../../../paf/ts/stock/feature';
 import calendar from '../../../paf/ts/calendar/feature';
 import phone from '../../../paf/ts/phone/feature';
 import music from '../../../paf/ts/music/feature';
-import { roundPanels } from '../../../core/pkjs/round-panels';
+import { phoneOnlyKeys } from '../../../core/pkjs/phone-only-keys';
+import { FAMILY_PLUGIN_TEXTS } from '../../../core/pkjs/plugin-texts';
+import { familyReadings } from '../../../core/pkjs/plugin-readings';
 import settingsConfig from './config';
-import roundPictures from './clay/round-panels.g';
 
 app.startPebbleApp({
   settingsConfig,
-  components: [controlsComponent, layoutComponent, themeComponent],
   // the art fills the 2x4 Now Playing panel's square, its 83px tile less 2px all round. the 1x4 draws
   // it shrunk, in music_now_playing.c
-  features: [weather, stocks, calendar, phone, music.withArtwork({ w: 79, h: 79 }), roundPanels(roundPictures)],
-  // the events and the quotes come from plugins alone, so the notes say where each is set up, and the layout
-  // builder's warnings end by linking the suggested plugin
+  features: [
+    weather,
+    stocks,
+    calendar,
+    phone,
+    music.withArtwork({ w: 79, h: 79 }),
+    familyReadings(),
+    phoneOnlyKeys(),
+  ],
+  // the events and the quotes come from plugins alone. the section texts say where each is set up, and the
+  // layout builder's warnings end by linking the suggested plugin
   pluginTexts: {
+    ...FAMILY_PLUGIN_TEXTS,
     calendar: {
-      source: 'To add your own iCal feeds, install the Calendar Enhanced + iCal plugin.',
-      noPlugin: 'Turn on the calendar plugin built into the Pebble app, or install Calendar Enhanced + iCal to add your own iCal feeds. {panel} lists both.',
+      source: '',
+      noPlugin: 'Turn on the calendar plugin built into the Pebble app, or install Calendar Enhanced + iCal to add your own iCal feeds.',
       suggested: 'calendar-ical',
     },
     stocks: {
-      source: "They show the first four tickers on that plugin's watchlist. Stocks + Crypto adds crypto, market status, and your own Finnhub, Twelve Data, or Alpha Vantage key.",
-      noPlugin: 'Install a stock plugin, such as Stocks + Crypto, to fill these panels. {panel} links it.',
+      source: '',
+      noPlugin: 'Install a stock plugin, such as Stocks + Crypto, to fill these panels.',
       suggested: 'stocks-crypto',
     },
   },
