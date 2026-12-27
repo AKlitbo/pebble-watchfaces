@@ -39,6 +39,46 @@ typedef struct
 } IconSwap;
 
 /**
+ * @brief The resource id that stands for the picture lent by icon_lend, rather than one in the face's resources.
+ *
+ * A picture that arrives at run time, such as a plugin's icon, has no resource id. Lending it under this one
+ * lets it go through the same panel helpers a resource icon does, so it lands where they put every other icon.
+ */
+#define ICON_LENT 0xFFFFFF00u
+
+/**
+ * @brief Lends a picture to draw wherever ICON_LENT is asked for, until the next call.
+ *
+ * A panel lends its picture just before it calls the helpers and lends NULL once they return, since the
+ * picture belongs to whoever made it and can change between repaints.
+ *
+ * @param bmp The picture, or NULL for none.
+ * @param tint True to paint it the panel's icon colour, false to draw it as it is.
+ */
+void icon_lend(const GBitmap *bmp, bool tint);
+
+/**
+ * @brief The picture for a resource id, or the lent one for ICON_LENT.
+ * @param res The resource id.
+ * @return The picture, or NULL for none.
+ */
+GBitmap *icon_get_any(uint32_t res);
+
+/**
+ * @brief The size of a resource id's picture, or of the lent one for ICON_LENT.
+ * @param res The resource id.
+ * @return The size, or 0 by 0 for none.
+ */
+GSize icon_size_any(uint32_t res);
+
+/**
+ * @brief The see-through margins of a resource id's picture, or of the lent one for ICON_LENT.
+ * @param res The resource id.
+ * @return The margins, all 0 for none.
+ */
+IconMargins icon_margins_any(uint32_t res);
+
+/**
  * @brief Looks an icon up in a table of swaps.
  *
  * @param swaps The table.

@@ -5,6 +5,7 @@
  * @ingroup mosaic_draw
  */
 #include "mosaic/draw/grid_helpers.h"
+#include "mosaic/draw/teko_sets.h"
 
 #include "math/pct.h"
 #include "math/scale.h"
@@ -212,7 +213,7 @@ static int icon_room(const IconSpec *icon)
     {
         return 0;
     }
-    return icon->letters ? gh_text_w(icon->letters, FONT_STM_14) : icon_size(icon->res).w;
+    return icon->letters ? gh_text_w(icon->letters, FONT_STM_14) : icon_size_any(icon->res).w;
 }
 
 // draws letters in an icon's place, as far in as an icon's own art and standing on the value's bottom line
@@ -243,7 +244,7 @@ void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, Fo
         return;
     }
 
-    GSize is = icon_size(icon->res);
+    GSize is = icon_size_any(icon->res);
     if (is.w == 0)
     {
         return;
@@ -251,7 +252,7 @@ void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, Fo
 
     // auto-trim pins the visible art, not the full bitmap: +e kills the right margin so the
     // art sits EDGE_PAD in from the right border, +s kills the bottom margin
-    IconMargins trim = icon_margins(icon->res);
+    IconMargins trim = icon_margins_any(icon->res);
     int x = gctx->body.origin.x + gctx->body.size.w - is.w - EDGE_PAD(gctx) + trim.e;
 
     int y;
@@ -289,13 +290,13 @@ void gh_icon_beside_value(GridCtx *gctx, const IconSpec *icon, GRect value_rect,
         return;
     }
 
-    GSize is = icon_size(icon->res);
+    GSize is = icon_size_any(icon->res);
     if (is.w == 0)
     {
         return;
     }
 
-    IconMargins trim = icon_margins(icon->res);
+    IconMargins trim = icon_margins_any(icon->res);
     int x = gctx->body.origin.x + gctx->body.size.w - is.w - EDGE_PAD(gctx) + trim.e;
     int y = gh_icon_y_middle(gctx, is.h, trim);
     icon_draw_rect(gctx, icon->res, GRect(x, y, is.w, is.h));
@@ -368,9 +369,13 @@ void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, const char *ampm, con
     gh_caption(gctx, line1, 27);
     gh_caption(gctx, line2, 39);
 
-    // icon in the bottom-right corner. EDGE_PAD in, and icon_draw trims its own margins
-    icon_draw(gctx, icon, GAlignBottomRight, -EDGE_PAD(gctx), -5);
-    draw_progress_bar(gctx, progress_pct, icon_size(icon->res).w);
+    // icon in the bottom-right corner. EDGE_PAD in, and icon_draw trims its own margins. a panel with no
+    // icon gives the bar the whole width
+    if (icon)
+    {
+        icon_draw(gctx, icon, GAlignBottomRight, -EDGE_PAD(gctx), -5);
+    }
+    draw_progress_bar(gctx, progress_pct, icon ? icon_size_any(icon->res).w : 0);
 #endif
 }
 
@@ -557,15 +562,13 @@ static int spine_x(const GridCtx *gctx, int left, int right, int width, int lead
 /// how much of its padding by the ring a reading may use, since the ring keeps its own gap
 #define RING_SPARE 3
 #define CORNER_SPARE 6       ///< the same for a small corner's reading, whose top line is the only one near the ring
-#define ROW_NUMBERS "0123456789:.,'-@" ///< what a number is made of
-#define ROW_SPANS ROW_NUMBERS "APMHhm " ///< and a length of time, such as 7H 17M
-// every Teko size a row can draw in, with where its digits sit in their text box
-#define TEKO_80_INK { FONT_TEKO_80, 80, 29, 51, "0123456789:" }
-#define TEKO_72_INK { FONT_TEKO_72, 72, 26, 46, ROW_NUMBERS }
-#define TEKO_64_INK { FONT_TEKO_64, 64, 24, 40, ROW_NUMBERS }
-#define TEKO_54_INK { FONT_TEKO_54, 54, 20, 34, ROW_SPANS }
-#define TEKO_46_INK { FONT_TEKO_46, 46, 17, 29, ROW_SPANS }
-#define TEKO_42_INK { FONT_TEKO_42, 42, 16, 27, ROW_SPANS }
+// every Teko size a row can draw in, with where its digits sit in their text box and the characters it carries
+#define TEKO_80_INK { FONT_TEKO_80, 80, 29, 51, TEKO_SET_DIGITS }
+#define TEKO_72_INK { FONT_TEKO_72, 72, 26, 46, TEKO_SET_NUMBERS }
+#define TEKO_64_INK { FONT_TEKO_64, 64, 24, 40, TEKO_SET_NUMBERS }
+#define TEKO_54_INK { FONT_TEKO_54, 54, 20, 34, TEKO_SET_SPANS }
+#define TEKO_46_INK { FONT_TEKO_46, 46, 17, 29, TEKO_SET_SPANS }
+#define TEKO_42_INK { FONT_TEKO_42, 42, 16, 27, TEKO_SET_SPANS }
 #define TEKO_34_INK { FONT_TEKO_34, 34, 12, 22, NULL }
 #define TEKO_26_INK { FONT_TEKO_26, 26, 9, 17, NULL }
 #define TEKO_24_INK { FONT_TEKO_24, 24, 9, 15, NULL }
@@ -699,7 +702,7 @@ static bool row_parts(const GhRow *row, const InkFont *ink, RowParts *parts)
     *parts = (RowParts){ .text = row->text };
     if (ink->glyphs)
     {
-        size_t digits = strspn(row->text, ROW_NUMBERS);
+        size_t digits = strspn(row->text, TEKO_SET_NUMBERS);
         const char *tail = row->text + digits;
         tail += *tail == ' ' ? 1 : 0;
         bool splits = strlen(tail) <= ROW_TAIL_MAX && strcspn(tail, "0123456789") == strlen(tail);
@@ -1665,7 +1668,7 @@ static void corner_block(GridCtx *gctx, const GhBlock *block, int top)
     if (block->icon)
     {
         uint32_t res = icon_corner_res(block->icon);
-        GSize art = icon_size(res);
+        GSize art = icon_size_any(res);
         int icon_x = gctx->spine_right ? value_x - ROW_GAP - art.w : value_x + value_w + unit_w + ROW_GAP;
         icon_draw_rect(gctx, res, GRect(icon_x, value_y + (BLOCK_VALUE_H - art.h) / 2, art.w, art.h));
     }
@@ -1705,13 +1708,15 @@ static void stat_quarter(GridCtx *gctx, const char *val, const char *unit, const
                          const IconSpec *icon, int progress_pct)
 {
     const GhRow rows[] = { { .kind = GH_ROW_VALUE, .text = val, .unit = unit }, { .kind = GH_ROW_LINE, .text = line1 }, { .kind = GH_ROW_LINE, .text = line2 } };
-    const uint32_t icons[] = { icon->res, icon_corner_res(icon->res) };
+    // a panel with no icon tries none
+    const uint32_t icons[] = { icon ? icon->res : 0, icon ? icon_corner_res(icon->res) : 0 };
     if (progress_pct >= 0 && !gctx->level)
     {
         grid_rim_bar(gctx, progress_pct, 0);
         progress_pct = -1;
     }
-    GRect bar = gh_quarter(gctx, rows, ARRAY_LENGTH(rows), progress_pct >= 0 ? 4 : 0, icons, ARRAY_LENGTH(icons), NULL);
+    GRect bar = gh_quarter(gctx, rows, ARRAY_LENGTH(rows), progress_pct >= 0 ? 4 : 0, icon ? icons : NULL,
+                           icon ? ARRAY_LENGTH(icons) : 0, NULL);
     if (progress_pct >= 0)
     {
         gh_progress_bar(gctx, bar, progress_pct);
@@ -1744,7 +1749,7 @@ void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const Icon
     }
     fill_small(gctx, val, trailing, icon, pct, 0);
 #else
-    int icon_w = icon ? icon_size(icon->res).w : 0;
+    int icon_w = icon ? icon_size_any(icon->res).w : 0;
     int avail = gctx->body.size.w - icon_w - PANEL_PAD * 2;
     int trail_w = trailing_width(trailing);
 
@@ -1855,7 +1860,7 @@ void gh_bar_1x4(GridCtx *gctx, const char *val, const char *trailing, const Icon
 #else
     const int value_h = 30;
 
-    int icon_w = icon ? icon_size(icon->res).w : 0;
+    int icon_w = icon ? icon_size_any(icon->res).w : 0;
     int trail_w = trailing_width(trailing);
     int text_w = gh_text_w(val, FONT_TEKO_26);
 

@@ -53,6 +53,7 @@ typedef struct GridCtx
     GRect bounds;          ///< the whole area of the cell
     GRect body;            ///< the area under the header where modules draw
     ModuleSize size;       ///< the exact HxW footprint
+    ModuleType module;     ///< which module the cell shows, for a panel that draws one of several ids
     GColor color_value;    ///< the big readout colour
     GColor color_subtitle; ///< the caption line colour
     GColor color_accent;   ///< the header block and border colour

@@ -594,8 +594,9 @@ static void draw_outline(GridCtx *gctx)
  *
  * @param gctx The grid context, with its headerless and borderless flags set.
  * @param def The module description.
+ * @param label_text The header's words.
  */
-static void draw_frame(GridCtx *gctx, const ModuleDef *def)
+static void draw_frame(GridCtx *gctx, const ModuleDef *def, const char *label_text)
 {
     // the outer outline is identical in the headed and headerless layouts, so draw it once here.
     // borderless skips it for a frameless look, independent of the header
@@ -624,7 +625,6 @@ static void draw_frame(GridCtx *gctx, const ModuleDef *def)
     // --- header. solid label block plus a 50% checker pattern across the strip ---
     // the header font is the user's Header Font pick (registered as FONT_HEADER). s_header
     // seats that font in the strip, and is picked once per build in panel_engine_begin
-    const char *label_text = def->get_label ? def->get_label(gctx->size) : def->label;
 
 #if defined(PBL_ROUND)
     if (!gctx->level)
@@ -786,6 +786,7 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
         .bounds = bounds,
         .body = GRect(bounds.origin.x, bounds.origin.y + HEADER_H, bounds.size.w, bounds.size.h - HEADER_H),
         .size = slot->msize,
+        .module = slot->module,
 #if defined(PBL_ROUND)
         .screen = slot->frame.origin,
         .slot = slot - s_slots,
@@ -795,9 +796,24 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
         .flat_below = slot->header_curves ? slot->frame.origin.y + slot->frame.size.h / 2 < ROUND_MID : slot->header_below,
 #endif
     };
+    // a panel that sets its own header, border, and colour says how this placement looks
+    PanelLook look = {0};
+    if (def->look)
+    {
+        def->look(slot->module, slot->msize, &look);
+    }
+
     // the colours follow theme_alias, but the header/border flags below stay per size and per
     // module id, so two grouped panels still toggle independently
     grid_ctx_use_colors_of(&gctx, (ModuleType)slot->module);
+    if (look.own_color)
+    {
+        // the caption keeps the theme's colour, as a panel's captions do under every theme
+        gctx.color_accent = look.color;
+        gctx.color_value = look.color;
+        gctx.color_icon = look.color;
+        gctx.color_label = label_color_for(look.color);
+    }
 
     // every module goes through draw_frame. the header is dropped for always-headerless
     // modules (the clock bar) or when this size's toggle hides it. the flags are per size AND
@@ -808,9 +824,11 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
     // some of those modules have room for a header after all where it follows the ring, and then the toggle decides
     never_headed = never_headed && !(slot->header_curves && (def->curved_sizes & (1 << slot->msize)));
 #endif
-    gctx.headerless = never_headed || mosaic_headerless(slot->module, slot->msize);
-    gctx.borderless = mosaic_borderless(slot->module, slot->msize);
-    draw_frame(&gctx, def);
+    // a panel with a look hook carries its own header and border settings, so the face's switches never apply
+    gctx.headerless = never_headed || (def->look ? look.headerless : mosaic_headerless(slot->module, slot->msize));
+    gctx.borderless = def->look ? look.borderless : mosaic_borderless(slot->module, slot->msize);
+    const char *label_text = look.label ? look.label : (def->get_label ? def->get_label(gctx.size) : def->label);
+    draw_frame(&gctx, def, label_text);
 
     // a module paints its own body (e.g. the battery gauge) inside the frame
     if (def->body)

@@ -99,6 +99,22 @@ typedef enum
     MOD_MUSIC_NOW_PLAYING,
     MOD_TIME_STACKED,
     MOD_HEALTH_GOALS,
+    MOD_PLUGIN_1,  ///< the Plugin panels, one for each watch number READINGS_PANELS holds, in order
+    MOD_PLUGIN_2,
+    MOD_PLUGIN_3,
+    MOD_PLUGIN_4,
+    MOD_PLUGIN_5,
+    MOD_PLUGIN_6,
+    MOD_PLUGIN_7,
+    MOD_PLUGIN_8,
+    MOD_PLUGIN_9,
+    MOD_PLUGIN_10,
+    MOD_PLUGIN_11,
+    MOD_PLUGIN_12,
+    MOD_PLUGIN_13,
+    MOD_PLUGIN_14,
+    MOD_PLUGIN_15,
+    MOD_PLUGIN_16,
     MOD_TYPE_COUNT
 } ModuleType;
 
@@ -142,6 +158,7 @@ typedef enum
     FEATURE_CALENDAR = 1 << 5,
     FEATURE_PHONE   = 1 << 6,
     FEATURE_MUSIC   = 1 << 7,
+    FEATURE_READINGS = 1 << 8,
 } ModuleFeature;
 
 /**
@@ -155,6 +172,22 @@ typedef struct
     GColor icon;     ///< the recoloured icon
     GColor subtitle; ///< the caption line
 } ModuleColors;
+
+/**
+ * @brief How one placed panel asks to look, for a panel whose header, border, and colour are its own
+ * settings rather than the face's.
+ *
+ * The engine starts it zeroed and hands it to the panel's look hook before it draws the frame. A field left
+ * zeroed keeps what the engine does without the hook.
+ */
+typedef struct
+{
+    const char *label; ///< the header's words, or NULL for the def's own. They have to last until the panel has drawn
+    bool headerless;   ///< true to draw it with no header
+    bool borderless;   ///< true to draw it with no border
+    bool own_color;    ///< true to paint the header, border, reading, and icon in color rather than the theme's
+    GColor color;      ///< the panel's own colour, read when own_color is set
+} PanelLook;
 
 /**
  * @brief How the engine draws one module.
@@ -190,6 +223,9 @@ typedef struct
     /// keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line.
     /// a panel without it only builds that layout for a square watch
     bool        own_quarter;
+    /// fills in how one placement looks, for a panel whose header, border, and colour are set on the panel
+    /// itself rather than through the face's header and border switches, or NULL to use those
+    void (*look)(ModuleType module, ModuleSize size, PanelLook *look);
 } ModuleDef;
 
 /**

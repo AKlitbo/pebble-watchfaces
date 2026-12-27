@@ -78,5 +78,21 @@
   "MOD_SYSTEM_BATTERY_PAIR": { "alias": "MOD_SYSTEM_BATTERY" },
   "MOD_MUSIC_NOW_PLAYING": { "color": "Shocking Pink" },
   "MOD_TIME_STACKED": { "alias": "MOD_COMPOSITE_DATETIME" },
-  "MOD_HEALTH_GOALS": { "alias": "MOD_HEALTH_STEPS" }
+  "MOD_HEALTH_GOALS": { "alias": "MOD_HEALTH_STEPS" },
+  "MOD_PLUGIN_1": { "color": "Malachite" },
+  "MOD_PLUGIN_2": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_3": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_4": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_5": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_6": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_7": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_8": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_9": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_10": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_11": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_12": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_13": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_14": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_15": { "alias": "MOD_PLUGIN_1" },
+  "MOD_PLUGIN_16": { "alias": "MOD_PLUGIN_1" }
 }

@@ -29,6 +29,40 @@ const IconSpec ICON_WIND            = { .res = RESOURCE_ID_ICON_WEATHER_WIND };
 const IconSpec ICON_BLUETOOTH       = { .res = RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_ON };
 const IconSpec ICON_BLUETOOTH_SLASH = { .res = RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF };
 
+static GBitmap *s_lent;    ///< the picture ICON_LENT stands for, or NULL
+static bool s_lent_tint;   ///< whether the lent picture takes the panel's icon colour
+
+void icon_lend(const GBitmap *bmp, bool tint)
+{
+    // the panel engine never writes to the picture, only to its palette when it tints it, which is how a
+    // resource icon is tinted too
+    s_lent = (GBitmap *)bmp;
+    s_lent_tint = tint;
+}
+
+GBitmap *icon_get_any(uint32_t res)
+{
+    return res == ICON_LENT ? s_lent : icon_get(res);
+}
+
+GSize icon_size_any(uint32_t res)
+{
+    if (res != ICON_LENT)
+    {
+        return icon_size(res);
+    }
+    return s_lent ? gbitmap_get_bounds(s_lent).size : GSizeZero;
+}
+
+IconMargins icon_margins_any(uint32_t res)
+{
+    if (res != ICON_LENT)
+    {
+        return icon_margins(res);
+    }
+    return s_lent ? icon_margins_of(s_lent) : (IconMargins){0};
+}
+
 uint32_t icon_swap(const IconSwap *swaps, size_t count, uint32_t res)
 {
     for (size_t i = 0; i < count; i++)
@@ -109,19 +143,31 @@ void blit_tinted(GridCtx *gctx, GBitmap *bmp, GRect dst)
     graphics_draw_bitmap_in_rect(gctx->ctx, bmp, dst);
 }
 
+// draws a picture by its resource id, leaving a lent colour picture its own colours
+static void draw_res_bitmap(GridCtx *gctx, uint32_t res, GBitmap *bmp, GRect dst)
+{
+    if (res == ICON_LENT && !s_lent_tint)
+    {
+        graphics_context_set_compositing_mode(gctx->ctx, GCompOpSet);
+        graphics_draw_bitmap_in_rect(gctx->ctx, bmp, dst);
+        return;
+    }
+    blit_tinted(gctx, bmp, dst);
+}
+
 void icon_draw_res(GridCtx *gctx, uint32_t res, GAlign align, int dx, int dy)
 {
-    GBitmap *bmp = icon_get(res);
+    GBitmap *bmp = icon_get_any(res);
     if (!bmp)
     {
         return;
     }
 
     int trim_dx = 0, trim_dy = 0;
-    icon_align_trim(align, icon_margins(res), &trim_dx, &trim_dy);
+    icon_align_trim(align, icon_margins_any(res), &trim_dx, &trim_dy);
 
-    blit_tinted(gctx, bmp, grid_anchor(gctx, gbitmap_get_bounds(bmp).size,
-                                       align, dx + trim_dx, dy + trim_dy));
+    draw_res_bitmap(gctx, res, bmp, grid_anchor(gctx, gbitmap_get_bounds(bmp).size,
+                                                align, dx + trim_dx, dy + trim_dy));
 }
 
 void icon_draw(GridCtx *gctx, const IconSpec *spec, GAlign align, int dx, int dy)
@@ -131,13 +177,17 @@ void icon_draw(GridCtx *gctx, const IconSpec *spec, GAlign align, int dx, int dy
 
 void icon_draw_rect(GridCtx *gctx, uint32_t res, GRect dst)
 {
-    blit_tinted(gctx, icon_get(res), dst);
+    GBitmap *bmp = icon_get_any(res);
+    if (bmp)
+    {
+        draw_res_bitmap(gctx, res, bmp, dst);
+    }
 }
 
 GSize icon_art(uint32_t res)
 {
-    GSize size = icon_size(res);
-    IconMargins trim = icon_margins(res);
+    GSize size = icon_size_any(res);
+    IconMargins trim = icon_margins_any(res);
     return GSize(size.w - trim.e - trim.w, size.h - trim.n - trim.s);
 }
 
@@ -148,8 +198,8 @@ int icon_visible_width(uint32_t res)
 
 void icon_draw_art(GridCtx *gctx, uint32_t res, int x, int y)
 {
-    GSize size = icon_size(res);
-    IconMargins trim = icon_margins(res);
+    GSize size = icon_size_any(res);
+    IconMargins trim = icon_margins_any(res);
     icon_draw_rect(gctx, res, GRect(x - trim.w, y - trim.n, size.w, size.h));
 }
 
