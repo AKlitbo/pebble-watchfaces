@@ -1,8 +1,9 @@
 /**
  * @file dev.c
- * @brief The two hooks the dev plugin's listed walks call, which only a dev build compiles. A panel
+ * @brief The hooks the dev plugin's listed walks call, which only a dev build compiles. A panel
  * walk shows each panel on its own, which is what the thumbnails tool crops the layout builder's
- * pictures from, and a layout walk shows each whole screen the config lists.
+ * pictures from, and a layout walk shows each whole screen the config lists. The family core defines
+ * dev_show_variant, which paints a panel for its mask shots.
  *
  * @ingroup gridlock_dev
  */
@@ -11,9 +12,9 @@
 #if DEV_MODE
 
 #include <stdio.h>
-#include <string.h>
 
 #include "mosaic/custom_colors.h"
+#include "mosaic/dev/mask_shot.h"
 #include "mosaic/engine/catalog.h"
 #include "settings_schema.h"
 
@@ -36,22 +37,7 @@ void dev_show_panel(int panel, int size)
 
 void dev_show_layout(const char *layout)
 {
-    // a layout can carry custom colours after a ~, in the same "~4" string the settings page sends,
-    // and a layout without one shows plain. the layout itself never holds a ~
-    static char s_layout[192];
-    const char *colours = strchr(layout, '~');
-    size_t length = colours ? (size_t)(colours - layout) : strlen(layout);
-
-    if (length >= sizeof(s_layout))
-    {
-        length = sizeof(s_layout) - 1;
-    }
-
-    memcpy(s_layout, layout, length);
-    s_layout[length] = '\0';
-
-    gridlock_set_layout(s_layout);
-    mosaic_set_custom_colors(colours ? colours : "0");
+    mosaic_dev_show_layout(layout, gridlock_set_layout);
 }
 
 #endif

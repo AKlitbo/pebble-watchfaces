@@ -1,8 +1,9 @@
 /**
  * @file dev.c
- * @brief The hook the dev plugin's panel walk calls, which only a dev build compiles. It shows each
- * panel on its own in the top cell, which is where the thumbnails tool crops the layout builder's
- * pictures from.
+ * @brief The hooks the dev plugin's listed walks call, which only a dev build compiles. A panel
+ * walk shows each panel on its own in the top cell, which is where the thumbnails tool crops the layout
+ * builder's pictures from, and a layout walk shows each whole screen the config lists. The family core
+ * defines dev_show_variant, which paints a panel for its mask shots.
  *
  * @ingroup watchface-sidereel
  */
@@ -12,6 +13,8 @@
 
 #include <stdio.h>
 
+#include "mosaic/custom_colors.h"
+#include "mosaic/dev/mask_shot.h"
 #include "mosaic/engine/catalog.h"
 #include "settings_schema.h"
 
@@ -24,6 +27,15 @@ void dev_show_panel(int panel, int size)
 
     snprintf(s_layout, sizeof(s_layout), "%d,0,0,2,%d", panel, height);
     sidereel_set_layout(s_layout);
+
+    // the saved custom colours would carry their chrome into the picture, so the walk shows each
+    // panel plain, the way the layout builder's pictures do
+    mosaic_set_custom_colors("0");
+}
+
+void dev_show_layout(const char *layout)
+{
+    mosaic_dev_show_layout(layout, sidereel_set_layout);
 }
 
 #endif
