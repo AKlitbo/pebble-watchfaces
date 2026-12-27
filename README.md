@@ -6,11 +6,11 @@ These are my Pebble watchfaces, all built on my shared [framework](https://githu
 
 | Preview | Watchface | What It Shows | Supported Watches |
 | :--: | :-- | :-- | :-- |
-| <img src=".github/images/radar-array/theme_default.png" width="75" title="Radar Array"> | [Radar Array](watchfaces/radar-array/) | A radar scope displaying time, date, GPS coordinates, temperature, heart rate, and steps. | Pebble Time 2 |
-| <img src=".github/images/runtime/desktops-classic.gif" width="75" title="Runtime"> | [Runtime](watchfaces/runtime/) | Six classic and modern desktops, from VS Code to DOS, with weather, heart rate, steps, and battery. | Pebble Time 2 |
-| <img src=".github/images/gridlock/layout_everyday.png" width="75" title="Gridlock"> | [Gridlock](watchfaces/mosaic/gridlock/) | A customizable panel grid for time, weather, forecasts, health, calendar, stocks, and Now Playing. | Pebble Time 2, Pebble Round 2 |
-| <img src=".github/images/sidereel/layout_everyday.png" width="75" title="Sidereel"> | [Sidereel](watchfaces/mosaic/sidereel/) | A scrolling minute reel paired with an hour pointer, plus customizable date, weather, and health panels. | Pebble Time 2, Pebble Round 2 |
-| <img src=".github/images/sketchbook-horizon/sketchbook-emery.gif" width="75" title="Sketchbook Horizon"> | [Sketchbook Horizon](watchfaces/sketchbook-horizon/) | A hand-drawn landscape whose sky responds to sunrise, sunset, and live weather, with time, date, and health stats. | Pebble Time 2, Pebble Round 2 |
+| <img src=".github/images/radar-array/theme_default.png" width="75" alt="Radar Array" title="Radar Array"> | [Radar Array](watchfaces/radar-array/) | A radar scope displaying time, date, GPS coordinates, temperature, heart rate, and steps. | Pebble Time 2 |
+| <img src=".github/images/runtime/desktops-classic.gif" width="75" alt="Runtime" title="Runtime"> | [Runtime](watchfaces/runtime/) | Six classic and modern desktops, from VS Code to DOS, with weather, heart rate, steps, and battery. | Pebble Time 2 |
+| <img src=".github/images/gridlock/layout_everyday.png" width="75" alt="Gridlock" title="Gridlock"> | [Gridlock](watchfaces/mosaic/gridlock/) | A customizable panel grid for time, weather, forecasts, health, calendar, stocks, and Now Playing. | Pebble Time 2, Pebble Round 2 |
+| <img src=".github/images/sidereel/layout_everyday.png" width="75" alt="Sidereel" title="Sidereel"> | [Sidereel](watchfaces/mosaic/sidereel/) | A scrolling minute reel paired with an hour pointer, plus customizable date, weather, and health panels. | Pebble Time 2, Pebble Round 2 |
+| <img src=".github/images/sketchbook-horizon/sketchbook-emery.gif" width="75" alt="Sketchbook Horizon" title="Sketchbook Horizon"> | [Sketchbook Horizon](watchfaces/sketchbook-horizon/) | A hand-drawn landscape whose sky responds to sunrise, sunset, and live weather, with time, date, and health stats. | Pebble Time 2, Pebble Round 2 |
 
 Gridlock and Sidereel make up the **Mosaic** family, sharing their panel library and most of their settings page.
 
@@ -20,15 +20,15 @@ LCARS Stardate lives in [its own repository](https://github.com/AKlitbo/pebble-w
 
 | Preview | Watchface | What It Shows | Supported Watches |
 | :--: | :-- | :-- | :-- |
-| <img src="https://raw.githubusercontent.com/AKlitbo/pebble-watchface-lcars/main/.github/images/lcars-stardate/theme_classic.png" width="75" title="LCARS Stardate"> | [LCARS Stardate](https://github.com/AKlitbo/pebble-watchface-lcars) | An LCARS interface with time, date, and customizable readout panels. | Pebble Time 2, Pebble Round 2 |
+| <img src="https://raw.githubusercontent.com/AKlitbo/pebble-watchface-lcars/main/.github/images/lcars-stardate/theme_classic.png" width="75" alt="LCARS Stardate" title="LCARS Stardate"> | [LCARS Stardate](https://github.com/AKlitbo/pebble-watchface-lcars) | An LCARS interface with time, date, and customizable readout panels. | Pebble Time 2, Pebble Round 2 |
 
 ## Install
 
 Grab a watchface's `.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
 
 - Each watchface has its own version, and each release's notes come from its `CHANGELOG.md`.
-- Files named with a platform, such as `radar-array-emery-1.6.3.pbw`, target that watch only (Emery is the Pebble Time 2).
-- Files named with a version only, such as `sketchbook-horizon-1.1.0.pbw`, include builds for every watch that face supports.
+- Filenames that include a platform, such as `radar-array-emery-1.6.3.pbw`, target that watch only (Emery is the Pebble Time 2).
+- Filenames with only a version, such as `sketchbook-horizon-1.1.0.pbw`, include builds for every watch that face supports.
 - Gridlock comes as both a watchface and a watchapp. See [Gridlock's installation notes](watchfaces/mosaic/gridlock/#installation) for details.
 
 ## Bugs and Requests
@@ -68,7 +68,10 @@ paf check              # verify generated Clay components, icons, thumbnails, an
 Use `paf pin <unit> <tag>` to move a unit to another framework release. It prints breaking changes between the two tags first.
 
 > [!NOTE]
-> Never edit `*.g.*` files by hand. Re-run the matching `paf gen <face> <kind>` command, and `paf check` tells you which ones are out of date. Mosaic's vibrant tables are checked by a test in `paf test`, `mosaic/core/c/draw/value_bearing.g.h` comes from Gridlock's `src/tools/fonts/generate-bearing.py`, and Sketchbook Horizon's page font comes from `paf run sketchbook-horizon gen:page-font` (which `paf check` does not check).
+> Never edit `*.g.*` files by hand. Re-run the matching `paf gen <face> <kind>` command; `paf check` reports any that are out of date. A few generated files follow separate paths:
+> - Mosaic's vibrant tables are verified by a test in `paf test`.
+> - `mosaic/core/c/draw/value_bearing.g.h` is generated by Gridlock's `src/tools/fonts/generate-bearing.py`.
+> - Sketchbook Horizon's page font is generated by `paf run sketchbook-horizon gen:page-font` (not covered by `paf check`).
 
 ### Project Structure
 
@@ -76,7 +79,7 @@ Each standalone watchface and each family under `watchfaces/` is a [paf](https:/
 
 A watchface is any folder holding a `pebble.appinfo.json`, either at `watchfaces/<face>/` or inside a family at `watchfaces/<family>/<face>/`.
 
-* **`watchfaces/<face>/`:** One watchface. `pebble.appinfo.json` holds its identity (UUID, version, message keys, resources), `src/c/` holds watch firmware code, `src/pkjs/` holds the Clay settings page and phone-side JS, `resources/` holds fonts and PNGs, `README.md` holds user docs, and `CHANGELOG.md` holds release history. Some faces also carry `frame/` (HTML templates used to bake backgrounds) or `tools/` and `src/tools/` (face-specific generators).
+* **`watchfaces/<face>/`:** One watchface, containing `pebble.appinfo.json` (UUID, version, message keys, resources), `src/c/` (watch firmware), `src/pkjs/` (Clay settings page and phone-side JS), `resources/` (fonts and PNGs), `README.md` (user docs), and `CHANGELOG.md` (release history). Some faces also include `frame/` (HTML templates used to bake backgrounds) or `tools/` and `src/tools/` (face-specific generators).
 * **`watchfaces/<family>/core/`:** Shared code for a watchface family, staged into each member's build and imported as `<family>/...`.
 * **`paf.config.json` and `package.json`:** Per-unit framework tag, enabled plugins, and npm scripts.
 * **`config/`:** Per-unit test and TypeScript configs (`vitest.config.ts` and `tsconfig*.json`). Linting comes from the framework's `code-style` plugin.

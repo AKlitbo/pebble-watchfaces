@@ -1,10 +1,10 @@
 # Third-Party Notices
 
-The watchfaces in this repository are under the AGPL-3.0-or-later, see [LICENSE](LICENSE). They bundle the third-party work below, each of which keeps its own licence. This file is how those licences are passed on to anyone a watchface or this repository is given to.
+The watchfaces in this repository are under the AGPL-3.0-or-later, see [LICENSE](LICENSE). They bundle the third-party work below, each of which keeps its own licence. This file passes those licences on to anyone who receives a watchface or this repository.
 
 For who made these and what they are used for, see the Credits section of each face's README, linked from the [Watchfaces](README.md#watchfaces) table.
 
-Each face bundles only what it uses, so the notices are grouped by what ships in which `.pbw`. The General section applies to every face.
+Each face bundles only what it uses, so the notices are grouped by what ships in which `.pbw`.
 
 ## Fonts
 
@@ -18,7 +18,7 @@ All fonts below are under the SIL Open Font License 1.1, published at <https://o
 
 ### Sketchbook Horizon
 
-Sketchbook Horizon sets its type in one face and bundles its own copy.
+Sketchbook Horizon uses a single typeface and bundles its own copy.
 
 - **[Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)**: Copyright (c) 2010-2012 Patrick Wagesreiter, with Reserved Font Name "Patrick Hand". Licence text in its [OFL.txt](watchfaces/sketchbook-horizon/resources/fonts/OFL.txt). The settings page carries a Latin subset of it, renamed Sketchbook Hand as the licence asks of a modified version under a Reserved Font Name, built by `watchfaces/sketchbook-horizon/tools/page-font.py`.
 
@@ -50,13 +50,13 @@ Its fonts share one [OFL.txt](watchfaces/runtime/resources/fonts/OFL.txt), which
 
 ## Icons
 
-The SVG sources for the weather, glyph, and bluetooth icons are not in this repository. They are fetched to regenerate the icons, and only the rendered PNGs are bundled.
+The SVG sources for the weather, glyph, and Bluetooth icons are not in this repository. They are fetched to regenerate the icons, and only the rendered PNGs are bundled.
 
-Which of these a face bundles depends on what it draws. See each face's `resources/icons.json`. Radar Array draws no weather or health icons, so it bundles only the bluetooth glyphs. Sketchbook Horizon draws its weather into the scene, so it bundles the bluetooth, speaker, and health glyphs.
+Which of these a face bundles depends on what it draws. See each face's `resources/icons.json`. Radar Array draws no weather or health icons, so it bundles only the Bluetooth glyphs. Sketchbook Horizon draws its weather into the scene, so it bundles the Bluetooth, speaker, and health glyphs.
 
 - **[Weather Icons by Erik Flowers](https://github.com/erikflowers/weather-icons)**: SIL Open Font License 1.1 for the font, MIT for the code. Rendered PNGs bundled by Gridlock and Sidereel
 - **[UXWing](https://uxwing.com)** (the health, weather, time and system glyphs): the [UXWing licence](https://uxwing.com/license/), which allows use without attribution but does not allow redistributing the icons themselves. SVG sources fetched separately, rendered PNGs bundled by Runtime, Sketchbook Horizon, Gridlock and Sidereel
-- **[SVG Repo](https://www.svgrepo.com)** (the bluetooth glyphs): [CC Attribution](https://www.svgrepo.com/page/licensing/#CC%20Attribution). SVG sources fetched into `vendor/svgrepo/`, rendered PNGs bundled by every face but Runtime, which shows no bluetooth glyph
+- **[SVG Repo](https://www.svgrepo.com)** (the Bluetooth glyphs): [CC Attribution](https://www.svgrepo.com/page/licensing/#CC%20Attribution). SVG sources fetched into `vendor/svgrepo/`, rendered PNGs bundled by every face but Runtime, which shows no Bluetooth glyph
 
 ## Trademarks
 

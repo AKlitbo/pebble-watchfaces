@@ -4,14 +4,14 @@ HTML and CSS templates used to bake the static desktop background PNGs for Runti
 
 ## VS Code Themes
 
-`vscode~emery.html` renders the VS Code desktop and bakes once per `css/theme_<name>.css` stylesheet, as `frame.config.json` sets up:
+`vscode~emery.html` renders the VS Code desktop and bakes once per `css/theme_<name>.css` stylesheet, as configured in `frame.config.json`:
 
 ```sh
 export FONTCONFIG_FILE=$PWD/frame/fonts.conf
 paf gen runtime background --frame vscode --theme all
 ```
 
-`fonts.conf` turns off browser font anti-aliasing so baked text matches the crisp bitmap text the watch draws beside it. Export `FONTCONFIG_FILE` before every bake on this page. It works on Linux and WSL.
+`fonts.conf` turns off browser font anti-aliasing so baked text matches the crisp bitmap text the watch draws beside it. Export `FONTCONFIG_FILE` before every bake command below. It works on Linux and WSL.
 
 ## DOS Wide Font
 
@@ -43,6 +43,6 @@ cp targets/bake/win95-amber~emery.png resources/images/background-win95-amber~em
 ```
 
 > [!NOTE]
-> `paf gen runtime all` refuses this face because it combines multiple frames with themes. Use the per-frame commands above instead.
+> `paf gen runtime all` does not support this face because it combines multiple frames with themes. Use the per-frame commands above instead.
 
-**TODO:** Bake all desktops directly through the frame plugin once it supports per-frame themes, and drop the hand copy.
+**TODO:** Bake all desktops directly through the frame plugin once it supports per-frame themes, and drop the manual copy step.

@@ -2,11 +2,11 @@
 
 **Pebble Time 2**
 
-<img src="../../../.github/images/gridlock/layout_everyday.png" width="100" title="Everyday"> <img src="../../../.github/images/gridlock/layout_heart.png" width="100" title="Heart"> <img src="../../../.github/images/gridlock/layout_weather-hourly.png" width="100" title="Weather"> <img src="../../../.github/images/gridlock/layout_now-playing.png" width="100" title="Now playing"> <img src="../../../.github/images/gridlock/layout_agenda.png" width="100" title="Agenda"> <img src="../../../.github/images/gridlock/layout_goals.png" width="100" title="Goals"> <img src="../../../.github/images/gridlock/layout_stocks.png" width="100" title="Stocks"> <img src="../../../.github/images/gridlock/layout_terminal.png" width="100" title="Terminal">
+<img src="../../../.github/images/gridlock/layout_everyday.png" width="100" alt="Everyday" title="Everyday"> <img src="../../../.github/images/gridlock/layout_heart.png" width="100" alt="Heart" title="Heart"> <img src="../../../.github/images/gridlock/layout_weather-hourly.png" width="100" alt="Weather" title="Weather"> <img src="../../../.github/images/gridlock/layout_now-playing.png" width="100" alt="Now playing" title="Now playing"> <img src="../../../.github/images/gridlock/layout_agenda.png" width="100" alt="Agenda" title="Agenda"> <img src="../../../.github/images/gridlock/layout_goals.png" width="100" alt="Goals" title="Goals"> <img src="../../../.github/images/gridlock/layout_stocks.png" width="100" alt="Stocks" title="Stocks"> <img src="../../../.github/images/gridlock/layout_terminal.png" width="100" alt="Terminal" title="Terminal">
 
 **Pebble Round 2**
 
-<img src="../../../.github/images/gridlock/layout_everyday_gabbro.png" width="100" title="Everyday"> <img src="../../../.github/images/gridlock/layout_stacked_gabbro.png" width="100" title="Stacked Clock"> <img src="../../../.github/images/gridlock/layout_weather-hourly_gabbro.png" width="100" title="Weather"> <img src="../../../.github/images/gridlock/layout_now-playing_gabbro.png" width="100" title="Now playing"> <img src="../../../.github/images/gridlock/layout_agenda_gabbro.png" width="100" title="Agenda"> <img src="../../../.github/images/gridlock/layout_goals_gabbro.png" width="100" title="Goals"> <img src="../../../.github/images/gridlock/layout_stocks_gabbro.png" width="100" title="Stocks"> <img src="../../../.github/images/gridlock/layout_terminal_gabbro.png" width="100" title="Terminal">
+<img src="../../../.github/images/gridlock/layout_everyday_gabbro.png" width="100" alt="Everyday" title="Everyday"> <img src="../../../.github/images/gridlock/layout_stacked_gabbro.png" width="100" alt="Stacked Clock" title="Stacked Clock"> <img src="../../../.github/images/gridlock/layout_weather-hourly_gabbro.png" width="100" alt="Weather" title="Weather"> <img src="../../../.github/images/gridlock/layout_now-playing_gabbro.png" width="100" alt="Now playing" title="Now playing"> <img src="../../../.github/images/gridlock/layout_agenda_gabbro.png" width="100" alt="Agenda" title="Agenda"> <img src="../../../.github/images/gridlock/layout_goals_gabbro.png" width="100" alt="Goals" title="Goals"> <img src="../../../.github/images/gridlock/layout_stocks_gabbro.png" width="100" alt="Stocks" title="Stocks"> <img src="../../../.github/images/gridlock/layout_terminal_gabbro.png" width="100" alt="Terminal" title="Terminal">
 
 A customizable grid watchface for the Pebble Time 2 and Pebble Round 2 that you fill with the panels you want. It is part of the **Mosaic** family and shares its panel library with [Sidereel](../sidereel/).
 
@@ -26,7 +26,7 @@ A customizable grid watchface for the Pebble Time 2 and Pebble Round 2 that you 
 Gridlock ships as a **watchface** (`gridlock-face-<version>.pbw`, also on the Pebble app store) and a **watchapp** (`gridlock-app-<version>.pbw`, which lives in the watch launcher). Both share the same UUID, so only one can be installed at a time. Requires **Pebble Time 2 (Emery)** or **Pebble Round 2 (Gabbro)** on firmware **4.44.3** or later.
 
 1. **Install Gridlock.** Get it from the Pebble app store, or download your preferred `.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app.
-2. **Enable Plugins (If Needed).** Calendar, Stocks, Phone Battery, Battery Battery, Now Playing, and plugin-based weather require Pebble app plugins. In the Pebble app, go to **Settings, Plugins** and turn plugins on. Everything else works without plugins.
+2. **Enable Plugins (If Needed).** Calendar, Stocks, Phone Battery, Battery Battery (watch + phone), Now Playing, and plugin-based weather require Pebble app plugins. In the Pebble app, go to **Settings → Plugins** and turn plugins on. Everything else works without plugins.
 3. **Build Your Layout.** Open Gridlock's settings in the Pebble app, pick a starter preset or drag panels onto the watch, then tap **Save & Apply to Watch**.
 4. **Configure Data Sources.** Calendar and Stock panels read from their respective Pebble app plugins. Weather works out of the box with Open-Meteo or via a weather plugin.
 
@@ -49,11 +49,11 @@ Open Gridlock's settings in the Pebble app.
 
 **Pebble Time 2**
 
-<img src="../../../.github/images/gridlock/day-night.gif" width="100" title="The Night layout taking over at 22:00"> <img src="../../../.github/images/gridlock/layout_quiet-time.png" width="100" title="A Quiet Time layout">
+<img src="../../../.github/images/gridlock/day-night.gif" width="100" alt="Night layout taking over at 22:00" title="The Night layout taking over at 22:00"> <img src="../../../.github/images/gridlock/layout_quiet-time.png" width="100" alt="Quiet Time layout" title="A Quiet Time layout">
 
 **Pebble Round 2**
 
-<img src="../../../.github/images/gridlock/day-night_gabbro.gif" width="100" title="The Night layout taking over at 22:00"> <img src="../../../.github/images/gridlock/layout_quiet-time_gabbro.png" width="100" title="A Quiet Time layout">
+<img src="../../../.github/images/gridlock/day-night_gabbro.gif" width="100" alt="Night layout taking over at 22:00" title="The Night layout taking over at 22:00"> <img src="../../../.github/images/gridlock/layout_quiet-time_gabbro.png" width="100" alt="Quiet Time layout" title="A Quiet Time layout">
 
 ### Appearance
 
@@ -140,10 +140,7 @@ Phone Battery panels and stock plugins need no extra permissions.
 
 ## Panels
 
-Panel sizes are **rows × columns**. `1×2` and `2×2` are half the screen wide, while `1×4` and `2×4` span the full width. Panels marked **\*** require a Pebble app plugin (see [Calendar](#calendar-1), [Stocks](#stocks), and [Phone Battery and Now Playing](#phone-battery-and-now-playing)). Heart rate and HRV panels are available on Pebble Time 2 only.
-
-> [!WARNING]
-> Outside the panels marked \*, Gridlock does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove built-in Open-Meteo weather in a later release, and weather panels would then need a weather plugin as well.
+Panel sizes are **rows × columns**. `1×2` and `2×2` are half the screen wide, while `1×4` and `2×4` span the full width. Panels marked **\*** require a Pebble app plugin (see [Calendar Plugins](#calendar-plugins), [Stocks](#stocks), and [Phone Battery and Now Playing](#phone-battery-and-now-playing)). Heart rate and HRV panels are available on Pebble Time 2 only.
 
 ### Starter Layouts
 
@@ -151,11 +148,11 @@ The settings page includes these presets to start from, shown in the Vibrant the
 
 **Pebble Time 2**
 
-<img src="../../../.github/images/gridlock/preset_default.png" width="105" title="Default"> <img src="../../../.github/images/gridlock/preset_activity.png" width="105" title="Activity"> <img src="../../../.github/images/gridlock/preset_weather.png" width="105" title="Weather"> <img src="../../../.github/images/gridlock/preset_data.png" width="105" title="Data"> <img src="../../../.github/images/gridlock/preset_sleep.png" width="105" title="Sleep"> <img src="../../../.github/images/gridlock/preset_creator.png" width="105" title="Creator">
+<img src="../../../.github/images/gridlock/preset_default.png" width="105" alt="Default" title="Default"> <img src="../../../.github/images/gridlock/preset_activity.png" width="105" alt="Activity" title="Activity"> <img src="../../../.github/images/gridlock/preset_weather.png" width="105" alt="Weather" title="Weather"> <img src="../../../.github/images/gridlock/preset_data.png" width="105" alt="Data" title="Data"> <img src="../../../.github/images/gridlock/preset_sleep.png" width="105" alt="Sleep" title="Sleep"> <img src="../../../.github/images/gridlock/preset_creator.png" width="105" alt="Creator" title="Creator">
 
 **Pebble Round 2**
 
-<img src="../../../.github/images/gridlock/preset_default_gabbro.png" width="105" title="Default"> <img src="../../../.github/images/gridlock/preset_activity_gabbro.png" width="105" title="Activity"> <img src="../../../.github/images/gridlock/preset_weather_gabbro.png" width="105" title="Weather"> <img src="../../../.github/images/gridlock/preset_data_gabbro.png" width="105" title="Data"> <img src="../../../.github/images/gridlock/preset_sleep_gabbro.png" width="105" title="Sleep"> <img src="../../../.github/images/gridlock/preset_creator_gabbro.png" width="105" title="Creator">
+<img src="../../../.github/images/gridlock/preset_default_gabbro.png" width="105" alt="Default" title="Default"> <img src="../../../.github/images/gridlock/preset_activity_gabbro.png" width="105" alt="Activity" title="Activity"> <img src="../../../.github/images/gridlock/preset_weather_gabbro.png" width="105" alt="Weather" title="Weather"> <img src="../../../.github/images/gridlock/preset_data_gabbro.png" width="105" alt="Data" title="Data"> <img src="../../../.github/images/gridlock/preset_sleep_gabbro.png" width="105" alt="Sleep" title="Sleep"> <img src="../../../.github/images/gridlock/preset_creator_gabbro.png" width="105" alt="Creator" title="Creator">
 
 ### Example Layouts
 
@@ -163,11 +160,11 @@ More layouts built from the panels below:
 
 **Pebble Time 2**
 
-<img src="../../../.github/images/gridlock/layout_calendar.png" width="100" title="Calendar"> <img src="../../../.github/images/gridlock/layout_commute.png" width="100" title="Commute"> <img src="../../../.github/images/gridlock/layout_forecast.png" width="100" title="Forecast"> <img src="../../../.github/images/gridlock/layout_month.png" width="100" title="Month"> <img src="../../../.github/images/gridlock/layout_two-clocks.png" width="100" title="Two clocks"> <img src="../../../.github/images/gridlock/layout_outdoors.png" width="100" title="Outdoors"> <img src="../../../.github/images/gridlock/layout_time-units.png" width="100" title="Time units"><br><img src="../../../.github/images/gridlock/layout_sun-moon.png" width="100" title="Sun and moon"> <img src="../../../.github/images/gridlock/layout_bpm-today.png" width="100" title="BPM today"> <img src="../../../.github/images/gridlock/layout_dense.png" width="100" title="Dense"> <img src="../../../.github/images/gridlock/layout_progress.png" width="100" title="Progress"> <img src="../../../.github/images/gridlock/layout_analog.png" width="100" title="Analog"> <img src="../../../.github/images/gridlock/layout_big-clock.png" width="100" title="Big clock"> <img src="../../../.github/images/gridlock/layout_mixed-rounded.png" width="100" title="Mixed, rounded"> <img src="../../../.github/images/gridlock/layout_minimal.png" width="100" title="Minimal">
+<img src="../../../.github/images/gridlock/layout_calendar.png" width="100" alt="Calendar" title="Calendar"> <img src="../../../.github/images/gridlock/layout_commute.png" width="100" alt="Commute" title="Commute"> <img src="../../../.github/images/gridlock/layout_forecast.png" width="100" alt="Forecast" title="Forecast"> <img src="../../../.github/images/gridlock/layout_month.png" width="100" alt="Month" title="Month"> <img src="../../../.github/images/gridlock/layout_two-clocks.png" width="100" alt="Two clocks" title="Two clocks"> <img src="../../../.github/images/gridlock/layout_outdoors.png" width="100" alt="Outdoors" title="Outdoors"> <img src="../../../.github/images/gridlock/layout_time-units.png" width="100" alt="Time units" title="Time units"><br><img src="../../../.github/images/gridlock/layout_sun-moon.png" width="100" alt="Sun and moon" title="Sun and moon"> <img src="../../../.github/images/gridlock/layout_bpm-today.png" width="100" alt="BPM today" title="BPM today"> <img src="../../../.github/images/gridlock/layout_dense.png" width="100" alt="Dense" title="Dense"> <img src="../../../.github/images/gridlock/layout_progress.png" width="100" alt="Progress" title="Progress"> <img src="../../../.github/images/gridlock/layout_analog.png" width="100" alt="Analog" title="Analog"> <img src="../../../.github/images/gridlock/layout_big-clock.png" width="100" alt="Big clock" title="Big clock"> <img src="../../../.github/images/gridlock/layout_mixed-rounded.png" width="100" alt="Mixed, rounded" title="Mixed, rounded"> <img src="../../../.github/images/gridlock/layout_minimal.png" width="100" alt="Minimal" title="Minimal">
 
 **Pebble Round 2**
 
-<img src="../../../.github/images/gridlock/layout_calendar_gabbro.png" width="100" title="Calendar"> <img src="../../../.github/images/gridlock/layout_commute_gabbro.png" width="100" title="Commute"> <img src="../../../.github/images/gridlock/layout_forecast_gabbro.png" width="100" title="Forecast"> <img src="../../../.github/images/gridlock/layout_month_gabbro.png" width="100" title="Month"> <img src="../../../.github/images/gridlock/layout_two-clocks_gabbro.png" width="100" title="Two clocks"> <img src="../../../.github/images/gridlock/layout_outdoors_gabbro.png" width="100" title="Outdoors"> <img src="../../../.github/images/gridlock/layout_time-units_gabbro.png" width="100" title="Time units"><br><img src="../../../.github/images/gridlock/layout_sun-moon_gabbro.png" width="100" title="Sun and moon"> <img src="../../../.github/images/gridlock/layout_dense_gabbro.png" width="100" title="Dense"> <img src="../../../.github/images/gridlock/layout_progress_gabbro.png" width="100" title="Progress"> <img src="../../../.github/images/gridlock/layout_analog_gabbro.png" width="100" title="Analog"> <img src="../../../.github/images/gridlock/layout_big-clock_gabbro.png" width="100" title="Big clock"> <img src="../../../.github/images/gridlock/layout_mixed-rounded_gabbro.png" width="100" title="Mixed"> <img src="../../../.github/images/gridlock/layout_minimal_gabbro.png" width="100" title="Minimal">
+<img src="../../../.github/images/gridlock/layout_calendar_gabbro.png" width="100" alt="Calendar" title="Calendar"> <img src="../../../.github/images/gridlock/layout_commute_gabbro.png" width="100" alt="Commute" title="Commute"> <img src="../../../.github/images/gridlock/layout_forecast_gabbro.png" width="100" alt="Forecast" title="Forecast"> <img src="../../../.github/images/gridlock/layout_month_gabbro.png" width="100" alt="Month" title="Month"> <img src="../../../.github/images/gridlock/layout_two-clocks_gabbro.png" width="100" alt="Two clocks" title="Two clocks"> <img src="../../../.github/images/gridlock/layout_outdoors_gabbro.png" width="100" alt="Outdoors" title="Outdoors"> <img src="../../../.github/images/gridlock/layout_time-units_gabbro.png" width="100" alt="Time units" title="Time units"><br><img src="../../../.github/images/gridlock/layout_sun-moon_gabbro.png" width="100" alt="Sun and moon" title="Sun and moon"> <img src="../../../.github/images/gridlock/layout_dense_gabbro.png" width="100" alt="Dense" title="Dense"> <img src="../../../.github/images/gridlock/layout_progress_gabbro.png" width="100" alt="Progress" title="Progress"> <img src="../../../.github/images/gridlock/layout_analog_gabbro.png" width="100" alt="Analog" title="Analog"> <img src="../../../.github/images/gridlock/layout_big-clock_gabbro.png" width="100" alt="Big clock" title="Big clock"> <img src="../../../.github/images/gridlock/layout_mixed-rounded_gabbro.png" width="100" alt="Mixed" title="Mixed"> <img src="../../../.github/images/gridlock/layout_minimal_gabbro.png" width="100" alt="Minimal" title="Minimal">
 
 ### 1×2
 
@@ -222,29 +219,32 @@ More layouts built from the panels below:
 
 | Themes | Header Fonts | Panel Styles | Analog Dials |
 | :-: | :-: | :-: | :-: |
-| <img src="../../../.github/images/gridlock/themes.gif" width="100" title="The four themes"><br><img src="../../../.github/images/gridlock/themes_gabbro.gif" width="100" title="The four themes"> | <img src="../../../.github/images/gridlock/header-fonts.gif" width="100" title="The eight header fonts"><br><img src="../../../.github/images/gridlock/header-fonts_gabbro.gif" width="100" title="The eight header fonts"> | <img src="../../../.github/images/gridlock/borders.gif" width="100" title="Square, rounded, headers off, borders off, and bare"><br><img src="../../../.github/images/gridlock/borders_gabbro.gif" width="100" title="Square, headers off, borders off, and bare"> | <img src="../../../.github/images/gridlock/dials.gif" width="100" title="The nine analog dials"> |
+| <img src="../../../.github/images/gridlock/themes.gif" width="100" alt="The four themes" title="The four themes"><br><img src="../../../.github/images/gridlock/themes_gabbro.gif" width="100" alt="The four themes on Round 2" title="The four themes"> | <img src="../../../.github/images/gridlock/header-fonts.gif" width="100" alt="The eight header fonts" title="The eight header fonts"><br><img src="../../../.github/images/gridlock/header-fonts_gabbro.gif" width="100" alt="The eight header fonts on Round 2" title="The eight header fonts"> | <img src="../../../.github/images/gridlock/borders.gif" width="100" alt="Panel border and header styles" title="Square, rounded, headers off, borders off, and bare"><br><img src="../../../.github/images/gridlock/borders_gabbro.gif" width="100" alt="Panel border and header styles on Round 2" title="Square, headers off, borders off, and bare"> | <img src="../../../.github/images/gridlock/dials.gif" width="100" alt="The nine analog dials" title="The nine analog dials"> |
 
 ## Weather Sources
 
-- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or **Weather Enhanced**. Requires plugins enabled.
+- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or **Weather Enhanced**. Requires plugins to be enabled.
 - **Open-Meteo:** Free weather data with no account or API key required.
 
 Want OpenWeatherMap or WeatherAPI.com? Install the **Weather Enhanced** plugin (linked under *Plugins This Face Supports* on the settings page), add your API key in its settings, and select **Pebble App: Preferred Source**.
+
+> [!NOTE]
+> Built-in Open-Meteo weather does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove built-in Open-Meteo support in a later release, at which point weather panels would need a weather plugin as well.
 
 - **Plugin Weather:** Follows the Pebble app's first weather location and units, so Gridlock hides its own unit and location rows. The **Pressure** and **Dew Point** panels require a plugin that provides them, such as Weather Enhanced.
 - **Open-Meteo:** Uses your phone's GPS when **Use Phone GPS** is enabled, or your **Manual Location** otherwise.
 - **Refresh Schedule:** Updates every 30 minutes and immediately when you save a weather setting. If a fetch fails, the watch keeps the last good reading.
 
-## Calendar
+## Calendar Plugins
 
-The **Next Event**, **Agenda**, and **Timeline** panels read from a Pebble app calendar plugin and require plugins enabled:
+The **Next Event**, **Agenda**, and **Timeline** panels read from a Pebble app calendar plugin and require plugins to be enabled:
 
 - **Pebble's Calendar:** Reads the calendars enabled in your Pebble app's calendar settings.
 - **Calendar Enhanced + iCal:** Adds up to 2 iCal feeds alongside your phone calendars (linked under *Plugins This Face Supports*).
 
 ## Stocks
 
-The **Stock** and **Watchlist** panels read from a Pebble app stock plugin and require plugins enabled. Configure your tickers inside the plugin's own settings. **Stock** shows the first ticker and **Watchlist** shows the first four.
+The **Stock** and **Watchlist** panels read from a Pebble app stock plugin and require plugins to be enabled. Configure your tickers inside the plugin's own settings. **Stock** shows the first ticker and **Watchlist** shows the first four.
 
 - **Stocks + Crypto:** Supports crypto, market status, and your own Finnhub, Twelve Data, or Alpha Vantage key (linked under *Plugins This Face Supports*).
 - **Pebble's Stocks:** Works with no API key required.
@@ -253,23 +253,18 @@ If a ticker fails to load, the panel displays the reason, such as `RATE LIMIT`.
 
 ## Phone Battery and Now Playing
 
-- **Phone Battery and Battery Battery:** Read your phone's battery level from the Pebble app's Phone plugin and require plugins enabled. When plugins are off, Phone Battery shows `PLUGINS OFF` and Battery Battery's phone half shows `OFF`. Both show two dashes while your phone is disconnected.
-- **Now Playing:** Displays the current track's title, artist, and album art (plus play/pause state on the `2×4` panel) using the Pebble app's music plugin. The music plugin is built in on Android and requires plugins enabled.
+- **Phone Battery and Battery Battery:** Read your phone's battery level from the Pebble app's Phone plugin and require plugins to be enabled. When plugins are off, Phone Battery shows `PLUGINS OFF` and Battery Battery's phone half shows `OFF`. Both show two dashes while your phone is disconnected.
+- **Now Playing:** Displays the current track's title, artist, and album art (plus play/pause state on the `2×4` panel) using the Pebble app's music plugin. The music plugin is built in on Android and requires plugins to be enabled.
 
 ## Known Limitations
 
-**Weather**
+**Plugins Turned Off**
 
-- If **Pebble App: Preferred Source** is selected while plugins are turned off, weather displays `No Plugin` until plugins are back on.
+- When Pebble app plugins are turned off, **Pebble App: Preferred Source** weather shows `No Plugin`, the first stock slot shows `NO PLUGIN`, and calendar panels hold their last synced events until plugins are re-enabled.
 
 **Calendar**
 
 - The watch stores up to the next 6 events across today and the next 6 days. Titles truncate at 24 characters and locations at 16.
-- If plugins are turned off, calendar panels keep their last synced events until plugins are back on.
-
-**Stocks**
-
-- When plugins are turned off, the first ticker slot displays `NO PLUGIN` until plugins are back on.
 
 **Phone Battery and Now Playing**
 

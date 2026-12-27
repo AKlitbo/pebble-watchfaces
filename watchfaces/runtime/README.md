@@ -1,6 +1,6 @@
 # Runtime
 
-<img src="../../.github/images/runtime/desktops-classic.gif" width="100" title="Classic"> <img src="../../.github/images/runtime/desktops-dark.gif" width="100" title="Dark"> <img src="../../.github/images/runtime/desktops-terminal.gif" width="100" title="Terminal"> <img src="../../.github/images/runtime/desktops-amber.gif" width="100" title="Amber"><br><img src="../../.github/images/runtime/desktop_vscode.png" width="100" title="VSCode IDE: Dark"> <img src="../../.github/images/runtime/desktop_vscode_light.png" width="100" title="VSCode IDE: Light"> <img src="../../.github/images/runtime/desktop_vscode_terminal.png" width="100" title="VSCode IDE: Terminal"> <img src="../../.github/images/runtime/desktop_vscode_cyberpunk.png" width="100" title="VSCode IDE: Cyberpunk"> <img src="../../.github/images/runtime/desktop_vscode_synthwave.png" width="100" title="VSCode IDE: Synthwave '84"> <img src="../../.github/images/runtime/desktop_vscode_mono.png" width="100" title="VSCode IDE: Mono"> <img src="../../.github/images/runtime/desktop_vscode_amber.png" width="100" title="VSCode IDE: Amber">
+<img src="../../.github/images/runtime/desktops-classic.gif" width="100" alt="Classic" title="Classic"> <img src="../../.github/images/runtime/desktops-dark.gif" width="100" alt="Dark" title="Dark"> <img src="../../.github/images/runtime/desktops-terminal.gif" width="100" alt="Terminal" title="Terminal"> <img src="../../.github/images/runtime/desktops-amber.gif" width="100" alt="Amber" title="Amber"><br><img src="../../.github/images/runtime/desktop_vscode.png" width="100" alt="VSCode IDE: Dark" title="VSCode IDE: Dark"> <img src="../../.github/images/runtime/desktop_vscode_light.png" width="100" alt="VSCode IDE: Light" title="VSCode IDE: Light"> <img src="../../.github/images/runtime/desktop_vscode_terminal.png" width="100" alt="VSCode IDE: Terminal" title="VSCode IDE: Terminal"> <img src="../../.github/images/runtime/desktop_vscode_cyberpunk.png" width="100" alt="VSCode IDE: Cyberpunk" title="VSCode IDE: Cyberpunk"> <img src="../../.github/images/runtime/desktop_vscode_synthwave.png" width="100" alt="VSCode IDE: Synthwave '84" title="VSCode IDE: Synthwave '84"> <img src="../../.github/images/runtime/desktop_vscode_mono.png" width="100" alt="VSCode IDE: Mono" title="VSCode IDE: Mono"> <img src="../../.github/images/runtime/desktop_vscode_amber.png" width="100" alt="VSCode IDE: Amber" title="VSCode IDE: Amber">
 
 A Pebble Time 2 watchface styled after six classic and modern computer screens, from VS Code to a DOS prompt. *(Formerly **IDE VSCode** before 2.0.0.)*
 
@@ -11,7 +11,7 @@ A Pebble Time 2 watchface styled after six classic and modern computer screens, 
 - **Time and Date:** 12-hour, 24-hour, or Swatch Internet Time (.beats), with configurable date formats.
 - **Customizable Readout Slots:** Fill 4 slots with weather, wind, sunrise, sunset, steps, sleep, heart rate, next alarm, and more.
 - **Themed System Indicators:** Battery, phone connection, and Quiet Time styled to match each desktop.
-- **Connection Alert:** Optional vibration when your phone reconnects. For hourly or disconnect vibrations, turn on **Hourly Notice** or **On Disconnect** in your watch's **Settings, Sounds & Haptics** (or **Vibrations**).
+- **Connection Alert:** Optional vibration when your phone reconnects. For hourly or disconnect vibrations, turn on **Hourly Notice** or **On Disconnect** in your watch's **Settings → Sounds & Haptics** (or **Vibrations**).
 
 ## Installation
 
@@ -19,7 +19,7 @@ Runs on **Pebble Time 2 (Emery)** with watch firmware **4.44.3** or later.
 
 1. **Install Runtime.** Download `runtime-emery-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
 2. **Allow Permissions** when the Pebble app asks (see [Permissions](#permissions)).
-3. **Set Up Weather.** **Enable Phone GPS** starts off on a fresh install, so enter a **Manual Location** or turn GPS on for weather to appear.
+3. **Set Up Weather.** Phone GPS is off by default on a fresh install, so enter a **Manual Location** or turn **Enable Phone GPS** on for weather to appear.
 4. **Use a Weather Plugin (Optional).** Pick **Pebble App: Preferred Source** under Data Source (shown once a weather plugin is active in the Pebble app).
 
 ## Configuration
@@ -67,11 +67,11 @@ VSCode IDE also flags battery at 20% or lower as a warning, and DOS Turbo C++ ID
 
 ## Permissions
 
-The Pebble app asks for each permission only when needed. None are required, so allow only what you use. After an update that asks for new permissions, affected readouts stay blank until you allow them:
+The Pebble app asks for each permission only when needed. All permissions are optional—allow only what you use. After an update that asks for new permissions, affected readouts stay blank until you allow them:
 
-- **Location:** Required for Enable Phone GPS and weather plugins.
-- **Health:** Required for heart rate, steps, distance, sleep, calories, and active time readouts.
-- **Internet (`open-meteo.com`):** Required for Open-Meteo weather and Manual Location search.
+- **Location:** Needed for Enable Phone GPS and weather plugins.
+- **Health:** Needed for heart rate, steps, distance, sleep, calories, and active time readouts.
+- **Internet (`open-meteo.com`):** Needed for Open-Meteo weather and Manual Location search.
 
 ## Weather Sources
 
@@ -80,8 +80,8 @@ The Pebble app asks for each permission only when needed. None are required, so 
 
 Want OpenWeatherMap or WeatherAPI.com? Install the **Weather Enhanced** plugin (linked under *Plugins This Face Supports* on the settings page), enter your API key in its settings, and select **Pebble App: Preferred Source**.
 
-> [!WARNING]
-> Runtime does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove built-in Open-Meteo support in a later release, and weather would then need a plugin.
+> [!NOTE]
+> Runtime does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove built-in Open-Meteo support in a later release, at which point weather would need a plugin.
 
 - **Location and Units:** Uses GPS when **Enable Phone GPS** is on, or **Manual Location** otherwise. Plugin weather follows the Pebble app's first weather location and units, so Runtime hides its own unit and location rows.
 - **Refresh Schedule:** Updates every 30 minutes and immediately when you save a weather setting. If a fetch fails, the watch keeps the last good reading.

@@ -1,6 +1,6 @@
 # Radar Array
 
-<img src="../../.github/images/radar-array/theme_default.png" width="100" title="Default"> <img src="../../.github/images/radar-array/theme_rescue.png" width="100" title="Rescue"> <img src="../../.github/images/radar-array/theme_neon.png" width="100" title="Neon"> <img src="../../.github/images/radar-array/theme_stealth.png" width="100" title="Stealth"> <img src="../../.github/images/radar-array/theme_phosphor.png" width="100" title="Phosphor"> <img src="../../.github/images/radar-array/theme_crimson.png" width="100" title="Crimson"> <img src="../../.github/images/radar-array/theme_mono.png" width="100" title="Mono">
+<img src="../../.github/images/radar-array/theme_default.png" width="100" alt="Default" title="Default"> <img src="../../.github/images/radar-array/theme_rescue.png" width="100" alt="Rescue" title="Rescue"> <img src="../../.github/images/radar-array/theme_neon.png" width="100" alt="Neon" title="Neon"> <img src="../../.github/images/radar-array/theme_stealth.png" width="100" alt="Stealth" title="Stealth"> <img src="../../.github/images/radar-array/theme_phosphor.png" width="100" alt="Phosphor" title="Phosphor"> <img src="../../.github/images/radar-array/theme_crimson.png" width="100" alt="Crimson" title="Crimson"> <img src="../../.github/images/radar-array/theme_mono.png" width="100" alt="Mono" title="Mono">
 
 A radar-scope watchface for the Pebble Time 2 with the time centred in the display.
 
@@ -9,7 +9,7 @@ A radar-scope watchface for the Pebble Time 2 with the time centred in the displ
 - **Time and Date:** 12-hour (with AM/PM), 24-hour, or Swatch Internet Time (.beats), paired with a configurable date format.
 - **Coordinates:** Displays the latitude and longitude of your weather location, such as `34.05N 118.24W`.
 - **Telemetry Readouts:** Temperature (`TEMP`), heart rate (`PULSE`), and steps or walking distance (`RANGE`).
-- **Status Indicators:** 5-segment battery gauge and a Bluetooth icon that shows when your phone disconnects.
+- **Status Indicators:** 5-segment battery gauge and a Bluetooth icon that crosses out when your phone disconnects.
 - **Frame Themes:** Default, Rescue, Neon, Stealth, Phosphor, Crimson, and Mono.
 - **Alerts:** Optional vibrations on the hour and when your phone connects or disconnects.
 
@@ -55,7 +55,7 @@ OpenWeatherMap and WeatherAPI.com each offer a free API key when you sign up:
 
 ## Credits
 
-- **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [OpenWeather](https://openweathermap.org), and [WeatherAPI.com](https://www.weatherapi.com).
+- **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather data © [OpenWeather](https://openweathermap.org). Powered by [WeatherAPI.com](https://www.weatherapi.com).
 - **Typography:** [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono).
 - **Bluetooth Icons:** Bluetooth connected and disconnected icons from [SVG Repo](https://www.svgrepo.com).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).

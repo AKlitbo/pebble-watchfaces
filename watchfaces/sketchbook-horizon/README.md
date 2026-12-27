@@ -2,11 +2,11 @@
 
 **Pebble Time 2**
 
-<img src="../../.github/images/sketchbook-horizon/sketchbook-emery.gif" width="100" title="Sketchbook (Day)"> <img src="../../.github/images/sketchbook-horizon/daybreak-emery.gif" width="100" title="Daybreak (Day)"> <img src="../../.github/images/sketchbook-horizon/alpenglow-emery.gif" width="100" title="Alpenglow (Day)"> <img src="../../.github/images/sketchbook-horizon/blueprint-emery.gif" width="100" title="Blueprint (Day)"> <img src="../../.github/images/sketchbook-horizon/forest-emery.gif" width="100" title="Forest (Day)"> <img src="../../.github/images/sketchbook-horizon/mono-emery.gif" width="100" title="Mono (Day)"> <img src="../../.github/images/sketchbook-horizon/cyberpunk-emery.gif" width="100" title="Cyberpunk (Day)"> <img src="../../.github/images/sketchbook-horizon/neo-tokyo-emery.gif" width="100" title="Neo Tokyo (Day)"><br><img src="../../.github/images/sketchbook-horizon/sketchbook-night-emery.gif" width="100" title="Sketchbook (Night)"> <img src="../../.github/images/sketchbook-horizon/daybreak-night-emery.gif" width="100" title="Daybreak (Night)"> <img src="../../.github/images/sketchbook-horizon/alpenglow-night-emery.gif" width="100" title="Alpenglow (Night)"> <img src="../../.github/images/sketchbook-horizon/blueprint-night-emery.gif" width="100" title="Blueprint (Night)"> <img src="../../.github/images/sketchbook-horizon/forest-night-emery.gif" width="100" title="Forest (Night)"> <img src="../../.github/images/sketchbook-horizon/mono-night-emery.gif" width="100" title="Mono (Night)"> <img src="../../.github/images/sketchbook-horizon/cyberpunk-night-emery.gif" width="100" title="Cyberpunk (Night)"> <img src="../../.github/images/sketchbook-horizon/neo-tokyo-night-emery.gif" width="100" title="Neo Tokyo (Night)">
+<img src="../../.github/images/sketchbook-horizon/sketchbook-emery.gif" width="100" alt="Sketchbook (Day)" title="Sketchbook (Day)"> <img src="../../.github/images/sketchbook-horizon/daybreak-emery.gif" width="100" alt="Daybreak (Day)" title="Daybreak (Day)"> <img src="../../.github/images/sketchbook-horizon/alpenglow-emery.gif" width="100" alt="Alpenglow (Day)" title="Alpenglow (Day)"> <img src="../../.github/images/sketchbook-horizon/blueprint-emery.gif" width="100" alt="Blueprint (Day)" title="Blueprint (Day)"> <img src="../../.github/images/sketchbook-horizon/forest-emery.gif" width="100" alt="Forest (Day)" title="Forest (Day)"> <img src="../../.github/images/sketchbook-horizon/mono-emery.gif" width="100" alt="Mono (Day)" title="Mono (Day)"> <img src="../../.github/images/sketchbook-horizon/cyberpunk-emery.gif" width="100" alt="Cyberpunk (Day)" title="Cyberpunk (Day)"> <img src="../../.github/images/sketchbook-horizon/neo-tokyo-emery.gif" width="100" alt="Neo Tokyo (Day)" title="Neo Tokyo (Day)">
 
 **Pebble Round 2**
 
-<img src="../../.github/images/sketchbook-horizon/sketchbook-gabbro.gif" width="100" title="Sketchbook (Day)"> <img src="../../.github/images/sketchbook-horizon/daybreak-gabbro.gif" width="100" title="Daybreak (Day)"> <img src="../../.github/images/sketchbook-horizon/alpenglow-gabbro.gif" width="100" title="Alpenglow (Day)"> <img src="../../.github/images/sketchbook-horizon/blueprint-gabbro.gif" width="100" title="Blueprint (Day)"> <img src="../../.github/images/sketchbook-horizon/forest-gabbro.gif" width="100" title="Forest (Day)"> <img src="../../.github/images/sketchbook-horizon/mono-gabbro.gif" width="100" title="Mono (Day)"> <img src="../../.github/images/sketchbook-horizon/cyberpunk-gabbro.gif" width="100" title="Cyberpunk (Day)"> <img src="../../.github/images/sketchbook-horizon/neo-tokyo-gabbro.gif" width="100" title="Neo Tokyo (Day)"><br><img src="../../.github/images/sketchbook-horizon/sketchbook-night-gabbro.gif" width="100" title="Sketchbook (Night)"> <img src="../../.github/images/sketchbook-horizon/daybreak-night-gabbro.gif" width="100" title="Daybreak (Night)"> <img src="../../.github/images/sketchbook-horizon/alpenglow-night-gabbro.gif" width="100" title="Alpenglow (Night)"> <img src="../../.github/images/sketchbook-horizon/blueprint-night-gabbro.gif" width="100" title="Blueprint (Night)"> <img src="../../.github/images/sketchbook-horizon/forest-night-gabbro.gif" width="100" title="Forest (Night)"> <img src="../../.github/images/sketchbook-horizon/mono-night-gabbro.gif" width="100" title="Mono (Night)"> <img src="../../.github/images/sketchbook-horizon/cyberpunk-night-gabbro.gif" width="100" title="Cyberpunk (Night)"> <img src="../../.github/images/sketchbook-horizon/neo-tokyo-night-gabbro.gif" width="100" title="Neo Tokyo (Night)">
+<img src="../../.github/images/sketchbook-horizon/sketchbook-gabbro.gif" width="100" alt="Sketchbook (Day)" title="Sketchbook (Day)"> <img src="../../.github/images/sketchbook-horizon/daybreak-gabbro.gif" width="100" alt="Daybreak (Day)" title="Daybreak (Day)"> <img src="../../.github/images/sketchbook-horizon/alpenglow-gabbro.gif" width="100" alt="Alpenglow (Day)" title="Alpenglow (Day)"> <img src="../../.github/images/sketchbook-horizon/blueprint-gabbro.gif" width="100" alt="Blueprint (Day)" title="Blueprint (Day)"> <img src="../../.github/images/sketchbook-horizon/forest-gabbro.gif" width="100" alt="Forest (Day)" title="Forest (Day)"> <img src="../../.github/images/sketchbook-horizon/mono-gabbro.gif" width="100" alt="Mono (Day)" title="Mono (Day)"> <img src="../../.github/images/sketchbook-horizon/cyberpunk-gabbro.gif" width="100" alt="Cyberpunk (Day)" title="Cyberpunk (Day)"> <img src="../../.github/images/sketchbook-horizon/neo-tokyo-gabbro.gif" width="100" alt="Neo Tokyo (Day)" title="Neo Tokyo (Day)">
 
 A hand-drawn landscape watchface for the Pebble Time 2 and Pebble Round 2 whose sky and details respond to live weather and time of day.
 
@@ -16,8 +16,20 @@ A hand-drawn landscape watchface for the Pebble Time 2 and Pebble Round 2 whose 
 - **Live Sky and Weather:** Follows local sunrise, sunset, and moon phase, with live weather woven into the artwork, including snow on mountain peaks, choppy seas, and cabin smoke drifting with the wind.
 - **Day and Night Palettes:** 8 palettes, each with a day and night look, with Fixed, Shuffle, or automatic Day / Night / Quiet Time switching.
 - **Time and Date:** 12-hour (with optional AM/PM), 24-hour, or Swatch Internet Time (.beats), plus configurable date formats.
-- **Health Stats:** Temperature, heart rate, and steps or walking distance along the bottom on Pebble Time 2.
+- **Weather and Health Stats:** Temperature, heart rate, and steps or walking distance along the bottom on Pebble Time 2.
 - **Status and Alerts:** Battery gauge, Bluetooth icon, optional Quiet Time icon, and optional hourly and connection vibrations.
+
+### Night Palettes
+
+Each palette shifts to a night look after local sunset:
+
+**Pebble Time 2**
+
+<img src="../../.github/images/sketchbook-horizon/sketchbook-night-emery.gif" width="100" alt="Sketchbook (Night)" title="Sketchbook (Night)"> <img src="../../.github/images/sketchbook-horizon/daybreak-night-emery.gif" width="100" alt="Daybreak (Night)" title="Daybreak (Night)"> <img src="../../.github/images/sketchbook-horizon/alpenglow-night-emery.gif" width="100" alt="Alpenglow (Night)" title="Alpenglow (Night)"> <img src="../../.github/images/sketchbook-horizon/blueprint-night-emery.gif" width="100" alt="Blueprint (Night)" title="Blueprint (Night)"> <img src="../../.github/images/sketchbook-horizon/forest-night-emery.gif" width="100" alt="Forest (Night)" title="Forest (Night)"> <img src="../../.github/images/sketchbook-horizon/mono-night-emery.gif" width="100" alt="Mono (Night)" title="Mono (Night)"> <img src="../../.github/images/sketchbook-horizon/cyberpunk-night-emery.gif" width="100" alt="Cyberpunk (Night)" title="Cyberpunk (Night)"> <img src="../../.github/images/sketchbook-horizon/neo-tokyo-night-emery.gif" width="100" alt="Neo Tokyo (Night)" title="Neo Tokyo (Night)">
+
+**Pebble Round 2**
+
+<img src="../../.github/images/sketchbook-horizon/sketchbook-night-gabbro.gif" width="100" alt="Sketchbook (Night)" title="Sketchbook (Night)"> <img src="../../.github/images/sketchbook-horizon/daybreak-night-gabbro.gif" width="100" alt="Daybreak (Night)" title="Daybreak (Night)"> <img src="../../.github/images/sketchbook-horizon/alpenglow-night-gabbro.gif" width="100" alt="Alpenglow (Night)" title="Alpenglow (Night)"> <img src="../../.github/images/sketchbook-horizon/blueprint-night-gabbro.gif" width="100" alt="Blueprint (Night)" title="Blueprint (Night)"> <img src="../../.github/images/sketchbook-horizon/forest-night-gabbro.gif" width="100" alt="Forest (Night)" title="Forest (Night)"> <img src="../../.github/images/sketchbook-horizon/mono-night-gabbro.gif" width="100" alt="Mono (Night)" title="Mono (Night)"> <img src="../../.github/images/sketchbook-horizon/cyberpunk-night-gabbro.gif" width="100" alt="Cyberpunk (Night)" title="Cyberpunk (Night)"> <img src="../../.github/images/sketchbook-horizon/neo-tokyo-night-gabbro.gif" width="100" alt="Neo Tokyo (Night)" title="Neo Tokyo (Night)">
 
 ## Installation
 
@@ -40,7 +52,7 @@ Open Sketchbook Horizon's settings in the Pebble app.
 | Appearance | Shuffle Every | How often palettes rotate in Shuffle mode, from 15 minutes to 1 day (default: 1 hour). |
 | Appearance | Use Night Palette and Night Palette | Switches to a separate palette after dark (default: Off). |
 | Appearance | Use Quiet Time Palette and Quiet Time Palette | Switches to a separate palette during Quiet Time, overriding Night Palette (default: Off). |
-| Appearance | Layout | Balanced (default) places the date under the clock and stats at the bottom. Time Focused moves the date to the top bar for a larger clock. Clock Only hides stats too. *Pebble Time 2 only.* |
+| Appearance | Layout | Balanced (default) places the date under the clock and stats at the bottom. Time Focused moves the date to the top bar for a larger clock. Clock Only keeps the date in the top bar and hides the bottom stats. *Pebble Time 2 only.* |
 | Appearance | Show Quiet Time Icon | Shows a speaker beside Bluetooth, muted during Quiet Time (default: Off). |
 | Appearance | Animation | Plays a brief scene animation when opening the watchface, on a wrist flick, or on Raise to Look (default: Off). Paused during Quiet Time and on a low battery. |
 | Appearance | Raise Delay | How long to hold your wrist raised before the Raise to Look animation triggers: Short, Medium (default), or Long. |
@@ -62,12 +74,12 @@ Open Sketchbook Horizon's settings in the Pebble app.
 
 ## Permissions
 
-The Pebble app asks for each permission only when needed. None are required, so allow only what you use. After an update that asks for new permissions, affected readouts stay blank until you allow them:
+The Pebble app asks for each permission only when needed. All permissions are optional—allow only what you use. After an update that asks for new permissions, affected readouts stay blank until you allow them:
 
-- **Location:** Required for Enable Phone GPS and weather plugins.
-- **Health:** Required for steps and heart rate readouts.
-- **Internet (`open-meteo.com`):** Required for Open-Meteo weather and Manual Location search.
-- **Internet (`openweathermap.org` and `weatherapi.com`):** Required only while that provider is your Data Source.
+- **Location:** Needed for Enable Phone GPS and weather plugins.
+- **Health:** Needed for steps and heart rate readouts.
+- **Internet (`open-meteo.com`):** Needed for Open-Meteo weather and Manual Location search.
+- **Internet (`openweathermap.org` and `weatherapi.com`):** Needed only while that provider is your Data Source.
 
 ## Weather Sources
 
@@ -75,18 +87,18 @@ The Pebble app asks for each permission only when needed. None are required, so 
 - **OpenWeatherMap and WeatherAPI.com:** Free tiers available, each requiring an account and API key.
 - **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or a store plugin. Shown once a weather plugin is active.
 
-> [!WARNING]
-> Sketchbook Horizon does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove its own weather sources in a later release, and weather would then need a plugin.
+> [!NOTE]
+> Sketchbook Horizon does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove its built-in weather sources in a later release, at which point weather would need a plugin.
 
 ## How It Works
 
 - **Location and Units:** Uses GPS when **Enable Phone GPS** is on, or **Manual Location** otherwise. Plugin weather follows the Pebble app's first weather location and units, so Sketchbook Horizon hides its own unit and location rows.
 - **Refresh Schedule:** Updates every 30 minutes and immediately when you save a weather setting. If a fetch fails, the watch keeps the last good reading.
-- **Day and Night Transitions:** Palettes swap at local sunrise and sunset, and the moon appears after dark. After sunset, Skyline's windows and lamps and Table Mountain's city lights turn on, Treeline's cabin window lights up, and climbers' headlamps glow on Half Dome.
+- **Day and Night Transitions:** Palettes swap at local sunrise and sunset, and the moon appears after dark. After sunset, Skyline's windows and lamps, Table Mountain's city lights, and Treeline's cabin window all light up, while climbers' headlamps glow on Half Dome.
 
 ## Known Limitations
 
-- On Pebble Round 2, only temperature is drawn into the scene. It has no heart rate sensor, and the round layout has no room for the step counter.
+- On Pebble Round 2, only temperature is drawn into the scene. The Round 2 has no heart rate sensor, and the round layout has no room for the step counter.
 - Before weather data brings local sunrise and sunset times, the sky uses a default 6:00 AM to 6:00 PM day cycle.
 
 ## Credits
