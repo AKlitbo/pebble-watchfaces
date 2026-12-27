@@ -1,6 +1,6 @@
 {
   "displayName": "Gridlock",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "uuid": "85ee3144-1c42-486a-b2a4-a74a1efaeb69",
   "settingsPage": {
     "entry": "src/settings/page.ts",
