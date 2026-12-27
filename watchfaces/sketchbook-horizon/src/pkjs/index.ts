@@ -9,10 +9,10 @@
 import app from '../../paf/ts/pkjs/app';
 import weather from '../../paf/ts/weather/feature';
 import sketchbookChrome from './clay/chrome-component';
-import clayConfig from './config';
+import settingsConfig from './config';
 
 app.startPebbleApp({
-  clayConfig,
+  settingsConfig,
   // the paper-and-ink restyle of the settings page
   components: [sketchbookChrome],
   // weather with no coordinates, since this face never displays them
