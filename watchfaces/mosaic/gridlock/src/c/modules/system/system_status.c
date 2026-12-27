@@ -119,7 +119,7 @@ const ModuleDef mod_system_status_def = {
     .label = "STATUS",
     .sizes = SZ_1x2,
     .features = FEATURE_SYSTEM,
-    // rides under the battery module's colours for customization
+    // takes the battery module's Vibrant colours
     .theme_alias = MOD_SYSTEM_BATTERY,
     .body = system_status_body
 };

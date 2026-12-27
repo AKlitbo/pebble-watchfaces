@@ -240,7 +240,7 @@ int grid_share_size(const GridCtx *gctx, ShareKind kind, int size, bool record);
 
 /**
  * @brief Sets a context's value, caption, accent, icon, and label colours to a panel's, as the
- * current theme paints that panel.
+ * current theme and the Look colours paint that panel.
  *
  * panel_draw paints every cell's colours through it. A panel that shows two readings in one tile
  * calls it again on a copy to draw one half in the other reading's own colours, such as the phone's
@@ -248,7 +248,8 @@ int grid_share_size(const GridCtx *gctx, ShareKind kind, int size, bool record);
  * keep the tile's own colours.
  *
  * @param gctx The context to set. A copy works, so the caller keeps the original for its own half.
- * @param module The panel whose colours to take. A grouped panel resolves to its group's colours.
+ * @param module The panel whose colours to take. Its Look colours are its own, and under VIBRANT a
+ *               grouped panel takes its group's table colours.
  */
 void grid_ctx_use_colors_of(GridCtx *gctx, ModuleType module);
 
@@ -285,14 +286,16 @@ void panel_engine_cleanup(void);
 // --- the custom colours, from mosaic/custom_colors.c ---
 
 /**
- * @brief The custom colours chosen for a module on the settings page. They only apply under THEME_CUSTOM.
+ * @brief The Look colours chosen for a module on the settings page. A ~5 or ~6 string's apply in every theme,
+ * and an older one's only under THEME_CUSTOM, as mosaic_custom_everywhere says.
  *
- * The caption follows the accent unless the user gave it a colour of its own.
+ * The caption follows the accent unless the user gave it a colour of its own. A panel in a group reads its
+ * head's colours when the saved string is older than ~6, and its own otherwise.
  *
  * @param module The module type (a ModuleType value).
- * @return The module's colours, with GColorClear for a channel the user never picked, which stays mono.
+ * @return The module's colours, with GColorClear for a channel the user never picked, which keeps the theme's.
  */
-const ModuleColors *mosaic_custom_color(uint8_t module);
+ModuleColors mosaic_custom_color(uint8_t module);
 
 /**
  * @brief Whether the user turned a panel's header off at one size.

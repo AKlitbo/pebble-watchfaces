@@ -3,8 +3,8 @@
  * @brief Gridlock settings schema.
  *
  * Settings are split into per-domain blobs, each under its own persist key so a domain grows on its
- * own without disturbing the rest. The layout is one compact string put together by the Clay layout
- * component. Each block is a chunk split off by a semicolon. Inside a chunk the values are split
+ * own without disturbing the rest. The layout is one compact string put together by the settings
+ * page. Each block is a chunk split off by a semicolon. Inside a chunk the values are split
  * by commas: "module,row,col,w,h". It gets parsed once into a small cache that the block
  * accessors read. Goals stay as plain selects.
  *
@@ -76,7 +76,7 @@
 #define GRIDLOCK_CALENDAR_SIZE    6
 // the first calendar blob was 2 bytes, before the event reminder fields were appended
 
-/// default layout that matches the Clay config. one block per entry, "module,row,col,w,h"
+/// default layout that matches the settings page's default. one block per entry, "module,row,col,w,h"
 #define GRIDLOCK_DEFAULT_LAYOUT "2,0,0,2,2;12,0,2,2,1;13,1,2,2,1;1,2,0,4,1;3,3,0,2,2;6,3,2,2,2"
 
 /**

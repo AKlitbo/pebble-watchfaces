@@ -2,10 +2,10 @@
  * @file settings_schema.c
  * @brief sidereel's settings schema.
  *
- * The look is mostly one theme choice rather than a colour per part: the panels take their
- * colours from the theme (and, under Custom, from the packed string mosaic/custom_colors.c owns),
- * and the day track follows the same choice through theme.c. The four colours below are the
- * exception, painting the reel and the hour pointer on top of whichever theme is running.
+ * The panels take their colours from the theme, with the Look colours from the packed string
+ * mosaic/custom_colors.c owns laid over it in every theme. The day track follows the theme
+ * through theme.c. The four colours below paint the reel and the hour pointer on top of
+ * whichever theme is running.
  *
  * @ingroup watchface-sidereel
  */
@@ -83,6 +83,7 @@ typedef struct SidereelSettings
     bool    reduce_motion; ///< on, the reel jumps to each new minute rather than scrolling to it
     uint8_t wind_show; ///< a WindShow: an arrow either way round, or the compass letters
 } SidereelSettings;
+_Static_assert(sizeof(SidereelSettings) == 148, "settings blob size is frozen; fields append only");
 
 static SidereelSettings s_settings;
 

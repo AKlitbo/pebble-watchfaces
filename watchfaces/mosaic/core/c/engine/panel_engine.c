@@ -17,6 +17,7 @@
 #include "mosaic/draw/panel_styles.h"
 #include "mosaic/engine/vibrant_table.g.h"
 #include "settings_schema.h"
+#include "mosaic/custom_colors.h"
 #include "mosaic/theme.h"
 #include "ui/fonts.h"
 
@@ -733,47 +734,89 @@ static GColor label_color_for(GColor accent)
 }
 
 /**
+ * @brief Lays one colour over another, unless it is GColorClear, which keeps what is under it.
+ *
+ * @param under The colour to change.
+ * @param over The colour laid on.
+ */
+static void lay_color(GColor *under, GColor over)
+{
+    if (!gcolor_equal(over, GColorClear))
+    {
+        *under = over;
+    }
+}
+
+/**
+ * @brief Lays a module's colours over a palette one part at a time.
+ *
+ * @param pal The palette to change.
+ * @param own The colours laid on, GColorClear for a part that keeps the palette's.
+ */
+static void lay_colors(Palette *pal, const ModuleColors *own)
+{
+    lay_color(&pal->accent, own->accent);
+    lay_color(&pal->value, own->value);
+    lay_color(&pal->icon, own->icon);
+    lay_color(&pal->subtitle, own->subtitle);
+}
+
+/**
  * @brief Works out the colours a panel paints with under the current theme.
  *
- * VIBRANT and CUSTOM paint each module's own colours on top of the mono base, the first from its table and the
- * second from the config page, and GColorClear in either means keep the base. MONO and MONO_INVERSE stay on the
- * plain base palette.
+ * Every theme starts from its base. VIBRANT lays its table's colours for the panel's group on top, then the
+ * panel's own Look colours from the settings page go over that, and GColorClear in either keeps what is under
+ * it. A ~5 or ~6 Look string shows in every theme. A ~3 or ~4 one shows only under THEME_CUSTOM, so a watch
+ * updated before the page has been through draws as it did.
  *
- * @param theme_module The module whose colours to use, already resolved through its theme_alias.
+ * @param own The panel's own id, which its Look colours are kept under.
+ * @param group The id its Vibrant colours are kept under, already resolved through its theme_alias.
  * @return The four colours.
  */
-static Palette module_palette(uint8_t theme_module)
+static Palette module_palette(uint8_t own, uint8_t group)
 {
     Palette pal = s_base_pal;
-    if (s_theme != THEME_VIBRANT && s_theme != THEME_CUSTOM)
+    if (s_theme == THEME_VIBRANT)
     {
-        return pal;
+        lay_colors(&pal, &MODULE_VIBRANT[group]);
     }
 
-    const ModuleColors *own = s_theme == THEME_VIBRANT ? &MODULE_VIBRANT[theme_module] : mosaic_custom_color(theme_module);
-    if (!gcolor_equal(own->accent, GColorClear))   pal.accent = own->accent;
-    if (!gcolor_equal(own->value, GColorClear))    pal.value = own->value;
-    if (!gcolor_equal(own->icon, GColorClear))     pal.icon = own->icon;
-    if (!gcolor_equal(own->subtitle, GColorClear)) pal.subtitle = own->subtitle;
+    if (s_theme == THEME_CUSTOM || mosaic_custom_everywhere())
+    {
+        ModuleColors look = mosaic_custom_color(own);
+        lay_colors(&pal, &look);
+    }
     return pal;
 }
 
-void grid_ctx_use_colors_of(GridCtx *gctx, ModuleType module)
+/**
+ * @brief Sets a context's colours to a module's under the theme and Look.
+ *
+ * @param gctx The context to set.
+ * @param module The module whose colours to take.
+ */
+static void paint_colors(GridCtx *gctx, ModuleType module)
 {
     // an id past the catalogue paints in the plain base colours, the way an empty cell does, so it
     // never reads past the end of the vibrant table
     uint8_t own = module < MOD_TYPE_COUNT ? (uint8_t)module : (uint8_t)MOD_EMPTY;
 
-    // grouped panels borrow their primary's colours via theme_alias (the daily forecast reads
-    // as the hourly panel, the watchlist as the stock panel)
+    // grouped panels share their head's Vibrant colours through theme_alias (the daily forecast reads
+    // as the hourly panel, the watchlist as the stock panel). the Look colours are each panel's own
     const ModuleDef *def = module_def(own);
-    Palette pal = module_palette(def->theme_alias ? def->theme_alias : own);
+    Palette pal = module_palette(own, def->theme_alias ? def->theme_alias : own);
 
     gctx->color_value = pal.value;
     gctx->color_subtitle = pal.subtitle;
     gctx->color_accent = pal.accent;
     gctx->color_icon = pal.icon;
     gctx->color_label = label_color_for(pal.accent);
+}
+
+void grid_ctx_use_colors_of(GridCtx *gctx, ModuleType module)
+{
+    // a part drawn inside another panel takes its own panel's colours, the same way that panel does
+    paint_colors(gctx, module);
 }
 
 void panel_draw(GContext *ctx, GRect bounds, const void *data)
@@ -803,34 +846,22 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
         def->look(slot->module, slot->msize, &look);
     }
 
-    // the colours follow theme_alias, but the header/border flags below stay per size and per
-    // module id, so two grouped panels still toggle independently
-    grid_ctx_use_colors_of(&gctx, (ModuleType)slot->module);
+    // the Vibrant colours follow theme_alias, but the Look colours and the header/border flags below stay
+    // per module id, so two grouped panels still keep their own
+    paint_colors(&gctx, slot->module);
 
-    // a panel's own colours go over the theme's one part at a time, the way a custom theme's do, and a
+    // a panel's own colours go over the theme's one part at a time, the way the Look colours do, and a
     // part left clear keeps the theme's
-    if (!gcolor_equal(look.colors.accent, GColorClear))
-    {
-        gctx.color_accent = look.colors.accent;
-        gctx.color_label = label_color_for(look.colors.accent);
-    }
-    if (!gcolor_equal(look.colors.value, GColorClear))
-    {
-        gctx.color_value = look.colors.value;
-    }
-    if (!gcolor_equal(look.colors.icon, GColorClear))
-    {
-        gctx.color_icon = look.colors.icon;
-    }
-    if (!gcolor_equal(look.colors.subtitle, GColorClear))
-    {
-        gctx.color_subtitle = look.colors.subtitle;
-    }
+    lay_color(&gctx.color_accent, look.colors.accent);
+    lay_color(&gctx.color_value, look.colors.value);
+    lay_color(&gctx.color_icon, look.colors.icon);
+    lay_color(&gctx.color_subtitle, look.colors.subtitle);
+    gctx.color_label = label_color_for(gctx.color_accent);
 
     // every module goes through draw_frame. the header is dropped for always-headerless
     // modules (the clock bar) or when this size's toggle hides it. the flags are per size AND
     // per module (its own id, not the theme head) so a grouped panel keeps its own
-    // header/border toggle even while it shares its primary's colour
+    // header/border toggle even while it shares its head's Vibrant colours
     bool never_headed = def->headerless_sizes & (1 << slot->msize);
 #if defined(PBL_ROUND)
     // some of those modules have room for a header after all where it follows the ring, and then the toggle decides

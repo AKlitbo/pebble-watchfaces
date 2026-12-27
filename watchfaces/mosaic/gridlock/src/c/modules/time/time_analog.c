@@ -165,7 +165,7 @@ static void time_analog_body(GridCtx *gctx)
 // the dial is a baked plate, one per style and tile height, with every plate in one pack so they count as a
 // single resource. draw_analog puts the plate down, recolours it to the theme by swapping its colour table, then
 // draws the hands over it. a plate has nothing, the accent, the subtitle, and the value in table slots 0 to 3,
-// so one plate follows mono, vibrant, and custom, the same trick the header checker uses.
+// so one plate follows every theme and the Look colours, the same trick the header checker uses.
 // ---------------------------------------------------------------------------
 
 /**
@@ -204,7 +204,7 @@ static void analog_hands(GridCtx *gctx, GPoint c, int reach)
 
 /**
  * @brief Draws the analog face by blitting its baked plate and laying the hands over it. The plate
- * is recoloured to the theme through its palette, so the panel follows mono, vibrant, and custom.
+ * is recoloured through its palette, so the panel follows every theme and the Look colours.
  *
  * @param gctx The grid context.
  * @param area Where the plate goes.

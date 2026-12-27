@@ -60,6 +60,6 @@ const ModuleDef mod_calendar_agenda_def = {
     .label = "AGENDA",
     .sizes = SZ_2x4,
     .features = FEATURE_CALENDAR | FEATURE_TIME,  // the minute drops an event once it ends
-    .theme_alias = MOD_CALENDAR_COUNTDOWN, // borrow the Calendar group's colour
+    .theme_alias = MOD_CALENDAR_COUNTDOWN, // borrow the Calendar group's Vibrant colour
     .body = calendar_agenda_body
 };

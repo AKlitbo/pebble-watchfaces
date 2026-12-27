@@ -192,7 +192,7 @@ const ModuleDef mod_system_battery_pair_def = {
     .label = "BATTERY",
     .sizes = SZ_1x2,
     .features = FEATURE_SYSTEM | FEATURE_PHONE,
-    // rides under the battery module's colours for customization, as Status does
+    // takes the battery module's Vibrant colours, as Status does
     .theme_alias = MOD_SYSTEM_BATTERY,
     .body = system_battery_pair_body
 };

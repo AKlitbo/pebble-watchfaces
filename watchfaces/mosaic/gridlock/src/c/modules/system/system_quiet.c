@@ -28,7 +28,7 @@ const ModuleDef mod_system_quiet_def = {
     .label = "QUIET TIME",
     .sizes = SZ_1x2,
     .features = FEATURE_SYSTEM,
-    // shares the connection module's colours: quiet time rides under it for customization
+    // takes the connection module's Vibrant colours
     .theme_alias = MOD_SYSTEM_CONNECTION,
     .body = system_quiet_body
 };

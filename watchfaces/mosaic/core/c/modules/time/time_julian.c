@@ -33,7 +33,7 @@ const ModuleDef mod_time_julian_def = {
     .label = "JULIAN",
     .sizes = SZ_1x2,
     .features = FEATURE_TIME,
-    // share the Epoch tile's colour, both being raw running time counts
+    // share the Epoch tile's Vibrant colour, both being raw running time counts
     .theme_alias = MOD_TIME_EPOCH,
     .body = julian_body,
 };

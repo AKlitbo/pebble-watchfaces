@@ -344,6 +344,6 @@ const ModuleDef mod_calendar_freebusy_def = {
     .label = "TIMELINE",
     .sizes = SZ_1x4 | SZ_2x4 | SZ_2x2,
     .features = FEATURE_CALENDAR | FEATURE_TIME,  // the minute drops an event once it ends
-    .theme_alias = MOD_CALENDAR_COUNTDOWN, // borrow the Calendar group's colour
+    .theme_alias = MOD_CALENDAR_COUNTDOWN, // borrow the Calendar group's Vibrant colour
     .body = calendar_freebusy_body
 };

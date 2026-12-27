@@ -8,12 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added colours of its own for every panel, so panels that shared one set, such as the progress panels, can now differ. Each starts from the colours it shared.
 - Added a full backup at the foot of the Settings page. Export every layout, colour, and setting as text, and import it on any phone, picking which parts to take.
 - Added your colours and theme to the panel pictures on the settings page, so each one looks as it does on your watch.
 
 ### Changed
 
 - Changed the settings page to a new one that saves as you go and shows each change on the watch as you make it, with no Save button. Colours set on Look reach the watch a few seconds after you stop editing.
+- Changed Look colours to show on every layout in every theme, so the Custom theme is gone.
 - Renamed the Mono (White on Black) and Mono (Black on White) themes to Mono Dark and Mono Light.
 - Renamed the Battery Battery panel to Watch & Phone Battery.
 - Changed the settings page to link the weather plugin from the Weather section, so the list of supported plugins at the bottom is gone.
@@ -22,6 +24,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Fixed dashes, minus signs, superscripts, and joined letters such as ﬁ showing as question marks in place names. They now show as the nearest plain letters.
+
+### Notes
+
+- The Custom theme is gone, and a layout on it changes to Mono Dark with its colours kept. Colours now show in every theme, so a panel coloured under Custom that also sits on another layout shows those colours there too. If one of those layouts uses a light theme, check it after updating, since white text picked for a dark Custom theme won't show on a white background. Change that panel's colours on Look to fix it. Old Custom colours on panels that only sat on other layouts, where they never showed, are left off, and the settings page offers to bring them back the first time it opens.
 
 ## [2.0.0] - 2026-12-21
 

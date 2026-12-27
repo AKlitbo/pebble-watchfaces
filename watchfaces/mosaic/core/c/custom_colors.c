@@ -7,6 +7,7 @@
 #include "mosaic/custom_colors.h"
 
 #include "mosaic/engine/panel_engine.h"
+#include "mosaic/look_string.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -51,136 +52,34 @@ const SettingsSchema mosaic_custom_theme_schema = {
     .companion = &s_custom_flags_schema,
 };
 
-// the wire string is "~3" then a colour section then a flag section, sparse: only a customized
-// module gets a record, so the string stays small. a colour record is the module id then
-// [accent][value][icon][subtitle]. a flag record is the module id then two packed flag chars.
-// every id and colour char is one base64 symbol holding 0..63, and '.' (or any non-base64 char)
-// leaves that channel mono. a "~4" string is the same, except an id from 64 up is written as
-// '!' and one more char
-//
-// the two flag chars carry an 8-bit value split across two base64 symbols (6 bits each, 8
-// used) so the header/border toggles can be kept PER SIZE rather than per module. the byte is
-// Σ (headerless[s] ? 1<<s : 0) | (borderless[s] ? 1<<(4+s) : 0) for size index s (matches
-// ModuleSize: 1x2=0, 2x2=1, 1x4=2, 2x4=3). flagsLo = alphabet[byte & 63], flagsHi =
-// alphabet[(byte >> 6) & 63]. that makes the flag section opaque codes rather than readable
-// letters, but keeps the packed table well under the persist ceiling
-//
-// only the "~3" and "~4" shapes carry records here. the phone decodes the older layouts and re-sends
-// them as "~3" (see parseAppearance in core/pkjs/clay/builder/ts/theme/codec.ts), so anything
-// else reaching the watch reads as plain, as do the "0" default and the empty string. a record
-// that runs past the end of its section is unset. the colours only apply under THEME_CUSTOM but
-// the header and border flags read in every theme
+// the alphabet, the id tokens, the tags, and the walk live in look_string.c, which a host spec covers.
+// this file keeps the blobs and the overflow, and hands look_string_read what they hold
 
-/// leads the string so we can tell it from an empty or unrecognized one. keep in step with
-/// core/pkjs/clay/builder/ts/theme/codec.ts
-#define CUSTOM_FORMAT_MARKER '~'
+// the colour half past key 2's piece. the overflow key sits outside the schema chain, so it is read here the
+// first time anything needs it, and mosaic_set_custom_colors fills it in memory like the blobs
+static char s_custom_more[MOSAIC_CUSTOM_MORE_LEN];
+static bool s_custom_more_read;
 
-/// a ~4 string writes a module id from 64 up as this and one more char, for ids 64 to 127. a ~3
-/// string never holds it, so there it stays a junk id. keep in step with ID_ESCAPE in the JS encoder
-#define CUSTOM_ID_ESCAPE '!'
-
-// the url-safe base64 alphabet, one symbol per 64-colour palette index. keep in step with
-// the JS encoder in core/pkjs/clay/builder/ts/theme/codec.ts: both map index 0..63 onto the same char
-static const char s_color_alphabet[] =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-
-static ModuleColors s_custom[MOD_TYPE_COUNT];
-// one packed byte of per-size flags per module: bit s is "hide header" for size s, and bit 4+s
-// is "hide border". kept packed (rather than a bool per size) to stay small in RAM
-static uint8_t s_flags[MOD_TYPE_COUNT];
-// false until the saved blobs have been parsed into s_custom/s_flags. mosaic_set_custom_colors
-// clears it so the next read parses again. cheaper than holding a copy of the string to compare
+// each module's colours and flags as the string sets them
+static LookEntry s_looks[MOD_TYPE_COUNT];
+// false until the saved blobs have been parsed into s_looks. mosaic_set_custom_colors clears it so the next
+// read parses again. cheaper than holding a copy of the string to compare
 static bool s_custom_parsed;
 
 /**
- * @brief Turns one colour char into its palette index.
- *
- * @param ch The character.
- * @return 0 to 63, or -1 when it names no colour (the '.' marker or any junk stays mono).
+ * @brief Reads the overflow key into its buffer, once.
  */
-static int color_index(char ch)
+static void ensure_more_read(void)
 {
-    if (ch == '\0')
+    if (s_custom_more_read)
     {
-        return -1;
+        return;
     }
-    const char *at = strchr(s_color_alphabet, ch);
-    return at ? (int)(at - s_color_alphabet) : -1;
-}
+    s_custom_more_read = true;
 
-/**
- * @brief Reads the module id token at off, escaped or not.
- *
- * @param text The section being walked.
- * @param len How many chars of it are readable.
- * @param off Where the token starts.
- * @param escapes Whether the string is ~4, the only shape that may hold an escaped id.
- * @param token Filled in with how many chars the token took.
- * @return The id, or -1 for a token that names none.
- */
-static int read_id(const char *text, size_t len, size_t off, bool escapes, size_t *token)
-{
-    if (escapes && text[off] == CUSTOM_ID_ESCAPE)
-    {
-        *token = 2;
-        int low = off + 1 < len ? color_index(text[off + 1]) : -1;
-        return low < 0 ? -1 : 64 + low;
-    }
-
-    *token = 1;
-    return color_index(text[off]);
-}
-
-/**
- * @brief Reads one colour channel char.
- *
- * The alpha bits are forced opaque so a bad byte can never paint a panel invisible.
- *
- * @param ch The channel character.
- * @return Its colour, or GColorClear when it names none.
- */
-static GColor read_channel(char ch)
-{
-    int idx = color_index(ch);
-    return idx < 0 ? GColorClear : (GColor){ .argb = (uint8_t)(idx | 0xC0) };
-}
-
-/**
- * @brief Unpacks the two flag chars (already color_index'd to lo/hi) into a module's per-size flags.
- *
- * The two chars pack into one byte: bit s is headerless[s], and bit 4+s is borderless[s].
- *
- * @param id The module id.
- * @param lo The low flag nibble (or negative for an unreadable char, treated as 0).
- * @param hi The high flag nibble (or negative, treated as 0).
- */
-static void unpack_flags(uint8_t id, int lo, int hi)
-{
-    s_flags[id] = (uint8_t)((lo < 0 ? 0 : lo) | ((hi < 0 ? 0 : hi) << 6));
-}
-
-/**
- * @brief The offset of the first ch within cap bytes, or cap when there is none.
- *
- * Both custom blobs sit outside the settings table, so nothing NUL-checks them on load. A
- * damaged one can arrive with no terminator at all, and a plain strlen or strchr would run off
- * the end into whatever bss follows. Scanning by hand rather than through memchr also keeps
- * that function out of the binary, which is worth more than it costs at this size.
- *
- * @param blob The buffer.
- * @param cap Its size.
- * @param ch The byte to find. NUL gives the readable length.
- * @return The offset of the first ch, or cap when it holds none.
- */
-static size_t bounded_find(const char *blob, size_t cap, char ch)
-{
-    size_t off = 0;
-    while (off < cap && blob[off] != ch)
-    {
-        off++;
-    }
-
-    return off;
+    // a key that was never written leaves the buffer as it is, which is empty
+    s_custom_more[0] = '\0';
+    persist_read_string(MOSAIC_CUSTOM_MORE_KEY, s_custom_more, sizeof(s_custom_more));
 }
 
 /**
@@ -193,94 +92,32 @@ static void ensure_custom_parsed(void)
         return;
     }
     s_custom_parsed = true;
+    ensure_more_read();
 
-    memset(s_custom, 0, sizeof(s_custom));
-    memset(s_flags, 0, sizeof(s_flags));
-
-    // the two blobs are the colour section and the flag section of one "~3 colours | flags"
-    // string, each under its own persist key. the parser reads a section at a time, so they are
-    // read where they sit
-    const char *colors = s_custom_theme.colors;
-    size_t colors_len = bounded_find(colors, sizeof(s_custom_theme.colors), '\0');
-
-    // only a tagged "~3" or "~4" string carries records. the "0" default, the empty string and any
-    // blob the phone has not re-sent in that shape leave every module plain
-    if (colors_len < 2 || colors[0] != CUSTOM_FORMAT_MARKER || (colors[1] != '3' && colors[1] != '4'))
+    // an older string's colours are keyed by each group's head, so the walk needs every module's head
+    uint8_t alias[MOD_TYPE_COUNT];
+    for (int id = 0; id < MOD_TYPE_COUNT; id++)
     {
-        return;
+        alias[id] = module_def((ModuleType)id)->theme_alias;
     }
 
-    const char *body = colors + 2;
-    size_t body_len = colors_len - 2;
-
-    // the flag section normally rides its own key. a bar inside the colour blob ends the colour
-    // section early and carries the flags after it instead, so a blob written as one joined
-    // string still reads
-    const char *flags = s_custom_flags.flags;
-    size_t flag_len = bounded_find(flags, sizeof(s_custom_flags.flags), '\0');
-
-    size_t bar = bounded_find(body, body_len, '|');
-    if (bar < body_len)
-    {
-        flags = body + bar + 1;
-        flag_len = body_len - bar - 1;
-        body_len = bar;
-    }
-
-    // colours are keyed by the group's primary id, so a grouped member inherits through
-    // its theme_alias. flags are keyed by each module's own id
-    // a ~3 record's id is always one char. a ~4 one may be the escape and one more, so each walk
-    // steps by the token's own length
-    bool escapes = colors[1] == '4';
-    size_t off = 0;
-    while (off < body_len)
-    {
-        size_t token;
-        int id = read_id(body, body_len, off, escapes, &token);
-        if (off + token + 4 > body_len)
-        {
-            break;
-        }
-
-        const char *rec = body + off + token;
-        off += token + 4;
-        if (id <= 0 || id >= MOD_TYPE_COUNT)
-        {
-            continue;
-        }
-
-        // the caption follows the accent unless it has a colour of its own
-        int caption = color_index(rec[3]) < 0 ? 0 : 3;
-        s_custom[id] = (ModuleColors){ .accent = read_channel(rec[0]), .value = read_channel(rec[1]),
-                                       .icon = read_channel(rec[2]), .subtitle = read_channel(rec[caption]) };
-    }
-
-    off = 0;
-    while (off < flag_len)
-    {
-        size_t token;
-        int id = read_id(flags, flag_len, off, escapes, &token);
-        if (off + token + 2 > flag_len)
-        {
-            break;
-        }
-
-        const char *rec = flags + off + token;
-        off += token + 2;
-        if (id <= 0 || id >= MOD_TYPE_COUNT)
-        {
-            continue;
-        }
-
-        unpack_flags((uint8_t)id, color_index(rec[0]), color_index(rec[1]));
-    }
+    look_string_read(s_custom_theme.colors, sizeof(s_custom_theme.colors), s_custom_more, sizeof(s_custom_more),
+                     s_custom_flags.flags, sizeof(s_custom_flags.flags), alias, s_looks, MOD_TYPE_COUNT);
 }
 
-const ModuleColors *mosaic_custom_color(uint8_t module)
+ModuleColors mosaic_custom_color(uint8_t module)
 {
     // no record is kept for the empty module, so an id past the catalogue reads as unset through it
     ensure_custom_parsed();
-    return &s_custom[module < MOD_TYPE_COUNT ? module : MOD_EMPTY];
+    const LookEntry *entry = &s_looks[module < MOD_TYPE_COUNT ? module : MOD_EMPTY];
+    return (ModuleColors){ .accent = { .argb = entry->accent }, .value = { .argb = entry->value },
+                           .icon = { .argb = entry->icon }, .subtitle = { .argb = entry->subtitle } };
+}
+
+bool mosaic_custom_everywhere(void)
+{
+    // only the tag is read, so this costs nothing next to the parse
+    return look_string_everywhere(s_custom_theme.colors, sizeof(s_custom_theme.colors));
 }
 
 bool mosaic_headerless(uint8_t module, ModuleSize size)
@@ -288,7 +125,7 @@ bool mosaic_headerless(uint8_t module, ModuleSize size)
     ensure_custom_parsed();
     if (module < MOD_TYPE_COUNT && size < MSIZE_COUNT)
     {
-        return (s_flags[module] & (1 << size)) != 0;
+        return (s_looks[module].flags & (1 << size)) != 0;
     }
     return false;
 }
@@ -298,32 +135,59 @@ bool mosaic_borderless(uint8_t module, ModuleSize size)
     ensure_custom_parsed();
     if (module < MOD_TYPE_COUNT && size < MSIZE_COUNT)
     {
-        return (s_flags[module] & (1 << (4 + size))) != 0;
+        return (s_looks[module].flags & (1 << (4 + size))) != 0;
     }
     return false;
 }
 
 void mosaic_set_custom_colors(const char *text)
 {
-    // split at the bar. a string without one is all colours, and the flags go empty
+    // split at the bar. a string without one is all colours, and the flags go empty. the colour half fills
+    // key 2's piece before any goes in the overflow, and anything past what both hold is cut
     size_t bar = strcspn(text, "|");
-    snprintf(s_custom_theme.colors, sizeof(s_custom_theme.colors), "%.*s", (int)bar, text);
+    size_t first = bar < sizeof(s_custom_theme.colors) - 1 ? bar : sizeof(s_custom_theme.colors) - 1;
+    snprintf(s_custom_theme.colors, sizeof(s_custom_theme.colors), "%.*s", (int)first, text);
+    snprintf(s_custom_more, sizeof(s_custom_more), "%.*s", (int)(bar - first), text + first);
     snprintf(s_custom_flags.flags, sizeof(s_custom_flags.flags), "%s", text[bar] ? text + bar + 1 : "");
 
+    s_custom_more_read = true;
     s_custom_parsed = false;
+}
+
+void mosaic_save_custom_more(void)
+{
+    // a dev build never saves the blobs, since settings_save skips every schema under DEV_MODE. writing the
+    // overflow here anyway would leave it out of step with key 2, and a dev tail could later join a release
+    // key 2, so the dev build leaves the key alone too
+#if !(defined(DEV_MODE) && DEV_MODE)
+    ensure_more_read();
+    if (s_custom_more[0])
+    {
+        persist_write_string(MOSAIC_CUSTOM_MORE_KEY, s_custom_more);
+    }
+    else if (persist_exists(MOSAIC_CUSTOM_MORE_KEY))
+    {
+        persist_delete(MOSAIC_CUSTOM_MORE_KEY);
+    }
+#endif
 }
 
 void mosaic_get_custom_colors(char *out, size_t n)
 {
     // this has to match what the page sends letter for letter, or a save that changed no colour counts as a
     // change. the page sends "0" for no colours at all, and every "~" string has the bar even with no flags
-    // after it. an older string with no "~" goes back as it was saved, since the page can still read it
+    // after it. an older string with no "~" goes back as it was saved. the page reads it as no colours and the
+    // watch draws it plain, so the save that puts "0" over it changes nothing on the screen
+    ensure_more_read();
     const char *colors = s_custom_theme.colors[0] ? s_custom_theme.colors : "0";
-    bool bar = colors[0] == CUSTOM_FORMAT_MARKER || s_custom_flags.flags[0];
+    bool bar = colors[0] == LOOK_FORMAT_MARKER || s_custom_flags.flags[0];
 
-    // neither blob is checked for an end on load, so each read stops at its buffer's
-    snprintf(out, n, "%.*s%s%.*s", (int)sizeof(s_custom_theme.colors), colors, bar ? "|" : "",
-             (int)sizeof(s_custom_flags.flags), s_custom_flags.flags);
+    // the overflow only carries on from a full key 2 piece, the same rule the parse reads it by. neither blob is
+    // checked for an end on load, so each read stops at its buffer's
+    size_t more = look_string_more_len(s_custom_theme.colors, sizeof(s_custom_theme.colors), s_custom_more,
+                                       sizeof(s_custom_more));
+    snprintf(out, n, "%.*s%.*s%s%.*s", (int)sizeof(s_custom_theme.colors), colors, (int)more, s_custom_more,
+             bar ? "|" : "", (int)sizeof(s_custom_flags.flags), s_custom_flags.flags);
 }
 
 /** @} */

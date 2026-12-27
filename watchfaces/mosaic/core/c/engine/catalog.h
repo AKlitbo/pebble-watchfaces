@@ -205,8 +205,9 @@ typedef struct
  * mask (e.g. the clock bar's 1x4), and the per-module header toggle turns it on for any size.
  * Either way the engine still paints the frame, so every module goes through one drawing path.
  *
- * theme_alias lets a grouped panel borrow another module's colours: the daily forecast reads
- * as the hourly panel, the watchlist as the stock panel. 0 (MOD_EMPTY) means use its own.
+ * theme_alias lets a grouped panel take another module's Vibrant colours: the daily forecast reads
+ * as the hourly panel, the watchlist as the stock panel. Its Look colours stay its own. 0
+ * (MOD_EMPTY) means use its own.
  */
 typedef struct
 {
@@ -218,7 +219,7 @@ typedef struct
     uint8_t headerless_sizes;             ///< bitmask of sizes always drawn with no header (0 means none)
     /// those of them that keep it at the top or bottom of a round watch, where it follows the ring
     uint8_t curved_sizes;
-    uint8_t theme_alias;                  ///< borrow this module's colours (0 means use its own)
+    uint8_t theme_alias;                  ///< take this module's Vibrant colours (0 means use its own)
     /// keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line.
     /// a panel without it only builds that layout for a square watch
     bool        own_quarter;

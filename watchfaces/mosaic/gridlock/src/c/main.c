@@ -202,7 +202,13 @@ static void apply_hrv_rules(void)
                                mosaic_places_module(MOD_HEALTH_HRV_TUNING));
 }
 
-/** @brief Takes the custom colours a save or a restore brings. */
+/**
+ * @brief Takes the custom colours a save or a restore brings. The settings save writes the two blobs after
+ * this, and the overflow key, which sits outside the settings chain, is written here. A dev build writes
+ * neither.
+ *
+ * @param value The joined Look string the phone sent.
+ */
 static void receive_custom_colors(const char *value)
 {
 #if defined(DEV_WALK_FROM_CONFIG)
@@ -213,6 +219,7 @@ static void receive_custom_colors(const char *value)
     (void)value;
 #else
     mosaic_set_custom_colors(value);
+    mosaic_save_custom_more();
 #endif
 }
 
@@ -499,7 +506,7 @@ static void init(void)
 
     // the stores own their channels + poll. main only wires settings
     appmessage_on_settings_changed(on_settings_changed);
-    // custom colours are stored split across two keys, so they skip the settings table
+    // custom colours are stored split across three keys, so they skip the settings table
     // the long text channel splits them on the way in and puts them back together on the way out
     appmessage_set_long_text(MESSAGE_KEY_APPEARANCE_CUSTOM_COLORS, MOSAIC_CUSTOM_COLORS_CAP, mosaic_get_custom_colors,
                              receive_custom_colors);

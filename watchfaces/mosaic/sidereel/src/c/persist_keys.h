@@ -33,6 +33,11 @@
 #define MOSAIC_NIGHT_KEY 5
 #define MOSAIC_QUIET_KEY 6
 
+/// the Look colours past what key 2 holds. it stays out of the settings schema chain, since a schema the
+/// chain gains has no saved blob on its first launch, and the watch would read as fresh and ask the phone
+/// for a restore. custom_colors.c reads it and the long text receiver writes it
+#define MOSAIC_CUSTOM_MORE_KEY 7
+
 /// how long a layout string can be, with its end. four records of "mm,r,c,w,h;" fit inside this. the day,
 /// night, and Quiet Time blobs each hold one
 #define MOSAIC_LAYOUT_LEN 64
@@ -49,6 +54,8 @@
 /// how long the flag half of the custom colours can be, with its end. 46 panels take at most 140 characters,
 /// counting the two ids past 63 that take an extra one
 #define MOSAIC_CUSTOM_FLAGS_LEN        160
+/// how long the overflow of the custom colours can be, with its end, which is all one key holds
+#define MOSAIC_CUSTOM_MORE_LEN         256
 
 // --- store snapshots (high band, handed to each store's init) ---
 // 251 (calendar) and 254 (stock) are left reserved: this face wires neither. 253 belongs to the
@@ -57,4 +64,4 @@
 #define WEATHER_STORE_KEY 255
 
 // a stray edit that lets the two bands meet breaks the build instead of a watch in the field
-_Static_assert(MOSAIC_QUIET_KEY < HEALTH_STORE_KEY, "settings keys must stay below the store keys");
+_Static_assert(MOSAIC_CUSTOM_MORE_KEY < HEALTH_STORE_KEY, "settings keys must stay below the store keys");

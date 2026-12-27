@@ -18,14 +18,13 @@
  *
  * MONO is white on black. MONO_INVERSE flips that to black on
  * white. VIBRANT starts from mono and lets each panel take its own colours from the
- * generated table. CUSTOM starts from the plain mono look and lets the config page set each
- * panel's channels itself, so a channel left alone stays mono.
+ * generated table. The Look colours from the settings page go over any of them.
  */
 typedef enum
 {
     THEME_MONO = 0,
     THEME_VIBRANT,
-    THEME_CUSTOM,
+    THEME_CUSTOM, ///< a layout carried over from Custom and drawn as MONO
     THEME_MONO_INVERSE,
     THEME_COUNT,
 } MosaicTheme;
@@ -42,8 +41,8 @@ typedef struct
 } Palette;
 
 /**
- * @brief The starting palette every theme builds on. VIBRANT and CUSTOM stack each panel's own
- * colours on top of this back in the engine.
+ * @brief The starting palette every theme builds on. The engine lays VIBRANT's table and then the
+ * Look colours on top of this.
  *
  * @param theme The theme number from settings.
  * @return The starting palette.
