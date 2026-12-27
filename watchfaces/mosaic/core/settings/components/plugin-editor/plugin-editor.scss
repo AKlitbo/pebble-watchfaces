@@ -128,6 +128,7 @@
 
 .plugin-editor-part {
   input[type='text'],
+  input[type='search'],
   input[type='number'] {
     @include text-field;
 
@@ -236,14 +237,25 @@
   }
 }
 
+// the plugin's name, which opens its sources, with its store link at the right on the site
+.plugin-editor-plugin-head {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
 .plugin-editor-plugin-name {
   @include bare-button;
   @include focus-ring;
 
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
+  gap: $space-2;
+  min-width: 0;
   width: 100%;
+  text-align: left;
   min-height: $target;
   color: $ink;
   font-weight: 700;
@@ -463,5 +475,73 @@
   &.is-shrank {
     margin-top: $space-2;
     margin-bottom: 0;
+  }
+}
+
+// a plugin's store listing, opening in a new tab
+.plugin-editor-get {
+  @include focus-ring;
+
+  flex: none;
+  padding: $space-1 0;
+  color: $accent;
+  font-size: $text-help;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// the site's search over the store's plugin list sits above the plugins
+.plugin-editor-search {
+  margin-bottom: $space-2;
+
+  .plugin-editor-own {
+    margin-top: 0;
+  }
+}
+
+// Which One: the positions and By Id for a source with several instances, with the id box under them
+.plugin-editor-which {
+  margin: $space-1 0 $space-2;
+}
+
+.plugin-editor-which-title {
+  display: block;
+  margin-bottom: $space-1;
+  color: $ink;
+  font-size: $text-small;
+  font-weight: 700;
+}
+
+.plugin-editor-more {
+  @include secondary-button;
+  @include focus-ring;
+
+  width: 100%;
+  margin-top: $space-2;
+}
+
+// Paste a Store Link, after the list, for a plugin newer than it
+.plugin-editor-link {
+  margin-top: $space-4;
+  padding-top: $space-3;
+  border-top: 1px solid $line;
+
+  .is-failed {
+    color: $danger-ink;
+  }
+
+  .plugin-editor-help:empty {
+    display: none;
+  }
+}
+
+.plugin-editor-link-row {
+  display: flex;
+  gap: $space-1;
+
+  .plugin-editor-own {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
   }
 }

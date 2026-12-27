@@ -80,14 +80,11 @@ export const PluginArea = memo(function PluginArea() {
 
         {area.tab === 'plugins' && (
           <div class="plugin-area-pane">
-            {/* with no phone there is no plugin to read, so a new panel could never pick a reading */}
-            {area.away ? (
-              <p class="plugin-area-help">Plugin panels are made on your phone, where your plugins are. Import a backup from your phone to place and style the ones you made there.</p>
-            ) : (
-              <button type="button" class="plugin-area-new" onClick={area.create}>
-                + New Plugin Panel
-              </button>
-            )}
+            <button type="button" class="plugin-area-new" onClick={area.create}>
+              + New Plugin Panel
+            </button>
+            {/* with no phone the editor lists the store's plugins, and the panel reads from the plugin once it is on a phone */}
+            {area.away && <p class="plugin-area-help">Make a panel from any plugin on the Pebble app store. It reads from that plugin on your phone once you bring it over with Export All or a backup.</p>}
             {area.panels.length === 0 && !area.away && <p class="plugin-area-empty">A plugin panel shows readings from a plugin on your phone. None made yet.</p>}
             <ul class="plugin-area-cards">
               {area.panels.map(({ panel, summary, onLayout, place }) => (

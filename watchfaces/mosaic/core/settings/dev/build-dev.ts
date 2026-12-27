@@ -22,6 +22,7 @@ import { isMainScript } from '../../../paf/tools/shared/entry.ts';
 import { readSettingsPage } from '../../../paf/tools/manifest/build-manifests.ts';
 import { pageAssetFiles } from '../../../paf/tools/pkjs/own-page.ts';
 import { sassPlugin } from '../../tools/settings-page/page-plugins.ts';
+import { CATALOGUE_FILE } from './site-files.ts';
 
 const SETTINGS = path.resolve(import.meta.dirname, '..');
 
@@ -111,6 +112,11 @@ export async function buildDev(face: string, out: string, options: BuildOptions 
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'index.html'), pageHtml(readAppinfo(face).displayName + ' Settings'));
   copyPictures(face, out);
+
+  // the dev page's ?site reads the sample store list beside it. the site build puts its list at the site's root
+  if (!options.entry) {
+    fs.copyFileSync(path.join(SETTINGS, 'dev', 'plugin-catalogue.sample.json'), path.join(out, CATALOGUE_FILE));
+  }
 
   const built = await context({
     entryPoints: { app: options.entry ?? path.join(SETTINGS, 'dev', 'dev-entry.tsx') },

@@ -49,7 +49,7 @@ Generators and developer tools take a face name and run inside its unit:
 
 ```sh
 paf gen <face> all             # run all generators configured for the face
-paf gen <face> <kind>          # run one generator: clay, icons, thumbnails, background, or Mosaic's vibrant
+paf gen <face> <kind>          # run one generator: clay, icons, thumbnails, background, settings-data, or Mosaic's vibrant
 paf tool <face> clay-preview   # open the Clay settings page in a browser (dev plugin)
 paf tool <face> tap-walk       # capture screenshots for every state of the dev walk (WSL)
 paf tool <face> thumbnails     # recapture layout builder panel thumbnails on the emulator (WSL)
@@ -65,7 +65,7 @@ paf typecheck
 paf check              # verify generated Clay components, icons, thumbnails, and theme previews are current
 ```
 
-CI also runs Mosaic's C specs. Run them with `make spec` in `watchfaces/mosaic` from WSL. Unity comes from the framework repo cloned beside this one, or pass `UNITY=<framework>/tests/c/spec/unity`.
+CI also runs Mosaic's C specs. Run them with `make spec` in `watchfaces/mosaic` from WSL. Unity is picked up from a framework checkout beside this repo, or set `UNITY=<framework>/tests/c/spec/unity`.
 
 Use `paf pin <unit> <tag>` to move a unit to another framework release. It prints breaking changes between the two tags first.
 
@@ -81,7 +81,7 @@ Each standalone watchface and each family under `watchfaces/` is a [paf](https:/
 
 A watchface is any folder holding a `pebble.appinfo.json`, either at `watchfaces/<face>/` or inside a family at `watchfaces/<family>/<face>/`.
 
-* **`watchfaces/<face>/`:** One watchface, containing `pebble.appinfo.json` (UUID, version, message keys, resources), `src/c/` (watch firmware), `src/pkjs/` (Clay settings page and phone-side JS), `resources/` (fonts and PNGs), `README.md` (user docs), and `CHANGELOG.md` (release history). Some faces also include `frame/` (HTML templates used to bake backgrounds) or `tools/` and `src/tools/` (face-specific generators).
+* **`watchfaces/<face>/`:** One watchface, containing `pebble.appinfo.json` (UUID, version, message keys, resources), `src/c/` (watch firmware), `src/pkjs/` (phone-side JS and Clay config), `resources/` (fonts and PNGs), `README.md` (user docs), and `CHANGELOG.md` (release history). Some faces also include `src/settings/` (entry point for the [Mosaic settings app](watchfaces/mosaic/core/settings/)), `frame/` (HTML templates used to bake backgrounds), or `tools/` and `src/tools/` (face-specific generators).
 * **`watchfaces/<family>/core/`:** Shared code for a watchface family, staged into each member's build and imported as `<family>/...`.
 * **`paf.config.json` and `package.json`:** Per-unit framework tag, enabled plugins, and npm scripts.
 * **`config/`:** Per-unit test and TypeScript configs (`vitest.config.ts` and `tsconfig*.json`). Linting comes from the framework's `code-style` plugin.
@@ -112,19 +112,21 @@ Before building, the workflow checks that the tag matches `version` in `pebble.a
 
 ## The Settings Site
 
-A copy of each watchface's settings page runs on the settings site at [aklitbo.github.io/pebble-watchface-configuration](https://aklitbo.github.io/pebble-watchface-configuration/), with each face at its own path, such as `/pebble-watchface-configuration/gridlock/`. A face is on the site once its settings page is Mosaic's settings app rather than Clay.
+A copy of each supported watchface's settings page runs at [aklitbo.github.io/pebble-watchface-configuration](https://aklitbo.github.io/pebble-watchface-configuration/), with each face at its own path (such as `/pebble-watchface-configuration/gridlock/`). Faces appear on the site once they move from Clay to the [Mosaic settings app](watchfaces/mosaic/core/settings/).
 
-The site lives in [pebble-watchface-configuration](https://github.com/AKlitbo/pebble-watchface-configuration), which builds each face from that face's own latest published release with the unit's `settings:site` script, then writes the home page and publishes it. The release workflow here asks it to rebuild once a release is published, and it also rebuilds weekly. The ask needs a `CONFIGURATION_DISPATCH_TOKEN` secret in this repo, a fine-grained token with Contents read and write on `pebble-watchface-configuration` alone. Without it the release skips the ask and the site picks the release up on its weekly run.
+The site lives in [pebble-watchface-configuration](https://github.com/AKlitbo/pebble-watchface-configuration), which builds each face from its latest published release using the unit's `settings:site` script, then writes the home page and publishes it. The release workflow here dispatches a rebuild whenever a release is published, and the site also rebuilds weekly. That dispatch requires a `CONFIGURATION_DISPATCH_TOKEN` secret in this repo (a fine-grained token with Contents read/write on `pebble-watchface-configuration` only). Without it, releases skip the dispatch and the site picks up new versions on its weekly run.
 
-Each page keeps its settings in the visitor's browser, one copy for each face and watch, and nothing is uploaded. There is no phone behind it, so complications show as numbered stand ins and plugin panels are made on the phone, though a backup brings the phone's plugin panels in to place and style. The Backup card's Export copies everything out, and Import Settings in the face's settings in the Pebble app takes it in, with Settings left unticked so the site never resets the wearer's places, units, or sources. The site has no analytics. The only request past GitHub is a place search, which sends the typed text to Open-Meteo, and for a time zone field the picked place's coordinates.
+- **Local Storage and Privacy:** Each page keeps its settings in the visitor's browser (per face and watch) with no uploads and no analytics. Place searches send typed text to Open-Meteo (and coordinates for time zone lookups), and looking up a pasted store link queries the Pebble app store for that single listing. Nothing else leaves the browser.
+- **Plugins and Complications:** Without a phone attached, complications appear as numbered stand-ins. **New Plugin Panel** lists Pebble app store plugins from `plugins.json` at the site's root (maintained by `pebble-watchface-configuration`), and pasting a store link adds plugins newer than the list. Panels built on the site bind to their plugins once imported onto a phone that has them installed.
+- **Moving Settings to Your Phone:** Export from the **Backup** card and import inside the face's settings in the Pebble app. **Settings** starts unticked on browser-created backups so site designs do not overwrite your phone's locations, units, or sources.
 
-To try a face's page, run this from WSL in `watchfaces/mosaic`:
+To preview a face's page locally, run this from WSL in `watchfaces/mosaic`:
 
 ```sh
 npm run settings:site -- gridlock --serve     # build Gridlock's page into targets/settings-site/ and serve it
 ```
 
-Then open `http://localhost:8080/pebble-watchface-configuration/gridlock/`. Name no face to build every Mosaic face, pass `--out <folder>` for another folder, or `--port <port>` for another port. The whole site with its home page builds in `pebble-watchface-configuration`.
+Then open `http://localhost:8080/pebble-watchface-configuration/gridlock/`. Omit the face name to build every Mosaic face, or pass `--out <folder>` or `--port <port>` to override the defaults. The script also writes a sample `plugins.json` to the output root. The full site and home page build in `pebble-watchface-configuration`.
 
 ---
 

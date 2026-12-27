@@ -14,6 +14,11 @@
  * started from an open spot past what fits there. A smaller size that lets fields go has to name them and give
  * them back with Undo. A name such as Now says nothing, so the plugin's name stands in for it.
  *
+ * A pick the phone's read does not hold, such as a position made on the settings site or a plugin not on the
+ * phone, has to stay in the list as picked, or the panel opens with nothing to show it reads anything. On the
+ * site Which One turns a position or a typed id into the instance a panel saves, and only Stocks + Crypto's
+ * hint gives a ticker as the id.
+ *
  * A complication's edit view moves between its sizes with tabs. Each move keeps the size in view as its own
  * undo step and keeps nothing for a size only looked at, by a tab or by Done. Its Delete and its Place keep the
  * view open, and Place saves the size's changes with the placing as one undo step. Remove takes the size off the
@@ -24,8 +29,9 @@
 
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
-import { afterEach, describe, expect, test } from 'vitest';
-import type { PanelCatalogue, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { joinSheets } from '../sheet/sheet-stack';
+import type { PanelCatalogue, PanelDef, PickInstance } from '../../../../paf/ts/readings/plugin-panels';
 import { face } from '../../../../gridlock/src/settings/main';
 import { applyChange, noRoomText, placedFrom } from '../../store/doc';
 import { makeReducer, startState } from '../../store/store';
@@ -35,7 +41,7 @@ import type { Action, State } from '../../store/store';
 import type { Host } from '../../host';
 import type { Doc } from '../../store/doc';
 import type { SizeKey } from '../../../pkjs/types';
-import { PICK_A_READING, draftFor, editorKey, editorTitle, fieldModes, fieldRole, fieldToFront, goalOf, grownPick, namedAfterPick, newEditId, orderHint, previewSize, usePluginEditor, reasonsOf, rowsHelp, saveOf, savePlaceOf, settledGoal, startOpen, toggleField } from './plugin-editor.ts';
+import { PICK_A_READING, draftFor, editorKey, editorTitle, fieldModes, fieldRole, fieldToFront, goalOf, GOAL_MAX, fieldsShown, goalHidesFields, grownPick, namedAfterPick, namedForSave, newEditId, orderHint, previewSize, usePluginEditor, reasonsOf, rowsHelp, saveOf, savePlaceOf, settledGoal, showsAs, startOpen, toggleField, idMissing, keptPick, listingOf, movedTo, searchPlugins, whichInstance, whichOneHelp } from './plugin-editor.ts';
 import { assignmentFrom, checkPanel, pickOptions } from '../../../../paf/ts/readings/plugin-panels';
 import { PluginEditor } from './plugin-editor.tsx';
 import { emptyDoc } from '../../testing/fixtures';
@@ -61,6 +67,17 @@ const CATALOGUE: PanelCatalogue = {
 const plugin = pickOptions(CATALOGUE).plugins[0];
 const source = plugin.sources[0];
 const [living, garage] = source.instances;
+
+describe('showsAs', () => {
+  /** A panel saved as a position named nothing once the phone read real ids, so the line under the preview lost which instance it reads. */
+  test('names the instance a panel saved as #1 reads now', () => {
+    const draft: PanelDef = { ...(draftFor('new:1x2', []) as PanelDef), from: { plugin: { uuid: UUID, name: 'Home Hub' }, source: 'home/sensors', instance: { id: '#1', label: 'Second Sensors' }, fields: ['temperature'] } };
+
+    const result = showsAs(draft, [plugin]);
+
+    expect(result).toBe('Home Hub · Garage · Temperature');
+  });
+});
 
 describe('toggleField', () => {
   /** A Wide panel draws two fields, so a third pick is turned away rather than sent to a watch that drops it. */
@@ -331,6 +348,13 @@ describe('the goal box', () => {
 
     expect(result).toEqual([25, 0.1]);
   });
+
+  /** A goal of 1e9 was kept as 1000000000, past what a save takes, so the panel could not be saved. */
+  test('settles a goal past the most a save takes on that most', () => {
+    const result = settledGoal('1e9', 25);
+
+    expect(result).toBe(GOAL_MAX);
+  });
 });
 
 describe('startOpen', () => {
@@ -389,6 +413,26 @@ describe('namedAfterPick', () => {
     const draft = { ...(draftFor('new:1x2', []) as PanelDef), name: 'Lounge' };
 
     const result = namedAfterPick(draft, toggleField(draft, plugin, source, living, living.fields[0]), [plugin], true).name;
+
+    expect(result).toBe('Lounge');
+  });
+});
+
+describe('namedForSave', () => {
+  /** A name of only spaces was saved as it was, so the panel's card on Plugins showed a blank title. */
+  test('saves a name of only spaces as the name its picks give it', () => {
+    const draft = { ...toggleField(draftFor('new:1x2', []) as PanelDef, plugin, source, living, living.fields[0]), name: '   ' };
+
+    const result = namedForSave(draft, [plugin]).name;
+
+    expect(result).toBe('Living Room');
+  });
+
+  /** A space typed at either end would save with it and keep the card's title off centre. */
+  test('trims the spaces at either end of a typed name', () => {
+    const draft = { ...(draftFor('new:1x2', []) as PanelDef), name: '  Lounge ' };
+
+    const result = namedForSave(draft, [plugin]).name;
 
     expect(result).toBe('Lounge');
   });
@@ -621,6 +665,19 @@ describe('the editor shrinking a panel', () => {
     expect(result).toEqual(['2x2', ['temperature', 'humidity'], null]);
   });
 
+  /** Rows went back to Big Value at Small with nothing said, so a wearer who came back to Big found the style gone too. */
+  test('says the panel switched to Big Value when the smaller size has no Rows', () => {
+    const hook = pickTwo(mountEditor(emptyDoc(), null, newEditId('2x2')));
+
+    act(() => hook.editor && hook.editor.set({ style: 'rows' }));
+
+    act(() => hook.editor && hook.editor.setSize('1x2'));
+
+    const result = hook.editor && hook.editor.shrank && hook.editor.shrank.text;
+
+    expect(result).toBe('Dropped Humidity to fit Small, and switched to Big Value.');
+  });
+
   /** A size that holds every field drops nothing, so a note there would cry wolf. */
   test('says nothing for a size that keeps every field', () => {
     const hook = pickTwo(mountEditor(emptyDoc(), null, newEditId('2x2')));
@@ -629,6 +686,70 @@ describe('the editor shrinking a panel', () => {
     const result = hook.editor && hook.editor.shrank;
 
     expect(result).toBe(null);
+  });
+});
+
+describe('the editor picking from another place', () => {
+  afterEach(() => {
+    render(null, document.body);
+  });
+
+  /** A pick from Garage dropped both Living Room fields and the Rows style with no word and no way back. */
+  test('says it started over, with an Undo that brings the fields back', () => {
+    const hook = pickTwo(mountEditor(emptyDoc(), null, newEditId('2x2')));
+
+    act(() => hook.editor && hook.editor.set({ style: 'rows' }));
+    act(() => hook.editor && hook.editor.toggle(plugin, source, garage, garage.fields[0]));
+    const text = hook.editor && hook.editor.grew && hook.editor.grew.text;
+
+    act(() => hook.editor && hook.editor.grew && hook.editor.grew.undo());
+
+    const result = hook.editor && [text, hook.editor.draft.from && hook.editor.draft.from.fields, hook.editor.draft.style];
+
+    expect(result).toEqual(['Started over with Garage ' + garage.fields[0].label + ' and switched to Big Value, since fields come from one place.', ['temperature', 'humidity'], 'rows']);
+  });
+
+  /** A fourth pick on a full new panel did nothing at all, since naming the draft after it counted as a change. */
+  test('says a full panel cannot take another field', () => {
+    const hook = pickTwo(mountEditor(emptyDoc(), null, newEditId('2x4')));
+
+    act(() => hook.editor && hook.editor.toggle(plugin, source, living, living.fields[2]));
+
+    act(() => hook.editor && hook.editor.toggle(plugin, source, living, { ...living.fields[2], property: 'pressure', label: 'Pressure' }));
+
+    const result = hook.state && hook.state.toast && hook.state.toast.text;
+
+    expect(result).toBe('A Big Wide panel shows up to 3 fields. Tap a picked one to let it go first.');
+  });
+});
+
+describe('fieldsShown', () => {
+  /** A goal on the first field takes both caption lines, so naming the other fields under the preview said they show. */
+  test('counts only the first field when a goal takes the caption lines', () => {
+    const three = toggleField(toggleField(toggleField(draftFor('new:2x2', []) as PanelDef, plugin, source, living, living.fields[0]), plugin, source, living, living.fields[1]), plugin, source, living, living.fields[2]);
+
+    const result = [fieldsShown(three, 0), fieldsShown(three, 2), fieldsShown({ ...three, style: 'rows' }, 0)];
+
+    expect(result).toEqual([1, 3, 3]);
+  });
+
+  /** The line only helps when the goal is what hid the fields, not a size that never had room for them. */
+  test('blames the goal only when the fields had room without it', () => {
+    const two = toggleField(toggleField(draftFor('new:2x2', []) as PanelDef, plugin, source, living, living.fields[0]), plugin, source, living, living.fields[1]);
+    const goal = { ...two, gauges: [{ mode: 'goal' as const, goal: 30, word: 'goal' as const }, { mode: 'off' as const }] };
+
+    const result = [goalHidesFields(goal, 0, 2), goalHidesFields(goal, 0, 0), goalHidesFields(two, 0, 2)];
+
+    expect(result).toEqual([true, false, false]);
+  });
+});
+
+describe('whichOneHelp', () => {
+  /** The ticker example showed under Moon Phase and Calendar Enhanced too, where ETH-USD means nothing. */
+  test('gives the ticker example only for Stocks + Crypto', () => {
+    const result = [whichOneHelp('77E6EEB3-340A-46F8-BA39-5E2000B6FCE3').includes('ETH-USD'), whichOneHelp(UUID).includes('ETH-USD')];
+
+    expect(result).toEqual([true, false]);
   });
 });
 
@@ -930,6 +1051,79 @@ describe("a complication's edit view drawing", () => {
     expect(result).toEqual([null, 'true', ['Custom']]);
   });
 
+  /** Escape left the editor open on a computer, though the browser's back closed it. */
+  test('goes back on Escape, as the browser back does', () => {
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+
+    mountView(emptyDoc(), newEditId('2x2'));
+
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+
+    const result = back.mock.calls.length;
+
+    back.mockRestore();
+    expect(result).toBe(1);
+  });
+
+  /** One Escape over the editor's colour picker would close the picker and the editor under it. */
+  test('stays open on an Escape a sheet over it takes', () => {
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+
+    mountView(emptyDoc(), newEditId('2x2'));
+    const leave = joinSheets(() => {});
+
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+
+    const result = back.mock.calls.length;
+
+    leave();
+    back.mockRestore();
+    expect(result).toBe(0);
+  });
+
+  /** A goal of -5 turned into 0.1 as the box let go, with nothing on the page saying why. */
+  test('says why a goal under zero is lifted to 0.1', () => {
+    const picked = toggleField(draftFor('new:1x2', []) as PanelDef, plugin, source, living, living.fields[0]);
+    const panel: PanelDef = { ...picked, id: 'p1', gauges: [{ mode: 'goal', goal: 10, word: 'goal' }] };
+    const doc = applyChange(face, emptyDoc(), { type: 'savePanel', panel }).doc;
+
+    mountView(doc, 'p1');
+    const box = document.querySelector<HTMLInputElement>('.plugin-editor-goal input') as HTMLInputElement;
+
+    act(() => {
+      box.value = '-5';
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    act(() => {
+      box.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    });
+
+    const result = [document.querySelector<HTMLInputElement>('.plugin-editor-goal input')?.value, document.querySelector('.plugin-editor-gauge [role="status"]')?.textContent];
+
+    expect(result).toEqual(['0.1', 'A goal has to be above zero. The lowest is 0.1.']);
+  });
+
+  /** A new panel had no saved header to give back, so Custom typed as Lounge came back on as Source Name. */
+  test('brings back a header text picked in this visit but not saved yet', () => {
+    const header = '.plugin-editor-flags .look-card-flag:first-child';
+    const custom = () => [...document.querySelectorAll<HTMLButtonElement>('[aria-label="Header text"] button')].find((chip) => chip.textContent === 'Custom');
+
+    mountView(emptyDoc(), newEditId('2x2'));
+    act(() => custom()?.click());
+    tap(header);
+
+    tap(header);
+
+    const result = [...document.querySelectorAll('[aria-label="Header text"] button[aria-pressed="true"]')].map((chip) => chip.textContent);
+
+    expect(result).toEqual(['Custom']);
+  });
+
   /** The tabs and Place keep each size as they go, so a Cancel offered with nothing in view to drop read as taking back what they kept. */
   test('greys Discard Changes until the size in view has an edit, and again once Place keeps it', () => {
     const discard = '.plugin-editor-foot .plugin-editor-button:not(.is-primary)';
@@ -996,5 +1190,113 @@ describe('editorTitle', () => {
     const result = [editorTitle('p1', [home]), editorTitle(newEditId('1x2'), [home])];
 
     expect(result).toEqual(['Home', 'Plugin Panel']);
+  });
+});
+
+describe('keptPick', () => {
+  /** The from a panel saved, at a position or an id, on the source the spec's catalogue reads. */
+  const fromAt = (id: string, label: string) => ({ plugin: { uuid: UUID, name: 'Home Hub' }, source: 'home/sensors', instance: { id, label }, fields: ['temperature'] });
+
+  /**
+   * A panel made on the settings site saves #0. Once the phone reads the source its instances carry their own
+   * ids, and the list showed no row picked, so the panel looked like it read nothing.
+   */
+  test('keeps a panel saved as #0 picked against a read with real ids', () => {
+    const result = keptPick([plugin], fromAt('#0', 'First Sensors'))[0].sources[0].instances.find((each) => each.id === '#0');
+
+    expect([result?.label, result?.fields.find((field) => field.property === 'temperature')?.value]).toEqual(['First Sensors', '20 C']);
+  });
+
+  /** A panel whose plugin is not on the phone, such as one an import brought, still lists under its own name. */
+  test('lists a plugin the phone does not have with the fields the panel saved', () => {
+    const missing = { plugin: { uuid: '77e6eeb3-340a-46f8-ba39-5e2000b6fce3', name: 'Stocks + Crypto' }, source: 'finance/stock', instance: { id: 'AAPL', label: 'AAPL' }, fields: ['price'] };
+
+    const result = keptPick([plugin], missing)[0];
+
+    expect([result.name, result.sources[0].label, result.sources[0].instances[0].fields.map((field) => field.property)]).toEqual(['Stocks + Crypto', 'Finance: Stock', ['price']]);
+  });
+
+  /** A pick the read already holds adds nothing, so the list never shows one instance twice. */
+  test('leaves the list alone when the read holds the pick', () => {
+    const list = [plugin];
+
+    const result = keptPick(list, fromAt('garage', 'Garage'));
+
+    expect(result).toBe(list);
+  });
+});
+
+describe('listingOf', () => {
+  /** On the phone a missing plugin links to its listing when the framework knows it, so the wearer can install it. */
+  test('links a plugin the framework knows to its store listing', () => {
+    const result = listingOf('77e6eeb3-340a-46f8-ba39-5e2000b6fce3', undefined);
+
+    expect(result).toBe('https://apps.repebble.com/stocks-crypto_aabbca2fe4f441deb2b5ace7');
+  });
+});
+
+describe('Which One', () => {
+  const site: PanelCatalogue = {
+    plugins: [{ uuid: UUID, name: 'Home Hub', sources: [{ category: 'home', items: ['sensor'], properties: { temperature: ['numericValue'], door: ['shortText'] }, supportsMultiple: true }] }],
+    copy: { [UUID]: { name: 'Home Hub', sources: { 'home/sensor': [{ id: '#0', name: 'First Sensor', values: {} }] } } },
+    complications: [],
+  };
+  const hub = pickOptions(site).plugins[0];
+  const sensor = hub.sources[0];
+
+  /** The watch finds #n by position, so Third has to save as #2. */
+  test('saves a position as #n', () => {
+    const result = whichInstance(sensor, { at: 2 });
+
+    expect([result?.id, result?.label]).toEqual(['#2', 'Third Sensor']);
+  });
+
+  /** An id the wearer knows saves as typed, so the watch matches it exactly. */
+  test('saves a typed id as typed', () => {
+    const result = whichInstance(sensor, { id: ' sensor.kitchen ' });
+
+    expect([result?.id, result?.label]).toEqual(['sensor.kitchen', 'sensor.kitchen']);
+  });
+
+  /** An empty id would save a panel that matches nothing, so By Id refuses it. */
+  test('refuses an empty id', () => {
+    const result = whichInstance(sensor, { id: '  ' });
+
+    expect(result).toBeNull();
+  });
+
+  /** Switching from a position to an id moves the picked fields over rather than dropping them. */
+  test('keeps the picked fields when the choice moves', () => {
+    const draft = toggleField(draftFor('new:2x2', []) as PanelDef, hub, sensor, whichInstance(sensor, { at: 0 }) as PickInstance, sensor.instances[0].fields[1]);
+
+    const result = movedTo(draft, hub, sensor, whichInstance(sensor, { id: 'sensor.door' }) as PickInstance).from;
+
+    expect([result?.instance.id, result?.fields]).toEqual(['sensor.door', ['door']]);
+  });
+});
+
+describe('idMissing', () => {
+  /**
+   * With fields picked from a source, a tap on By Id or an id typed and cleared leaves the draft on its old
+   * instance while the list shows nothing picked, so a save would keep a pick the wearer cannot see.
+   */
+  test('holds a save back while By Id is empty over the source the panel reads', () => {
+    const draft: PanelDef = { ...(draftFor('new:1x2', []) as PanelDef), from: { plugin: { uuid: UUID, name: 'Home Hub' }, source: 'home/sensor', instance: { id: '#0', label: 'First Sensor' }, fields: ['door'] } };
+
+    const result = [idMissing(draft, { [UUID + ' home/sensor']: { id: ' ' } }), idMissing(draft, { [UUID + ' home/other']: { id: '' } })];
+
+    expect(result).toEqual([true, false]);
+  });
+});
+
+describe('searchPlugins', () => {
+  const named = (name: string, uuid: string) => ({ uuid, name, sources: [] });
+  const list = [named('Air & Pollen', 'a'), named('Home Assistant WS', 'h'), named('Weather Enhanced', 'w')];
+
+  /** With about 120 plugins the panel's own would open far down the list, so it comes first whatever is typed. */
+  test("puts the panel's plugin first and never filters it out", () => {
+    const result = searchPlugins(list, 'weather', 'h').map((each) => each.name);
+
+    expect(result).toEqual(['Home Assistant WS', 'Weather Enhanced']);
   });
 });

@@ -33,7 +33,8 @@ const PHONE_UUID = '3c9e7b1a-5f2d-4a8c-b6e0-9d4f1a7c2e5b';
 const PEAK_UUID = '6d2a8f4c-9b1e-4c7d-a3f5-0e8b2c6d4a9f';
 const SKY_UUID = '9e4b1d7a-2c5f-4a8e-b0d3-7f1a6c9e2b4d';
 const ALERTS_UUID = '4f7c2a9e-8d1b-4e6a-a5c3-2b9d0e7f1a6c';
-const MARKETS_UUID = '7b1e5c3a-6d9f-4b2e-8a4c-1f0d3e9b7a5c';
+// the real Stocks + Crypto uuid, so a panel made from it on the settings site binds here once imported
+const MARKETS_UUID = '77e6eeb3-340a-46f8-ba39-5e2000b6fce3';
 
 /**
  * The made up plugins: a home dashboard, a phone status plugin, an altitude plugin, a weather plugin with

@@ -18,6 +18,12 @@ export interface SiteFace {
 /** The file each face's folder carries for the site's home page. */
 export const SITE_FILE = 'site.json';
 
+/**
+ * The Pebble app store's plugin list, at the site's root, which each face's page reads from one folder up.
+ * The pebble-watchface-configuration repo takes it from the store on every site build.
+ */
+export const CATALOGUE_FILE = 'plugins.json';
+
 /** The face's README banner, copied beside its app for the site's home page. */
 export const BANNER_FILE = 'banner.png';
 

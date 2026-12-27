@@ -12,7 +12,9 @@
  * /pebble-watchface-configuration/ on the port, 8080 by default, the path GitHub Pages serves the site from.
  *
  * Each page runs the settings app on the browser host with no made up plugins or picks, and keeps its
- * settings in the visitor's browser. It runs in WSL with the rest of the unit's tools.
+ * settings in the visitor's browser. Each reads the store's plugin list from the site's root. The build puts
+ * the small sample list there when the folder has none, and the pebble-watchface-configuration repo takes the
+ * whole list from the store into the same file. It runs in WSL with the rest of the unit's tools.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -20,7 +22,7 @@ import path from 'node:path';
 import { isMainScript } from '../../../paf/tools/shared/entry.ts';
 import { faceDir, listFaceNames } from '../../../paf/tools/shared/faces.ts';
 import { buildDev, readAppinfo } from './build-dev.ts';
-import { BANNER_FILE, SITE_FILE, sitePageFile } from './site-files.ts';
+import { BANNER_FILE, CATALOGUE_FILE, SITE_FILE, sitePageFile } from './site-files.ts';
 import type { SiteFace } from './site-files.ts';
 import { foldedPages } from './site-pages.ts';
 
@@ -89,6 +91,11 @@ export async function buildSite(faces: string[], out: string): Promise<void> {
     }
 
     fs.writeFileSync(path.join(dir, SITE_FILE), JSON.stringify(site, null, 2) + '\n');
+  }
+
+  // the faces read the store's plugin list from the site's root, and a whole list taken there earlier is left as it is
+  if (!fs.existsSync(path.join(out, CATALOGUE_FILE))) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'plugin-catalogue.sample.json'), path.join(out, CATALOGUE_FILE));
   }
 
   const { bytes, files } = folderSize(out);

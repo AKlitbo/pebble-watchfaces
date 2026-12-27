@@ -284,3 +284,59 @@ describe('panelView headers', () => {
     expect(result).toBe('OPENMET');
   });
 });
+
+describe('panelView positions', () => {
+  const UUID = '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f';
+  const catalogue: PanelCatalogue = {
+    plugins: [],
+    copy: {
+      [UUID]: {
+        name: 'Hub',
+        sources: {
+          'home/sensors': [
+            { id: 'living', name: 'Living Room', values: { temperature: '20 C' } },
+            { id: 'garage', name: 'Garage', values: { temperature: '12 C' } },
+          ],
+        },
+      },
+    },
+    complications: [],
+  };
+
+  /** A Small panel reading the temperature of the instance saved under the given id. */
+  function panelAt(id: string): PanelDef {
+    return {
+      name: 'Sensor',
+      size: '1x2',
+      style: 'big',
+      header: 'name',
+      ownText: '',
+      colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' },
+      from: { plugin: { uuid: UUID, name: 'Hub' }, source: 'home/sensors', instance: { id, label: 'Second Sensors' }, fields: ['temperature'] },
+    };
+  }
+
+  /**
+   * A panel made on the settings site saves a position. Once the phone has read the source its instances carry
+   * their own ids, and matching by id alone left the panel reading dashes on the page while the watch showed 12 C.
+   */
+  test('reads a panel saved as #1 from the second instance the phone read', () => {
+    const result = panelView(panelAt('#1'), catalogue);
+
+    expect(result.fields[0].value).toBe('12 C');
+  });
+
+  /** A panel saved with an instance's own id still finds that instance wherever it sits. */
+  test('reads a panel saved with an id from the instance with that id', () => {
+    const result = panelView(panelAt('garage'), catalogue);
+
+    expect(result.fields[0].value).toBe('12 C');
+  });
+
+  /** A position past what the source answered draws dashes, as the watch does, rather than another instance's value. */
+  test('reads dashes for a position the source does not reach', () => {
+    const result = panelView(panelAt('#4'), catalogue);
+
+    expect(result.fields[0].value).toBe('--');
+  });
+});

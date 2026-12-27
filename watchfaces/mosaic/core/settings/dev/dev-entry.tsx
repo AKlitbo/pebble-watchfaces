@@ -1,6 +1,7 @@
 /**
  * The dev page: the face's settings app on the browser host with the made up phone in fixture.ts, and a
- * log of what the watch would get. build-dev.ts points `face:setup` and `face:config` at the face it builds.
+ * log of what the watch would get. With `?site` it runs as the settings site does, with no phone and the
+ * sample store list. build-dev.ts points `face:setup` and `face:config` at the face it builds.
  */
 
 import { render } from 'preact';
@@ -11,6 +12,7 @@ import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import { browserHost, platformFrom } from '../browser-host';
 import { startSettings } from '../main';
 import { devFixture, loggedHost } from './fixture';
+import { CATALOGUE_FILE } from './site-files';
 import { pageStorage } from './page-storage';
 import type { LogEntry } from './fixture';
 import './dev-log.scss';
@@ -65,14 +67,18 @@ const tools = document.createElement('div');
 
 document.body.appendChild(tools);
 render(<DevLog />, tools);
+const query = new URLSearchParams(location.search);
+// ?site opens the page as the settings site does, with no phone and the sample store list the build copies beside it
+const site = query.has('site');
 const host = browserHost({
   uuid: face.uuid,
   platform: platformFrom(location.search),
   page: () => Promise.resolve(config as ClayConfigItem[]),
   storage: pageStorage(window),
-  // the dev page keeps its own copy, so its made up plugin panels never reach the site's when both are served from one place
-  prefix: 'pebble-settings-dev',
-  fixture: devFixture(log),
+  // the dev page keeps its own copies, so its made up plugin panels never reach the site's when both are served from one place
+  prefix: site ? 'pebble-settings-dev-site' : 'pebble-settings-dev',
+  fixture: site ? undefined : devFixture(log),
+  catalogue: CATALOGUE_FILE,
 });
 
-startSettings(face, loggedHost(host, new URLSearchParams(location.search).get('fail') === '1', log), app);
+startSettings(face, loggedHost(host, query.get('fail') === '1', log), app);

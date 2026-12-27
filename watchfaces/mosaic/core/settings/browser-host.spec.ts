@@ -5,15 +5,19 @@
  * faces or two watches must never share one copy, and a full storage must show as not saved rather than
  * look saved and lose the change. A backup carried in from a phone holds plugin panels the browser cannot
  * read, and they have to go back to the phone as they came, or the wearer loses panels they made there.
+ *
+ * The store's plugin list comes from a file the site publishes. A list that does not load must leave the page
+ * opening as before rather than stopping it, and a plugin the wearer looks up from a link has to reach the
+ * editor's next read.
  */
 
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { face } from '../../gridlock/src/settings/main';
 import { face as sidereel } from '../../sidereel/src/settings/main';
 import config from '../../gridlock/src/pkjs/config';
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
 import type { RequestFn } from '../../paf/ts/pkjs/request';
-import { BROWSER_WORDS, browserHost, platformFrom, standInCatalogue, storageKey } from './browser-host';
+import { BROWSER_WORDS, LIST_WAIT_MS, browserHost, platformFrom, standInCatalogue, storageKey } from './browser-host';
 import type { KeptStorage } from './browser-host';
 import { isAssigned, panelView } from './model/plugin-view';
 import { readPage } from './model/page';
@@ -187,6 +191,60 @@ describe('standInCatalogue', () => {
     const result = panelView({ ...(panel as Doc['library'][number]), style: 'rows' }, standInCatalogue()).fields[0];
 
     expect([result.label, result.value]).toEqual(['COMPLICATION 2', '--']);
+  });
+});
+
+describe("the store's plugin list", () => {
+  const UUID = '61ae3254-ce00-49db-aad8-23143f649b90';
+  const sources = [{ category: 'home', items: ['sensor'], properties: { value: ['numericValue'] }, supportsMultiple: true }];
+
+  /** A host over the given fetch, reading the list from plugins.json. */
+  function listing(get: typeof fetch) {
+    return browserHost({ uuid: face.uuid, platform: 'emery', page: () => Promise.resolve(config as ClayConfigItem[]), storage: memoryStorage(), catalogue: '../plugins.json', fetch: get });
+  }
+
+  /** The list is one more file on the site, and one that fails to load must not keep the page from opening. */
+  test('opens with the stand ins and no plugins when the list does not load', async () => {
+    const host = listing(vi.fn(async () => new Response('', { status: 404 })) as unknown as typeof fetch);
+
+    const result = await host.readCatalogue();
+
+    expect([result.plugins.length, result.complications.length, host.appStore?.taken()]).toEqual([0, 5, null]);
+  });
+
+  /** The page waits on the list to open, so a request that never answers must not hold the settings closed. */
+  test('opens with no plugins when the list stalls', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const host = listing(vi.fn(() => new Promise<Response>(() => {})) as unknown as typeof fetch);
+      const reading = host.readCatalogue();
+
+      await vi.advanceTimersByTimeAsync(LIST_WAIT_MS);
+      const result = await reading;
+
+      expect(result.plugins.length).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  /** A plugin newer than the list is looked up from its link, and the editor reads the catalogue again to list it. */
+  test('hands a plugin looked up from a link back on the next read', async () => {
+    const get = vi.fn(async (url: string) => {
+      if (url.startsWith('https://appstore-api.repebble.com/')) {
+        return Response.json({ data: [{ id: '68dea5734be9cb0009429595', uuid: UUID, title: 'Home Assistant WS', plugin: { manifest: { sources } } }] });
+      }
+
+      return Response.json({ format: 'pebble-plugin-catalogue', version: 1, taken: '2026-12-26', plugins: [] });
+    });
+    const host = listing(get as unknown as typeof fetch);
+
+    await host.readCatalogue();
+    await host.appStore?.lookUp('apps.repebble.com/68dea5734be9cb0009429595');
+    const result = await host.readPlugin(UUID);
+
+    expect(result.plugins.map((plugin) => plugin.name)).toEqual(['Home Assistant WS']);
   });
 });
 

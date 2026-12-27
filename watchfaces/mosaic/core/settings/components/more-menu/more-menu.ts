@@ -32,6 +32,8 @@ export function useMoreMenu() {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // marked as handled, so the plugin editor under the menu stays open
+        event.preventDefault();
         close();
         button.current?.focus({ preventScroll: true });
       }

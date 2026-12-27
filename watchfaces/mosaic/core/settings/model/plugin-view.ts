@@ -157,6 +157,26 @@ function kindOf(instance: CopiedInstance, property: string): NumberKind | null |
 }
 
 /**
+ * The instance a panel's saved id points at, the way the watch finds it: `#n` is the nth instance the source
+ * answers with, and any other id has to match an instance's own id. A position past the end can still match a
+ * row saved under that very id, which is how the editor's list keeps a pick the read does not reach.
+ *
+ * A panel made before its source was read, or on the settings site, saves a position. Once the phone reads
+ * the source its instances carry their own ids, so a match by id alone would find nothing and every field
+ * would read as dashes on the page while the watch shows the values.
+ *
+ * @param instances The source's instances, in the order the phone read them.
+ * @param id The id the panel saved, `#n` or the instance's own.
+ * @return The instance, or undefined when the source has none there.
+ */
+export function instanceAt<T extends { id: string }>(instances: readonly T[], id: string): T | undefined {
+  const position = /^#(\d+)$/.exec(id);
+  const placed = position ? instances[Number(position[1])] : undefined;
+
+  return placed || instances.find((each) => each.id === id);
+}
+
+/**
  * A complication's reading now, or dashes, named by its pick's field as the phone names it, or under Unassigned for
  * one with nothing assigned.
  */
@@ -188,8 +208,8 @@ export function panelView(panel: PanelDef, catalogue: PanelCatalogue, ahead = fa
     named = reading.name;
   } else if (panel.from) {
     const from = panel.from;
-    const copied = (catalogue.copy[from.plugin.uuid] || { sources: {} }).sources[from.source] || [];
-    const instance = copied.find((each) => each.id === from.instance.id);
+    const copied: CopiedInstance[] = (catalogue.copy[from.plugin.uuid] || { sources: {} }).sources[from.source] || [];
+    const instance = instanceAt(copied, from.instance.id);
 
     fields = from.fields.map((property, index) => {
       const value = slotValue((instance && instance.values[property]) || '--');

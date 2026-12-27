@@ -35,12 +35,30 @@ export interface AwayWords {
   failedLine: string;
 }
 
+/**
+ * The Pebble app store's plugin list, for a host with no phone behind it. The plugin editor lists every plugin
+ * in it, links each to its listing, and looks up one more from a store link the wearer pastes.
+ */
+export interface AppStore {
+  /** When the list was taken, as YYYY-MM-DD, or null when it did not load. */
+  taken(): string | null;
+  /** The address of a plugin's store listing, or null for a plugin the list does not hold. */
+  link(uuid: string): string | null;
+  /**
+   * Looks up the plugin a store link names and adds it to the catalogue, so the next read hands it back. It is
+   * the only call that asks the store anything.
+   */
+  lookUp(text: string): Promise<{ uuid: string; name: string } | { error: string }>;
+}
+
 export interface Host {
   /**
    * Set by a host with no phone behind it, such as the browser's. The top bar uses its words, and the plugin
-   * editor says plugin panels are made on the phone. Left out on the phone.
+   * editor makes panels from the store's plugin list in place of the phone's plugins. Left out on the phone.
    */
   away?: AwayWords;
+  /** The store's plugin list, on a host with no phone behind it. Left out on the phone, which lists its own plugins. */
+  appStore?: AppStore;
   getSettings(): Promise<Opened>;
   /**
    * Keeps the values on the phone and sends them on to the watch. Only the keys the app holds go, and the

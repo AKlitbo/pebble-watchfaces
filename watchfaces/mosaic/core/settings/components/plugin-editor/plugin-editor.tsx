@@ -13,7 +13,8 @@
 import type { ComponentChildren, RefObject } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { FieldGauge, GaugeWord, PanelColours } from '../../../../paf/ts/readings/plugin-panels';
+import type { FieldGauge, GaugeWord, PanelColours, PanelDef, PickInstance, PickPlugin, PickSource } from '../../../../paf/ts/readings/plugin-panels';
+import { POSITIONS } from '../../plugin/store-names';
 import { SIZE_PX, sizeLabel, sizeText } from '../../model/grid';
 import { panelView } from '../../model/plugin-view';
 import { useStore } from '../../store/context';
@@ -29,7 +30,8 @@ import { PanelPicture } from '../panel-picture/panel-picture.tsx';
 import { boxCaption, boxColours, pluginPicture } from '../panel-picture/panel-picture.ts';
 import type { BoxColours } from '../panel-picture/panel-picture.ts';
 import { SwatchStrip } from '../swatch-strip/swatch-strip.tsx';
-import { GOAL_MIN, STUCK_SCALE, fieldRole, fieldToFront, goalOf, orderHint, previewSize, rowsHelp, settledGoal, showsInOrder, usePluginEditor, useStickyFit, useStuck } from './plugin-editor.ts';
+import { openSheets } from '../sheet/sheet-stack';
+import { GOAL_MAX, GOAL_MIN, STUCK_SCALE, fieldRole, fieldToFront, goalOf, needsLine, orderHint, previewSize, rowsHelp, settledGoal, showsInOrder, usePluginEditor, useStickyFit, useStuck, whichOneHelp } from './plugin-editor.ts';
 import type { LeaveCheck } from '../page/page.ts';
 import './plugin-editor.scss';
 
@@ -75,6 +77,8 @@ export function PluginEditor({ leave }: Props) {
   const latest = useRef(editor);
   // the page's header bar slot the ⋯ goes into, found once the editor is on the page
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  // the header text the draft had as Header went off, by the editing id, so on again gives back a pick not saved yet
+  const [headerWas, setHeaderWas] = useState<{ id: string; header: PanelDef['header'] } | null>(null);
 
   latest.current = editor;
 
@@ -92,6 +96,23 @@ export function PluginEditor({ leave }: Props) {
     };
   }, []);
 
+  // Escape leaves the editor the way the browser's back does, which keeps the draft or says why it cannot. it
+  // listens on the window, so a sheet or the ⋯ menu over the editor hears the key first and closes alone. a
+  // text box keeps the key, since Escape in a search box clears it
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
+
+      if (event.key === 'Escape' && !event.defaultPrevented && !typing && openSheets() === 0) {
+        history.back();
+      }
+    };
+
+    window.addEventListener('keydown', onKey);
+
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   // a Place or a Delete takes away the control the focus was on, so the focus goes onto the size tab picked once
   // the view has drawn
   useLayoutEffect(() => {
@@ -105,7 +126,7 @@ export function PluginEditor({ leave }: Props) {
     return null;
   }
 
-  const { draft } = editor;
+  const { draft, site } = editor;
   const theme = doc.layouts[state.open].theme;
   const full = previewSize(SIZE_PX[draft.size], fit.room);
   const shown = stuck ? previewSize(SIZE_PX[draft.size], fit.room, STUCK_SCALE) : full;
@@ -179,105 +200,212 @@ export function PluginEditor({ leave }: Props) {
     </Part>
   );
 
+  // one instance's fields, each a tap to pick or let go, with the grow's Undo under them
+  const fieldsOf = (plugin: PickPlugin, source: PickSource, instance: PickInstance | null) => {
+    const listed = instance || source.instances[0];
+
+    if (!listed) {
+      return null;
+    }
+
+    const here = Boolean(instance && draft.from && draft.from.plugin.uuid === plugin.uuid && draft.from.source === source.source && draft.from.instance.id === instance.id);
+    const rows = draft.style === 'rows';
+
+    return (
+      <>
+        {listed.fields.map((field) => {
+          const at = here && draft.from ? draft.from.fields.indexOf(field.property) : -1;
+          const role = fieldRole(draft, at, captionRoom);
+
+          return (
+            <div key={field.property} class="plugin-editor-field-row">
+              <button
+                type="button"
+                class="plugin-editor-field"
+                data-field={field.property}
+                aria-pressed={at >= 0}
+                aria-label={role ? field.label + ', ' + role.says + ', ' + (field.value || 'no reading yet') : undefined}
+                onClick={() => (instance ? editor.toggle(plugin, source, instance, field) : editor.needsId())}
+              >
+                <span class="plugin-editor-field-name">
+                  <span class="plugin-editor-field-label">{field.label}</span>
+                  {role && <span class="plugin-editor-field-role">{role.tag}</span>}
+                </span>
+                <span class="plugin-editor-field-value">{field.value || '--'}</span>
+              </button>
+              {/* the first field is already the big one or the first line, so only the others offer the move. the
+                  button goes once its field is first, so the focus moves onto the field rather than dropping to the page */}
+              {role && at > 0 && (
+                <button
+                  type="button"
+                  class="plugin-editor-front"
+                  aria-label={'Make ' + field.label + (rows ? ' line 1' : ' big')}
+                  onClick={(event) => {
+                    (event.currentTarget.previousElementSibling as HTMLElement | null)?.focus();
+                    editor.set(fieldToFront(draft, field.property));
+                  }}
+                >
+                  {rows ? 'Make Line 1' : 'Make Big'}
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {/* a pick that grew the panel says so right under the tap, with the way back. Undo takes the
+            button away, so the focus goes back to the field it let go */}
+        {editor.grew && here && (
+          <div class="plugin-editor-grew">
+            <span aria-hidden="true">{editor.grew.text}</span>
+            <button
+              type="button"
+              class="plugin-editor-front"
+              aria-label={'Undo. ' + editor.grew.text}
+              onClick={(event) => {
+                const grew = editor.grew;
+                const field = grew ? event.currentTarget.closest('.plugin-editor-instance')?.querySelector<HTMLElement>('[data-field="' + CSS.escape(grew.property) + '"]') : null;
+
+                grew?.undo();
+                field?.focus();
+              }}
+            >
+              Undo
+            </button>
+          </div>
+        )}
+      </>
+    );
+  };
+
+  // a source on the site that answers with several instances picks one by Which One, a position or a typed id,
+  // since the site has no read to list them from
+  const whichOne = (plugin: PickPlugin, source: PickSource) => {
+    const which = editor.which(plugin, source);
+    const instance = editor.whichInstance(plugin, source);
+    const label = source.label + (instance ? ' · ' + instance.label : '');
+    const group = 'plugin-editor-which-' + plugin.uuid + '-' + source.source.replace('/', '-');
+
+    return (
+      <div key={source.source} class="plugin-editor-instance">
+        <span class="plugin-editor-instance-name">{label}</span>
+        {source.needs.length > 0 && <p class="plugin-editor-help">{needsLine(source.needs)}</p>}
+        <div class="plugin-editor-which" role="group" aria-labelledby={group}>
+          <span class="plugin-editor-which-title" id={group}>
+            Which One
+          </span>
+          <div class="plugin-editor-chips">
+            {POSITIONS.map((word, at) => (
+              <button key={word} type="button" class="plugin-editor-chip is-small" aria-pressed={'at' in which && which.at === at} onClick={() => editor.setWhich(plugin, source, { at })}>
+                {word}
+              </button>
+            ))}
+            <button type="button" class="plugin-editor-chip is-small" aria-pressed={'id' in which} onClick={() => {
+                if (!('id' in which)) {
+                  editor.setWhich(plugin, source, { id: '' });
+                }
+              }}>
+              By Id
+            </button>
+          </div>
+          {'id' in which && (
+            <input
+              type="text"
+              class="plugin-editor-own"
+              aria-label={'Id of the ' + source.label}
+              placeholder="The id the plugin gives it"
+              maxLength={64}
+              value={which.id}
+              onInput={(event) => editor.setWhich(plugin, source, { id: (event.target as HTMLInputElement).value })}
+            />
+          )}
+        </div>
+        {fieldsOf(plugin, source, instance)}
+      </div>
+    );
+  };
+
   const readingPart = (
     <Part key="reading" id="editor-reading" title="Reading">
       <div class="plugin-editor-part">
-        {!store.host.away && <p class="plugin-editor-help plugin-editor-lead">Pick fields from one place. The value beside each is what the phone read last.</p>}
-        {showsInOrder(draft.size) && editor.plugins.length > 0 && <p class="plugin-editor-help plugin-editor-order">{orderHint(draft, round)}</p>}
-        {editor.plugins.length === 0 && (
-          <p class="plugin-editor-help">
-            {store.host.away
-              ? 'Plugin panels are made on your phone, where your plugins are. This panel keeps the reading it was made with, and its settings on your phone change it.'
-              : "No plugins on your phone serve readings yet. Install one from the Pebble app's store."}
-          </p>
+        {site ? (
+          <p class="plugin-editor-help plugin-editor-lead">The panel reads from the plugin on your phone, so install it there from the Pebble app store. Its values show once the panel is on your phone.</p>
+        ) : (
+          <p class="plugin-editor-help plugin-editor-lead">Pick fields from one place. The value beside each is what the phone read last.</p>
         )}
-        {editor.plugins.map((plugin) => (
-          <div key={plugin.uuid} class="plugin-editor-plugin">
-            <button type="button" class="plugin-editor-plugin-name" aria-expanded={editor.open === plugin.uuid} onClick={() => editor.openPlugin(plugin.uuid)}>
-              <span>{plugin.name}</span>
-              <span aria-hidden="true">{editor.open === plugin.uuid ? '▴' : '▾'}</span>
-            </button>
-            {editor.open === plugin.uuid && (
-              <div class="plugin-editor-sources">
-                {/* the line keeps its room while empty, so the fields under it never jump under a finger */}
-                <p class="plugin-editor-help plugin-editor-reading" aria-live="polite">
-                  {editor.reading === plugin.uuid ? 'Reading ' + plugin.name + '...' : ''}
-                </p>
-                {plugin.sources.map((source) =>
-                  source.instances.map((instance) => (
-                    <div key={source.source + instance.id} class="plugin-editor-instance">
-                      <span class="plugin-editor-instance-name">
-                        {source.label}
-                        {instance.label ? ' · ' + instance.label : ''}
-                      </span>
-                      {instance.fields.map((field) => {
-                        const here = Boolean(draft.from && draft.from.plugin.uuid === plugin.uuid && draft.from.source === source.source && draft.from.instance.id === instance.id);
-                        const at = here && draft.from ? draft.from.fields.indexOf(field.property) : -1;
-                        const role = fieldRole(draft, at, captionRoom);
-                        const rows = draft.style === 'rows';
+        {site && (
+          <div class="plugin-editor-search">
+            <input type="search" class="plugin-editor-own" aria-label="Search Plugins" placeholder="Search by name or what it serves" value={editor.query} onInput={(event) => editor.search((event.target as HTMLInputElement).value)} />
+            <p class="plugin-editor-help">{site.taken ? "The Pebble app store's plugin list from " + site.taken + '.' : "The store's plugin list did not load. Paste a store link below, or reload the page later."}</p>
+          </div>
+        )}
+        {showsInOrder(draft.size) && editor.plugins.length > 0 && <p class="plugin-editor-help plugin-editor-order">{orderHint(draft, round)}</p>}
+        {editor.plugins.length === 0 && !site && <p class="plugin-editor-help">No plugins on your phone serve readings yet. Install one from the Pebble app's store.</p>}
+        {editor.plugins.length === 0 && site && editor.query.trim() !== '' && <p class="plugin-editor-help">No plugin in the list matches that. Paste its store link below.</p>}
+        {editor.plugins.map((plugin) => {
+          const link = editor.link(plugin.uuid);
+          const missing = editor.missing(plugin.uuid);
 
-                        return (
-                          <div key={field.property} class="plugin-editor-field-row">
-                            <button
-                              type="button"
-                              class="plugin-editor-field"
-                              data-field={field.property}
-                              aria-pressed={at >= 0}
-                              aria-label={role ? field.label + ', ' + role.says + ', ' + (field.value || 'no reading yet') : undefined}
-                              onClick={() => editor.toggle(plugin, source, instance, field)}
-                            >
-                              <span class="plugin-editor-field-name">
-                                <span class="plugin-editor-field-label">{field.label}</span>
-                                {role && <span class="plugin-editor-field-role">{role.tag}</span>}
-                              </span>
-                              <span class="plugin-editor-field-value">{field.value || '--'}</span>
-                            </button>
-                            {/* the first field is already the big one or the first line, so only the others offer the move. the
-                                button goes once its field is first, so the focus moves onto the field rather than dropping to the page */}
-                            {role && at > 0 && (
-                              <button
-                                type="button"
-                                class="plugin-editor-front"
-                                aria-label={'Make ' + field.label + (rows ? ' line 1' : ' big')}
-                                onClick={(event) => {
-                                  (event.currentTarget.previousElementSibling as HTMLElement | null)?.focus();
-                                  editor.set(fieldToFront(draft, field.property));
-                                }}
-                              >
-                                {rows ? 'Make Line 1' : 'Make Big'}
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                      {/* a pick that grew the panel says so right under the tap, with the way back. Undo takes the
-                          button away, so the focus goes back to the field it let go */}
-                      {editor.grew && draft.from && draft.from.plugin.uuid === plugin.uuid && draft.from.source === source.source && draft.from.instance.id === instance.id && (
-                        <div class="plugin-editor-grew">
-                          <span aria-hidden="true">{editor.grew.text}</span>
-                          <button
-                            type="button"
-                            class="plugin-editor-front"
-                            aria-label={'Undo. ' + editor.grew.text}
-                            onClick={(event) => {
-                              const grew = editor.grew;
-                              const field = grew ? event.currentTarget.closest('.plugin-editor-instance')?.querySelector<HTMLElement>('[data-field="' + CSS.escape(grew.property) + '"]') : null;
-
-                              grew?.undo();
-                              field?.focus();
-                            }}
-                          >
-                            Undo
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ))
+          return (
+            <div key={plugin.uuid} class="plugin-editor-plugin">
+              <div class="plugin-editor-plugin-head">
+                <button type="button" class="plugin-editor-plugin-name" aria-expanded={editor.open === plugin.uuid} onClick={() => editor.openPlugin(plugin.uuid)}>
+                  <span>{plugin.name}</span>
+                  <span aria-hidden="true">{editor.open === plugin.uuid ? '▴' : '▾'}</span>
+                </button>
+                {/* the site links every plugin to its listing, and the phone only one it does not have */}
+                {link && (site || missing) && (
+                  <a
+                    class="plugin-editor-get"
+                    href={link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={'Get It, ' + plugin.name + ', on the Pebble app store'}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      editor.openLink(link);
+                    }}
+                  >
+                    Get It
+                  </a>
                 )}
               </div>
-            )}
-          </div>
-        ))}
+              {missing && <p class="plugin-editor-help">{site ? "This plugin is not in the store's list, so only the fields the panel saved are offered." : 'This plugin is not on your phone, so the watch shows NOT AVAILABLE until you install it.'}</p>}
+              {editor.open === plugin.uuid && (
+                <div class="plugin-editor-sources">
+                  {/* the line keeps its room while empty, so the fields under it never jump under a finger */}
+                  {!site && (
+                    <p class="plugin-editor-help plugin-editor-reading" aria-live="polite">
+                      {editor.reading === plugin.uuid ? 'Reading ' + plugin.name + '...' : ''}
+                    </p>
+                  )}
+                  {/* one hint for every Which One the plugin offers, above the first of them */}
+                  {plugin.sources.some((source) => editor.multiple(plugin, source)) && (
+                    <p class="plugin-editor-help plugin-editor-order">{whichOneHelp(plugin.uuid)}</p>
+                  )}
+                  {plugin.sources.map((source) =>
+                    editor.multiple(plugin, source)
+                      ? whichOne(plugin, source)
+                      : source.instances.map((instance) => (
+                          <div key={source.source + instance.id} class="plugin-editor-instance">
+                            <span class="plugin-editor-instance-name">
+                              {source.label}
+                              {instance.label ? ' · ' + instance.label : ''}
+                            </span>
+                            {site && source.needs.length > 0 && <p class="plugin-editor-help">{needsLine(source.needs)}</p>}
+                            {fieldsOf(plugin, source, instance)}
+                          </div>
+                        ))
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {editor.more > 0 && (
+          <button type="button" class="plugin-editor-more" onClick={editor.showAll}>
+            Show All {editor.plugins.length + editor.more}
+          </button>
+        )}
+        {site && <StoreLinkBox looking={editor.looking} onLookUp={editor.lookUp} />}
       </div>
     </Part>
   );
@@ -287,6 +415,7 @@ export function PluginEditor({ leave }: Props) {
       {editor.gauges.map((each, index) =>
         each.modes.length === 0 ? null : <GaugeRow key={each.property} label={each.label} modes={each.modes} gauge={each.gauge} onChange={(gauge) => editor.setGauge(index, gauge)} />
       )}
+      {editor.goalHides && <p class="plugin-editor-help">A goal on the first field shows only that field at this size.</p>}
       {/* every size of a complication draws from its one slot, so they share the gauge */}
       {complication && <p class="plugin-editor-help">Every size of {name} shares this gauge.</p>}
     </Part>
@@ -312,12 +441,21 @@ export function PluginEditor({ leave }: Props) {
   );
 
   const headerOn = draft.header !== 'off';
-  // on gives back the header this size has saved, so off and on again in one visit changes nothing. a size
-  // saved with none takes the one Header On gives on the placed panel sheet
+  // on gives back the header the draft had as it went off, or else the one this size has saved, so off and on
+  // again in one visit changes nothing. a size with neither takes the one Header On gives on the placed panel sheet
   const toggleHeader = () => {
     const saved = doc.library.find((panel) => panel.id === draft.id);
+    const editing = state.editing as string;
 
-    editor.set({ header: headerOn ? 'off' : saved && saved.header !== 'off' ? saved.header : headerBack(state, draft) });
+    if (headerOn) {
+      setHeaderWas({ id: editing, header: draft.header });
+      editor.set({ header: 'off' });
+      return;
+    }
+
+    const was = headerWas && headerWas.id === editing ? headerWas.header : saved && saved.header !== 'off' ? saved.header : headerBack(state, draft);
+
+    editor.set({ header: was });
   };
 
   const headerPart = (
@@ -484,6 +622,43 @@ export function PluginEditor({ leave }: Props) {
   );
 }
 
+interface StoreLinkProps {
+  looking: { busy: boolean; words: string; failed: boolean };
+  onLookUp: (text: string) => void;
+}
+
+/**
+ * Paste a Store Link, for a plugin the store's list does not hold yet: a box for the address of its store
+ * page, and Look Up, which asks the store for that one plugin and adds it to the top of the list.
+ */
+function StoreLinkBox({ looking, onLookUp }: StoreLinkProps) {
+  const [text, setText] = useState('');
+
+  return (
+    <form
+      class="plugin-editor-link"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onLookUp(text);
+      }}
+    >
+      <label class="plugin-editor-which-title" for="plugin-editor-link">
+        Paste a Store Link
+      </label>
+      <div class="plugin-editor-link-row">
+        <input id="plugin-editor-link" type="text" inputMode="url" autoComplete="off" spellcheck={false} class="plugin-editor-own" placeholder="apps.repebble.com/..." value={text} onInput={(event) => setText((event.target as HTMLInputElement).value)} />
+        <button type="submit" class="plugin-editor-front" disabled={looking.busy || text.trim() === ''}>
+          Look Up
+        </button>
+      </div>
+      <p class="plugin-editor-help">Look Up asks the Pebble app store for that one plugin. Nothing else on this page talks to the store.</p>
+      <p class={'plugin-editor-help' + (looking.failed ? ' is-failed' : '')} role="status">
+        {looking.words}
+      </p>
+    </form>
+  );
+}
+
 interface PartProps {
   id: string;
   title: string;
@@ -571,6 +746,11 @@ function GaugeRow({ label, modes, gauge, onChange }: GaugeProps) {
   );
 }
 
+/** Which end a typed goal falls past, or null for one the box keeps as it is. */
+function goalOutside(goal: number): 'low' | 'high' | null {
+  return goal < GOAL_MIN ? 'low' : goal > GOAL_MAX ? 'high' : null;
+}
+
 interface GoalBoxProps {
   goal: number;
   onGoal: (goal: number) => void;
@@ -579,9 +759,18 @@ interface GoalBoxProps {
 /**
  * The goal box. It keeps the wearer's own text while they type and hands a goal up only once the text makes
  * one, so a cleared box stays empty and `2.` stays as typed. Leaving the box tidies the text to the goal kept.
+ *
+ * A goal of zero or less is lifted to 0.1 as the box lets go, since the panel's saved record holds no minus sign
+ * and the phone draws no bar for a goal under 0.1. One past 999999999 is brought down to it, the most a save takes.
+ * A line says so from the moment such a number is typed, so the goal never changes without a word.
  */
 function GoalBox({ goal, onGoal }: GoalBoxProps) {
   const [text, setText] = useState(String(goal));
+  const typed = goalOf(text);
+  const outside = typed === null ? null : goalOutside(typed);
+  // the line stays after the box tidies a goal, until the next number typed is one it keeps
+  const [tidied, setTidied] = useState<'low' | 'high' | null>(null);
+  const said = outside || tidied;
   // backspacing hands up each shorter number, so a box left empty goes back to the goal it had on focus
   const before = useRef(goal);
 
@@ -591,37 +780,50 @@ function GoalBox({ goal, onGoal }: GoalBoxProps) {
   }, [goal]);
 
   return (
-    <label class="plugin-editor-goal">
-      <span>Goal</span>
-      <input
-        type="number"
-        min={GOAL_MIN}
-        step="0.1"
-        inputMode="decimal"
-        value={text}
-        onFocus={() => {
-          before.current = goal;
-        }}
-        onInput={(event) => {
-          const next = (event.target as HTMLInputElement).value;
-          const typed = goalOf(next);
+    <>
+      <label class="plugin-editor-goal">
+        <span>Goal</span>
+        <input
+          type="number"
+          min={GOAL_MIN}
+          max={GOAL_MAX}
+          step="0.1"
+          inputMode="decimal"
+          value={text}
+          onFocus={() => {
+            before.current = goal;
+          }}
+          onInput={(event) => {
+            const next = (event.target as HTMLInputElement).value;
+            const number = goalOf(next);
 
-          setText(next);
+            setText(next);
 
-          if (typed !== null && typed >= GOAL_MIN && typed !== goal) {
-            onGoal(typed);
-          }
-        }}
-        onBlur={() => {
-          const settled = settledGoal(text, before.current);
+            if (number !== null && goalOutside(number) === null) {
+              setTidied(null);
 
-          setText(String(settled));
+              if (number !== goal) {
+                onGoal(number);
+              }
+            }
+          }}
+          onBlur={() => {
+            const settled = settledGoal(text, before.current);
 
-          if (settled !== goal) {
-            onGoal(settled);
-          }
-        }}
-      />
-    </label>
+            setTidied(outside);
+            setText(String(settled));
+
+            if (settled !== goal) {
+              onGoal(settled);
+            }
+          }}
+        />
+      </label>
+      {said && (
+        <p class="plugin-editor-help" role="status">
+          {said === 'low' ? 'A goal has to be above zero. The lowest is ' + GOAL_MIN + '.' : 'The highest goal is ' + GOAL_MAX + '.'}
+        </p>
+      )}
+    </>
   );
 }

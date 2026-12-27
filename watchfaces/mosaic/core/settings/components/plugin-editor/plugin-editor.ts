@@ -1,18 +1,21 @@
 /**
  * The plugin panel editor's logic. It works on a draft, so the back arrow keeps the draft and Cancel, or
- * Discard Changes on a complication, is the only way to lose it. The plugin list it offers is the phone's plugins alone: a complication already
- * has its own tiles, so it is never offered as a plugin field.
+ * Discard Changes on a complication, is the only way to lose it. The plugin list it offers is the phone's plugins
+ * alone, or on a host with no phone the store's: a complication already has its own tiles, so it is never offered
+ * as a plugin field.
  */
 
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Block, SizeKey } from '../../../pkjs/types';
 import { READINGS_FULL, complicationPanel, newComplicationPanel, newPanelId, resized, tileReason } from '../../plugin/model';
-import { PANEL_FIELDS, PANEL_LIMITS, THEME_COLOURS, checkPanel, defaultGauge, exportPanels, gaugeModes, pickedFrom, pickOptions } from '../../../../paf/ts/readings/plugin-panels';
+import { PANEL_FIELDS, PANEL_LIMITS, THEME_COLOURS, checkPanel, defaultGauge, exportPanels, gaugeModes, pickedFrom, pickOptions, readableKey } from '../../../../paf/ts/readings/plugin-panels';
+import { KNOWN_PLUGINS, storeListing } from '../../../../paf/ts/plugin-sources/directory';
 import type { FieldGauge, PanelCatalogue, PanelDef, PickField, PickInstance, PickPlugin, PickSource, SlotAssignment } from '../../../../paf/ts/readings/plugin-panels';
 import { byteLength, cutToBytes } from '../../../../paf/ts/pkjs/wire';
 import { useStore } from '../../store/context';
-import { complicationIs, restamped, withoutStamps } from '../../model/plugin-view';
+import { complicationIs, instanceAt, panelView, restamped, withoutStamps } from '../../model/plugin-view';
+import { boxCaption } from '../panel-picture/panel-picture.ts';
 import { fitBox } from '../../model/shape';
 import { firstSpot, sizeLabel, spanOf, spotFor } from '../../model/grid';
 import { budgetOf } from '../../model/budget';
@@ -21,6 +24,8 @@ import type { Change, Doc, LibraryPanel } from '../../store/doc';
 import { writeValues } from '../../store/codec';
 import type { Written } from '../../store/codec';
 import type { FaceSetup } from '../../face';
+import type { AppStore } from '../../host';
+import { POSITIONS, isMultiple, positionName } from '../../plugin/store-names';
 
 /**
  * The prefix an editing id takes for a panel not made yet, followed by its size, and for a new variation
@@ -288,6 +293,189 @@ export function toggleField(draft: PanelDef, plugin: PickPlugin, source: PickSou
 }
 
 /**
+ * The editor's list with a panel's pick kept in it, so a pick the phone's read does not hold still shows as
+ * picked rather than leaving the panel with no row at all. The kept row is named from the panel's own label.
+ *
+ * A position the read does not list keeps a row of its own, since a position is a pick in its own right, such
+ * as the event after next. Its fields are the ones the read has at that position, or the source's first
+ * instance's with no values. A plugin the phone does not have, such as one a panel came in with on an import,
+ * keeps a row too, with only the fields the panel saved.
+ *
+ * @param plugins The list the phone's catalogue makes.
+ * @param from The pick to keep, or undefined for none.
+ * @return The list, the same one when it already holds the pick.
+ */
+export function keptPick(plugins: PickPlugin[], from: PanelDef['from'] | undefined): PickPlugin[] {
+  if (!from) {
+    return plugins;
+  }
+
+  const plugin = plugins.find((each) => each.uuid === from.plugin.uuid);
+  const source = plugin ? plugin.sources.find((each) => each.source === from.source) : undefined;
+
+  if (source && source.instances.some((each) => each.id === from.instance.id)) {
+    return plugins;
+  }
+
+  const read = source ? instanceAt(source.instances, from.instance.id) : undefined;
+  const fields = read ? read.fields : source && source.instances[0] ? source.instances[0].fields.map((field) => ({ ...field, value: '' })) : [];
+  // a field the panel saved that the list does not offer still shows, so the wearer can let it go
+  const saved = from.fields.filter((property) => !fields.some((field) => field.property === property)).map((property) => ({ property, label: readableKey(property, true), value: '', number: 'unknown' as const }));
+  const kept: PickInstance = { id: from.instance.id, label: from.instance.label || from.instance.id, fields: [...fields, ...saved] };
+
+  if (source) {
+    return plugins.map((each) => (each !== plugin ? each : { ...each, sources: each.sources.map((one) => (one !== source ? one : { ...one, instances: [...one.instances, kept] })) }));
+  }
+
+  const [category, item] = from.source.split('/');
+  const keptSource: PickSource = { source: from.source, label: readableKey(category || '', true) + ': ' + readableKey(item || '', true), needs: [], instances: [kept] };
+
+  if (plugin) {
+    return plugins.map((each) => (each !== plugin ? each : { ...each, sources: [...each.sources, keptSource] }));
+  }
+
+  return [{ uuid: from.plugin.uuid, name: from.plugin.name || from.plugin.uuid, sources: [keptSource] }, ...plugins];
+}
+
+/**
+ * Where to get a plugin: its store listing, from the list the host has when it has one, or from the plugins
+ * the framework knows.
+ *
+ * @param uuid The plugin's uuid.
+ * @param store The host's store list, or undefined on the phone.
+ * @return The listing's address, or null for none known.
+ */
+export function listingOf(uuid: string, store: AppStore | undefined): string | null {
+  const known = KNOWN_PLUGINS.find((plugin) => plugin.uuid === uuid.toLowerCase());
+
+  return (store && store.link(uuid)) || (known ? storeListing(known) : null);
+}
+
+/** How many plugins the site's list shows with nothing searched, before Show All. */
+export const LIST_FIRST = 12;
+
+/**
+ * The plugins the list shows for a search: every one whose name or sources hold each word typed. The plugin
+ * the panel reads from comes first and is never filtered out, since in a long list it would otherwise open far
+ * down the page.
+ *
+ * @param plugins The plugins, in the order the list keeps.
+ * @param query What the wearer typed.
+ * @param pinned The plugin the panel reads from, or null for none yet.
+ * @return The plugins to show.
+ */
+export function searchPlugins(plugins: PickPlugin[], query: string, pinned: string | null): PickPlugin[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const first = plugins.filter((plugin) => plugin.uuid === pinned);
+  const matched = plugins.filter((plugin) => {
+    const text = [plugin.name, ...plugin.sources.map((source) => source.source.replace('/', ' ') + ' ' + source.label)].join(' ').toLowerCase().replace(/_/g, ' ');
+
+    return plugin.uuid !== pinned && words.every((word) => text.includes(word));
+  });
+
+  return [...first, ...matched];
+}
+
+/** Which instance of a source with several a site panel reads: a position, or an id the wearer typed. */
+export type Which = { at: number } | { id: string };
+
+/**
+ * Which instance the draft reads from a source, for its Which One choice: the position or id it saved, or
+ * First for a source it does not read.
+ *
+ * @param draft The draft.
+ * @param uuid The plugin.
+ * @param source The source, `category/item`.
+ * @return The choice.
+ */
+export function whichOf(draft: PanelDef, uuid: string, source: string): Which {
+  const from = draft.from;
+
+  if (!from || from.plugin.uuid !== uuid || from.source !== source) {
+    return { at: 0 };
+  }
+
+  const position = /^#(\d+)$/.exec(from.instance.id);
+
+  return position && Number(position[1]) < POSITIONS.length ? { at: Number(position[1]) } : { id: from.instance.id };
+}
+
+/**
+ * The instance a Which One choice makes, with the fields the source offers: `#n` named for its position, or
+ * the typed id under its own name. An empty id makes none, so a panel never saves an empty instance.
+ *
+ * @param source The source.
+ * @param which The choice.
+ * @return The instance, or null for an empty id.
+ */
+export function whichInstance(source: PickSource, which: Which): PickInstance | null {
+  const fields = source.instances[0] ? source.instances[0].fields : [];
+
+  if ('at' in which) {
+    return { id: '#' + which.at, label: positionName(source.source.split('/')[1] || '', which.at), fields };
+  }
+
+  const id = which.id.trim();
+
+  return id ? { id, label: id, fields } : null;
+}
+
+/** What the editor says while By Id is empty over the source the panel reads. */
+export const TYPE_AN_ID = 'Type the id under By Id, or pick a position.';
+
+/**
+ * Whether By Id is empty over the source the draft reads. The draft then still holds the pick it had before,
+ * which the list no longer shows as picked, so it is held back from saving until an id is typed.
+ *
+ * @param draft The draft.
+ * @param which Each source's Which One the wearer changed, by plugin and source.
+ * @return True while the box is empty.
+ */
+export function idMissing(draft: PanelDef, which: Record<string, Which>): boolean {
+  const chosen = draft.from ? which[draft.from.plugin.uuid + ' ' + draft.from.source] : undefined;
+
+  return Boolean(chosen && 'id' in chosen && chosen.id.trim() === '');
+}
+
+/**
+ * A draft moved onto another instance of the source it reads, with its fields and gauges kept, as a change of
+ * Which One does. A draft reading anything else stays as it is.
+ *
+ * @param draft The draft.
+ * @param plugin The plugin.
+ * @param source The source.
+ * @param instance The instance now picked.
+ * @return The changed draft, or the same one.
+ */
+export function movedTo(draft: PanelDef, plugin: PickPlugin, source: PickSource, instance: PickInstance): PanelDef {
+  const from = draft.from;
+
+  if (!from || from.plugin.uuid !== plugin.uuid || from.source !== source.source || from.instance.id === instance.id) {
+    return draft;
+  }
+
+  return { ...draft, from: pickedFrom(plugin, source, instance, from.fields) };
+}
+
+/**
+ * The hint under a source behind a permission, such as Needs the Location permission.
+ *
+ * @param needs The permissions' names.
+ * @return The hint, or empty for none.
+ */
+export function needsLine(needs: string[]): string {
+  const names = needs.map((name) => readableKey(name, true));
+
+  if (names.length === 0) {
+    return '';
+  }
+
+  const listed = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+
+  return 'Needs the ' + listed + (names.length === 1 ? ' permission.' : ' permissions.');
+}
+
+/**
  * The gauge choices a field offers. A field the editor's list does not hold, such as one from a plugin not on
  * the phone, offers every choice. One the list holds as text offers none, since the watch draws no bar or
  * caption on text.
@@ -340,7 +528,8 @@ export function pickName(draft: PanelDef, plugins: PickPlugin[]): string {
     return NEW_NAME;
   }
 
-  const instance = plugins.find((each) => each.uuid === from.plugin.uuid)?.sources.find((each) => each.source === from.source)?.instances.find((each) => each.id === from.instance.id);
+  const source = plugins.find((each) => each.uuid === from.plugin.uuid)?.sources.find((each) => each.source === from.source);
+  const instance = source ? instanceAt(source.instances, from.instance.id) : undefined;
   const field = instance ? instance.fields.find((each) => each.property === from.fields[0]) : undefined;
   // the name is the label without its note, so an instance listed with no label has no name either
   const name = instance ? instance.label && (instance.name || instance.label) : from.instance.label;
@@ -352,6 +541,20 @@ export function pickName(draft: PanelDef, plugins: PickPlugin[]): string {
   }
 
   return fittedName(name || (field ? field.label : from.fields[0]));
+}
+
+/**
+ * The draft as a save keeps it, with no space at either end of its name. A name left blank, or only spaces,
+ * takes the name its picks give it, so no panel is saved with a name the Plugins page would show as nothing.
+ *
+ * @param draft The draft.
+ * @param plugins The plugins the editor lists.
+ * @return The draft to save.
+ */
+export function namedForSave(draft: PanelDef, plugins: PickPlugin[]): PanelDef {
+  const name = draft.name.trim() || pickName(draft, plugins);
+
+  return name === draft.name ? draft : { ...draft, name };
 }
 
 /**
@@ -431,26 +634,69 @@ export function grownPick(draft: PanelDef, plugin: PickPlugin, source: PickSourc
 }
 
 /**
+ * The line for a pick from another place, which starts the fields over since a panel's fields come from one
+ * instance, such as Started over with Garage Temperature. A Small panel holds one field, so its swap needs no line.
+ *
+ * @param before The draft before the pick.
+ * @param after The draft the pick made.
+ * @param instance The instance the field was picked from.
+ * @param field The field picked.
+ * @return The line, or null for a pick that kept the place.
+ */
+export function restartNote(before: PanelDef, after: PanelDef, instance: PickInstance, field: PickField): string | null {
+  const was = before.from;
+  const now = after.from;
+
+  if (!was || !now || PANEL_FIELDS[before.size] < 2 || (was.plugin.uuid === now.plugin.uuid && was.source === now.source && was.instance.id === now.instance.id)) {
+    return null;
+  }
+
+  const switched = before.style === 'rows' && after.style !== 'rows' ? ' and switched to Big Value' : '';
+
+  return 'Started over with ' + [instance.name || instance.label, field.label].filter(Boolean).join(' ') + switched + ', since fields come from one place.';
+}
+
+/**
  * What a smaller size let go of, such as Dropped Ticker to fit Small. A size holds fewer fields, so the ones past
- * what it holds go, and the editor says which so the wearer can take the size back with Undo.
+ * what it holds go, and the editor says which so the wearer can take the size back with Undo. A size with no Rows
+ * also switches the panel to Big Value, and the line says that too.
  *
  * @param face The face, which names its sizes.
  * @param before The draft before the size changed.
  * @param after The draft at the new size.
  * @param labelOf A field's name as the list shows it.
- * @return The line, or null when the new size kept every field.
+ * @return The line, or null when the new size kept every field and the style.
  */
 export function shrinkNote(face: Pick<FaceSetup, 'sizes'>, before: PanelDef, after: PanelDef, labelOf: (property: string) => string): string | null {
   const kept = after.from ? after.from.fields : [];
   const dropped = (before.from ? before.from.fields : []).filter((property) => !kept.includes(property)).map(labelOf);
+  const switched = before.style === 'rows' && after.style !== 'rows';
+  const size = sizeLabel(face, after.size);
 
   if (dropped.length === 0) {
-    return null;
+    return switched ? 'Switched to Big Value to fit ' + size + '.' : null;
   }
 
   const listed = dropped.length === 1 ? dropped[0] : dropped.length === 2 ? dropped.join(' and ') : dropped.slice(0, -1).join(', ') + ', and ' + dropped[dropped.length - 1];
 
-  return 'Dropped ' + listed + ' to fit ' + sizeLabel(face, after.size) + '.';
+  return 'Dropped ' + listed + ' to fit ' + size + (switched ? ', and switched to Big Value.' : '.');
+}
+
+// Stocks + Crypto's uuid, the one plugin whose ids the wearer is likely to know, so the Which One hint can give
+// its ticker as the example
+const STOCKS_CRYPTO_UUID = '77e6eeb3-340a-46f8-ba39-5e2000b6fce3';
+
+/**
+ * The hint over a plugin's Which One choices. Only Stocks + Crypto gets the ticker as an example, since its ids
+ * are tickers the wearer already knows and every other plugin's ids are its own.
+ *
+ * @param uuid The plugin's uuid.
+ * @return The hint.
+ */
+export function whichOneHelp(uuid: string): string {
+  const base = "Which One picks by position, which follows the plugin's own order on your phone, or By Id, the sure way when you know the id the plugin gives it";
+
+  return uuid.toLowerCase() === STOCKS_CRYPTO_UUID ? base + ', such as the ticker, ETH-USD, for Stocks + Crypto.' : base + '.';
 }
 
 /**
@@ -543,13 +789,15 @@ export function isPlaced(doc: Doc, id: string | undefined): boolean {
 }
 
 /**
- * The words for what the draft shows, such as `Home · Living Room · Temperature, Humidity`.
+ * The words for what the draft shows, such as `Home · Living Room · Temperature, Humidity`. Only the fields the
+ * panel draws are named, so a field its size leaves off never reads as shown.
  *
  * @param draft The draft.
  * @param plugins The plugins the editor lists, which name the fields.
+ * @param shown How many fields the panel draws, from fieldsShown.
  * @return The words.
  */
-export function showsAs(draft: PanelDef, plugins: PickPlugin[]): string {
+export function showsAs(draft: PanelDef, plugins: PickPlugin[], shown = Infinity): string {
   if (!draft.from) {
     return 'Nothing picked yet';
   }
@@ -557,11 +805,40 @@ export function showsAs(draft: PanelDef, plugins: PickPlugin[]): string {
   const from = draft.from;
   const plugin = plugins.find((each) => each.uuid === from.plugin.uuid);
   const source = plugin ? plugin.sources.find((each) => each.source === from.source) : undefined;
-  const instance = source ? source.instances.find((each) => each.id === from.instance.id) : undefined;
+  const instance = source ? instanceAt(source.instances, from.instance.id) : undefined;
   const label = (property: string) => (instance && instance.fields.find((field) => field.property === property)?.label) || property;
 
   // the list's label is whole and current, where the panel keeps the one it was picked under, cut short
-  return [plugin ? plugin.name : from.plugin.name, instance ? instance.label : from.instance.label, from.fields.map(label).join(', ')].filter(Boolean).join(' · ');
+  return [plugin ? plugin.name : from.plugin.name, instance ? instance.label : from.instance.label, from.fields.slice(0, shown).map(label).join(', ')].filter(Boolean).join(' · ');
+}
+
+/**
+ * How many of the picked fields the panel draws. Big Value draws the first big and as many after it as its
+ * caption lines leave room for, and Rows and a Small panel draw every one they hold.
+ *
+ * @param draft The draft.
+ * @param room How many fields after the first get a caption line in Big Value, from boxCaption.
+ * @return How many fields show, from the first.
+ */
+export function fieldsShown(draft: PanelDef, room: number): number {
+  const count = draft.from ? draft.from.fields.length : 0;
+
+  return draft.style === 'rows' || !showsInOrder(draft.size) ? count : Math.min(count, 1 + room);
+}
+
+/**
+ * Whether a goal on the first field is what leaves every other field off the panel. A goal's OF line and its word
+ * take the caption lines the other fields would use, so the watch draws only the first, which the editor says.
+ *
+ * @param draft The draft.
+ * @param room The caption room with the goal, from boxCaption.
+ * @param roomWithout The caption room with the first field's gauge off.
+ * @return True when the goal hides every field after the first.
+ */
+export function goalHidesFields(draft: PanelDef, room: number, roomWithout: number): boolean {
+  const first = (draft.gauges || [])[0];
+
+  return Boolean(first && first.mode === 'goal') && fieldsShown(draft, room) === 1 && fieldsShown(draft, roomWithout) > 1;
 }
 
 /**
@@ -663,6 +940,12 @@ export function fieldToFront(draft: PanelDef, property: string): Partial<PanelDe
 export const GOAL_MIN = 0.1;
 
 /**
+ * The biggest goal a gauge takes, the most the framework's panel check lets a save through with. Its OF line and
+ * the longest word still fit the 20 bytes the watch keeps for a note.
+ */
+export const GOAL_MAX = 999999999;
+
+/**
  * The number the wearer's text in the goal box makes, to one decimal. An empty box or a lone point makes none,
  * and `2.` makes 2, so the box can keep it as typed while the next key makes 2.5.
  *
@@ -676,8 +959,8 @@ export function goalOf(text: string): number | null {
 }
 
 /**
- * The goal the box settles on when it loses focus: the typed number at least 0.1, or the goal it had when it
- * took focus for text that is no number, such as a box left empty.
+ * The goal the box settles on when it loses focus: the typed number kept from 0.1 to 999999999, or the goal it
+ * had when it took focus for text that is no number, such as a box left empty.
  *
  * @param text What the box holds.
  * @param before The goal when the box took focus.
@@ -686,7 +969,7 @@ export function goalOf(text: string): number | null {
 export function settledGoal(text: string, before: number): number {
   const value = goalOf(text);
 
-  return value === null ? before : Math.max(GOAL_MIN, value);
+  return value === null ? before : Math.min(GOAL_MAX, Math.max(GOAL_MIN, value));
 }
 
 /**
@@ -695,7 +978,9 @@ export function settledGoal(text: string, before: number): number {
  * @return The editor, or null for an editing id the library lost.
  */
 export function usePluginEditor() {
-  const { face, doc, state, catalogue, assignment, written, dispatch, change, readPlugin } = useStore();
+  const { face, doc, state, catalogue, assignment, written, dispatch, change, readPlugin, host, shape } = useStore();
+  // a host with no phone lists the store's plugins, which have nothing to read
+  const appStore = host.appStore;
   const id = state.editing as string;
   const [draft, setDraft] = useState<PanelDef | null>(() => draftFor(id, doc.library, catalogue));
   // the draft as it opened, so leaving one nobody touched needs no checks
@@ -704,13 +989,19 @@ export function usePluginEditor() {
   const plugins = pickOptions(catalogue).plugins;
   const [open, setOpen] = useState<string | null>(() => (draft ? startOpen(draft, plugins, lastOpened) : null));
   // the draft a pick past a full panel grew, with the one before it for Undo, shown only while the draft is the grown one
-  const [grew, setGrew] = useState<{ before: PanelDef; after: PanelDef; text: string; property: string } | null>(null);
+  // a pick from another place that started the fields over sits in the same slot, without the hold a grow's Undo sets
+  const [grew, setGrew] = useState<{ before: PanelDef; after: PanelDef; text: string; property: string; holds: boolean } | null>(null);
   // an Undo on a grow says the wearer wanted the size they had, so later picks swap or stop there until they pick a size
   const [held, setHeld] = useState(false);
   // the draft before a smaller size let fields go, with the line naming them, shown only while the draft is the smaller one
   const [shrank, setShrank] = useState<{ before: PanelDef; after: PanelDef; text: string } | null>(null);
   // a new panel's name follows its picks until the wearer types in the name box
   const [typed, setTyped] = useState(false);
+  // the site's search, whether it shows every plugin, each source's Which One by plugin and source, and the store lookup
+  const [query, setQuery] = useState('');
+  const [all, setAll] = useState(false);
+  const [which, setWhichs] = useState<Record<string, Which>>({});
+  const [looking, setLooking] = useState<{ busy: boolean; words: string; failed: boolean }>({ busy: false, words: '', failed: false });
 
   // a complication's editor stays on the page as its size tabs move it from one variation to the next, so the
   // draft starts afresh before the view draws, and the scroll and the pinned preview stay where they were
@@ -729,7 +1020,7 @@ export function usePluginEditor() {
 
   // a list that opened on its own reads its plugin afresh, as a tap on it does
   useEffect(() => {
-    if (open && !(draft && draft.from)) {
+    if (open && !appStore && !(draft && draft.from)) {
       setReading(open);
       readPlugin(open).then(() => setReading(null), () => setReading(null));
     }
@@ -739,6 +1030,9 @@ export function usePluginEditor() {
     return null;
   }
 
+  const before = doc.library.find((panel) => panel.id === draft.id);
+  // the saved pick and the draft's both keep a row, so letting every field go never takes the saved one off the list
+  const listed = keptPick(keptPick(plugins, before && before.from), draft.from);
   const known = Boolean(draft.id) && doc.library.some((panel) => panel.id === draft.id);
   const placed = isPlaced(doc, draft.id);
   const every = face.sizes.map((size) => size.key);
@@ -749,10 +1043,12 @@ export function usePluginEditor() {
   const fitting = !draft.id && at ? every.filter((size) => spotFor(face, blocks, at, size)) : every;
   // a complication moves between its variations with its size tabs rather than taking another size
   const sizes = draft.complication !== undefined ? [draft.size] : fitting.includes(draft.size) ? fitting : every;
-  const before = doc.library.find((panel) => panel.id === draft.id);
   // a save stamps a complication panel with the pick it shows now, which clears its warning about an old one
-  const save = saveOf(face, doc, restamped(draft, catalogue), reasonsOf(checkPanel(draft, before ? { ...before, placed } : undefined)), assignment);
-  const reasons = save.reasons;
+  const save = saveOf(face, doc, restamped(namedForSave(draft, listed), catalogue), reasonsOf(checkPanel(draft, before ? { ...before, placed } : undefined)), assignment);
+  const reasons = idMissing(draft, which) ? [...save.reasons, TYPE_AN_ID] : save.reasons;
+  const round = shape.round !== null;
+  // the fields after the first that get a caption line, counting a goal's caption before the first reading lands
+  const room = boxCaption(panelView(draft, catalogue, true), draft.size, round).room;
   const set = (patch: Partial<PanelDef>) => setDraft({ ...draft, ...patch });
   const close = () => dispatch({ type: 'edit', id: null });
 
@@ -796,11 +1092,17 @@ export function usePluginEditor() {
 
     return keep();
   };
+  const inCatalogue = new Set(plugins.map((plugin) => plugin.uuid));
+  const pinned = draft.from ? draft.from.plugin.uuid : null;
+  const matched = appStore ? searchPlugins(listed, query, pinned) : listed;
+  // with nothing searched the site's long list stops after the first few, past the pinned one, until Show All
+  const capped = appStore && !all && query.trim() === '' ? matched.slice(0, LIST_FIRST + (pinned ? 1 : 0)) : matched;
+  const whichFor = (plugin: PickPlugin, source: PickSource): Which => which[plugin.uuid + ' ' + source.source] || whichOf(draft, plugin.uuid, source.source);
   const fieldInfo = (property: string): PickField | undefined => {
     const from = draft.from;
-    const source = from && plugins.find((each) => each.uuid === from.plugin.uuid)?.sources.find((each) => each.source === from.source);
+    const source = from && listed.find((each) => each.uuid === from.plugin.uuid)?.sources.find((each) => each.source === from.source);
 
-    return source ? source.instances.find((each) => each.id === from?.instance.id)?.fields.find((field) => field.property === property) : undefined;
+    return source && from ? instanceAt(source.instances, from.instance.id)?.fields.find((field) => field.property === property) : undefined;
   };
 
   return {
@@ -810,14 +1112,72 @@ export function usePluginEditor() {
     /** The sizes the panel can take. */
     sizes,
     reasons,
-    plugins,
+    /** The plugins the list shows, after the site's search. */
+    plugins: capped,
+    /** How many more Show All brings in, 0 when the list shows them all. */
+    more: matched.length - capped.length,
+    showAll: () => setAll(true),
+    /** The store's list on a host with no phone, with when it was taken, or null on the phone. */
+    site: appStore ? { taken: appStore.taken() } : null,
+    query,
+    search: setQuery,
+    /** Whether the catalogue lacks a plugin the list keeps for the panel's pick. */
+    missing: (uuid: string) => !inCatalogue.has(uuid),
+    /** Where to get a plugin, or null for none known. */
+    link: (uuid: string) => listingOf(uuid, appStore),
+    openLink: (url: string) => host.openLink(url),
+    /** Whether a source on the site offers Which One, since it can answer with several instances. */
+    multiple: (plugin: PickPlugin, source: PickSource) => Boolean(appStore) && isMultiple(catalogue, plugin.uuid, source.source),
+    which: whichFor,
+    /** The instance a source's Which One makes, or null while By Id is empty. */
+    whichInstance: (plugin: PickPlugin, source: PickSource) => whichInstance(source, whichFor(plugin, source)),
+    /** Changes a source's Which One, moving the fields picked from it onto the instance it makes. */
+    setWhich: (plugin: PickPlugin, source: PickSource, next: Which) => {
+      setWhichs({ ...which, [plugin.uuid + ' ' + source.source]: next });
+
+      const instance = whichInstance(source, next);
+      const moved = instance ? movedTo(draft, plugin, source, instance) : draft;
+
+      if (moved !== draft) {
+        setDraft(namedAfterPick(draft, moved, listed, typed));
+      }
+    },
+    /** Says why a tap on a field did nothing while By Id is empty. */
+    needsId: () => dispatch({ type: 'toast', text: 'Type the id under By Id first.' }),
+    looking,
+    /**
+     * Looks up the plugin a pasted store link names, then lists it first and opens it. It is the one thing on the
+     * page that asks the store anything.
+     */
+    lookUp: async (text: string) => {
+      if (!appStore || looking.busy) {
+        return;
+      }
+
+      setLooking({ busy: true, words: 'Looking up the link...', failed: false });
+
+      const found = await appStore.lookUp(text);
+
+      if ('error' in found) {
+        setLooking({ busy: false, words: found.error, failed: true });
+        return;
+      }
+
+      await readPlugin(found.uuid);
+      setQuery('');
+      setOpen(found.uuid);
+      lastOpened = found.uuid;
+      setLooking({ busy: false, words: 'Added ' + found.name + ' to the top of the list.', failed: false });
+    },
     open,
     reading,
     fieldLimit: PANEL_FIELDS[draft.size],
     nameMax: PANEL_LIMITS.name,
     ownMax: PANEL_LIMITS.ownText,
     // the page's title already names a complication, so the line under the preview says what it follows once
-    showsAs: draft.complication !== undefined ? 'Follows Complication ' + draft.complication + ' · ' + complicationIs(catalogue, draft.complication) : showsAs(draft, plugins),
+    showsAs: draft.complication !== undefined ? 'Follows Complication ' + draft.complication + ' · ' + complicationIs(catalogue, draft.complication) : showsAs(draft, listed, fieldsShown(draft, room)),
+    /** Whether a goal on the first field leaves the others off the panel at this size, which the Gauges part says. */
+    goalHides: goalHidesFields(draft, room, boxCaption(panelView({ ...draft, gauges: [{ mode: 'off' }, ...(draft.gauges || []).slice(1)] }, catalogue, true), draft.size, round).room),
     complication: draft.complication !== undefined ? { number: draft.complication, is: complicationIs(catalogue, draft.complication) } : null,
     gauges: (draft.complication !== undefined ? ['reading'] : draft.from ? draft.from.fields : []).map((property, index) => ({
       property,
@@ -852,6 +1212,10 @@ export function usePluginEditor() {
 
       if (open !== uuid) {
         lastOpened = uuid;
+      }
+
+      // a plugin the phone does not have has nothing to read, so the list never waits on it
+      if (open !== uuid && !appStore && inCatalogue.has(uuid)) {
         setReading(uuid);
         readPlugin(uuid).then(() => setReading(null), () => setReading(null));
       }
@@ -861,24 +1225,35 @@ export function usePluginEditor() {
       const grown = grownPick(draft, plugin, source, instance, field, growsTo);
 
       if (grown) {
-        const after = namedAfterPick(draft, grown, plugins, typed);
+        const after = namedAfterPick(draft, grown, listed, typed);
 
-        setGrew({ before: draft, after, text: 'Grew to ' + sizeLabel(face, grown.size) + ' to fit ' + field.label + '.', property: field.property });
+        setGrew({ before: draft, after, text: 'Grew to ' + sizeLabel(face, grown.size) + ' to fit ' + field.label + '.', property: field.property, holds: true });
         setDraft(after);
         return;
       }
 
-      const next = namedAfterPick(draft, toggleField(draft, plugin, source, instance, field), plugins, typed);
+      const toggled = toggleField(draft, plugin, source, instance, field);
 
-      if (next === draft) {
+      // checked before the name follows the pick, since that makes a new draft even when the pick changed nothing
+      if (toggled === draft) {
         dispatch({ type: 'toast', text: fieldsFull(sizeLabel(face, draft.size), PANEL_FIELDS[draft.size]) });
         return;
       }
 
+      const next = namedAfterPick(draft, toggled, listed, typed);
+      const restart = restartNote(draft, next, instance, field);
+
+      if (restart) {
+        setGrew({ before: draft, after: next, text: restart, property: field.property, holds: false });
+      }
+
       setDraft(next);
     },
-    /** What the last pick grew the panel to and the field it was for, with an Undo that puts its size and fields back, or null once the draft moves on. */
-    grew: grew && grew.after === draft ? { text: grew.text, property: grew.property, undo: () => undoGrow(grew.before) } : null,
+    /**
+     * What the last pick grew the panel to, or the place it started over from, and the field it was for, with an Undo
+     * that puts the draft back, or null once the draft moves on.
+     */
+    grew: grew && grew.after === draft ? { text: grew.text, property: grew.property, undo: () => (grew.holds ? undoGrow(grew.before) : setDraft(grew.before)) } : null,
     /** Whether the primary button saves and places a new plugin panel rather than only saving. */
     placesNew,
     // the back arrow and Done both keep the draft. one that cannot be kept yet says why and stays open, and

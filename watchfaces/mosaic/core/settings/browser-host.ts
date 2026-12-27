@@ -4,15 +4,18 @@
  *
  * It keeps the settings in the browser's localStorage, one copy for each face and watch, and sends nothing
  * to a watch. The page comes from the site's folded page for the watch, or from the dev page's own. With no
- * phone there are no plugins and no complication picks, so each complication reads as a numbered stand in
- * and a plugin panel brought in with a backup shows its name over empty readings. The Plugin panel library
- * is kept as the backup had it, so a backup taken back to the phone finds its panels as they were.
+ * phone there are no installed plugins and no complication picks, so each complication reads as a numbered
+ * stand in. The plugin editor lists the Pebble app store's plugins from the catalogue file the site publishes,
+ * fetched once as the page opens, and a panel made from one reads from that plugin once it is on a phone. The
+ * Plugin panel library is kept as the backup had it, so a backup taken back to the phone finds its panels as
+ * they were.
  *
  * The dev page passes a fixture with made up plugins and picks, so it can be clicked through as if on a
  * phone. The site passes none.
  *
- * Place search asks Open-Meteo straight from the page, through the same code the phone runs for it. That
- * search is the only request that leaves the page.
+ * Place search asks Open-Meteo straight from the page, through the same code the phone runs for it. A store
+ * link the wearer looks up asks the store for that one listing. Those two are the only requests that leave
+ * the site.
  */
 
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
@@ -21,7 +24,10 @@ import { request } from '../../paf/ts/pkjs/request';
 import type { RequestFn } from '../../paf/ts/pkjs/request';
 import type { PanelCatalogue } from '../../paf/ts/readings/plugin-panels';
 import type { SettingValue } from './data';
-import type { AwayWords, Host, Opened } from './host';
+import { readCatalogue as readCatalogueFile, storePage } from './plugin/catalogue';
+import type { CataloguePlugin, PluginCatalogueFile } from './plugin/catalogue';
+import type { AppStore, AwayWords, Host, Opened } from './host';
+import { lookUpPlugin, storeCatalogue } from './plugin/store-catalogue';
 
 /** Where the site keeps each face's settings in localStorage, before the face's uuid and the watch. */
 export const STORE_PREFIX = 'pebble-settings';
@@ -85,6 +91,10 @@ export interface BrowserHostOptions {
   request?: RequestFn;
   /** Opens a link in a new tab. */
   open?: (url: string) => void;
+  /** Where the store's plugin list is, relative to the page, for a host with no fixture. With none the list is empty. */
+  catalogue?: string;
+  /** The fetch the plugin list and a store lookup go through. */
+  fetch?: typeof fetch;
 }
 
 /**
@@ -128,6 +138,58 @@ function readKept(storage: KeptStorage, key: string): Record<string, unknown> {
   }
 }
 
+/** How long the page waits on the plugin list as it opens before it opens with none. */
+export const LIST_WAIT_MS = 5000;
+
+/**
+ * Fetches the plugin list once, a failure leaving it empty, so the page still opens with the stand ins and
+ * the editor says the list did not load. The page waits on it to open, so one that stalls gives up after a few
+ * seconds.
+ */
+async function fetchList(address: string | undefined, get: typeof fetch): Promise<PluginCatalogueFile | null> {
+  if (!address) {
+    return null;
+  }
+
+  const read = async () => {
+    const answer = await get(address);
+
+    return answer.ok ? readCatalogueFile(await answer.json()) : null;
+  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), LIST_WAIT_MS);
+  });
+
+  try {
+    return await Promise.race([read(), late]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * The store lookup's GET. It sends no cookies and no referrer, so the store learns only the address it was
+ * asked from and the one plugin.
+ */
+function storeGet(get: typeof fetch) {
+  return async (url: string): Promise<unknown> => {
+    const answer = await get(url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+
+    if (answer.status === 404) {
+      return null;
+    }
+
+    if (!answer.ok) {
+      throw new Error('the store answered ' + answer.status);
+    }
+
+    return answer.json();
+  };
+}
+
 /**
  * Makes the browser host.
  *
@@ -138,10 +200,48 @@ export function browserHost(options: BrowserHostOptions): Host {
   const key = storageKey(options.prefix || STORE_PREFIX, options.uuid, options.platform);
   const fixture = options.fixture;
   const open = options.open || ((url: string) => window.open(url, '_blank', 'noopener'));
+  const get = options.fetch || ((...args: Parameters<typeof fetch>) => fetch(...args));
+  // the list once it loaded, and the plugins looked up since, newest first
+  let file: PluginCatalogueFile | null = null;
+  let looked: CataloguePlugin[] = [];
+  let loading: Promise<void> | null = null;
+  // the list is fetched once, the first time the catalogue is read
+  const loaded = () => {
+    loading =
+      loading ||
+      fetchList(options.catalogue, get).then((read) => {
+        file = read;
+      });
+
+    return loading;
+  };
+  const everyPlugin = () => [...looked, ...(file ? file.plugins : [])];
+  const listed = () => storeCatalogue(everyPlugin(), standInCatalogue().complications);
+  const appStore: AppStore = {
+    taken: () => (file ? file.taken : null),
+    link(uuid: string) {
+      const plugin = everyPlugin().find((each) => each.uuid === uuid.toLowerCase());
+
+      return plugin ? storePage(plugin) : null;
+    },
+    async lookUp(text: string) {
+      const found = await lookUpPlugin(text, storeGet(get));
+
+      if ('error' in found) {
+        return found;
+      }
+
+      // the newest look up goes first, in place of any copy of it the list already had
+      looked = [found, ...looked.filter((each) => each.uuid !== found.uuid)];
+
+      return { uuid: found.uuid, name: found.name };
+    },
+  };
 
   return {
-    // the dev page stands in for a phone, so it keeps the phone's words
+    // the dev page stands in for a phone, so it keeps the phone's words and lists the fixture's plugins
     away: fixture ? undefined : BROWSER_WORDS,
+    appStore: fixture ? undefined : appStore,
     async getSettings(): Promise<Opened> {
       const page = await options.page();
 
@@ -161,11 +261,24 @@ export function browserHost(options: BrowserHostOptions): Host {
 
       return {};
     },
-    readCatalogue() {
-      return fixture ? fixture.readCatalogue() : Promise.resolve(standInCatalogue());
+    async readCatalogue() {
+      if (fixture) {
+        return fixture.readCatalogue();
+      }
+
+      await loaded();
+
+      return listed();
     },
-    readPlugin(uuid: string) {
-      return fixture ? fixture.readPlugin(uuid) : Promise.resolve(standInCatalogue());
+    // with no phone there is nothing to read, so a read hands back the list with any plugin looked up since
+    async readPlugin(uuid: string) {
+      if (fixture) {
+        return fixture.readPlugin(uuid);
+      }
+
+      await loaded();
+
+      return listed();
     },
     searchPlaces(text: string, timeZone = false) {
       return searchPlaces(text, timeZone, options.request || request, Date.now());

@@ -1,0 +1,143 @@
+{
+  "listings": [
+    {
+      "id": "68dea5734be9cb0009429595",
+      "uuid": "61AE3254-CE00-49DB-AAD8-23143F649B90",
+      "title": "  Home Assistant WS ",
+      "author": "skylord123",
+      "type": "watchapp",
+      "plugin": {
+        "sources": [
+          {
+            "category": "home",
+            "items": ["sensor"],
+            "properties": { "value": ["shortText"] },
+            "supports_multiple": true
+          }
+        ],
+        "manifest": {
+          "script": "plugin.js",
+          "sources": [
+            {
+              "category": "home",
+              "items": ["sensor", "bad/item"],
+              "properties": {
+                "name": ["shortText", "longText"],
+                "value": ["shortText", "longText", "numericValue", "timestamp"],
+                "history": ["series.numericValue"],
+                "icon": ["icon"],
+                "odd": "numericValue"
+              },
+              "supportsMultiple": true,
+              "suggestedRefreshIntervalSec": 300,
+              "callerPermissions": [
+                "ReadHome",
+                { "name": "Location", "reason": "To find the nearest home" },
+                "ReadHome"
+              ]
+            },
+            { "category": "home", "items": ["graph"], "properties": { "history": ["series.numericValue"] } },
+            { "category": "agent", "items": ["configured"], "properties": { "status": ["boolean", "shortText"] } }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aabbca2fe4f441deb2b5ace7",
+      "uuid": "77e6eeb3-340a-46f8-ba39-5e2000b6fce3",
+      "title": "Stocks + Crypto",
+      "author": "Null Syntax",
+      "type": "plugin",
+      "plugin": {
+        "sources": [
+          {
+            "category": "finance",
+            "items": ["stock", "crypto"],
+            "properties": { "price": ["numericValue"], "change": ["numericValue", "shortText"] },
+            "supports_multiple": true,
+            "caller_permissions": ["Internet"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "0a1b2c3d4e5f60718293a4b5",
+      "uuid": "not-a-uuid",
+      "title": "Bad Uuid",
+      "plugin": {
+        "sources": [{ "category": "home", "items": ["sensor"], "properties": { "value": ["numericValue"] } }]
+      }
+    },
+    {
+      "id": "1a2b3c4d5e6f708192a3b4c5",
+      "uuid": "2f0c8a6e-5b1d-4e3a-9c7f-6d8e0b1a2c3d",
+      "title": "Graphs Only",
+      "plugin": {
+        "manifest": {
+          "sources": [{ "category": "home", "items": ["graph"], "properties": { "history": ["series.numericValue"] } }]
+        }
+      }
+    },
+    {
+      "id": "2b3c4d5e6f708192a3b4c5d6",
+      "uuid": "3a1d9b7f-6c2e-4f4b-8d0a-7e9f1c2b3d4e",
+      "title": "",
+      "plugin": {
+        "sources": [{ "category": "home", "items": ["sensor"], "properties": { "value": ["numericValue"] } }]
+      }
+    },
+    {
+      "id": "3c4d5e6f708192a3b4c5d6e7",
+      "uuid": "4b2e0c8a-7d3f-4a5c-9e1b-8f0a2d3c4e5f",
+      "name": "Air Quality",
+      "author": "someone",
+      "sources": [{ "category": "weather", "items": ["air"], "properties": { "index": ["numericValue"] } }]
+    }
+  ],
+  "cut": [
+    {
+      "id": "68dea5734be9cb0009429595",
+      "uuid": "61ae3254-ce00-49db-aad8-23143f649b90",
+      "name": "Home Assistant WS",
+      "author": "skylord123",
+      "sources": [
+        {
+          "category": "home",
+          "items": ["sensor"],
+          "properties": {
+            "name": ["shortText", "longText"],
+            "value": ["shortText", "longText", "numericValue", "timestamp"]
+          },
+          "supportsMultiple": true,
+          "callerPermissions": ["ReadHome", "Location"]
+        },
+        { "category": "agent", "items": ["configured"], "properties": { "status": ["shortText", "boolean"] } }
+      ]
+    },
+    {
+      "id": "aabbca2fe4f441deb2b5ace7",
+      "uuid": "77e6eeb3-340a-46f8-ba39-5e2000b6fce3",
+      "name": "Stocks + Crypto",
+      "author": "Null Syntax",
+      "sources": [
+        {
+          "category": "finance",
+          "items": ["stock", "crypto"],
+          "properties": { "price": ["numericValue"], "change": ["shortText", "numericValue"] },
+          "supportsMultiple": true,
+          "callerPermissions": ["Internet"]
+        }
+      ]
+    },
+    null,
+    null,
+    null,
+    {
+      "id": "3c4d5e6f708192a3b4c5d6e7",
+      "uuid": "4b2e0c8a-7d3f-4a5c-9e1b-8f0a2d3c4e5f",
+      "name": "Air Quality",
+      "author": "someone",
+      "sources": [{ "category": "weather", "items": ["air"], "properties": { "index": ["numericValue"] } }]
+    }
+  ]
+}
