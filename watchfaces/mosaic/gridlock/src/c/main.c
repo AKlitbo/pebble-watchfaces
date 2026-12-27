@@ -452,7 +452,9 @@ static void init(void)
     // the long text channel splits them on the way in and puts them back together on the way out
     appmessage_set_long_text(MESSAGE_KEY_APPEARANCE_CUSTOM_COLORS, MOSAIC_CUSTOM_COLORS_CAP, mosaic_get_custom_colors,
                              receive_custom_colors);
-    appmessage_open(6144);
+    // the biggest message in is the album art at 3,187 bytes, and a settings save with both long texts at their
+    // caps comes to about 3.4 KB. gridlock/src/pkjs/inbox.spec.ts measures both and keeps a kilobyte spare
+    appmessage_open(5120);
 
 #ifdef BUILD_WATCHAPP
     // the app opens cold each launch, so ask for weather now instead of waiting for the 30-min poll
