@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Fixed dashes, minus signs, superscripts, and joined letters such as ﬁ showing as question marks in calendar titles, track names, and place names. They now show as the nearest plain letters.
+- Fixed Now Playing and Phone Battery reading PLUGINS OFF, after a switch the Pebble app no longer has. They now read NO SOURCE while no plugin on your phone serves them, or for Now Playing while the Music permission is not allowed.
 - Fixed the Steps Graph's hourly bars freezing on the Pebble Round 2 once the watchface had been running a while, with the missing steps piling into the current hour's bar.
 
 ### Notes

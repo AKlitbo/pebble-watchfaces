@@ -12,7 +12,7 @@
 #include "io/stores/system_store.h"
 #include "ui/fonts.h"
 
-#define PLUGINS_OFF_LINE_H 18 ///< one line of Share Tech Mono 14, centred in the 1x2 the way the 1x4 lines sit
+#define NO_SOURCE_LINE_H 18 ///< one line of Share Tech Mono 14, centred in the 1x2 the way the 1x4 lines sit
 
 #if defined(PBL_ROUND)
 #define BOX_SIDE 5 ///< one of the ten squares beside a small panel's number, the same in every row
@@ -124,7 +124,7 @@ void battery_body(GridCtx *gctx, int level, const IconSpec *device)
 }
 
 // TODO: re-tune for the taller body when gctx->headerless
-void battery_body_plugins_off(GridCtx *gctx)
+void battery_body_no_source(GridCtx *gctx)
 {
     static const IconSpec phone = { .res = RESOURCE_ID_ICON_SYSTEM_PHONE_CHARGE };
 
@@ -139,12 +139,12 @@ void battery_body_plugins_off(GridCtx *gctx)
     if (gctx->size == MSIZE_1x2)
     {
         // the words take the whole row, since an empty gauge beside them would read as a flat battery
-        GRect line = grid_anchor(gctx, GSize(gctx->body.size.w - PANEL_PAD * 2, PLUGINS_OFF_LINE_H), GAlignCenter, 0, 0);
-        gh_text_dots(gctx, "PLUGINS OFF", FONT_STM_14, gctx->color_subtitle, line, GTextAlignmentCenter);
+        GRect line = grid_anchor(gctx, GSize(gctx->body.size.w - PANEL_PAD * 2, NO_SOURCE_LINE_H), GAlignCenter, 0, 0);
+        gh_text_dots(gctx, "NO SOURCE", FONT_STM_14, gctx->color_subtitle, line, GTextAlignmentCenter);
     }
     else
     {
-        battery_inner_2x2(gctx, -1, "--", "PLUGINS OFF", &phone);
+        battery_inner_2x2(gctx, -1, "--", "NO SOURCE", &phone);
     }
 }
 

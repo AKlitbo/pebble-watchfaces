@@ -18,7 +18,7 @@ static bool s_live;    ///< whether the store was last started live
 /**
  * @brief Whether a panel showing the phone's battery is on any layout.
  *
- * @return True when Phone Battery or Battery Battery is placed in the day, night, or Quiet Time layout.
+ * @return True when Phone Battery or Watch & Phone Battery is placed in the day, night, or Quiet Time layout.
  */
 static bool phone_shown(void)
 {

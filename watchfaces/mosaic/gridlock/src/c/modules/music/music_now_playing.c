@@ -8,8 +8,8 @@
  * 2x4's art goes in the middle with that row following the ring either side, and the 1x4 has the row's mark and
  * bars in place of the art.
  *
- * Everything comes from the Pebble app's music plugin. With no art yet, nothing playing, or plugins
- * off, the art's square shows a note, and with nothing to play the text says which.
+ * Everything comes from a music plugin on the phone. With no art yet, nothing playing, or no plugin
+ * serving it, the art's square shows a note, and with nothing to play the text says which.
  *
  * @ingroup gridlock_mod_music
  */
@@ -438,16 +438,17 @@ static void music_now_playing_body(GridCtx *gctx)
     const char *title = music_store_title();
     const char *artist = music_store_artist();
 
-    // the store reads as nothing playing with plugins off too, so the plugin is asked about first. each
-    // status is one line on the 1x4 and its two words stacked on the 2x4
+    // the store reads as nothing playing with no source too, so that is asked about first. no source
+    // covers no music plugin serving the face and the Music permission not allowed. each status is one
+    // line on the 1x4 and its two words stacked on the 2x4
     const char *status = NULL;
     const char *upper = NULL;
     const char *lower = NULL;
     if (music_store_no_plugin())
     {
-        status = "PLUGINS OFF";
-        upper = "PLUGINS";
-        lower = "OFF";
+        status = "NO SOURCE";
+        upper = "NO";
+        lower = "SOURCE";
     }
     else if (!music_store_has_track())
     {

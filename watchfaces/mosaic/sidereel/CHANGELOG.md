@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Fixed dashes, minus signs, superscripts, and joined letters such as ﬁ showing as question marks in place names. They now show as the nearest plain letters.
+- Fixed Phone Battery reading PLUGINS OFF, after a switch the Pebble app no longer has. It now reads NO SOURCE while the Pebble app's Phone plugin is disabled or missing.
 
 ### Notes
 

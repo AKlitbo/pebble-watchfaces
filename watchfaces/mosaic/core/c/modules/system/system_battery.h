@@ -32,13 +32,13 @@ extern const ModuleDef mod_system_battery_def;
 void battery_body(GridCtx *gctx, int level, const IconSpec *device);
 
 /**
- * @brief Draws a battery panel's body for a phone whose plugins are off, so it has no level to show.
- * At 1x2 it reads PLUGINS OFF across the row, and at 2x2 it keeps the dashes and the empty gauge with
- * PLUGINS OFF under the dashes. A round watch's corner only has room for OFF.
+ * @brief Draws a battery panel's body for a phone with nothing on it serving the battery, so it has no
+ * level to show. At 1x2 it reads NO SOURCE across the row, and at 2x2 it keeps the dashes and the empty
+ * gauge with NO SOURCE under the dashes. A round watch's corner only has room for OFF.
  *
  * @param gctx The grid context.
  */
-void battery_body_plugins_off(GridCtx *gctx);
+void battery_body_no_source(GridCtx *gctx);
 
 #define BATTERY_VALUE_H 30 ///< the height of the box a 1x2 battery number draws in, as the other 1x2 values use
 
