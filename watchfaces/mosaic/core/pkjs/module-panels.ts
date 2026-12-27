@@ -1,12 +1,20 @@
 /**
- * Every panel the mosaic faces have between them: its id, the sizes it comes in, and how the appearance editor
- * groups it under another panel's colours.
+ * Every panel the mosaic faces have between them: its id, the sizes it comes in, and the pictures its card on the
+ * Look page shows.
+ *
+ * A panel that shares another's Vibrant colour names it in colourOf, the theme_alias its C def carries. An older
+ * Look string kept the whole group's colours under that panel, so the page reads it to give each panel its own. A
+ * panel that draws others inside it in their own colours lists them in inner, the ids its C hands to
+ * grid_ctx_use_colors_of. The config specs read both out of the C, so the two lists cannot drift apart.
+ *
+ * A panel's sizes come in the order its Look card lists their tabs. themeRows names the picture a size shows, the
+ * first row at the size winning, and marks a size that never draws a header.
  *
  * A panel keeps one id on every face, so the faces agree on what a number in a saved layout means. A face takes
  * the panels its own module-meta.ts names, at the sizes it lists there, which module-options.ts sorts out.
  */
 
-import type { RawModule } from './clay/builder/ts/types';
+import type { RawModule } from '../settings/types';
 
 const modulePanels: RawModule[] = [
   { label: 'Empty', value: 0, sizes: [] },
@@ -25,32 +33,29 @@ const modulePanels: RawModule[] = [
       { size: '2x4', thumb: 'Big Time' },
     ],
   },
-  // the stacked clock and the big-digit panels ride under the Digital Clock's colour (see theme_alias
-  // in C), so they hide their own swatch and group under Digital Clock in the appearance editor
-  { label: 'Stacked Clock', value: 78, sizes: ['2x2'], themeHidden: true },
-  { label: 'Big Hour', value: 53, sizes: ['2x2'], themeHidden: true },
-  { label: 'Big Minutes', value: 54, sizes: ['2x2'], themeHidden: true },
-  { label: 'Big Time', value: 55, sizes: ['2x4'], themeHidden: true },
-  { label: 'Time (1x2)', value: 18, sizes: ['1x2'], themeLabel: 'Time' },
+  // the stacked clock and the big-digit panels take the Digital Clock's Vibrant colour (see theme_alias in C)
+  { label: 'Stacked Clock', value: 78, sizes: ['2x2'], colourOf: 1 },
+  { label: 'Big Hour', value: 53, sizes: ['2x2'], colourOf: 1 },
+  { label: 'Big Minutes', value: 54, sizes: ['2x2'], colourOf: 1 },
+  { label: 'Big Time', value: 55, sizes: ['2x4'], colourOf: 1 },
+  { label: 'Time (1x2)', value: 18, sizes: ['1x2'] },
   { label: 'Analog Clock', value: 20, sizes: ['2x2'] },
-  { label: 'Time Zone 1', value: 19, sizes: ['1x2'], themeLabel: 'Alternate Time' },
+  { label: 'Time Zone 1', value: 19, sizes: ['1x2'] },
   { label: 'Beats', value: 16, sizes: ['1x2', '2x2'] },
   {
     label: 'Epoch Clock',
     value: 45,
     sizes: ['1x2'],
-    themeLabel: 'Time Codes',
     themeRows: [
       { size: '1x2', thumb: 'Epoch Clock' },
       { size: '1x2', thumb: 'Julian Date' },
     ],
   },
-  { label: 'Julian Date', value: 50, sizes: ['1x2'], themeHidden: true },
+  { label: 'Julian Date', value: 50, sizes: ['1x2'], colourOf: 45 },
   {
     label: 'Day Progress',
     value: 58,
     sizes: ['1x2', '2x2', '1x4'],
-    themeLabel: 'Time Progress',
     themeRows: [
       { size: '1x2', thumb: 'Day Progress' },
       { size: '2x2', thumb: 'Day Progress' },
@@ -60,14 +65,13 @@ const modulePanels: RawModule[] = [
       { size: '1x4', thumb: 'Hour Progress' },
     ],
   },
-  { label: 'Hour Progress', value: 59, sizes: ['1x2', '2x2', '1x4'], themeHidden: true },
+  { label: 'Hour Progress', value: 59, sizes: ['1x2', '2x2', '1x4'], colourOf: 58 },
   { label: 'Date', value: 17, sizes: ['1x2'] },
   { label: 'Weekday Dots', value: 47, sizes: ['1x2'] },
   {
     label: 'Week Number',
     value: 43,
     sizes: ['1x2'],
-    themeLabel: 'Week Count',
     themeRows: [
       { size: '1x2', thumb: 'Week Number' },
       { size: '1x2', thumb: 'Weeks Left' },
@@ -76,14 +80,13 @@ const modulePanels: RawModule[] = [
       { size: '1x4', thumb: 'Week Progress' },
     ],
   },
-  // Weeks Left shares the Week Number swatch (see theme_alias in C) so it hides under it
-  { label: 'Weeks Left', value: 51, sizes: ['1x2'], themeHidden: true },
-  { label: 'Week Progress', value: 60, sizes: ['1x2', '2x2', '1x4'], themeHidden: true },
+  // Weeks Left takes the Week Number's Vibrant colour (see theme_alias in C)
+  { label: 'Weeks Left', value: 51, sizes: ['1x2'], colourOf: 43 },
+  { label: 'Week Progress', value: 60, sizes: ['1x2', '2x2', '1x4'], colourOf: 43 },
   {
     label: 'Day of Year',
     value: 44,
     sizes: ['1x2'],
-    themeLabel: 'Year Count',
     themeRows: [
       { size: '1x2', thumb: 'Day of Year' },
       { size: '1x2', thumb: 'Days Left' },
@@ -92,22 +95,17 @@ const modulePanels: RawModule[] = [
       { size: '1x4', thumb: 'Year Progress' },
     ],
   },
-  { label: 'Days Left', value: 46, sizes: ['1x2'], themeHidden: true },
-  // Year Progress and Week Progress borrow the Day of Year and Week Number colour sets (see
-  // theme_alias in C) so they hide under the Year Count and Week Count swatches. Hour Progress
-  // borrows Day Progress's, so the two share a Time Progress swatch. each panel still gets its own
-  // rows because the header and border toggles act on the module a row names, not the one it
-  // borrows from
-  { label: 'Year Progress', value: 57, sizes: ['1x2', '2x2', '1x4'], themeHidden: true },
+  { label: 'Days Left', value: 46, sizes: ['1x2'], colourOf: 44 },
+  // Year Progress and Week Progress take the Day of Year and Week Number Vibrant colours (see theme_alias
+  // in C), and Hour Progress takes Day Progress's
+  { label: 'Year Progress', value: 57, sizes: ['1x2', '2x2', '1x4'], colourOf: 44 },
   { label: 'Month Grid', value: 49, sizes: ['2x4'] },
   { label: 'Next Alarm', value: 56, sizes: ['1x2', '2x2'] },
-  // the three calendar panels share one colour set (see theme_alias in C): Next Event owns it and
-  // the others borrow it so they group under one "Calendar" swatch in the appearance editor
+  // the three calendar panels take Next Event's Vibrant colour (see theme_alias in C)
   {
     label: 'Next Event',
     value: 40,
     sizes: ['2x2', '1x4'],
-    themeLabel: 'Calendar',
     themeRows: [
       { size: '2x2', thumb: 'Next Event' },
       { size: '1x4', thumb: 'Next Event' },
@@ -117,21 +115,19 @@ const modulePanels: RawModule[] = [
       { size: '2x4', thumb: 'Timeline' },
     ],
   },
-  { label: 'Timeline', value: 42, sizes: ['1x4', '2x4', '2x2'], themeHidden: true },
-  { label: 'Agenda', value: 41, sizes: ['2x4'], themeHidden: true },
-  // stock (2x2) and the watchlist (2x4) share one colour set but each keeps its own header/border.
-  // themeRows lists the appearance editor's per-size rows and which module's screenshot each shows
+  { label: 'Timeline', value: 42, sizes: ['2x2', '1x4', '2x4'], colourOf: 40 },
+  { label: 'Agenda', value: 41, sizes: ['2x4'], colourOf: 40 },
+  // the watchlist (2x4) takes the stock panel's (2x2) Vibrant colour (see theme_alias in C)
   {
     label: 'Stock',
     value: 29,
     sizes: ['2x2'],
-    themeLabel: 'Stock and Watchlist',
     themeRows: [
       { size: '2x2', thumb: 'Stock' },
       { size: '2x4', thumb: 'Watchlist' },
     ],
   },
-  { label: 'Watchlist', value: 30, sizes: ['2x4'], themeHidden: true },
+  { label: 'Watchlist', value: 30, sizes: ['2x4'], colourOf: 29 },
   {
     label: 'Weather',
     value: 3,
@@ -142,7 +138,7 @@ const modulePanels: RawModule[] = [
       { size: '2x4', thumb: 'Weather Now' },
     ],
   },
-  { label: 'Weather Now', value: 27, sizes: ['2x4'], themeHidden: true },
+  { label: 'Weather Now', value: 27, sizes: ['2x4'], colourOf: 3, inner: [21] },
   { label: 'Conditions', value: 15, sizes: ['2x2'] },
   {
     label: 'Temperature',
@@ -153,8 +149,8 @@ const modulePanels: RawModule[] = [
       { size: '1x2', thumb: 'Feels Like' },
     ],
   },
-  { label: 'Feels Like', value: 35, sizes: ['1x2'], themeHidden: true },
-  { label: 'Hi/Low', value: 22, sizes: ['1x2'], themeLabel: 'Temperature Hi/Lo' },
+  { label: 'Feels Like', value: 35, sizes: ['1x2'], colourOf: 4 },
+  { label: 'Hi/Low', value: 22, sizes: ['1x2'] },
   { label: 'Humidity', value: 10, sizes: ['1x2'] },
   {
     label: 'Precipitation',
@@ -165,15 +161,14 @@ const modulePanels: RawModule[] = [
       { size: '1x2', thumb: 'Dew Point' },
     ],
   },
-  { label: 'Dew Point', value: 37, sizes: ['1x2'], themeHidden: true },
+  { label: 'Dew Point', value: 37, sizes: ['1x2'], colourOf: 23 },
   { label: 'Wind Speed', value: 11, sizes: ['1x2'] },
   { label: 'Pressure', value: 36, sizes: ['1x2'] },
-  { label: 'UV', value: 21, sizes: ['1x2', '2x2'], themeLabel: 'UV Index' },
+  { label: 'UV', value: 21, sizes: ['1x2', '2x2'] },
   {
     label: 'Forecast (Hourly)',
     value: 25,
     sizes: ['1x4', '2x4'],
-    themeLabel: 'Hourly/Daily Forecast',
     themeRows: [
       { size: '1x4', thumb: 'Forecast (Hourly)' },
       { size: '2x4', thumb: 'Forecast (Hourly)' },
@@ -181,12 +176,11 @@ const modulePanels: RawModule[] = [
       { size: '2x4', thumb: 'Forecast (4-Day)' },
     ],
   },
-  { label: 'Forecast (4-Day)', value: 26, sizes: ['1x4', '2x4'], themeHidden: true },
+  { label: 'Forecast (4-Day)', value: 26, sizes: ['1x4', '2x4'], colourOf: 25 },
   {
     label: 'Sun',
     value: 28,
     sizes: ['1x2', '2x2'],
-    themeLabel: 'Day/Night Tracker',
     themeRows: [
       { size: '1x2', thumb: 'Sun' },
       { size: '2x2', thumb: 'Sun' },
@@ -195,10 +189,8 @@ const modulePanels: RawModule[] = [
   },
   { label: 'Sunrise', value: 12, sizes: ['1x2'] },
   { label: 'Sunset', value: 13, sizes: ['1x2'] },
-  { label: 'Daylight', value: 14, sizes: ['2x2'], themeHidden: true },
-  // Next Moon borrows the Moon panel's colour set (see theme_alias in C) so it hides behind the
-  // Moon swatch in the appearance editor. it still gets its own row there, because the header and
-  // border toggles act on the module a row names
+  { label: 'Daylight', value: 14, sizes: ['2x2'], colourOf: 28 },
+  // Next Moon takes the Moon panel's Vibrant colour (see theme_alias in C)
   {
     label: 'Moon',
     value: 33,
@@ -209,7 +201,7 @@ const modulePanels: RawModule[] = [
       { size: '1x2', thumb: 'Next Moon' },
     ],
   },
-  { label: 'Next Moon', value: 48, sizes: ['1x2'], themeHidden: true },
+  { label: 'Next Moon', value: 48, sizes: ['1x2'], colourOf: 33 },
   {
     label: 'Steps',
     value: 6,
@@ -223,12 +215,10 @@ const modulePanels: RawModule[] = [
       { size: '2x4', thumb: 'Daily Goals' },
     ],
   },
-  { label: 'Daily Goals', value: 79, sizes: ['2x4'], themeHidden: true },
-  // the goal bar panels borrow their health panel's colour set (see theme_alias in C), so each hides
-  // under that panel's swatch. each still gets its own row there, because the header and border
-  // toggles act on the module a row names
-  { label: 'Step Goal', value: 61, sizes: ['1x2', '1x4'], themeHidden: true },
-  { label: 'Steps Graph', value: 39, sizes: ['2x2'], themeHidden: true },
+  { label: 'Daily Goals', value: 79, sizes: ['2x4'], colourOf: 6, inner: [6, 7, 9] },
+  // the goal bar panels take their health panel's Vibrant colour (see theme_alias in C)
+  { label: 'Step Goal', value: 61, sizes: ['1x2', '1x4'], colourOf: 6 },
+  { label: 'Steps Graph', value: 39, sizes: ['2x2'], colourOf: 6 },
   {
     label: 'Distance',
     value: 24,
@@ -240,7 +230,7 @@ const modulePanels: RawModule[] = [
       { size: '1x4', thumb: 'Distance Goal' },
     ],
   },
-  { label: 'Distance Goal', value: 62, sizes: ['1x2', '1x4'], themeHidden: true },
+  { label: 'Distance Goal', value: 62, sizes: ['1x2', '1x4'], colourOf: 24 },
   {
     label: 'Calories',
     value: 7,
@@ -252,7 +242,7 @@ const modulePanels: RawModule[] = [
       { size: '1x4', thumb: 'Calorie Goal' },
     ],
   },
-  { label: 'Calorie Goal', value: 63, sizes: ['1x2', '1x4'], themeHidden: true },
+  { label: 'Calorie Goal', value: 63, sizes: ['1x2', '1x4'], colourOf: 7 },
   {
     label: 'Activity',
     value: 9,
@@ -264,7 +254,7 @@ const modulePanels: RawModule[] = [
       { size: '1x4', thumb: 'Activity Goal' },
     ],
   },
-  { label: 'Activity Goal', value: 65, sizes: ['1x2', '1x4'], themeHidden: true },
+  { label: 'Activity Goal', value: 65, sizes: ['1x2', '1x4'], colourOf: 9 },
   {
     label: 'Sleep',
     value: 8,
@@ -277,8 +267,8 @@ const modulePanels: RawModule[] = [
       { size: '1x2', thumb: 'Night HRV' },
     ],
   },
-  { label: 'Night HRV', value: 69, sizes: ['1x2'], themeHidden: true },
-  { label: 'Sleep Goal', value: 64, sizes: ['1x2', '1x4'], themeHidden: true },
+  { label: 'Night HRV', value: 69, sizes: ['1x2'], colourOf: 8 },
+  { label: 'Sleep Goal', value: 64, sizes: ['1x2', '1x4'], colourOf: 8 },
   {
     label: 'Heart Rate',
     value: 5,
@@ -297,19 +287,18 @@ const modulePanels: RawModule[] = [
       { size: '2x4', thumb: 'HRV Today' },
     ],
   },
-  { label: 'HR Graph', value: 32, sizes: ['2x2'], themeHidden: true },
-  { label: 'BPM Today', value: 74, sizes: ['1x4', '2x4'], themeHidden: true },
-  { label: 'HRV', value: 66, sizes: ['1x2'], themeHidden: true },
-  { label: 'HRV Trend', value: 67, sizes: ['1x2'], themeHidden: true },
-  { label: 'Heart', value: 68, sizes: ['2x2'], themeHidden: true },
-  { label: 'HRV History', value: 70, sizes: ['2x2'], themeHidden: true },
-  { label: 'Still vs Walking', value: 71, sizes: ['2x2'], themeHidden: true },
-  { label: 'HRV Today', value: 72, sizes: ['1x4', '2x4'], themeHidden: true },
-  { label: 'HRV Tuning', value: 73, sizes: ['2x4'], themeHidden: true },
+  { label: 'HR Graph', value: 32, sizes: ['2x2'], colourOf: 5 },
+  { label: 'BPM Today', value: 74, sizes: ['2x4', '1x4'], colourOf: 5 },
+  { label: 'HRV', value: 66, sizes: ['1x2'], colourOf: 5 },
+  { label: 'HRV Trend', value: 67, sizes: ['1x2'], colourOf: 5 },
+  { label: 'Heart', value: 68, sizes: ['2x2'], colourOf: 5 },
+  { label: 'HRV History', value: 70, sizes: ['2x2'], colourOf: 5 },
+  { label: 'Still vs Walking', value: 71, sizes: ['2x2'], colourOf: 5 },
+  { label: 'HRV Today', value: 72, sizes: ['2x4', '1x4'], colourOf: 5 },
+  { label: 'HRV Tuning', value: 73, sizes: ['2x4'], colourOf: 5 },
   // Status (the combined battery/bluetooth/quiet panel) and Battery Battery (the watch and phone
-  // batteries side by side) borrow Battery's colour set (see theme_alias in C) so they group under
-  // the Battery swatch in the appearance editor. Battery Battery shows only there, though its phone
-  // half takes Phone Battery's colours, since a second row under Phone Battery could not be styled
+  // batteries side by side) take Battery's Vibrant colour (see theme_alias in C). Battery Battery's
+  // phone half takes Phone Battery's colours
   {
     label: 'Battery',
     value: 2,
@@ -321,10 +310,11 @@ const modulePanels: RawModule[] = [
       { size: '1x2', thumb: 'Battery Battery' },
     ],
   },
-  { label: 'Status', value: 52, sizes: ['1x2'], themeHidden: true },
-  { label: 'Battery Battery', value: 76, sizes: ['1x2'], themeHidden: true },
-  // the phone's battery comes from the Pebble app's Phone plugin, so it reads PLUGINS OFF with plugins
-  // off. its own rows come first, since the layout builder takes a size's picture from the first match
+  { label: 'Status', value: 52, sizes: ['1x2'], colourOf: 2 },
+  { label: 'Battery Battery', value: 76, sizes: ['1x2'], colourOf: 2, inner: [75] },
+  // the phone's battery comes from the Pebble app's Phone plugin, so it reads NO SOURCE while nothing
+  // on the phone serves it. its own rows come first, since the layout builder takes a size's picture
+  // from the first match
   {
     label: 'Phone Battery',
     value: 75,
@@ -355,7 +345,7 @@ const modulePanels: RawModule[] = [
       { size: '1x2', thumb: 'Quiet Time' },
     ],
   },
-  { label: 'Quiet Time', value: 34, sizes: ['1x2'], themeHidden: true },
+  { label: 'Quiet Time', value: 34, sizes: ['1x2'], colourOf: 31 },
 ];
 
 export default modulePanels;
