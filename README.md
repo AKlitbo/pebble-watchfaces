@@ -110,6 +110,22 @@ git push origin radar-array-v1.7.0
 
 Before building, the workflow checks that the tag matches `version` in `pebble.appinfo.json`, the changelog entry is dated, the tag has not already been released, and `paf/` uses a released framework tag.
 
+## The Settings Site
+
+A copy of each watchface's settings page runs on the settings site at [aklitbo.github.io/pebble-watchface-configuration](https://aklitbo.github.io/pebble-watchface-configuration/), with each face at its own path, such as `/pebble-watchface-configuration/gridlock/`. A face is on the site once its settings page is Mosaic's settings app rather than Clay.
+
+The site lives in [pebble-watchface-configuration](https://github.com/AKlitbo/pebble-watchface-configuration), which builds each face from that face's own latest published release with the unit's `settings:site` script, then writes the home page and publishes it. The release workflow here asks it to rebuild once a release is published, and it also rebuilds weekly. The ask needs a `CONFIGURATION_DISPATCH_TOKEN` secret in this repo, a fine-grained token with Contents read and write on `pebble-watchface-configuration` alone. Without it the release skips the ask and the site picks the release up on its weekly run.
+
+Each page keeps its settings in the visitor's browser, one copy for each face and watch, and nothing is uploaded. There is no phone behind it, so complications show as numbered stand ins and plugin panels are made on the phone, though a backup brings the phone's plugin panels in to place and style. The Backup card's Export copies everything out, and Import Settings in the face's settings in the Pebble app takes it in, with Settings left unticked so the site never resets the wearer's places, units, or sources. The site has no analytics. The only request past GitHub is a place search, which sends the typed text to Open-Meteo, and for a time zone field the picked place's coordinates.
+
+To try a face's page, run this from WSL in `watchfaces/mosaic`:
+
+```sh
+npm run settings:site -- gridlock --serve     # build Gridlock's page into targets/settings-site/ and serve it
+```
+
+Then open `http://localhost:8080/pebble-watchface-configuration/gridlock/`. Name no face to build every Mosaic face, pass `--out <folder>` for another folder, or `--port <port>` for another port. The whole site with its home page builds in `pebble-watchface-configuration`.
+
 ---
 
 ## Third-Party Assets

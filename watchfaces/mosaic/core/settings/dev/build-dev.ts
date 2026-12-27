@@ -42,7 +42,7 @@ function facePlugin(face: string): Plugin {
  * The page around the app. Its links carry the build's time, so a plain reload fetches the new app rather
  * than one the browser kept from an earlier build.
  */
-function pageHtml(face: string): string {
+function pageHtml(title: string): string {
   const version = Date.now().toString(36);
 
   return [
@@ -51,7 +51,7 @@ function pageHtml(face: string): string {
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-    `<title>${face} settings</title>`,
+    `<title>${title}</title>`,
     `<link rel="stylesheet" href="app.css?v=${version}">`,
     '</head>',
     '<body>',
@@ -72,10 +72,19 @@ function sizes(out: string): string[] {
   });
 }
 
+/**
+ * The face's appinfo, with the fields the page and site builds read.
+ *
+ * @param face The face.
+ * @return Its appinfo.
+ */
+export function readAppinfo(face: string): { displayName: string; version: string; targetPlatforms: string[]; settingsPage?: unknown } {
+  return JSON.parse(fs.readFileSync(path.join(faceDir(face), 'pebble.appinfo.json'), 'utf8'));
+}
+
 /** Copies every picture the face's settingsPage.assets serves into the folder, each under the name the page asks for. */
 function copyPictures(face: string, out: string): void {
-  const dir = faceDir(face);
-  const page = readSettingsPage(JSON.parse(fs.readFileSync(path.join(dir, 'pebble.appinfo.json'), 'utf8')), face, dir);
+  const page = readSettingsPage(readAppinfo(face), face, faceDir(face));
 
   for (const [name, file] of Object.entries(pageAssetFiles(page ? page.assets : [], face))) {
     fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
@@ -83,20 +92,28 @@ function copyPictures(face: string, out: string): void {
   }
 }
 
+/** What a build of the page can change. */
+export interface BuildOptions {
+  /** Whether to keep rebuilding on every change. */
+  watch?: boolean;
+  /** The app's entry, by default the dev page with its watch log. */
+  entry?: string;
+}
+
 /**
  * Builds the page once, or keeps building it while --watch is on.
  *
  * @param face The face.
  * @param out The folder to write into.
- * @param watch Whether to keep rebuilding.
+ * @param options Whether to keep rebuilding, and the entry to build from.
  */
-export async function buildDev(face: string, out: string, watch: boolean): Promise<void> {
+export async function buildDev(face: string, out: string, options: BuildOptions = {}): Promise<void> {
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, 'index.html'), pageHtml(face));
+  fs.writeFileSync(path.join(out, 'index.html'), pageHtml(readAppinfo(face).displayName + ' Settings'));
   copyPictures(face, out);
 
   const built = await context({
-    entryPoints: { app: path.join(SETTINGS, 'dev', 'dev-entry.tsx') },
+    entryPoints: { app: options.entry ?? path.join(SETTINGS, 'dev', 'dev-entry.tsx') },
     bundle: true,
     minify: true,
     format: 'iife',
@@ -113,7 +130,7 @@ export async function buildDev(face: string, out: string, watch: boolean): Promi
   console.log(`built ${face}'s settings into ${out}`);
   sizes(out).forEach((line) => console.log('  ' + line));
 
-  if (watch) {
+  if (options.watch) {
     await built.watch();
     console.log('watching for changes');
   } else {
@@ -132,5 +149,5 @@ if (isMainScript(import.meta)) {
 
   const out = outAt >= 0 ? path.resolve(args[outAt + 1]) : path.join(faceDir(face), '..', 'targets', 'settings-dev', face);
 
-  buildDev(face, out, args.includes('--watch'));
+  buildDev(face, out, { watch: args.includes('--watch') });
 }

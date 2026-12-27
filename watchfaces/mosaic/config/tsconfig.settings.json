@@ -20,6 +20,8 @@
     "../targets",
     "../**/*.spec.ts",
     "../core/settings/testing/**",
-    "../core/settings/dev/build-dev.ts"
+    "../core/settings/dev/build-dev.ts",
+    "../core/settings/dev/build-site.ts",
+    "../core/settings/dev/site-pages.ts"
   ]
 }

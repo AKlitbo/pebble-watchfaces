@@ -45,3 +45,22 @@ jobs:
           version: ${{ steps.release.outputs.version }}
           title: ${{ steps.release.outputs.title }}
           notes-file: ${{ steps.release.outputs.notes-file }}
+
+      # asks the settings site in pebble-watchface-configuration to rebuild, so the face's page there moves
+      # to this release. it needs the CONFIGURATION_DISPATCH_TOKEN secret, a fine-grained token with
+      # Contents read and write on that repo alone, and skips quietly without one. a dispatch that fails
+      # leaves the release as published, and the site's weekly run picks the release up instead
+      - name: Ask the Settings Site to Rebuild
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.CONFIGURATION_DISPATCH_TOKEN }}
+          FACE: ${{ steps.release.outputs.face }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "no CONFIGURATION_DISPATCH_TOKEN secret, so the settings site picks this release up on its weekly run"
+            exit 0
+          fi
+
+          gh api repos/AKlitbo/pebble-watchface-configuration/dispatches -f event_type=face-released \
+            -f "client_payload[face]=$FACE" -f "client_payload[tag]=$TAG" -f "client_payload[repo]=$GITHUB_REPOSITORY"
