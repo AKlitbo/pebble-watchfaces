@@ -411,6 +411,9 @@
   padding: 0 $page-side env(safe-area-inset-bottom, 0px);
   background: $inset;
   border-top: 1px solid $line;
+
+  // wide, under the editor's page in the right column, where the bottom bar sits
+  @include main-inset;
 }
 
 .plugin-editor-button {

@@ -52,6 +52,18 @@ $text-large: 20px;
 // the column the app keeps to, so a tablet or a computer shows a phone's width rather than long lines
 $column: 560px;
 
+// the wide layout's frame, and its left column, which holds the watch on every tab. the page takes the rest
+$frame: 1120px;
+$side: 400px;
+
+// a rule for the wide layout only. wide.ts sets the class on <html> from the one copy of the query, so no
+// wide rule reaches a phone
+@mixin wide {
+  :root.is-desk & {
+    @content;
+  }
+}
+
 // a hover look only where there is a pointer that hovers, so a tap on a phone never leaves one stuck on
 @mixin hover {
   @media (hover: hover) {

@@ -35,6 +35,9 @@
   &.is-away {
     visibility: hidden;
   }
+
+  // wide, the page covers Add Panels in the right column and leaves the watch beside it
+  @include main-inset;
 }
 
 // the same column as Build, from under the top bar down to the bottom bar however short the page is

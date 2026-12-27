@@ -14,6 +14,7 @@ import { keptPages, pageDepth, pageTop, tabActions, usePageFocus, usePageHistory
 import type { LeaveCheck } from '../page/page.ts';
 import type { PageName } from '../../store/store';
 import { fitScale } from '../watch-preview/watch-preview.ts';
+import { useWide } from '../../wide';
 
 /**
  * The page's sections split by where they go. Its Layout rows go in the Layouts sheet and on the Plugins
@@ -156,6 +157,10 @@ export function useApp() {
   }, []);
 
   const split = splitLayoutRows(sections.layout);
+  // wide, the watch is always in view beside the page, so the pin is not drawn. the saved pin is left as it
+  // is for the phone
+  const wide = useWide();
+  const pinned = doc.pin && !wide;
 
   return {
     store,
@@ -165,12 +170,13 @@ export function useApp() {
     bars,
     watchCard,
     /** The scale the watch draws at, and the dragged panel's, which keeps the unpinned watch's size. */
-    watchScale: fitScale(doc.pin ? shape.pinnedScale : shape.scale, shape.width, room),
+    watchScale: fitScale(pinned ? shape.pinnedScale : shape.scale, shape.width, room),
     ghostScale: fitScale(shape.scale, shape.width, room),
     drag,
     start,
     activate,
-    pinned: doc.pin,
+    pinned,
+    wide,
     landed: state.landed,
     openSlot: (row: number, col: number) => dispatch({ type: 'pick', at: { row, col } }),
     go,

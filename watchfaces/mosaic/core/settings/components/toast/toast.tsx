@@ -8,6 +8,7 @@ import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useStore } from '../../store/context';
 import { useSheetCount } from '../sheet/sheet-stack';
+import { useWide } from '../../wide';
 import { overSheet, toastPlace } from './toast.ts';
 import './toast.scss';
 
@@ -21,7 +22,8 @@ export function Toast() {
   const sheets = useSheetCount();
   const region = useRef<HTMLDivElement>(null);
   const toast = state.toast;
-  const place = toastPlace(Boolean(toast && toast.stays), sheets);
+  const wide = useWide();
+  const place = toastPlace(Boolean(toast && toast.stays), sheets, wide);
 
   // over a sheet the line sits by the newest one's top edge, which is the last in the body since each sheet
   // is drawn there as it opens. offsetTop is read rather than the drawn box, so the sheet's rise as it opens
@@ -63,7 +65,7 @@ export function Toast() {
 
   // drawn into the body, outside what an open sheet makes inert, so Undo still works over a sheet
   return createPortal(
-    <div class="toast-region" role="status" aria-live="polite" ref={region}>
+    <div class={'toast-region' + (place === 'under-sheet' ? ' is-under-sheet' : '')} role="status" aria-live="polite" ref={region}>
       {toast && place !== 'waiting' && (
         <div class="toast">
           <span class="toast-text">{toast.text}</span>

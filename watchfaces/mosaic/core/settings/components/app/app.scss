@@ -92,9 +92,15 @@ body {
   text-align: center;
 }
 
-// the card that stands in for the line while the watch has not sent its settings, with a way to ask again
+// the card that stands in for the line while the watch has not sent its settings, with a way to ask again.
+// wide, it keeps the phone's column in the middle of the frame rather than one long line across it
 .app-opening-cards {
   @include page-cards;
+
+  @include wide {
+    max-width: $column;
+    margin: 0 auto;
+  }
 }
 
 .app-waiting-words {
@@ -125,11 +131,42 @@ body {
 // the cards at the page's inset, with room at the foot so the palette scrolls clear of the bottom bar
 .app-build {
   @include page-cards;
+
+  // wide, the watch takes the left column and Add Panels the rest. each column keeps the page's inset on
+  // both its sides, so Add Panels' edges sit where every page's cards do
+  @include wide {
+    display: grid;
+    grid-template-columns: ($side - 2 * $page-side) minmax(0, 1fr);
+    column-gap: 2 * $page-side;
+  }
 }
 
 // the watch card is alone in the wrapper the pin makes sticky, so the wrapper keeps the gap under it
 .app-watch {
   margin-bottom: $card-gap;
+
+  // wide, the watch stays in view under the top bar however far the page beside it scrolls. a grid item
+  // stretches to its row and would never stick, so it keeps its own height. a short window scrolls the
+  // card on its own rather than cutting the watch off
+  @include wide {
+    position: sticky;
+    top: calc(var(--bars-only, #{$status-height}) + #{$card-gap});
+    align-self: start;
+    max-height: calc(100vh - var(--bars-only, #{$status-height}) - #{2 * $card-gap});
+    margin-bottom: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    // beside the plugin editor the watch is inert. a web view too old for inert still sets the attribute,
+    // so this keeps a tap there from opening a panel's sheet over the editor and dropping its draft
+    &[inert] {
+      pointer-events: none;
+    }
+  }
 }
 
 // pinned, the whole watch card rides under the top bar while the palette scrolls under it

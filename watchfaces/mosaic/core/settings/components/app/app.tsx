@@ -52,20 +52,24 @@ export function App() {
         <AppTitle name={face.name} />
         <StatusBar />
       </div>
-      {/* Build, always underneath. a page over it leaves its scroll alone, so back lands where the wearer was */}
-      <div class="app-main" inert={top !== null}>
+      {/* Build, always underneath. a page over it leaves its scroll alone, so back lands where the wearer was.
+          wide, the watch stays beside every page, so each half goes inert on its own */}
+      <div class="app-main" inert={!app.wide && top !== null}>
 
         <main class="app-build">
-          {/* the watch keeps one place on the page. the pin only makes its card stay in view */}
-          <div class={'app-watch' + (app.pinned ? ' is-pinned' : '')} ref={app.watchCard}>
-            <Section id="watch" title="Watch" action={<WatchPin />}>
-              <WatchPreview watchRef={app.watch} scale={app.watchScale} drag={app.drag} onPress={app.start} onActivate={app.activate} onOpenSlot={app.openSlot} landed={app.landed} />
+          {/* the watch keeps one place on the page. the pin only makes its card stay in view. wide, the watch
+              is always in view, so the pin goes, and it takes taps beside every page but the plugin editor */}
+          <div class={'app-watch' + (app.pinned ? ' is-pinned' : '')} ref={app.watchCard} inert={app.wide && top === 'editor'}>
+            <Section id="watch" title="Watch" action={app.wide ? undefined : <WatchPin />}>
+              <WatchPreview watchRef={app.watch} scale={app.watchScale} pinned={app.pinned} drag={app.drag} onPress={app.start} onActivate={app.activate} onOpenSlot={app.openSlot} landed={app.landed} />
             </Section>
           </div>
           {/* its header scrolls away under the pinned watch, so the riding watch is the only bar over the tiles */}
-          <Section id="add" title="Add Panels">
-            <Palette onPress={app.start} onActivate={app.activate} />
-          </Section>
+          <div class="app-add" inert={app.wide && top !== null}>
+            <Section id="add" title="Add Panels">
+              <Palette onPress={app.start} onActivate={app.activate} />
+            </Section>
+          </div>
         </main>
       </div>
 

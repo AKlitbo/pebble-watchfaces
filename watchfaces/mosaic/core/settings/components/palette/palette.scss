@@ -158,6 +158,16 @@
   &.is-wide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  // wide, as many tiles go across as fit the right column. that is three half width and two full width
+  // tiles at the narrowest, as on a phone, and four and three across the whole frame
+  @include wide {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+
+    &.is-wide {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+  }
 }
 
 .palette-tile {

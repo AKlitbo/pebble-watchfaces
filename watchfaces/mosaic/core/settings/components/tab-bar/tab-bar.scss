@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use 'page' as *;
 @use 'controls' as *;
 
 // fixed along the foot of the screen, over the pages but under the dragged panel, the sheets, and the toast.
@@ -15,13 +16,23 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: $inset;
   border-top: 1px solid $line;
+
+  // wide, it runs under both columns, so the frame closes along the foot and the space under a short
+  // page or the watch reads as part of the frame rather than a column left open
+  @include wide {
+    max-width: $frame;
+  }
 }
 
-// the tabs keep to the app's column, each the same width
+// the tabs keep to the app's column, each the same width. wide, they share the whole frame
 .tab-bar-tabs {
   display: grid;
   max-width: $column;
   margin: 0 auto;
+
+  @include wide {
+    max-width: none;
+  }
 }
 
 // the shared tab, taller, with its drawing over its name

@@ -22,6 +22,27 @@ $page-side: $space-2;
       1px 0 0 $line,
       -1px 0 0 $line;
   }
+
+  // wide, the column widens to the frame the watch and the page sit side by side in
+  @include wide {
+    max-width: $frame;
+  }
+}
+
+// how far the frame sits in from each side of the screen, nothing once the window is narrower than it.
+// it works from 100%, the width the app centres in, rather than 100vw, which takes in a desktop scrollbar
+// and would set everything fixed half a scrollbar off the frame
+$frame-margin: max(0px, (100% - #{$frame}) / 2);
+
+// wide, a box fixed to the screen, such as a page or the bottom bar, keeps to the right column beside the
+// watch. everything fixed takes this one inset, so they all line up
+@mixin main-inset {
+  @include wide {
+    left: calc(#{$frame-margin} + #{$side});
+    right: $frame-margin;
+    max-width: none;
+    margin: 0;
+  }
 }
 
 // the cards' run down the column: inset from the sides, a gap above the first card, and room at the foot

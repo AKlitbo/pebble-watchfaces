@@ -26,6 +26,8 @@ interface Props {
   watchRef: RefObject<HTMLDivElement>;
   /** How many page pixels to a watch pixel, which the card's width can bring down. */
   scale: number;
+  /** Whether the pin keeps the watch in view, which the wide layout never draws. */
+  pinned: boolean;
   drag: DragState | null;
   onPress: (source: DragSource, event: PointerEvent) => void;
   /** A click, which opens the panel's editor unless a pointer tap already did. */
@@ -39,11 +41,11 @@ interface Props {
 /**
  * The watch with the open layout on it.
  *
- * @param props The watch's ref, its scale, the drag, what a press, a click, and a tap on an open spot do,
- * and the panel that just landed.
+ * @param props The watch's ref, its scale, whether it is pinned, the drag, what a press, a click, and a tap
+ * on an open spot do, and the panel that just landed.
  * @return The watch.
  */
-export function WatchPreview({ watchRef, scale, drag, onPress, onActivate, onOpenSlot, landed }: Props) {
+export function WatchPreview({ watchRef, scale, pinned, drag, onPress, onActivate, onOpenSlot, landed }: Props) {
   const store = useStore();
   const { face, doc, state, shape, change } = store;
   const layout = doc.layouts[state.open];
@@ -66,11 +68,11 @@ export function WatchPreview({ watchRef, scale, drag, onPress, onActivate, onOpe
   };
 
   return (
-    <div class={'watch-preview' + (doc.pin ? ' is-pinned' : '')}>
+    <div class={'watch-preview' + (pinned ? ' is-pinned' : '')}>
       {/* over the watch, so the gap a tile crosses from the palette up to the watch stays short and empty.
           one line, so the watch and the first tiles fit the first screen. pinned, it goes, so the riding card
           stays small. a face's own line on where it takes panels follows on a line of its own */}
-      {!doc.pin && (
+      {!pinned && (
         <div class="watch-preview-help">
           <p>{finePointer() ? 'Click to edit. Drag to move or remove.' : 'Tap to edit. Hold, then drag to move or remove.'}</p>
           {face.hint && <p>{face.hint}</p>}

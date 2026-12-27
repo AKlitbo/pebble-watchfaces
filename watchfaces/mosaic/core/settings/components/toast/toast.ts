@@ -3,8 +3,8 @@
  * have the line over its own switches, where a tap lands on the line and the switch never flips.
  */
 
-/** At the foot, over the sheet's top edge, or held back until the sheets close. */
-export type ToastPlace = 'foot' | 'over-sheet' | 'waiting';
+/** At the foot, over the sheet, under a wide screen's dialog, or held back until the sheets close. */
+export type ToastPlace = 'foot' | 'over-sheet' | 'under-sheet' | 'waiting';
 
 /** How far the line sits above a sheet's top edge, the page's $space-2. */
 export const SHEET_GAP = 8;
@@ -12,21 +12,28 @@ export const SHEET_GAP = 8;
 /**
  * Where a line goes while this many sheets are up.
  *
- * A line that says what a change did rises over the sheet's top edge, so its Undo stays in reach without
- * covering the sheet. A line that stays up until the wearer acts, such as the opening Bring Back, is not
- * about the sheet, and over its edge it would sit on the watch for as long as the sheet is up, so it waits
- * and comes back once the sheets close.
+ * A line that says what a change did rises over the sheet, as overSheet places it, so its Undo stays in reach
+ * without covering the sheet's controls. On a wide screen the sheet is a dialog in the middle of the column, and a tall one's top
+ * edge reaches the top bar, so the line drops to the foot under the dialog instead, in the room the dialog
+ * leaves there. A line that stays up until the wearer acts, such as the opening Bring Back, is not about the
+ * sheet, and over its edge it would sit on the watch for as long as the sheet is up, so it waits and comes
+ * back once the sheets close.
  *
  * @param stays Whether the line stays up until the wearer acts.
  * @param sheets How many sheets are up.
+ * @param wide Whether the window has the wide layout.
  * @return Where it goes.
  */
-export function toastPlace(stays: boolean, sheets: number): ToastPlace {
+export function toastPlace(stays: boolean, sheets: number, wide = false): ToastPlace {
   if (sheets === 0) {
     return 'foot';
   }
 
-  return stays ? 'waiting' : 'over-sheet';
+  if (stays) {
+    return 'waiting';
+  }
+
+  return wide ? 'under-sheet' : 'over-sheet';
 }
 
 /**

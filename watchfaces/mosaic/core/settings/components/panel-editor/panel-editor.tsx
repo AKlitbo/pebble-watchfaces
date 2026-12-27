@@ -1,11 +1,11 @@
 /**
  * One placed panel's settings, in a short sheet over the builder. The watch above it stays undimmed and
  * shows each change land. Build scrolls just enough to keep the panel above the sheet, or the pinned watch's
- * card rises that far, and either goes back as the sheet closes. Closing keeps every change, since each has
- * already saved, and Remove takes the panel off with Undo on the toast. Swap and Remove sit in the sheet's
- * foot, so Size, Look, and Move fit above them without the sheet scrolling. A plugin or complication panel's
- * way into its editor sits there too, full width over them, so it stays in view however far down the sheet's
- * own lines run.
+ * card rises that far, and either goes back as the sheet closes. On a wide screen the sheet opens beside the
+ * watch, so neither moves. Closing keeps every change, since each has already saved, and Remove takes the
+ * panel off with Undo on the toast. Swap and Remove sit in the sheet's foot, so Size, Look, and Move fit above
+ * them without the sheet scrolling. A plugin or complication panel's way into its editor sits there too, full
+ * width over them, so it stays in view however far down the sheet's own lines run.
  *
  * Colours opens the colour picker in the sheet's place, and closing the picker, by its own close or the phone's
  * back, comes back to the sheet.
@@ -15,6 +15,7 @@ import { sizeText } from '../../model/grid';
 import { useStore } from '../../store/context';
 import { Sheet } from '../sheet/sheet.tsx';
 import { Flag, FlagNote, ModuleColourPicker, PluginColourPicker } from '../appearance/appearance.tsx';
+import { useWide } from '../../wide';
 import { useLiftPanel, usePanelEditor } from './panel-editor.ts';
 import './panel-editor.scss';
 
@@ -28,8 +29,10 @@ const STEP_ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 export function PanelEditor() {
   const editor = usePanelEditor();
   const { doc } = useStore();
+  // wide, the sheet sits beside the watch rather than over it, so the panel never needs lifting into view
+  const wide = useWide();
 
-  useLiftPanel(editor ? editor.block : null, doc.pin, editor ? editor.coloursOpen : false);
+  useLiftPanel(editor && !wide ? editor.block : null, doc.pin, editor ? editor.coloursOpen : false);
 
   if (!editor) {
     return null;

@@ -14,6 +14,7 @@ import { openSettings } from './open-settings';
 import { openDoc, readAssignment } from './store/codec';
 import { openingToast } from './store/migrate';
 import { StoreProvider } from './store/context';
+import { followWide } from './wide';
 
 const EMPTY_CATALOGUE: PanelCatalogue = { plugins: [], copy: {}, complications: [] };
 
@@ -29,6 +30,8 @@ export async function startSettings(face: FaceSetup, host: Host, root: HTMLEleme
   // the title bar and a line saying the settings are on their way, while the phone answers
   // textContent rather than replaceChildren, which a web view before Chrome 86 lacks
   root.textContent = '';
+  // the wide layout's class goes on before anything draws, so the opening already sits in the wide frame
+  followWide();
   render(<AppOpening name={face.name} />, root);
 
   const opened = await openSettings(host, () => waitForWatch(root, face.name));

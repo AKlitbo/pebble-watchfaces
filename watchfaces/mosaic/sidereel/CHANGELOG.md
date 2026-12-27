@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added colours of its own for every panel, so panels that shared one set, such as the progress panels, can now differ. Each starts from the colours it shared.
 - Added a full backup at the foot of the Settings page. Export every layout, colour, and setting as text, and import it on any phone, picking which parts to take.
 - Added your colours and theme to the panel pictures on the settings page, so each one looks as it does on your watch.
+- Added a wide layout to the settings page for tablets and computers, with the watch beside the page on every tab.
 
 ### Changed
 

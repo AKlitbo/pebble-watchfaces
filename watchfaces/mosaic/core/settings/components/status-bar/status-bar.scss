@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use 'page' as *;
 @use 'controls' as *;
 
 .status-bar {
@@ -38,6 +39,13 @@
   &:active,
   &.is-open {
     border-color: $accent;
+  }
+
+  // wide, the bar runs across the whole frame, so the pill keeps to the watch card's width over it, and
+  // undo, redo, and the save line go to the far end over the page
+  @include wide {
+    max-width: $side - 2 * $page-side;
+    margin-right: auto;
   }
 }
 

@@ -26,6 +26,13 @@ describe('toastPlace', () => {
     expect(result).toBe('over-sheet');
   });
 
+  /** A tall dialog's top edge reaches the top bar on a wide screen, so a line over it sat on Undo, Redo, and the saved line. */
+  test('drops a passing line under a wide screen\'s dialog', () => {
+    const result = toastPlace(false, 1, true);
+
+    expect(result).toBe('under-sheet');
+  });
+
   /** With no sheet up the line goes back to the foot, and Bring Back comes back with it. */
   test('puts a line that stays back at the foot once the sheets close', () => {
     const result = toastPlace(true, 0);
