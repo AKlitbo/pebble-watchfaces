@@ -1,0 +1,116 @@
+@use 'tokens' as *;
+@use 'card' as *;
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+// the short sheet keeps the watch above it in view, so its spacing is a step tighter than a full sheet's
+.sheet-backdrop.is-light {
+  background: transparent;
+
+  .sheet {
+    max-height: 54vh;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .sheet-body {
+    padding-top: $space-2;
+  }
+
+  .sheet-body.has-foot {
+    padding-bottom: $space-2;
+  }
+
+  .sheet-foot {
+    padding-top: $space-2;
+    padding-bottom: calc(#{$space-2} + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  background: $card;
+  border-top: 2px solid $accent;
+  animation: sheet-up 0.16s ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
+
+// a target tall, like a page's header bar, so the close button in it is a full 44 px
+.sheet-title {
+  @include card-head($target);
+
+  margin: $gap $gap 0;
+  font-size: inherit;
+  outline: none;
+}
+
+.sheet-title-label {
+  @include header-label;
+}
+
+// it covers the bar's right end
+.sheet-close {
+  @include bar-end-button(right);
+
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  color: $ink;
+  font-size: 16px;
+}
+
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: $gap $gap calc(#{$gap} + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain;
+  // the body scrolls with no bar of its own, as a page does. a desktop bar would take room inside the
+  // sheet, so the body would sit narrower than the header bar over it and the 7 colour columns would lose
+  // room. a phone's bar takes no room anyway
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // a sheet with a foot leaves the room for the phone's home bar to the foot
+  &.has-foot {
+    padding-bottom: $gap;
+  }
+}
+
+.sheet-foot {
+  display: flex;
+  gap: 8px;
+  padding: $gap $gap calc(#{$gap} + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid $line;
+
+  > * {
+    flex: 1;
+  }
+}

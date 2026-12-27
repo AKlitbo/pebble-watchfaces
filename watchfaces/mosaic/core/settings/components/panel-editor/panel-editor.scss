@@ -1,0 +1,156 @@
+@use 'tokens' as *;
+@use 'card' as *;
+@use 'controls' as *;
+
+.panel-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// a card here is shorter than the set-in box elsewhere, so Size, Look, and Move fit the short sheet
+// with no scrolling at a phone's 780 px
+.panel-editor-card {
+  @include set-in;
+
+  padding: $space-2 $gap;
+}
+
+.panel-editor-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  min-height: $target;
+  margin: (-$space-2) 0 0;
+}
+
+// the title and the lines after it run as one paragraph, so the lines wrap under the title when they are long
+.panel-editor-card-lead {
+  min-width: 0;
+  font-size: $text-small;
+  line-height: 1.3;
+
+  .panel-editor-card-title {
+    display: inline;
+    margin: 0;
+  }
+}
+
+.panel-editor-card-title {
+  @include set-in-title;
+
+  margin-bottom: $space-1;
+}
+
+// the look card's line on where its switches reach, quieter than the title it follows
+.panel-editor-card-note {
+  color: $ink-muted;
+  font-weight: 500;
+}
+
+// the colours link sits on the card's title line, so its 44 px reaches up into the card's padding
+.panel-editor-link {
+  @include bare-button;
+  @include focus-ring;
+
+  flex: none;
+  min-height: $target;
+  padding: 0 $space-1 0 $space-3;
+  color: $picked;
+  white-space: nowrap;
+  font-size: $text-help;
+  font-weight: 700;
+}
+
+.panel-editor-line {
+  margin: 0 0 $space-1;
+  color: $ink;
+  font-size: $text-body;
+  font-weight: 600;
+}
+
+.panel-editor-help {
+  @include help;
+
+  margin: $space-2 0 0;
+}
+
+.panel-editor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+// the Header and Border switches in two columns of one width, as each size row on the Look page has them
+.panel-editor-flags {
+  display: grid;
+  grid-template-columns: $flag-width $flag-width;
+  justify-content: start;
+  column-gap: $flag-gap;
+}
+
+// each size carries its grid on a second line, as the palette's size tabs do
+.panel-editor-chip {
+  @include chip;
+  @include focus-ring;
+
+  flex: 1 1 0;
+  min-width: 0;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  line-height: 1.2;
+}
+
+.panel-editor-chip-key {
+  display: block;
+  color: $ink-muted;
+  font-size: $text-small;
+  font-weight: 500;
+
+  [aria-pressed='true'] > & {
+    color: inherit;
+  }
+}
+
+// the arrows share the row evenly, four of them or only up and down on a face with one column
+.panel-editor-steps {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+}
+
+.panel-editor-step {
+  @include secondary-button;
+  @include focus-ring;
+
+  min-width: $target;
+  padding: 0;
+  font-size: $text-large;
+}
+
+// Swap and Remove side by side, under the way into a plugin or complication panel's editor at the full width
+.panel-editor-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-2;
+}
+
+.panel-editor-foot-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  min-width: 0;
+  padding: 0 $space-2;
+
+  &.is-primary {
+    @include primary-button;
+
+    grid-column: 1 / -1;
+  }
+
+  &.is-danger {
+    @include danger-tint;
+  }
+}

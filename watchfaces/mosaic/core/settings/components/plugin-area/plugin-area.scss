@@ -1,0 +1,332 @@
+@use 'tokens' as *;
+@use 'card' as *;
+@use 'controls' as *;
+
+// how many of the watch's readings the placed panels take: a pip for each one the watch has, then a short
+// line under it. it goes amber as it nears the limit and red once full, with a bar down its left side as
+// the variation warning wears
+.plugin-area-readings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: $space-2 10px;
+  border-left: 3px solid transparent;
+  color: $ink-2;
+
+  &.is-near {
+    border-left-color: $warn;
+    color: $warn;
+  }
+
+  &.is-full {
+    border-left-color: $danger-line;
+    color: $danger-ink;
+  }
+}
+
+// sixteen square cells in a row, like the watch's own grid. an unlit one is the well's fill with the
+// control edge, and a lit one fills in the line's colour
+.plugin-area-pips {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 2px;
+  height: 10px;
+}
+
+.plugin-area-pip {
+  border: 1px solid $line-control;
+  background: $inset;
+
+  &.is-lit {
+    border-color: $ink-2;
+    background: $ink-2;
+
+    .is-near &,
+    .is-full & {
+      border-color: currentColor;
+      background: currentColor;
+    }
+  }
+}
+
+.plugin-area-readings-line {
+  @include row-line;
+
+  margin: 0;
+  color: inherit;
+
+  .is-near > &,
+  .is-full > & {
+    font-weight: 700;
+  }
+}
+
+// the two tabs and their box, laid out as the palette's sizes are in Build's Add Panels card
+.plugin-area-tabs {
+  @include tabs;
+
+  margin-top: $space-2;
+}
+
+.plugin-area-tab {
+  @include tab;
+  @include focus-ring;
+}
+
+.plugin-area-pane {
+  @include tab-box;
+
+  margin-bottom: $space-2;
+}
+
+.plugin-area-help {
+  @include help;
+
+  margin: 0 0 $space-3;
+}
+
+.plugin-area-empty {
+  @include help;
+
+  margin: 0;
+  padding: $gap;
+  border: 1px dashed $line-control;
+  text-align: center;
+}
+
+.plugin-area-reason {
+  @include row-line;
+
+  margin: $space-2 0 0;
+}
+
+.plugin-area-slots,
+.plugin-area-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plugin-area-cards:not(.is-nested) > .plugin-area-card,
+.plugin-area-slots > .plugin-area-card {
+  @include list-row;
+}
+
+// each complication is a row in the tab's box, apart from the next by a rule rather than a frame of its own.
+// one left unassigned lists its variations under its line, so they never sit three frames deep
+.plugin-area-slot {
+  @include list-row;
+}
+
+.plugin-area-slot-head {
+  @include row-text;
+
+  margin: 0;
+}
+
+.plugin-area-row-title {
+  @include row-title;
+}
+
+.plugin-area-row-line {
+  @include row-line;
+}
+
+// a complication's variations sit under its line, each a row apart from the next by a rule
+.plugin-area-cards.is-nested {
+  margin-top: $space-2;
+
+  > .plugin-area-card {
+    padding: $space-2 0;
+    border-top: 1px solid $line;
+  }
+}
+
+// the light tint on the card just edited. it stays this faint so the words of a greyed Place still read at
+// 4.8:1 on it
+$edited-tint: rgba(255, 106, 31, 0.08);
+
+// the card the wearer just came back from wears an orange rail and a light tint inside its own edges, so they
+// see which one they edited. both fade after about two seconds and the card's words slide back into line
+.plugin-area-card.is-focused {
+  animation: plugin-area-edited 2.4s ease-in forwards;
+}
+
+// a complication's row keeps its Edit at the tint's right edge, where the button's own frame closes it off, so
+// the room the rail and padding take still leaves Complication 1 on one line on a 360 px phone
+.plugin-area-card.is-row {
+  --edited-pad-end: 0px;
+}
+
+// a page under the editor holds the fade, so a card tinted while the editor still covers it fades once it shows
+.page.is-away .plugin-area-card.is-focused {
+  animation-play-state: paused;
+}
+
+@keyframes plugin-area-edited {
+  0%,
+  75% {
+    padding-right: var(--edited-pad-end, 10px);
+    padding-left: 10px;
+    border-left: 3px solid $accent;
+    background: $edited-tint;
+  }
+
+  100% {
+    padding-right: 0;
+    padding-left: 0;
+    border-left: 0 solid transparent;
+    background: transparent;
+  }
+}
+
+// with less motion asked for, the tint holds and then goes at once, with no slide
+@media (prefers-reduced-motion: reduce) {
+  .plugin-area-card.is-focused {
+    animation-timing-function: step-end;
+  }
+}
+
+// the picture and words first, then the buttons on a row of their own under them, so every card's buttons
+// sit in the same place whatever the length of its words
+.plugin-area-card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.plugin-area-card-main {
+  @include bare-button;
+  @include focus-ring;
+  @include row-main;
+
+  min-height: $target;
+  text-align: left;
+}
+
+.plugin-area-card-picture {
+  @include row-picture;
+}
+
+.plugin-area-card-text {
+  @include row-text;
+}
+
+.plugin-area-card-title {
+  @include row-title;
+}
+
+.plugin-area-card-line {
+  @include row-line;
+}
+
+// the badge under a complication's line while the open layout shows it
+.plugin-area-card-on {
+  color: $picked;
+  font-size: $text-small;
+  font-weight: 700;
+}
+
+// a complication's row: its picture and words, then its Edit at the right end, centred on them
+.plugin-area-card-row {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+
+  > .plugin-area-card-main {
+    flex: 1;
+  }
+}
+
+// the card's buttons across its full width. Place, or the badge saying it is on, and Edit share the room
+// evenly, and the ⋯ keeps its square at the right end
+.plugin-area-card-tools {
+  display: flex;
+  align-items: stretch;
+  gap: $space-2;
+}
+
+// where a complication's variation sits, under its Place
+.plugin-area-where {
+  @include row-line;
+
+  margin: $space-2 0 0;
+}
+
+.plugin-area-card > .plugin-area-reason {
+  margin: 0;
+}
+
+.plugin-area-place,
+.plugin-area-edit,
+.plugin-area-remove {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+// an Edit at the end of a row keeps to its word's width
+.plugin-area-edit.is-end {
+  flex: none;
+}
+
+.plugin-area-remove {
+  @include danger-tint;
+}
+
+// Place's own room on a panel already on the layout, a button's size so the row keeps its shape. it wears
+// only the quiet edge and no fill, since there is nothing to tap
+.plugin-area-on {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: $target;
+  padding: 0 $space-2;
+  border: 1px solid $line;
+  color: $ink-2;
+  font-size: $text-help;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.plugin-area-new {
+  @include add-button;
+  @include focus-ring;
+
+  margin-bottom: $space-1;
+}
+
+// Import and Export along the card's foot
+.plugin-area-share {
+  display: flex;
+  flex: 1;
+  gap: $space-2;
+}
+
+.plugin-area-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: 1;
+}
+
+// a button alone on its line takes the card's width
+.plugin-area-button.is-wide {
+  width: 100%;
+}
+
+// a variation's warning runs the part's width under its Place, in the warning amber
+.plugin-area-warning {
+  @include row-line;
+
+  margin: $space-2 0 0;
+  padding: $space-2 10px;
+  border-left: 3px solid $warn;
+  background: $warn-tint;
+  color: $ink;
+}

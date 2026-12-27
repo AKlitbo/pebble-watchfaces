@@ -1,0 +1,464 @@
+@use 'tokens' as *;
+@use 'page' as *;
+@use 'card' as *;
+@use 'controls' as *;
+
+.plugin-editor {
+  display: flex;
+  flex-direction: column;
+  gap: $card-gap;
+  // the preview shrinks as it sticks, which pulls the fields up. a browser holding its scroll on a field
+  // would scroll back by that much, unstick the preview, and flicker between the two sizes
+  overflow-anchor: none;
+}
+
+// the empty marker the editor watches to tell when the block below it sticks. it takes back the gap it adds
+.plugin-editor-marker {
+  height: 0;
+  margin-bottom: -$card-gap;
+}
+
+// the preview rides just under the page's header bars while the fields scroll under them.
+// the top comes from the bars' measured height, and the block reaches out over the page's side padding
+// so nothing scrolling under it shows at its edges
+.plugin-editor-stick {
+  position: sticky;
+  z-index: 5;
+  margin: 0 (-$space-2);
+  padding: 0 $space-2;
+  background: $page;
+}
+
+.plugin-editor-example {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2;
+  background: #000;
+  border: 1px solid $line;
+}
+
+// as wide as the preview may be, which the editor measures to fit a wide panel
+.plugin-editor-room {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.plugin-editor-picture {
+  display: block;
+  flex: none;
+}
+
+// two lines at most, so a long reading never grows the block that stays in view
+.plugin-editor-shows {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: $ink-2;
+  font-size: $text-small;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+// one box holding every part, scrolling up under the preview
+.plugin-editor-pane {
+  @include tab-box;
+
+  border-top: 1px solid $line;
+
+  // a complication's box sits under its size tabs, which the picked tab runs into
+  &.is-tabbed {
+    border-top: 0;
+  }
+}
+
+// a complication's line on where its reading is picked, then its size tabs and their box, as one block
+.plugin-editor-sizes {
+  display: flex;
+  flex-direction: column;
+
+  > .look-card-tabs {
+    margin-top: 0;
+  }
+}
+
+// a help line leading what it explains, such as above the plugins a field is picked from
+.plugin-editor-help.plugin-editor-lead {
+  margin: 0 0 $space-2;
+}
+
+// each part under its plain title, apart from the next by a rule
+.plugin-editor-section {
+  padding: $space-3 0;
+
+  & + & {
+    border-top: 1px solid $line;
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+// each part's title is the loudest line in it, so the page reads as its parts rather than a run of rows
+.plugin-editor-section-title {
+  @include set-in-title;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: $space-2;
+  color: $ink;
+  font-size: $text-body;
+}
+
+.plugin-editor-section-status {
+  color: $ink-muted;
+  font-size: $text-help;
+  font-weight: 600;
+}
+
+.plugin-editor-part {
+  input[type='text'],
+  input[type='number'] {
+    @include text-field;
+
+    width: 100%;
+  }
+}
+
+.plugin-editor-help {
+  @include help;
+
+  margin: $space-2 0 0;
+}
+
+.plugin-editor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  &.is-words {
+    margin-top: 8px;
+  }
+}
+
+// the same Header and Border switches the placed panel sheet and Look draw, side by side, with the header's
+// text picked under them while it is on
+.plugin-editor-flags {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  > .look-card-flag {
+    width: auto;
+  }
+}
+
+.plugin-editor-chip {
+  @include chip;
+  @include focus-ring;
+
+  flex: 1 1 auto;
+
+  &.is-small {
+    font-size: $text-small;
+  }
+
+  // a size carries its grid on a second line, as the palette's size tabs do
+  &.is-size {
+    padding-top: 5px;
+    padding-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  // a Style choice stacks its little drawing over its name, and the two share the row evenly
+  &.is-style {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: $space-1;
+    padding: $space-2;
+  }
+}
+
+.plugin-editor-chip-key {
+  display: block;
+  color: $ink-muted;
+  font-size: $text-small;
+  font-weight: 500;
+
+  [aria-pressed='true'] > &,
+  :disabled > & {
+    color: inherit;
+  }
+}
+
+// a Style choice's drawing, so it reads as the watch's pixels. its edge takes the control edge, and the
+// chip's dark ink once picked so it stands off the orange
+.plugin-editor-diagram {
+  display: block;
+  // 64 by 32 inside the edge, two page pixels to each of the drawing's 32 by 16
+  width: 66px;
+  height: 34px;
+  border: 1px solid $line-control;
+
+  [aria-pressed='true'] > & {
+    border-color: $on-accent;
+  }
+
+  // a choice that cannot be picked now fades its drawing with its name
+  :disabled > & {
+    opacity: 0.4;
+  }
+}
+
+.plugin-editor-own {
+  margin-top: 8px;
+}
+
+.plugin-editor-plugin {
+  border-top: 1px solid $line;
+
+  &:first-of-type {
+    border-top: 0;
+  }
+}
+
+.plugin-editor-plugin-name {
+  @include bare-button;
+  @include focus-ring;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: $target;
+  color: $ink;
+  font-weight: 700;
+}
+
+.plugin-editor-sources {
+  padding-bottom: 8px;
+}
+
+.plugin-editor-instance {
+  margin-top: 6px;
+}
+
+.plugin-editor-instance-name {
+  display: block;
+  margin: 6px 0 4px;
+  color: $ink-muted;
+  font-size: $text-small;
+  font-weight: 600;
+}
+
+// a picked field on a Big or Big Wide panel carries Make Big beside it, so the row holds both buttons
+.plugin-editor-field-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.plugin-editor-field {
+  @include bare-button;
+  @include focus-ring;
+
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: $target;
+  padding: 0 10px;
+  background: $inset;
+  color: $ink;
+  text-align: left;
+
+  &[aria-pressed='true'] {
+    background: $accent;
+    color: $on-accent;
+
+    .plugin-editor-field-value {
+      color: $on-accent;
+    }
+  }
+}
+
+// the field's name with the part it plays beside it, such as Big or Line 2. a long name keeps one line, cut
+// with an ellipsis, and the tag drops under it rather than squeezing the name onto three lines
+.plugin-editor-field-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px $space-2;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.plugin-editor-field-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// drawn in the row's own ink, so it reads on the orange of a picked row
+.plugin-editor-field-role {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  font-size: $text-small;
+  font-weight: 800;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.plugin-editor-front {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: none;
+  padding: 0 $space-2;
+  font-size: $text-help;
+}
+
+// the hint sits above the plugins, where the first pick is made
+.plugin-editor-order {
+  margin: 0 0 $space-2;
+}
+
+// a long reading, such as a notification's title, gives way and is cut, so the name and its tag stay in view
+.plugin-editor-field-value {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: $picked;
+  font-family: $mono;
+  font-size: $text-small;
+}
+
+// each number field's gauge is a row in the Gauges card, apart from the next by a rule
+.plugin-editor-gauge {
+  @include list-row;
+}
+
+// the field a gauge belongs to, quieter than the Gauges title over it
+.plugin-editor-gauge-name {
+  display: block;
+  margin-bottom: $space-2;
+  color: $ink-2;
+  font-size: $text-help;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.plugin-editor-goal {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin-top: $space-2;
+  color: $ink-2;
+
+  input {
+    @include text-field;
+
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.plugin-editor-reasons {
+  margin: 0;
+  padding: 10px 10px 10px 28px;
+  border: 1px solid $danger-line;
+  background: $card;
+  color: $danger-ink;
+  font-size: $text-help;
+}
+
+// Cancel and Done stay at the foot of the screen in the bottom bar's place and at its height, so they are
+// always in thumb reach. the page keeps the bar's room at its foot, so the last field scrolls clear of them
+.plugin-editor-foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  // the same column as the pages
+  max-width: $column;
+  min-height: $tab-bar-room;
+  margin: 0 auto;
+  padding: 0 $page-side env(safe-area-inset-bottom, 0px);
+  background: $inset;
+  border-top: 1px solid $line;
+}
+
+.plugin-editor-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: 1;
+
+  &.is-primary {
+    @include primary-button;
+
+    flex: 1;
+  }
+}
+
+.plugin-editor-reading {
+  min-height: 1.45em;
+  margin: 0 0 $space-1;
+}
+
+.plugin-editor-line {
+  margin: 0;
+  color: $ink;
+  font-size: $text-body;
+  font-weight: 600;
+}
+
+// the grow note read out to a screen reader, which the note under the fields shows to everyone else
+.plugin-editor-said {
+  @include hidden-text;
+}
+
+// the note under the fields that a pick grew the panel, with its Undo at the right
+.plugin-editor-grew {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  margin-bottom: 4px;
+  padding: $space-1 $space-2;
+  border-left: 3px solid $accent;
+  background: $accent-tint;
+  color: $ink;
+  font-size: $text-help;
+
+  // the shrink's line sits under the size chips, a step clear of them
+  &.is-shrank {
+    margin-top: $space-2;
+    margin-bottom: 0;
+  }
+}

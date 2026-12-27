@@ -1,0 +1,112 @@
+@use 'tokens' as *;
+@use 'card' as *;
+@use 'controls' as *;
+
+// the sizes that fit the spot as tabs on top of the box holding the panels, as the palette draws its sizes
+.pick-sheet-sizes {
+  @include tabs;
+}
+
+.pick-sheet-size {
+  @include tab;
+  @include focus-ring;
+}
+
+.pick-sheet-box {
+  @include tab-box;
+}
+
+.pick-sheet-group + .pick-sheet-group {
+  margin-top: $space-4;
+}
+
+.pick-sheet-title {
+  @include set-in-title;
+}
+
+.pick-sheet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// each panel is a row like the Plugins page's: its picture, its name, and a line under it
+.pick-sheet-list > li {
+  @include list-row(0);
+}
+
+.pick-sheet-row {
+  @include bare-button;
+  @include focus-ring;
+  @include row-main;
+
+  width: 100%;
+  min-height: 56px;
+  padding: $space-2 0;
+  text-align: left;
+
+  &:active:not(:disabled) {
+    background: $raise;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  // a row held back for no readings left, a full library, or being the panel in the spot greys out. one on
+  // the layout already wears the On badge instead, so the two read apart
+  &:disabled:not(.is-on) {
+    opacity: 0.6;
+  }
+}
+
+// the panel as it would look in the spot, at the size the row gives it, so it is never stretched to a box
+// of another shape
+.pick-sheet-picture {
+  @include row-picture;
+
+  position: relative;
+  image-rendering: pixelated;
+}
+
+.pick-sheet-on {
+  @include on-badge;
+}
+
+.pick-sheet-hidden {
+  @include hidden-text;
+}
+
+.pick-sheet-text {
+  @include row-text;
+}
+
+.pick-sheet-name {
+  @include row-title;
+}
+
+.pick-sheet-line {
+  @include row-line;
+}
+
+.pick-sheet-empty {
+  margin: 0 0 $gap;
+  padding: 10px 12px;
+  border-left: 3px solid $accent;
+  background: $accent-tint;
+  color: $ink;
+  font-size: $text-body;
+}
+
+// the dashed button that starts a new plugin panel for this spot, last in the Plugins section
+.pick-sheet-new {
+  @include add-button;
+  @include focus-ring;
+
+  margin-top: $space-1;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}

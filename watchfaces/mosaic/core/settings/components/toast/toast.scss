@@ -1,0 +1,77 @@
+@use 'tokens' as *;
+
+// the line rides at the foot of the screen over the bottom bar, or over the plugin editor's Cancel and Done,
+// which take the bar's place at its height. it never takes the taps around it
+.toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(#{$tab-bar-room} + #{$space-3});
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  padding: 0 $space-3;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  width: 100%;
+  max-width: $column - $space-5;
+  min-height: 48px;
+  padding: $space-1 $space-1 $space-1 $space-4;
+  border: 1px solid $line-control;
+  border-left: 4px solid $accent;
+  background: $raise;
+  color: $ink;
+  font-size: $text-body;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  animation: toast-in 0.16s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+.toast-text {
+  flex: 1;
+  padding: $space-2 0;
+  line-height: 1.35;
+}
+
+.toast-undo {
+  @include bare-button;
+  @include focus-ring;
+
+  flex: none;
+  min-width: $target;
+  min-height: $target;
+  padding: 0 $space-3;
+  // the orange falls to 4.18:1 under a hover, short of 4.5:1, so Undo takes the lighter orange, 8.5:1 on
+  // the toast's fill and 7.2:1 under a hover
+  color: $picked;
+  font-weight: 800;
+
+  @include hover {
+    background: $raise-press;
+  }
+}
+
+// the close on a line that stays up is quieter than its own button beside it
+.toast-close {
+  color: $ink-2;
+  font-weight: 600;
+}

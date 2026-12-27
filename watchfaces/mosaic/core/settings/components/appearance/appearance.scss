@@ -1,0 +1,147 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+// the three themes in one row, so the long Mono names wrap inside their chip rather than off the side
+.appearance-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  // the same room above as the palette's sizes have in their card
+  margin-top: $space-2;
+}
+
+.appearance-chip {
+  @include chip;
+  @include focus-ring;
+
+  padding: 6px 8px;
+  line-height: 1.2;
+}
+
+.appearance-help {
+  @include help;
+
+  margin: 8px 0 0;
+
+  &.is-flush {
+    flex: 1 1 160px;
+    margin: 0;
+  }
+}
+
+// the line that sends plugin and complication panels to the Plugins page, its words beside a button that
+// reads as one, between two rules. the button drops under the words on a narrow phone
+.appearance-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2 $space-3;
+  margin-top: $space-1;
+  padding: $space-2 0;
+  border-top: 1px solid $line;
+  border-bottom: 1px solid $line;
+}
+
+.appearance-link-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: none;
+}
+
+// the Style card's selects each take a line of their own under their name, whatever the choice's width,
+// so the card reads as one column
+.appearance-style .settings-rows-line > select {
+  flex-basis: 100%;
+}
+
+// a line set in a box above the Style card's rows, saying the page's pictures do not follow them
+.appearance-note {
+  @include help;
+
+  margin: $space-2 0 $space-1;
+  padding: $space-2 10px;
+  border-left: 3px solid $line-control;
+  background: $panel;
+}
+
+.appearance-panels-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: $space-2 0 $gap;
+
+  .appearance-link + & {
+    margin-top: 0;
+  }
+}
+
+.appearance-share {
+  display: flex;
+  gap: 6px;
+}
+
+.appearance-small {
+  @include secondary-button;
+  @include focus-ring;
+}
+
+.appearance-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid $line;
+  list-style: none;
+}
+
+// each panel is a row on the card, apart from the next by a rule, as the Plugins page lists its panels
+.appearance-card {
+  @include list-row;
+}
+
+// the panel's name and its lines on the left, with Reset Colours against the right edge while it shows
+.appearance-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+// the panel's name with the size the open layout shows it at under it. the pictures are the sizes' own
+.appearance-card-top {
+  @include row-text;
+}
+
+.appearance-card-name {
+  @include row-title;
+}
+
+.appearance-card-kind {
+  @include row-line;
+
+  margin: 0;
+}
+
+.appearance-reset {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: none;
+  padding: 0 10px;
+  font-size: $text-help;
+}
+
+// read out with the toggle but not shown, so each says which size it belongs to
+.appearance-hidden {
+  @include hidden-text;
+}
+
+// along the card's foot, the whole width
+.appearance-more {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: 1;
+}

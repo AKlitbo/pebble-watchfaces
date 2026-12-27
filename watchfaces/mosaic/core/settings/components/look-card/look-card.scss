@@ -1,0 +1,154 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+// the card's sizes as a strip of tabs over the box that shows the one picked, as the plugin editor's parts are.
+// the tabs run to the strip's edges, so a picked tab at either end lines up with the box's side under it
+.look-card-tabs {
+  @include tabs;
+
+  margin-top: $gap;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+// a size with a mark says so under its name, so the two lines stay inside the tab's finger tall box. on a
+// strip of four the mark can wrap to a third line, and the room above and below lets the tab grow for it
+.look-card-tab {
+  @include tab;
+  @include focus-ring;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: $space-1;
+  padding-bottom: $space-1;
+  line-height: 1.15;
+}
+
+// the size's grid under its name, with On Watch beside it on the size the open layout shows
+.look-card-tab-mark {
+  display: block;
+  color: $ink-2;
+  font-size: $text-small;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+
+  &.is-quiet {
+    color: $ink-muted;
+    font-weight: 600;
+  }
+}
+
+// the box under the tabs, or a box of its own on a panel with one size. the picture sits at its real
+// proportions in the middle, with the switches side by side the box's width under it
+.look-card-pane {
+  @include tab-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  &.is-alone {
+    margin-top: $gap;
+    border-top: 1px solid $line;
+  }
+}
+
+.look-card-shot {
+  display: flex;
+  max-width: 100%;
+  background: #000;
+}
+
+// the other kind's name, for a picture that belongs to another panel
+.look-card-caption {
+  margin-top: $space-1;
+  color: $ink-2;
+  font-size: $text-small;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.look-card-flags {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-2;
+  align-self: stretch;
+  margin-top: $space-3;
+
+  > .look-card-flag,
+  > .look-card-flag-note {
+    width: auto;
+  }
+
+  > .look-card-flag-note {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+// the Colours row under the box, the card's whole width
+.look-card-colours {
+  margin-top: $space-3;
+}
+
+// a switch with its name beside it, at least a finger tall, and the same width as every other switch so a
+// column of them lines up
+.look-card-flag {
+  @include bare-button;
+  @include focus-ring;
+
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  gap: 6px;
+  width: $flag-width;
+  min-height: $target;
+  padding: 0 6px;
+  border: 1px solid $line;
+  color: $ink-2;
+  font-size: $text-small;
+  font-weight: 600;
+  white-space: nowrap;
+
+  @include hover {
+    border-color: $line-control;
+  }
+
+  &[aria-pressed='true'] {
+    color: $ink;
+  }
+}
+
+.look-card-flag-switch {
+  @include switch-track;
+
+  [aria-pressed='true'] > & {
+    @include switch-track-on;
+  }
+}
+
+.look-card-flag-name {
+  flex: 1;
+  text-align: left;
+}
+
+// a size the watch never heads, said quietly in the Header switch's place and at its width
+.look-card-flag-note {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  width: $flag-width;
+  min-height: $target;
+  color: $ink-muted;
+  font-size: $text-small;
+  line-height: 1.3;
+}
+
+// read out with the switch but not shown, so each says which size it belongs to
+.look-card-hidden {
+  @include hidden-text;
+}

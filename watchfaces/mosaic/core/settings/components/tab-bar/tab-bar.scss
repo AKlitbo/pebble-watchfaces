@@ -1,0 +1,105 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+// fixed along the foot of the screen, over the pages but under the dragged panel, the sheets, and the toast.
+// the phone's own bar gets its room under the tabs
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  // the same column as the top bar and the pages
+  max-width: $column;
+  margin: 0 auto;
+  z-index: 55;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: $inset;
+  border-top: 1px solid $line;
+}
+
+// the tabs keep to the app's column, each the same width
+.tab-bar-tabs {
+  display: grid;
+  max-width: $column;
+  margin: 0 auto;
+}
+
+// the shared tab, taller, with its drawing over its name
+.tab-bar-tab {
+  @include tab;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: $tab-bar-height;
+  padding: 2px 0 0;
+  font-size: $text-small;
+  font-weight: 600;
+  line-height: 1;
+
+  // the focus ring sits inside the tab, since the bar runs to the screen's edges
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: -2px;
+  }
+
+  // the tab showing: an orange edge along its top, the drawing in orange, and the name in the picked ink
+  &[aria-current='page'] {
+    background: $card;
+    color: $picked;
+    font-weight: 700;
+    box-shadow: inset 0 3px 0 $accent;
+
+    .tab-bar-icon {
+      color: $accent;
+    }
+  }
+}
+
+.tab-bar-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.tab-bar-icon-knob {
+  fill: currentColor;
+  stroke: none;
+}
+
+.tab-bar-label {
+  max-width: 100%;
+  // the tab's line height of 1 would clip the tails of g and y under the hidden overflow
+  line-height: 1.25;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// the count rides up by the drawing's right shoulder
+.tab-bar-badge {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 16px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: $accent;
+  color: $on-accent;
+  font-size: $text-small;
+  font-weight: 800;
+}
+
+.tab-bar-hidden {
+  @include hidden-text;
+}

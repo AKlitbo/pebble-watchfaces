@@ -1,0 +1,21 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+// the menu drops from the button's right edge, over whatever is under it
+.more-menu {
+  position: relative;
+  flex: none;
+}
+
+.more-menu-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  width: $target;
+  padding: 0;
+  font-weight: 800;
+}
+
+.more-menu-list {
+  @include popup-menu;
+}

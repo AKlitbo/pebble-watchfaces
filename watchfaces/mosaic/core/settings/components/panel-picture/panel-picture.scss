@@ -1,0 +1,252 @@
+@use 'tokens' as *;
+
+// a panel drawn the watch's way: square pixels, no smoothing on the shots. it keeps the width and height
+// it is given rather than filling its holder, so a holder of another shape never stretches it
+.panel-picture-shot {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.panel-picture-strip {
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.panel-picture-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px dashed $line-control;
+  color: $ink-muted;
+  font-size: $text-small;
+  text-align: center;
+}
+
+.panel-picture-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border: 2px solid;
+  overflow: hidden;
+  font-family: $mono;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+// a box filling a holder, such as a palette tile narrower than the watch, sizes its words from the holder's
+// width, which the holder gives as a container. a browser without containers keeps the size it was given
+.panel-picture-box.is-fill {
+  font-size: var(--box-font);
+
+  @supports (container-type: inline-size) {
+    font-size: calc(var(--box-font-share) * 1cqw);
+  }
+}
+
+.panel-picture-header {
+  display: flex;
+  flex: none;
+  height: 1.35em;
+}
+
+// the round watch faces a middle row header toward its bar row, and puts a right column label at the right end
+.panel-picture-box.is-header-below {
+  flex-direction: column-reverse;
+}
+
+.panel-picture-header.is-label-right {
+  flex-direction: row-reverse;
+}
+
+// the label keeps its size and headerFit cuts a long one, as the watch does. a phone that holds text at a least
+// size can still draw it bigger than measured, so a label taller than its strip spills over the strip's edges
+// rather than losing its tops, and one wider than its room still ends in an ellipsis
+.panel-picture-label {
+  flex: none;
+  max-width: 100%;
+  padding: 0 0.3em;
+  overflow: clip visible;
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// a label that would leave too little checker after it takes the whole strip
+.panel-picture-label.is-whole {
+  flex: 1;
+}
+
+.panel-picture-dither {
+  flex: 1;
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+}
+
+.panel-picture-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15em;
+  min-height: 0;
+  padding: 0 0.2em;
+}
+
+// the value and its caption lines, centred in what a bar along the body's edge leaves
+.panel-picture-stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  min-height: 0;
+}
+
+// a Wide panel's bar shares the value's row, the value at the left and the bar on to the far end
+.panel-picture-body.is-beside {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0 0.4em;
+}
+
+.panel-picture-value {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.35em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.is-tall .panel-picture-value {
+  font-size: 2.2em;
+}
+
+// a unit is drawn small beside its number, the size of a caption line, which is 0.7em of the box
+.panel-picture-unit {
+  margin-left: 0.3em;
+  font-size: calc(0.7em / 1.35);
+  font-weight: 400;
+}
+
+.is-tall .panel-picture-value .panel-picture-unit {
+  font-size: calc(0.7em / 2.2);
+}
+
+.panel-picture-row-value .panel-picture-unit {
+  font-size: 0.7em;
+}
+
+// a caption line keeps its size and cuts a long one with an ellipsis, as the watch does
+.panel-picture-sub {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.7em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-picture-bar {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  height: 0.4em;
+  border: 1px solid;
+
+  span {
+    display: block;
+    height: 100%;
+  }
+}
+
+// the square watch runs the bar along the bottom inside the border, stopping a little short of the right
+.panel-picture-bar.is-foot {
+  margin: 0 8% 0.25em 4%;
+}
+
+.panel-picture-box:not(.is-tall) .panel-picture-bar.is-foot {
+  height: 0.3em;
+  margin: 0 4% 0.1em;
+}
+
+// the round watch puts it tight against the header, between that and the value
+.panel-picture-bar.is-head {
+  align-self: center;
+  width: 80%;
+  margin: 0.15em 0;
+}
+
+.panel-picture-box:not(.is-tall) .panel-picture-bar.is-head {
+  height: 0.3em;
+  margin: 0.1em 0;
+}
+
+.panel-picture-bar.is-beside,
+.panel-picture-bar.is-row {
+  flex: 1;
+  min-width: 1.5em;
+}
+
+.panel-picture-bar.is-beside {
+  height: 0.5em;
+}
+
+.panel-picture-bar.is-row {
+  align-self: center;
+  height: 0.35em;
+}
+
+.panel-picture-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 0 0.3em;
+}
+
+.panel-picture-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4em;
+  white-space: nowrap;
+}
+
+.panel-picture-row-label {
+  overflow: hidden;
+  font-size: 0.8em;
+}
+
+.panel-picture-row-value {
+  font-weight: 700;
+}
+
+// a box whose header follows the ring draws its border in its picture, cut to the ring, so the box has none.
+// it stacks on its own, so the picture can sit under the words
+.panel-picture-box.is-ring {
+  z-index: 0;
+  border: 0;
+}
+
+.panel-picture-ring {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  font-family: $mono;
+}
+
+// a bar riding the ring goes over the box's own background, where a header on the ring goes under the words
+.panel-picture-ring.is-bar {
+  z-index: auto;
+  pointer-events: none;
+}

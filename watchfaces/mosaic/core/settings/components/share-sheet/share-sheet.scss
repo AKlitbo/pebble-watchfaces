@@ -1,0 +1,41 @@
+@use 'tokens' as *;
+
+.share-sheet-help {
+  @include help;
+
+  margin: 0 0 10px;
+
+  // a line under the text box, such as the one asking to copy by hand
+  &.is-after {
+    margin: 10px 0 0;
+  }
+}
+
+.share-sheet-text {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  background: $inset;
+  color: $ink;
+  border: 1px solid $line-control;
+  border-radius: 0;
+  font-family: $mono;
+  // an iPhone zooms the page in on a field with smaller text
+  font-size: 16px;
+  resize: vertical;
+}
+
+.share-sheet-words {
+  margin: 10px 0 0;
+  color: $danger-ink;
+  font-size: $text-help;
+}
+
+.share-sheet-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  &.is-primary {
+    @include primary-button;
+  }
+}

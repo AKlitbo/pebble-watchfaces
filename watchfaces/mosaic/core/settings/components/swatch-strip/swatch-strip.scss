@@ -1,0 +1,51 @@
+@use 'tokens' as *;
+
+// the swatches take the card's whole width, so each stays wider than a finger at 360
+.swatch-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.swatch-strip-swatch {
+  @include bare-button;
+  @include focus-ring;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+}
+
+.swatch-strip-colour {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: $target;
+  border: 1px solid $line-control;
+  color: $ink;
+  font-size: $text-small;
+  font-weight: 700;
+
+  // a channel left unset shows the colour it paints now under a light hatch, so it never reads as a pick,
+  // with what it follows named on a plate that stays readable on any colour
+  &.is-unset {
+    border-style: dashed;
+    background-image: repeating-linear-gradient(135deg, rgb(0 0 0 / 30%) 0 4px, transparent 4px 10px);
+  }
+}
+
+.swatch-strip-unset {
+  padding: 1px 4px;
+  background: $card;
+  color: $ink-2;
+  font-size: $text-small;
+  font-weight: 700;
+}
+
+.swatch-strip-label {
+  color: $ink-2;
+  font-size: $text-small;
+  text-align: center;
+}

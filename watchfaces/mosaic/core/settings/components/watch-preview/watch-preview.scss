@@ -1,0 +1,242 @@
+@use 'tokens' as *;
+
+.watch-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  // room round the help and the watch, so the watch's case shows clear of the card's edges
+  padding-top: $space-2;
+  margin-bottom: $space-3;
+
+  // pinned, the watch's card rides under the top bar and the watch shrinks
+  &.is-pinned {
+    padding: $space-2 0;
+  }
+}
+
+// the pin at the right end of the watch card's header, a full target tall and labelled
+.watch-preview-pin {
+  @include bare-button;
+  @include focus-ring;
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: $space-1;
+  min-width: $target;
+  min-height: $target;
+  padding: 0 $space-3;
+  border: 2px solid $accent;
+  border-left: 0;
+  background: $card;
+  color: $ink-2;
+  font-size: $text-help;
+  font-weight: 700;
+  white-space: nowrap;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  &[aria-pressed='true'] {
+    color: $on-accent;
+    background: $accent;
+  }
+}
+
+.watch-preview-screen {
+  position: relative;
+  flex: none;
+  background-color: #000;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 6px #22262d,
+    0 0 0 7px $line-control;
+  // an up and down swipe scrolls the page, and a drag starts once the finger holds still. the phone's own
+  // long press, which selects the words in a slot or offers to save a picture, never gets a look in
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  // the ring and the slots are the page's own marks drawn on the wearer's white. the page's orange is under
+  // 3:1 on white, so a Mono Light watch draws them in a darker orange that clears it
+  &.is-light {
+    --mo-accent: #c2410c;
+
+    background-color: #fff;
+  }
+
+  // the round watch clips its panels to the circle, as the glass does
+  &.is-round {
+    overflow: hidden;
+    border-radius: 50%;
+  }
+}
+
+// the round face's rim, drawn again over the panels. the Clay builder cuts it at 124 of the watch's pixels
+.watch-preview-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background-size: 100% 100%;
+  -webkit-mask-image: radial-gradient(circle, transparent calc(124px * var(--watch-scale)), #000 calc(124px * var(--watch-scale)));
+  mask-image: radial-gradient(circle, transparent calc(124px * var(--watch-scale)), #000 calc(124px * var(--watch-scale)));
+  pointer-events: none;
+}
+
+.watch-preview-cell {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+
+  &.is-own {
+    border: 0;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 4px, transparent 4px 8px);
+  }
+}
+
+// an open spot on the white of a Mono Light watch. it sits before the spot's own rules, so a slot that is
+// hovered, pressed, or picked still takes their orange
+.watch-preview-screen.is-light .watch-preview-spot-box {
+  border-color: #737373;
+  background: rgba(0, 0, 0, 0.04);
+  color: #555;
+}
+
+// an open spot. the button is the whole tap target, at least 44 px, and the box inside it is the spot
+// itself, so a target grown past a small spot never draws over its neighbours. it sits under the panels
+.watch-preview-spot {
+  @include bare-button;
+
+  position: absolute;
+  z-index: 1;
+
+  &:focus-visible {
+    outline: none;
+
+    .watch-preview-spot-box {
+      outline: 2px solid $accent;
+      outline-offset: 1px;
+    }
+  }
+
+  @include hover {
+    .watch-preview-spot-box {
+      border-color: $accent;
+      color: $accent;
+    }
+  }
+
+  &:active .watch-preview-spot-box,
+  &.is-picked .watch-preview-spot-box {
+    border-color: $accent;
+    background: $accent-tint;
+    color: $accent;
+  }
+}
+
+.watch-preview-spot-box {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px dashed $line-control;
+  background: rgba(255, 255, 255, 0.025);
+  color: $ink-muted;
+  font-size: $text-small;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  // the words stay on one line. the narrowest slot, by the round watch ring, leaves them about 86 px
+  // on a 320 px phone
+  white-space: nowrap;
+}
+
+.watch-preview-target {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid;
+  z-index: 3;
+  pointer-events: none;
+
+  &.is-ok {
+    border-color: $accent;
+    background: $accent-tint;
+  }
+
+  &.is-blocked {
+    border-color: $danger-line;
+    background: rgba(194, 90, 76, 0.25);
+  }
+}
+
+.watch-preview-panel {
+  @include bare-button;
+
+  position: absolute;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+
+  &:focus-visible,
+  &.is-selected {
+    outline: 2px solid $accent;
+    outline-offset: 1px;
+    z-index: 4;
+  }
+
+  &.is-moving {
+    opacity: 0.3;
+  }
+
+  // a panel a tapped tile just put on the watch rings once where it landed, over its neighbours. the class
+  // stays until the next change, so it only rises over them while the ring plays
+  &.is-landed {
+    animation: watch-preview-land 0.6s ease-out;
+  }
+}
+
+@keyframes watch-preview-land {
+  from {
+    z-index: 4;
+    box-shadow: 0 0 0 3px $accent;
+  }
+
+  to {
+    z-index: 4;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watch-preview-panel.is-landed {
+    animation: none;
+  }
+}
+
+// the help runs the card's full width over the watch, with room under it for the watch's case. its one
+// line is in the small text, which keeps it to one line on a 360 px phone
+.watch-preview-help {
+  @include help;
+
+  align-self: stretch;
+  margin-bottom: $space-1;
+  font-size: $text-small;
+  text-align: left;
+
+  p {
+    margin: 0;
+  }
+}

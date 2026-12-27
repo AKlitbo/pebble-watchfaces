@@ -1,0 +1,31 @@
+@use 'tokens' as *;
+
+// the page every tab draws in: Build, Plugins, Look, Settings, and the plugin editor share one solid
+// column, one inset, and one gap between cards, so switching tabs never moves an edge
+
+// the gap between two cards, and between a page's header bar and its first card
+$card-gap: $space-3;
+
+// the inset the cards and a page's header bar keep from the column's sides
+$page-side: $space-2;
+
+// the solid column from the top bar to the bottom bar. on a screen wider than it, a line runs down each
+// side and the faint grid shows outside it
+@mixin page-column {
+  width: 100%;
+  max-width: $column;
+  margin: 0 auto;
+  background: $page;
+
+  @media (min-width: $column) {
+    box-shadow:
+      1px 0 0 $line,
+      -1px 0 0 $line;
+  }
+}
+
+// the cards' run down the column: inset from the sides, a gap above the first card, and room at the foot
+// for the bottom bar, so the last card scrolls clear of it
+@mixin page-cards($top: $card-gap) {
+  padding: $top $page-side calc(#{$card-gap} + #{$tab-bar-room});
+}

@@ -1,0 +1,213 @@
+@use 'tokens' as *;
+@use 'page' as *;
+
+// the colours every component reads through _tokens.scss, set once here
+:root {
+  color-scheme: dark;
+
+  --mo-page: #0c0e11; // the page behind the cards
+  --mo-card: #15181d; // a section card, a sheet row, and a popup
+  --mo-panel: #1b1f26; // a panel set into a card
+  --mo-inset: #0f1115; // wells, inputs, and a tab that is not picked
+  --mo-raise: #262b34; // the fill of a secondary button
+  --mo-raise-press: #303743;
+  --mo-line: #343a45; // a divider or a panel's edge, which is not tappable
+  // the edge of a field or an outlined button. 3.27:1 or better on every fill it sits on
+  --mo-line-control: #757e8c;
+  --mo-ink: #f4f6f9;
+  --mo-ink-2: #c9cfd9; // a tab that is not picked, and plain text between rows
+  --mo-ink-muted: #b4bbc7; // help and captions. 7.5:1 or better on every card and well
+  --mo-ink-off: #8a93a1; // the words on a control that cannot be used now. 4.5:1 or better on every fill
+  --mo-accent: #ff6a1f; // tap here, or this one is picked. never plain status text
+  --mo-accent-press: #e85e15;
+  --mo-accent-tint: rgba(255, 106, 31, 0.2);
+  --mo-on-accent: #140903;
+  --mo-picked: #ffb98f; // what a row is set to, so it reads apart from the row's name
+  --mo-danger-line: #c25a4c;
+  --mo-danger-ink: #ff9a8e; // a button that wipes something, and text that says something went wrong
+  // a warning, such as the watch out of reach or the readings nearing the limit. 8.6:1 or better on every
+  // card and well
+  --mo-warn: #ffaa00;
+  --mo-warn-tint: rgba(255, 170, 0, 0.1);
+  // the faint grid behind the cards
+  --mo-grid:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 22px 22px;
+  --mo-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mo-mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; // only the import box, which is code
+}
+
+// a ring for a keyboard or switch user on every control. :focus-visible keeps it off a plain tap
+:root button:focus-visible,
+:root summary:focus-visible,
+:root select:focus-visible,
+:root input:focus-visible,
+:root textarea:focus-visible,
+:root a:focus-visible {
+  outline: 2px solid var(--mo-accent);
+  outline-offset: 2px;
+}
+
+// a placeholder can be real information, such as the name a blank layout name gets on the watch, so every
+// field shows it in the quietest ink that still reads, rather than the browser's fainter grey
+:root ::placeholder {
+  color: var(--mo-ink-off);
+  opacity: 1;
+}
+
+// the page itself: the faint grid behind the cards, the phone's own font, and room under the last card
+
+html,
+body {
+  margin: 0;
+  background: var(--mo-grid), $page;
+  color: $ink;
+  font-family: $font;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+// what shows while the phone answers: the title bar and one quiet line, in the column the app draws in
+.app-opening {
+  @include page-column;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-opening-line {
+  margin: 0;
+  padding: $space-5 $gap;
+  color: $ink-2;
+  font-size: $text-body;
+  text-align: center;
+}
+
+// the card that stands in for the line while the watch has not sent its settings, with a way to ask again
+.app-opening-cards {
+  @include page-cards;
+}
+
+.app-waiting-words {
+  @include help;
+
+  margin: $space-2 0 $space-3;
+}
+
+.app-waiting-retry {
+  @include primary-button;
+
+  margin-bottom: $space-3;
+}
+
+// one solid column from the top bar to the bottom bar, the same one every page draws in
+.app {
+  @include page-column;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  &.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+
+// the cards at the page's inset, with room at the foot so the palette scrolls clear of the bottom bar
+.app-build {
+  @include page-cards;
+}
+
+// the watch card is alone in the wrapper the pin makes sticky, so the wrapper keeps the gap under it
+.app-watch {
+  margin-bottom: $card-gap;
+}
+
+// pinned, the whole watch card rides under the top bar while the palette scrolls under it
+.app-watch.is-pinned {
+  position: sticky;
+  top: var(--bars-only, #{$status-height});
+  z-index: 15;
+  // the column shows round the card while it rides, so nothing scrolls into view beside it
+  box-shadow: 0 (-$card-gap) 0 $page;
+  // a placed panel's sheet puts the card up under the top bar, so the panel being edited shows above the
+  // sheet. the page's height stays as it is, so nothing under the card moves
+  transform: translateY(calc(-1 * var(--pinned-raise, 0px)));
+}
+
+.app-bars {
+  position: sticky;
+  top: 0;
+  // over the pages and the bottom bar, under the sheets and the toast
+  z-index: 56;
+  background: $page;
+}
+
+// the face's name along the very top, in a header bar slimmer than a card's, on the top bar's fill so the
+// two read as one strip
+.app-title {
+  padding: $space-1 $space-2 0;
+  background: $card;
+}
+
+.app-title-bar {
+  @include header-bar(28px);
+
+  font-size: inherit;
+}
+
+.app-title-label {
+  @include header-label;
+
+  padding: 0 10px;
+  font-size: $text-small;
+  letter-spacing: 1.5px;
+}
+
+// the panel in hand, up off the page in an orange frame, so a finger held still for the hold sees it lift
+// out from under it
+.app-ghost {
+  position: fixed;
+  z-index: 60;
+  opacity: 0.85;
+  pointer-events: none;
+  outline: 2px solid $accent;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  transform: scale(1.04);
+  animation: app-ghost-lift 120ms ease-out;
+}
+
+@keyframes app-ghost-lift {
+  from {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-ghost {
+    animation: none;
+  }
+}
+
+.app-ghost-hint {
+  position: absolute;
+  // the ghost sets the left in px, so the hint stays on the screen near its edges
+  left: 0;
+  top: 100%;
+  margin-top: 6px;
+  padding: 4px 8px;
+  background: $ink;
+  color: $page;
+  font-size: $text-small;
+  font-weight: 700;
+  white-space: nowrap;
+}

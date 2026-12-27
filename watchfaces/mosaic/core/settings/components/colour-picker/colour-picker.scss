@@ -1,0 +1,158 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+// the example stays at the top of the sheet as the grid scrolls under it, so a pick from the lower rows still
+// shows on the panel. it sticks inside the body's padding, so its shadows are the sheet's own fill over the
+// gaps above and under it, and the swatches pass out of sight there rather than showing through. a short
+// window, such as a phone on its side, has no room for the swatches under a stuck Big panel, so it scrolls away there
+.colour-picker-example {
+  @media (min-height: 700px) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow:
+      0 (-$gap) 0 $card,
+      0 $gap 0 $card;
+  }
+
+  display: flex;
+  justify-content: center;
+  margin-bottom: $gap;
+  padding: $gap;
+  background: #000;
+  border: 1px solid $line;
+}
+
+// the channels as tabs on top of the box holding the picked colour's line and the grid, drawn like the
+// palette's sizes
+.colour-picker-channels {
+  @include tabs;
+}
+
+.colour-picker-channel {
+  @include tab;
+  @include focus-ring;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+// the grid needs 7 swatches of 44 px and their gaps across a 360 px phone, so the box keeps only a sliver
+// of side room rather than the tab box's usual inset
+.colour-picker-box {
+  @include tab-box;
+
+  padding: $space-2 3px 3px;
+}
+
+// a filled swatch of the channel's colour with an ink edge, so even black on the dark tab shows as a colour
+// rather than an empty box
+.colour-picker-chip {
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid $ink;
+
+  // the grid's hatch is too faint at this size and reads as an empty box, so the marker's is finer and brighter
+  &.is-unset {
+    background: repeating-linear-gradient(135deg, $ink-muted 0 2px, $inset 2px 4px);
+  }
+}
+
+.colour-picker-picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  margin-bottom: $space-2;
+
+  // the line takes back the room the grid gives up in the box, so the name keeps clear of the box's edge
+  .colour-picker-box > & {
+    padding-left: $space-2;
+  }
+}
+
+.colour-picker-name {
+  min-width: 0;
+  color: $ink;
+  font-size: $text-small;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.colour-picker-name-channel {
+  color: $ink-2;
+}
+
+.colour-picker-reset {
+  @include secondary-button;
+  @include focus-ring;
+
+  flex: none;
+}
+
+// Reset All on a line of its own over the tabs, at the right, apart from any one channel
+.colour-picker-all {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: $gap;
+}
+
+// seven columns share the tab box's width, so the grid never reaches past it. a 360 px phone gives each
+// swatch about 42 across, and every swatch stays 44 tall
+.colour-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.colour-picker-swatch {
+  @include bare-button;
+
+  height: $target;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: $text-large;
+  font-weight: 800;
+
+  // the picked ring sits inside the swatch, orange round a white line, so it shows on any colour and never
+  // reaches past the swatch into the box's sliver of side room on the first and last columns
+  &[aria-pressed='true'] {
+    box-shadow:
+      inset 0 0 0 3px $accent,
+      inset 0 0 0 5px #fff;
+  }
+
+  // the focus ring sits outside, in the 3 px between swatches and at the box's sides, so it never covers
+  // the picked ring. white on a picked swatch, so it reads apart from the orange inside
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 1px;
+    z-index: 1;
+  }
+
+  &[aria-pressed='true']:focus-visible {
+    outline-color: #fff;
+  }
+
+  // two columns wide, so its word keeps clear of the picked ring. the 65 swatches take ten rows with it
+  &.is-unset {
+    @include unset-hatch;
+
+    grid-column: span 2;
+    color: $ink;
+    font-size: $text-small;
+    font-weight: 700;
+  }
+}
+
+.colour-picker-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  &.is-primary {
+    @include primary-button;
+  }
+}

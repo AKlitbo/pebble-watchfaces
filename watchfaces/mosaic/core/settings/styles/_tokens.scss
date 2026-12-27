@@ -1,0 +1,220 @@
+// the shared look every component reads: the mosaic colours, sizes, type, and the orange header bar.
+// the colours themselves are custom properties set once on :root in app.scss, the app root's own stylesheet
+
+$page: var(--mo-page);
+$card: var(--mo-card);
+$panel: var(--mo-panel);
+$inset: var(--mo-inset);
+$raise: var(--mo-raise);
+$raise-press: var(--mo-raise-press);
+$line: var(--mo-line);
+$line-control: var(--mo-line-control);
+$ink: var(--mo-ink);
+$ink-2: var(--mo-ink-2);
+$ink-muted: var(--mo-ink-muted);
+$ink-off: var(--mo-ink-off);
+$accent: var(--mo-accent);
+$accent-press: var(--mo-accent-press);
+$accent-tint: var(--mo-accent-tint);
+$on-accent: var(--mo-on-accent);
+$picked: var(--mo-picked);
+$danger-line: var(--mo-danger-line);
+$danger-ink: var(--mo-danger-ink);
+$warn: var(--mo-warn);
+$warn-tint: var(--mo-warn-tint);
+$font: var(--mo-font);
+$mono: var(--mo-mono);
+
+// the smallest a finger can hit reliably
+$target: 44px;
+
+// the sticky top bar, which everything that scrolls into view has to clear. the app keeps its real height
+// in --bars-only, and this is the height before it has measured
+$status-height: 52px;
+
+// the spacing steps every margin and padding comes from
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 24px;
+
+$gap: $space-3;
+
+// the type steps, 12, 14, 16, and 20: small print, help lines, body and a row's name, and a large glyph.
+// a row's name sits at the body's size and stands out by its weight
+$text-small: 12px;
+$text-help: 14px;
+$text-body: 16px;
+$text-label: 16px;
+$text-large: 20px;
+
+// the column the app keeps to, so a tablet or a computer shows a phone's width rather than long lines
+$column: 560px;
+
+// a hover look only where there is a pointer that hovers, so a tap on a phone never leaves one stuck on
+@mixin hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled):not([aria-disabled='true']) {
+      @content;
+    }
+  }
+}
+
+// a header drawn like a panel's on the watch: the name in a solid block, then the checker running to
+// the right edge inside an orange border. the checker is four page pixels to a pair, twice the watch's
+@mixin header-bar($height: 34px) {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  min-height: $height;
+
+  &::after {
+    content: '';
+    flex: 1;
+    border: 2px solid $accent;
+    border-left: 0;
+    background: repeating-conic-gradient($accent 0 25%, $card 0 50%) 0 0 / 4px 4px;
+  }
+}
+
+// the solid block of a header bar, in capitals as the watch's own panel headers write them
+@mixin header-label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: $accent;
+  color: $on-accent;
+  font-size: $text-body;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+// a plain button reset, so each control sets only what it needs
+@mixin bare-button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+// a control that cannot be used now drops its fill, and its edge goes quiet, with its words still readable.
+// every disabled button and chip wears it, so none fades into the card under it
+@mixin disabled-look {
+  border-color: $line;
+  background: transparent;
+  color: $ink-off;
+  opacity: 1;
+  cursor: default;
+}
+
+// a secondary button: the raised fill and the control edge
+@mixin secondary-button {
+  @include bare-button;
+
+  min-height: $target;
+  padding: 0 14px;
+  border: 1px solid $line-control;
+  background: $raise;
+  color: $ink;
+  font-size: $text-body;
+  font-weight: 600;
+
+  @include hover {
+    border-color: $ink-muted;
+  }
+
+  // a held back button stays tappable so a tap can say why, and it keeps the disabled look while pressed
+  &:active:not(:disabled):not([aria-disabled='true']) {
+    background: $raise-press;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    @include disabled-look;
+  }
+}
+
+// a primary button, filled orange. a faded orange reads as a darker button still waiting for a tap, so a
+// disabled one takes the secondary button's disabled look and drops the orange
+@mixin primary-button {
+  @include secondary-button;
+
+  border-color: $accent;
+  background: $accent;
+  color: $on-accent;
+  font-weight: 700;
+
+  @include hover {
+    border-color: $accent;
+    background: $accent-press;
+  }
+
+  &:active:not(:disabled):not([aria-disabled='true']) {
+    background: $accent-press;
+  }
+}
+
+// a chip that toggles or picks one of a few, filled orange when on
+@mixin chip {
+  @include bare-button;
+
+  min-height: $target;
+  padding: 0 12px;
+  background: $inset;
+  color: $ink;
+  font-size: $text-help;
+  font-weight: 600;
+
+  // a picked chip keeps its orange under the pointer
+  @media (hover: hover) {
+    &:hover:not(:disabled):not([aria-pressed='true']):not([aria-checked='true']) {
+      background: $raise;
+    }
+  }
+
+  &:active:not([aria-pressed='true']):not([aria-checked='true']) {
+    background: $raise-press;
+  }
+
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    background: $accent;
+    color: $on-accent;
+  }
+
+  // a chip has no edge of its own, so a disabled one draws the quiet edge inside its box. a picked chip that
+  // cannot be changed, such as the day job, keeps its orange, since it still says what is picked
+  &:disabled:not([aria-pressed='true']):not([aria-checked='true']) {
+    @include disabled-look;
+
+    box-shadow: inset 0 0 0 1px $line;
+  }
+}
+
+// a help line. pretty wrapping keeps one word from sitting alone on the last line, and an older web view
+// just ignores it
+@mixin help {
+  color: $ink-muted;
+  font-size: $text-help;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+  }
+}
+
+// the bottom bar's height, and the room it takes with the phone's own bar under it. a page's foot, the
+// builder's, and anything riding at the foot of the screen keep clear of it by this
+$tab-bar-height: 58px;
+$tab-bar-room: calc(#{$tab-bar-height} + env(safe-area-inset-bottom, 0px));

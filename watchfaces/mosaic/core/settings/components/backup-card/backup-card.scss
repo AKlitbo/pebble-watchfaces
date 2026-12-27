@@ -1,0 +1,124 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+.backup-card-help {
+  @include help;
+
+  margin: 0 0 $space-3;
+
+  &.is-sheet {
+    margin-bottom: 10px;
+  }
+}
+
+.backup-card-waits,
+.backup-card-note {
+  margin: 0 0 $space-3;
+  padding: $space-2 10px;
+  border-left: 3px solid $warn;
+  background: $warn-tint;
+  color: $ink;
+  font-size: $text-help;
+  line-height: 1.45;
+}
+
+// one above the other, so neither name wraps on a narrow phone
+.backup-card-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.backup-card-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  &.is-primary {
+    @include primary-button;
+  }
+}
+
+.backup-card-text {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  background: $inset;
+  color: $ink;
+  border: 1px solid $line-control;
+  border-radius: 0;
+  font-family: $mono;
+  // an iPhone zooms the page in on a field with smaller text
+  font-size: 16px;
+  resize: vertical;
+  word-break: break-all;
+}
+
+.backup-card-words {
+  margin: 10px 0 0;
+  color: $danger-ink;
+  font-size: $text-help;
+}
+
+.backup-card-groups {
+  margin: 0 0 $space-3;
+  padding: 0;
+  list-style: none;
+}
+
+.backup-card-group {
+  @include list-row($space-2, $between: true);
+}
+
+// the whole name is the tick's target, a finger's height, with the box at its left
+.backup-card-tick {
+  @include bare-button;
+  @include focus-ring;
+
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  width: 100%;
+  min-height: $target;
+  text-align: left;
+}
+
+.backup-card-box {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid $line-control;
+  background: $inset;
+  font-weight: 700;
+
+  [aria-checked='true'] > & {
+    border-color: $accent;
+    background: $accent;
+    color: $on-accent;
+  }
+}
+
+.backup-card-name {
+  @include row-title;
+}
+
+.backup-card-summary {
+  @include help;
+
+  margin: 0 0 $space-1 36px;
+}
+
+.backup-card-first {
+  padding-top: $space-3;
+  border-top: 1px solid $line;
+
+  .backup-card-button {
+    width: 100%;
+  }
+
+  .backup-card-help:last-child {
+    margin: $space-2 0 0;
+  }
+}
