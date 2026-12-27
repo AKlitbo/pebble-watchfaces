@@ -1,6 +1,17 @@
 // typechecks the unit's specs, which run under Vitest
+// a spec of the settings app reaches its Preact files, so the JSX settings match tsconfig.settings.json
 {
   "extends": "../paf/tsconfig.spec.json",
-  "include": ["../**/*.spec.ts", "../**/testing/**/*.ts"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "../**/*.spec.ts",
+    "../**/testing/**/*.ts",
+    "../core/settings/styles/styles.d.ts",
+    "../core/settings/dev/face-modules.d.ts"
+  ],
   "exclude": ["../node_modules", "../targets", "../paf", "../paf.paf-*"]
 }

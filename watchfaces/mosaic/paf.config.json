@@ -22,6 +22,10 @@
     "round-panels": {
       "script": "core/tools/round-panels/generate-round-panels.ts"
     },
+    "settings-data": {
+      "script": "core/tools/settings-data/generate-settings-data.ts",
+      "after": "vibrant"
+    },
     "mask-probes": {
       "script": "core/tools/masks/generate-probes.ts"
     }

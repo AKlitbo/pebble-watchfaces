@@ -13,12 +13,16 @@
   "scripts": {
     "test": "vitest run --config config/vitest.config.ts",
     "test:watch": "vitest --config config/vitest.config.ts",
-    "test:coverage": "vitest run --config config/vitest.config.ts --coverage"
+    "test:coverage": "vitest run --config config/vitest.config.ts --coverage",
+    "settings:dev": "node core/settings/dev/build-dev.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
     "@vitest/coverage-v8": "^4.1.11",
+    "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
+    "preact": "^10.29.8",
+    "sass": "^1.109.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
   }

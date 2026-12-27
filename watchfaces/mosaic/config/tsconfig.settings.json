@@ -1,0 +1,25 @@
+// typechecks the settings app in core/settings and each face's src/settings, which run in the phone's
+// web view as Preact, and the dev page that serves them in Chrome
+{
+  "extends": "../paf/tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "lib": ["DOM", "DOM.Iterable", "ES2020"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": [
+    "../core/settings/**/*.ts",
+    "../core/settings/**/*.tsx",
+    "../*/src/settings/**/*.ts",
+    "../paf/ts/pkjs/pebble.d.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../targets",
+    "../**/*.spec.ts",
+    "../core/settings/testing/**",
+    "../core/settings/dev/build-dev.ts"
+  ]
+}
