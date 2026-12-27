@@ -178,7 +178,7 @@ static const StatPanel1x2 hrv_desc = {
 };
 
 // borrow the Heart Rate colour so the heart tiles read as one family
-STAT_PANEL_1X2(health_hrv, "HRV", SZ_1x2, FEATURE_HEALTH, MOD_HEALTH_HEARTRATE, &hrv_desc);
+STAT_PANEL_1X2(health_hrv, "HRV", SZ_1x2, FEATURE_HEALTH | FEATURE_TIME, MOD_HEALTH_HEARTRATE, &hrv_desc);
 
 // --- HRV trend (1x2) ---
 
@@ -245,7 +245,7 @@ static void health_hrv_trend_body(GridCtx *gctx)
 const ModuleDef mod_health_hrv_trend_def = {
     .label = "HRV",
     .sizes = SZ_1x2,
-    .features = FEATURE_HEALTH,
+    .features = FEATURE_HEALTH | FEATURE_TIME,
     .theme_alias = MOD_HEALTH_HEARTRATE,
     .body = health_hrv_trend_body
 };
@@ -458,7 +458,7 @@ static void health_hrv_history_body(GridCtx *gctx)
 const ModuleDef mod_health_hrv_history_def = {
     .label = "HRV 2H",
     .sizes = SZ_2x2,
-    .features = FEATURE_HEALTH,
+    .features = FEATURE_HEALTH | FEATURE_TIME,
     .theme_alias = MOD_HEALTH_HEARTRATE,
     .body = health_hrv_history_body
 };
@@ -507,7 +507,7 @@ static void health_hrv_states_body(GridCtx *gctx)
 const ModuleDef mod_health_hrv_states_def = {
     .label = "HRV",
     .sizes = SZ_2x2,
-    .features = FEATURE_HEALTH,
+    .features = FEATURE_HEALTH | FEATURE_TIME,
     .theme_alias = MOD_HEALTH_HEARTRATE,
     .body = health_hrv_states_body
 };
@@ -544,7 +544,7 @@ static void health_hrv_day_body(GridCtx *gctx)
 const ModuleDef mod_health_hrv_day_def = {
     .label = "HRV TODAY",
     .sizes = SZ_1x4 | SZ_2x4,
-    .features = FEATURE_HEALTH,
+    .features = FEATURE_HEALTH | FEATURE_TIME,
     .theme_alias = MOD_HEALTH_HEARTRATE,
     .body = health_hrv_day_body
 };

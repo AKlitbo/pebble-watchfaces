@@ -20,6 +20,7 @@
 #include "mosaic/draw/header_fonts.h"
 #include "mosaic/engine/catalog.h"
 #include "mosaic/layout_switch.h"
+#include "mosaic/health_shown.h"
 #include "mosaic/phone_gate.h"
 #include "persist_keys.h"
 #include "reel/reel.h"
@@ -82,6 +83,7 @@ static void on_settings_changed(bool time_or_date_changed)
     // a phone battery panel may have been placed or taken off, which starts or stops the phone's
     // updates for it
     phone_gate_settings_changed();
+    mosaic_apply_health_shown();
 }
 
 static void on_time_tick(void)
@@ -141,6 +143,7 @@ static void init(void)
                                          .sleep = true, .active = true,
                                          .hr_history = HEART_PART(HEALTH_HR_HISTORY), .step_history = HEALTH_STEP_HISTORY, .distance = true,
                                          .persist_key = HEALTH_STORE_KEY}, NULL);
+        mosaic_apply_health_shown();
         time_store_init(time_cfg(), NULL);
         // the health store reads its totals without calling back, so the goal buzz takes its first
         // look here. it waits for the time store, since it files each goal under the day
@@ -154,7 +157,7 @@ static void init(void)
     layout_switch_init();
 
     s_window = window_create();
-    sidereel_setup(s_window);
+    sidereel_setup();
 
     // the reel's first paint happens inside engine_init, so it needs the right minute already
     // settled at offset zero. never animate this one

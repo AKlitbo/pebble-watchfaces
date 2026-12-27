@@ -231,11 +231,9 @@
 /**
  * @brief Register fonts and pull in the palette.
  *
- * Call after the window exists and before engine_init.
- *
- * @param window The main window.
+ * Call before engine_init.
  */
-void sidereel_setup(Window *window);
+void sidereel_setup(void);
 
 /**
  * @brief Fill the engine's slot list: chrome, reel, pennant, the placed panels, and the day track.

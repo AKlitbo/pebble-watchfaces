@@ -26,6 +26,7 @@
 #include "settings_schema.h"
 #include "mosaic/custom_colors.h"
 #include "mosaic/layout_switch.h"
+#include "mosaic/health_shown.h"
 #include "mosaic/phone_gate.h"
 #include "persist_keys.h"
 #include "mosaic/theme.h"
@@ -207,7 +208,7 @@ static void apply_look(void)
 
 void mosaic_before_rebuild(void)
 {
-    window_set_background_color(s_window, theme_background(mosaic_theme()));
+    engine_set_background(theme_background(mosaic_theme()));
 }
 
 /**
@@ -228,6 +229,7 @@ static void on_settings_changed(bool time_or_date_changed)
     // an HRV panel may have been placed or taken off, which turns the sampling on or off
     apply_hrv_rules();
     health_store_set_hrv_period(hrv_period());
+    mosaic_apply_health_shown();
 }
 
 // buzz for an upcoming calendar event. only runs when a Calendar panel is on the layout so a face
@@ -294,7 +296,12 @@ static void on_time_changed(void)
     vibe_hourly(time_store_tm(), gridlock_hourly_vibe());
     calendar_vibe();
     layout_switch_tick();
-    engine_mark_dirty_tags(FEATURE_TIME);
+
+    // the weather store drops an hour or a day that is over without calling back, so the weather
+    // panels are drawn again as one ends. a quarter hour catches the time zones that sit 30 or 45
+    // minutes off, and costs four draws an hour
+    bool quarter = time_store_tm()->tm_min % 15 == 0;
+    engine_mark_dirty_tags(FEATURE_TIME | (quarter ? FEATURE_WEATHER : 0));
 }
 
 static void on_weather_changed(void)
@@ -363,6 +370,7 @@ static void init(void)
                                          .hrv_live_redraw = mosaic_places_module(MOD_HEALTH_HRV_TUNING),
                                          .hrv_persist_key = HRV_STORE_KEY,
                                          .persist_key = HEALTH_STORE_KEY}, NULL);
+        mosaic_apply_health_shown();
         // run the minute tick only. the .beats readout rides that same tick
         time_store_init((TimeConfig){.live = true, .minute_tick = true, .beats = false}, NULL);
         // the health store reads its totals without calling back, so the goal buzz takes its first

@@ -49,9 +49,6 @@ static const GPathInfo PENNANT_PATH = {
 
 static GPath *s_pennant;
 
-// held so a colour change can re-tint the window under the slots as well as the slots themselves
-static Window *s_window;
-
 // resolved once per build so each slot's data pointer has somewhere stable to point
 static PanelSlot s_cells[PANEL_SLOTS_MAX];
 
@@ -214,14 +211,12 @@ static void draw_pennant(GContext *ctx, GRect bounds, const void *data)
     }
 }
 
-void sidereel_setup(Window *window)
+void sidereel_setup(void)
 {
-    s_window = window;
-
     theme_refresh();
     load_fonts();
 
-    window_set_background_color(window, theme_chrome()->background);
+    engine_set_background(theme_chrome()->background);
 
     s_pennant = gpath_create(&PENNANT_PATH);
 }
@@ -292,10 +287,7 @@ void sidereel_apply_theme(void)
 {
     theme_refresh();
 
-    if (s_window)
-    {
-        window_set_background_color(s_window, theme_chrome()->background);
-    }
+    engine_set_background(theme_chrome()->background);
 }
 
 void mosaic_before_rebuild(void)
@@ -310,8 +302,6 @@ void sidereel_teardown(void)
 {
     panel_engine_cleanup();
     modules_cleanup();
-
-    s_window = NULL;
 
     if (s_pennant)
     {
