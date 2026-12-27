@@ -8,10 +8,10 @@ import app from '../../paf/ts/pkjs/app';
 import weather from '../../paf/ts/weather/feature';
 import ideChrome from './clay/chrome-component';
 import fieldHelp from './clay/field-help';
-import clayConfig from './config';
+import settingsConfig from './config';
 
 app.startPebbleApp({
-  clayConfig,
+  settingsConfig,
   // the 95-style restyle of the settings page, and each theme picker's help moved above its picture
   components: [ideChrome],
   customClay: fieldHelp,

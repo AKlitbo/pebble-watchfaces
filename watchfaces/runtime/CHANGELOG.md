@@ -4,6 +4,12 @@ All notable changes to the Runtime watchface, formerly IDE VSCode, are documente
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed the settings page pointing to a plugins switch the Pebble app no longer has. It now says to update the Pebble app, or to enable the weather plugin from its page in the Pebble app. A Preferred Source with no plugin to serve it now reads Not Offered.
+
 ## [3.0.0] - 2026-12-16
 
 ### Added
