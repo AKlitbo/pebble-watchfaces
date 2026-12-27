@@ -10,7 +10,8 @@
         "WEATHER_TEMPERATURE_UNIT": 1,
         "CLOCK_TIMEZONE_1": "0,Time Zone 1",
         "LAYOUT_NIGHT_MODE": 0,
-        "LAYOUT": "1,0,0,4,1;3,1,0,2,2;6,1,2,2,2;7,3,0,2,1;2,3,2,2,1;5,4,0,2,1;24,4,2,2,1"
+        "LAYOUT": "1,0,0,4,1;3,1,0,2,2;6,1,2,2,2;7,3,0,2,1;2,3,2,2,1;5,4,0,2,1;24,4,2,2,1",
+        "READINGS_PANELS": "20BN00000000------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
       },
       "stores": {
         "weather": {
@@ -366,6 +367,18 @@
           { "title": "Dentist", "location": "Downtown", "inMinutes": 1440, "minutes": 60 },
           { "title": "Mom's Birthday", "allDay": true, "inDays": 3 },
           { "title": "Conference", "location": "SF", "inMinutes": 7200, "minutes": 90 }
+        ],
+        "readings": [
+          {
+            "kind": "number",
+            "name": "LIVING ROOM",
+            "label": "TEMPERATURE",
+            "value": "21.5",
+            "unit": "C",
+            "icon": "ICON_WEATHER_THERMOMETER",
+            "tint": true
+          },
+          { "kind": "number", "label": "HUMIDITY", "value": "44", "unit": "%" }
         ]
       },
       "walks": {
@@ -418,6 +431,7 @@
           "panels": "all"
         },
         "phone": { "panels": { "1x2": ["phone-battery", "battery-battery"], "2x2": ["phone-battery"] } },
+        "plugins": { "panels": { "1x2": ["plugin"], "2x2": ["plugin"], "1x4": ["plugin"], "2x4": ["plugin"] } },
         "music": { "panels": { "1x4": ["now-playing"], "2x4": ["now-playing"] } },
         "daytime": {
           "settings": { "CLOCK_TIMEZONE_1": "60,London" },
@@ -1035,6 +1049,7 @@
           "next-moon": "MOD_TIME_MOON_COUNTDOWN",
           "now-playing": "MOD_MUSIC_NOW_PLAYING",
           "phone-battery": "MOD_SYSTEM_PHONE_BATTERY",
+          "plugin": "MOD_PLUGIN_1",
           "precip": "MOD_WEATHER_PRECIP",
           "pressure": "MOD_WEATHER_PRESSURE",
           "quiet": "MOD_SYSTEM_QUIET",

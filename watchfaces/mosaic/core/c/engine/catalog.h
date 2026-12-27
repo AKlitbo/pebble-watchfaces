@@ -185,8 +185,7 @@ typedef struct
     const char *label; ///< the header's words, or NULL for the def's own. They have to last until the panel has drawn
     bool headerless;   ///< true to draw it with no header
     bool borderless;   ///< true to draw it with no border
-    bool own_color;    ///< true to paint the header, border, reading, and icon in color rather than the theme's
-    GColor color;      ///< the panel's own colour, read when own_color is set
+    ModuleColors colors; ///< the panel's own colours, each GColorClear to keep the theme's for that part
 } PanelLook;
 
 /**

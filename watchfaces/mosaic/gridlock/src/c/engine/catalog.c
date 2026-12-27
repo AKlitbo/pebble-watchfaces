@@ -12,6 +12,7 @@
 #include "mosaic/modules/system/system_battery_pair.h"
 #include "modules/system/system_connection.h"
 #include "modules/music/music_now_playing.h"
+#include "modules/plugin/plugin_panel.h"
 #include "mosaic/modules/health/health_hr_graph.h"
 #include "mosaic/modules/time/time_moon.h"
 #include "modules/system/system_quiet.h"
@@ -157,4 +158,21 @@ const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT] = {
     [MOD_TIME_HOUR_BIG] = &mod_time_hour_big_def,
     [MOD_TIME_MIN_BIG] = &mod_time_min_big_def,
     [MOD_TIME_BIGCLOCK] = &mod_time_bigclock_def,
+    // every watch number draws through the one Plugin panel, which reads its own record by the id it was placed as
+    [MOD_PLUGIN_1] = &mod_plugin_def,
+    [MOD_PLUGIN_2] = &mod_plugin_def,
+    [MOD_PLUGIN_3] = &mod_plugin_def,
+    [MOD_PLUGIN_4] = &mod_plugin_def,
+    [MOD_PLUGIN_5] = &mod_plugin_def,
+    [MOD_PLUGIN_6] = &mod_plugin_def,
+    [MOD_PLUGIN_7] = &mod_plugin_def,
+    [MOD_PLUGIN_8] = &mod_plugin_def,
+    [MOD_PLUGIN_9] = &mod_plugin_def,
+    [MOD_PLUGIN_10] = &mod_plugin_def,
+    [MOD_PLUGIN_11] = &mod_plugin_def,
+    [MOD_PLUGIN_12] = &mod_plugin_def,
+    [MOD_PLUGIN_13] = &mod_plugin_def,
+    [MOD_PLUGIN_14] = &mod_plugin_def,
+    [MOD_PLUGIN_15] = &mod_plugin_def,
+    [MOD_PLUGIN_16] = &mod_plugin_def,
 };

@@ -15,6 +15,8 @@
 #include "io/stores/system_store.h"
 #include "io/stores/phone_store.h"
 #include "io/stores/music_store.h"
+#include "io/stores/readings_store.h"
+#include "wire/readings_panels.h"
 #include "ui/fonts.h"
 #include "draw/fonts.h"
 #include "ui/engine/engine.h"
@@ -93,6 +95,13 @@ static bool s_stock_live;    ///< whether the stock store was last started live
 static bool s_calendar_live; ///< whether the calendar store was last started live
 static bool s_stores_seeded; ///< whether dev mode seeded every store, which a save leaves alone
 
+// the icon size the Plugin panels draw at, which the watch sends in its ask so the phone sends icons that fit
+#define READINGS_ICON_SIDE PBL_IF_ROUND_ELSE(19, 14)
+
+// READINGS_PANELS holds one record for each watch number, MOD_PLUGIN_1 first, so the ids and the records
+// have to line up one for one
+_Static_assert(MOD_PLUGIN_16 - MOD_PLUGIN_1 + 1 == READINGS_PANELS_MAX, "one MOD_PLUGIN id for each READINGS_PANELS record");
+
 /**
  * @brief Whether a calendar panel is on any layout.
  *
@@ -105,12 +114,42 @@ static bool calendar_placed(void)
 }
 
 /**
+ * @brief The slots the Plugin panels read, across every layout the watch holds.
+ *
+ * A panel's watch number picks its record in READINGS_PANELS, and the record says which slots its fields
+ * sit in. Only the day, night, and Quiet Time layouts reach the watch, so a panel the settings page keeps
+ * on a spare layout asks for nothing until that layout is given a job.
+ *
+ * @return One bit for each slot a placed panel shows, or 0 with none placed.
+ */
+static uint16_t readings_mask(void)
+{
+    ReadingsPanels panels;
+    readings_panels_read(settings_plugin_panels(), &panels);
+
+    uint16_t mask = 0;
+    for (uint8_t number = 0; number < READINGS_PANELS_MAX; number++)
+    {
+        if (mosaic_places_module(MOD_PLUGIN_1 + number))
+        {
+            mask |= readings_panel_mask(&panels.panel[number]);
+        }
+    }
+    return mask;
+}
+
+/**
  * @brief Starts the music, stock, and calendar stores live only while a panel that shows them is on any
- * layout, and again when a save adds the first one or takes the last one off.
+ * layout, and again when a save adds the first one or takes the last one off. Hands the readings store
+ * the slots the placed Plugin panels read.
  *
  * All three come from plugins, and the phone sends every change, so a live store with nothing showing it
  * would wake the watch for each one. A music or stock store started not live tells the phone so, and the
  * phone stops sending. The phone store follows its own panels the same way, in mosaic/phone_gate.h.
+ *
+ * The readings store always starts live, even with no panel placed. Its mask then says it shows nothing,
+ * so the phone ends a subscription an earlier layout asked for and asks for no permission. A save calls
+ * reconfigure every time, which returns at once when the mask and the icon size are unchanged.
  *
  * @param first True at launch, when the stores start whatever they were before.
  */
@@ -141,6 +180,17 @@ static void apply_feed_rules(bool first)
         s_calendar_live = calendar_live;
         calendar_store_init((CalendarConfig){.live = calendar_live, .poll_min = CALENDAR_POLL_MIN,
                                              .persist_key = CALENDAR_STORE_KEY}, NULL);
+    }
+
+    ReadingsConfig readings = {.live = true, .mask = readings_mask(),
+                               .icon_size = GSize(READINGS_ICON_SIDE, READINGS_ICON_SIDE)};
+    if (first)
+    {
+        readings_store_init(readings, NULL);
+    }
+    else
+    {
+        readings_store_reconfigure(readings);
     }
 }
 
@@ -287,6 +337,29 @@ static void calendar_vibe(void)
     }
 }
 
+/**
+ * @brief Whether any reading the face shows is a moment the watch writes as a time.
+ *
+ * A panel's repaint tags come from its def when the grid is built, so a reading cannot add the time tag
+ * on its own. A moment reads as a clock time under a day away and a weekday past it, so the minute tick
+ * repaints the Plugin panels while one shows.
+ *
+ * @return True when a shown slot holds a moment.
+ */
+static bool readings_show_a_moment(void)
+{
+    for (uint8_t slot = 0; slot < READINGS_FACE_SLOTS; slot++)
+    {
+        bool with_unit;
+        const ReadingSlot *reading = readings_store_slot(slot);
+        if (reading && readings_slot_shows(reading, &with_unit) == READING_SHOWS_MOMENT)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // a change in a store marks that store's own hub tag, so the engine only repaints the cells that
 // read from it instead of the whole grid
 // vibe_hourly buzzes once at the top of each hour with the pattern the user picked, and its first
@@ -301,7 +374,8 @@ static void on_time_changed(void)
     // panels are drawn again as one ends. a quarter hour catches the time zones that sit 30 or 45
     // minutes off, and costs four draws an hour
     bool quarter = time_store_tm()->tm_min % 15 == 0;
-    engine_mark_dirty_tags(FEATURE_TIME | (quarter ? FEATURE_WEATHER : 0));
+    engine_mark_dirty_tags(FEATURE_TIME | (quarter ? FEATURE_WEATHER : 0) |
+                           (readings_show_a_moment() ? FEATURE_READINGS : 0));
 }
 
 static void on_weather_changed(void)
@@ -340,6 +414,25 @@ static void on_music_changed(void)
 {
     engine_mark_dirty_tags(FEATURE_MUSIC);
 }
+
+static void on_readings_changed(void)
+{
+    engine_mark_dirty_tags(FEATURE_READINGS);
+}
+
+#if DEV_MODE
+/**
+ * @brief Logs the free heap on a dev build, read on the round emulator with a full layout to check the
+ * face still has room for its icons and album art.
+ *
+ * @param data Unused.
+ */
+static void log_free_heap(void *data)
+{
+    (void)data;
+    APP_LOG(APP_LOG_LEVEL_INFO, "free heap: %u bytes", (unsigned)heap_bytes_free());
+}
+#endif
 
 static void init(void)
 {
@@ -402,6 +495,7 @@ static void init(void)
     system_store_subscribe(on_system_changed);
     phone_store_subscribe(on_phone_changed);
     music_store_subscribe(on_music_changed);
+    readings_store_subscribe(on_readings_changed);
 
     // the stores own their channels + poll. main only wires settings
     appmessage_on_settings_changed(on_settings_changed);
@@ -417,6 +511,11 @@ static void init(void)
 #endif
 
     dev_start(apply_look);
+
+#if DEV_MODE
+    // after the first paint, so the cells, the fonts, and any album art already hold their memory
+    app_timer_register(2000, log_free_heap, NULL);
+#endif
 }
 
 static void deinit(void)
@@ -425,8 +524,9 @@ static void deinit(void)
     // the watch keeps the HRV request going for an hour after the face closes, so stop it here
     health_store_deinit();
     system_store_deinit();
-    // the album art is a bitmap the music store holds
+    // the album art is a bitmap the music store holds, and the readings store holds its panels' icons
     music_store_deinit();
+    readings_store_deinit();
     engine_deinit();
     panel_engine_cleanup();
     modules_cleanup();

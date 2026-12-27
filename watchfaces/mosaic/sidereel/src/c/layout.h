@@ -223,10 +223,10 @@
 // every slot must carry a non-zero tag: the engine repaints a tagless slot on every
 // mark_dirty_tags call, which during a scroll means the whole face redraws each frame
 //
-// a panel's slot carries its module's FEATURE_ bits, and so do the stores' changes. these two sit past the last
-// of those
-#define TAG_REEL   (1u << 8) ///< the scroll frames, and nothing else
-#define TAG_CHROME (1u << 9) ///< static, so only a rebuild repaints it
+// a panel's slot carries its module's FEATURE_ bits, and so do the stores' changes. these two sit well past
+// the last of those, so a feature the family adds later cannot land on the same bit
+#define TAG_REEL   (1u << 16) ///< the scroll frames, and nothing else
+#define TAG_CHROME (1u << 17) ///< static, so only a rebuild repaints it
 
 /**
  * @brief Register fonts and pull in the palette.

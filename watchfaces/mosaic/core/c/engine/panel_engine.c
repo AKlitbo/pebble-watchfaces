@@ -806,13 +806,25 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
     // the colours follow theme_alias, but the header/border flags below stay per size and per
     // module id, so two grouped panels still toggle independently
     grid_ctx_use_colors_of(&gctx, (ModuleType)slot->module);
-    if (look.own_color)
+
+    // a panel's own colours go over the theme's one part at a time, the way a custom theme's do, and a
+    // part left clear keeps the theme's
+    if (!gcolor_equal(look.colors.accent, GColorClear))
     {
-        // the caption keeps the theme's colour, as a panel's captions do under every theme
-        gctx.color_accent = look.color;
-        gctx.color_value = look.color;
-        gctx.color_icon = look.color;
-        gctx.color_label = label_color_for(look.color);
+        gctx.color_accent = look.colors.accent;
+        gctx.color_label = label_color_for(look.colors.accent);
+    }
+    if (!gcolor_equal(look.colors.value, GColorClear))
+    {
+        gctx.color_value = look.colors.value;
+    }
+    if (!gcolor_equal(look.colors.icon, GColorClear))
+    {
+        gctx.color_icon = look.colors.icon;
+    }
+    if (!gcolor_equal(look.colors.subtitle, GColorClear))
+    {
+        gctx.color_subtitle = look.colors.subtitle;
     }
 
     // every module goes through draw_frame. the header is dropped for always-headerless

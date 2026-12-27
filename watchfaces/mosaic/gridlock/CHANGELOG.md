@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added Plugin panels. Build them from any plugin on your phone or your Pebble app complications, at any size on both watches, give their numbers a gauge or a goal bar, and share them as text.
 - Added a full backup at the foot of the Settings page. Export every layout, colour, and setting as text, and import it on any phone, picking which parts to take.
 - Added your colours and theme to the panel pictures on the settings page, so each one looks as it does on your watch.
 

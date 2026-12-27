@@ -96,3 +96,10 @@
  *
  * What the phone is playing, with its album art.
  */
+
+/**
+ * @defgroup gridlock_mod_plugin Plugin
+ * @ingroup gridlock_modules
+ *
+ * The Plugin panel, which shows fields of any plugin on the phone, or one of the Pebble app's complications.
+ */
