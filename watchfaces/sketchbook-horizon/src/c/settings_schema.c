@@ -14,6 +14,7 @@
 #include "theme/palette.h"
 #include "theme/palette_active.h"
 #include "scene/scene.h"
+#include "motion/raise_look.h"
 
 #include <stddef.h>
 
@@ -123,7 +124,7 @@ static const SettingField s_fields[] = {
     // Medium unless picked, 0.3 seconds
     { .id = SETTING_RAISE_DELAY, .message_key = &MESSAGE_KEY_APPEARANCE_RAISE_DELAY,
       .type = SETTING_ENUM_U8, .offset = offsetof(SketchbookSettings, raise_delay),
-      .enum_count = ANIM_RAISE_DELAY_COUNT, .default_num = 1 },
+      .enum_count = RAISE_LOOK_DELAY_COUNT, .default_num = RAISE_LOOK_DELAY_MEDIUM },
 };
 
 static const SettingsSchema s_schema = {
