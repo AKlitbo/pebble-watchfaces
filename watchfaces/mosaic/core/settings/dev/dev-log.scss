@@ -1,0 +1,53 @@
+@use 'tokens' as *;
+
+// the dev page's watch log, kept in the bottom left corner just over the bar along the foot
+.dev-log {
+  position: fixed;
+  left: 8px;
+  bottom: calc(#{$tab-bar-room} + 8px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+}
+
+.dev-log-button {
+  @include secondary-button;
+
+  min-height: 32px;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.dev-log-list {
+  margin: 0;
+  padding: 8px;
+  width: 340px;
+  max-width: 100%;
+  max-height: 50vh;
+  overflow: auto;
+  list-style: none;
+  background: $panel;
+  border: 1px solid $line-control;
+  font-family: $mono;
+  font-size: 11px;
+  color: $ink-2;
+}
+
+.dev-log-entry {
+  padding: 4px 0;
+  border-bottom: 1px solid $line;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  &.is-save {
+    color: $ink;
+  }
+}
+
+.dev-log-at {
+  display: block;
+  color: $ink-muted;
+}
