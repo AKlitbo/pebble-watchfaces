@@ -77,6 +77,17 @@ jobs:
       - uses: AKlitbo/pebble-app-framework-cli/.github/actions/sync@v2.1.0
       - run: paf test
 
+      # paf leaves the framework's tests out of paf/, so Unity comes from the framework at the tag
+      # the unit pins
+      - name: Mosaic C Specs
+        working-directory: watchfaces/mosaic
+        run: |
+          tag=$(node -p "require('./paf.config.json').framework")
+          git -c advice.detachedHead=false clone --quiet --depth 1 --filter=blob:none --sparse --branch "$tag" \
+            https://github.com/AKlitbo/pebble-app-framework.git "$RUNNER_TEMP/framework"
+          git -C "$RUNNER_TEMP/framework" sparse-checkout set tests/c/spec/unity
+          make spec UNITY="$RUNNER_TEMP/framework/tests/c/spec/unity"
+
   lint:
     runs-on: ubuntu-latest
     steps:
