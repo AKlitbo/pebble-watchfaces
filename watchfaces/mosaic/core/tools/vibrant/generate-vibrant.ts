@@ -167,11 +167,19 @@ function validate(order: string[], source: VibrantSource, paletteNames: Set<stri
   }
 }
 
-/** The C table: one designated-initialiser row per coloured module, mono ones left out. */
+/**
+ * The C table: one designated-initialiser row per coloured module, mono ones left out. The Plugin panels after the
+ * first share its row on the watch, so the table stops at MOD_PLUGIN_1, the last of MOD_ROW_COUNT rows.
+ */
 function buildHeader(order: string[], source: VibrantSource): string {
   const rows: string[] = [];
+  const last = order.indexOf('MOD_PLUGIN_1');
 
-  for (const name of order) {
+  if (last < 0) {
+    throw new Error('MOD_PLUGIN_1 is missing from the ModuleType enum, and the C table stops at it');
+  }
+
+  for (const name of order.slice(0, last + 1)) {
     const colors = resolveColors(source, name);
     const set = CHANNELS.filter((channel) => colors[channel]);
 
@@ -191,7 +199,7 @@ function buildHeader(order: string[], source: VibrantSource): string {
     '',
     '// each module\'s VIBRANT colours, indexed by ModuleType. an unlisted or GColorClear',
     '// channel keeps the mono base. include after catalog.h so the ids and ModuleColors exist',
-    'static const ModuleColors MODULE_VIBRANT[MOD_TYPE_COUNT] = {',
+    'static const ModuleColors MODULE_VIBRANT[MOD_ROW_COUNT] = {',
     ...rows,
     '};',
     '',

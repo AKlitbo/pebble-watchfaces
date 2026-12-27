@@ -13,7 +13,7 @@ static const ModuleDef s_empty_def = {.label = "EMPTY", .sizes = 0};
 
 const ModuleDef *module_def(ModuleType type)
 {
-    const ModuleDef *def = type < MOD_TYPE_COUNT ? mosaic_module_defs[type] : NULL;
+    const ModuleDef *def = type < MOD_TYPE_COUNT ? mosaic_module_defs[module_row(type)] : NULL;
     return def ? def : &s_empty_def;
 }
 

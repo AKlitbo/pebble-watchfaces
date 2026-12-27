@@ -119,6 +119,40 @@ typedef enum
 } ModuleType;
 
 /**
+ * @brief Whether a module is one of the Plugin panels, which set their own header, border, and colour.
+ *
+ * @param type The module type.
+ * @return True for MOD_PLUGIN_1 to MOD_PLUGIN_16.
+ */
+static inline bool module_is_plugin(ModuleType type)
+{
+    return type >= MOD_PLUGIN_1 && type <= MOD_PLUGIN_16;
+}
+
+/**
+ * @brief How many rows a table kept by module id holds.
+ *
+ * The sixteen Plugin panels draw through one def with one Vibrant colour, and the Look string never carries
+ * a record for them, so they share MOD_PLUGIN_1's row and a table stops there. module_row gives the row.
+ */
+#define MOD_ROW_COUNT (MOD_PLUGIN_1 + 1)
+
+// ids are saved in layouts, so a new module goes on the end. one after the Plugin panels would sit past every
+// table's last row, so the Plugin panels have to stay the end of the list
+_Static_assert(MOD_PLUGIN_16 + 1 == MOD_TYPE_COUNT, "the Plugin panels must stay the last ids, since tables stop at MOD_ROW_COUNT");
+
+/**
+ * @brief The row a module's entry sits on in a table of MOD_ROW_COUNT rows.
+ *
+ * @param type The module type, below MOD_TYPE_COUNT.
+ * @return MOD_PLUGIN_1 for any Plugin panel, and the type itself for every other module.
+ */
+static inline uint8_t module_row(ModuleType type)
+{
+    return (uint8_t)(module_is_plugin(type) ? MOD_PLUGIN_1 : type);
+}
+
+/**
  * @brief A cell's exact footprint: height (rows) by width (columns), to match the HxW
  * naming people see. A module says which of these it is allowed to use, and each one
  * gets its own pixel tweaks.
@@ -177,8 +211,8 @@ typedef struct
  * @brief How one placed panel asks to look, for a panel whose header, border, and colour are its own
  * settings rather than the face's.
  *
- * The engine starts it zeroed and hands it to the panel's look hook before it draws the frame. A field left
- * zeroed keeps what the engine does without the hook.
+ * Only the Plugin panels have one. The engine starts it zeroed and has plugin_panel_look fill it in before it
+ * draws the frame. A field left zeroed keeps what the engine does for any other panel.
  */
 typedef struct
 {
@@ -223,9 +257,6 @@ typedef struct
     /// keeps its usual 2x2 layout in the middle of a round watch rather than hugging the middle line.
     /// a panel without it only builds that layout for a square watch
     bool        own_quarter;
-    /// fills in how one placement looks, for a panel whose header, border, and colour are set on the panel
-    /// itself rather than through the face's header and border switches, or NULL to use those
-    void (*look)(ModuleType module, ModuleSize size, PanelLook *look);
 } ModuleDef;
 
 /**
@@ -237,9 +268,9 @@ typedef struct
  */
 bool module_allows_size(ModuleType type, ModuleSize size);
 
-/** @brief The panels a face carries, by module type. Each face has its own, in its engine/catalog.c, and a panel it
+/** @brief The panels a face carries, by module_row. Each face has its own, in its engine/catalog.c, and a panel it
  * leaves out is NULL. */
-extern const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT];
+extern const ModuleDef *const mosaic_module_defs[MOD_ROW_COUNT];
 
 /**
  * @brief Looks up the description for a module type.

@@ -4,7 +4,7 @@
 
 // each module's VIBRANT colours, indexed by ModuleType. an unlisted or GColorClear
 // channel keeps the mono base. include after catalog.h so the ids and ModuleColors exist
-static const ModuleColors MODULE_VIBRANT[MOD_TYPE_COUNT] = {
+static const ModuleColors MODULE_VIBRANT[MOD_ROW_COUNT] = {
     [MOD_COMPOSITE_DATETIME] = { .accent = GColorVividCerulean, .value = GColorVividCerulean, .icon = GColorVividCerulean },
     [MOD_SYSTEM_BATTERY] = { .accent = GColorGreen, .value = GColorGreen, .icon = GColorGreen },
     [MOD_WEATHER_CURRENT] = { .accent = GColorMediumAquamarine, .value = GColorMediumAquamarine, .icon = GColorMediumAquamarine },
@@ -84,19 +84,4 @@ static const ModuleColors MODULE_VIBRANT[MOD_TYPE_COUNT] = {
     [MOD_TIME_STACKED] = { .accent = GColorVividCerulean, .value = GColorVividCerulean, .icon = GColorVividCerulean },
     [MOD_HEALTH_GOALS] = { .accent = GColorKellyGreen, .value = GColorKellyGreen, .icon = GColorKellyGreen },
     [MOD_PLUGIN_1] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_2] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_3] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_4] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_5] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_6] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_7] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_8] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_9] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_10] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_11] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_12] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_13] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_14] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_15] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
-    [MOD_PLUGIN_16] = { .accent = GColorMalachite, .value = GColorMalachite, .icon = GColorMalachite },
 };

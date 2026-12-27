@@ -55,7 +55,7 @@
 #include "mosaic/modules/weather/weather_uv.h"
 #include "mosaic/modules/weather/weather_wind.h"
 
-const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT] = {
+const ModuleDef *const mosaic_module_defs[MOD_ROW_COUNT] = {
 #if !defined(PBL_PLATFORM_GABBRO)
     // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
     // app. HEART_PANELS in core/settings/layout/watch.ts keeps the same ones out of the palette
@@ -113,22 +113,8 @@ const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT] = {
     [MOD_WEATHER_SOLAR] = &mod_weather_solar_def,
 
     // every watch number draws through the one Plugin panel, in a 1x2 or a 2x2
+    // every Plugin panel shares this row, as module_row folds them onto it
     [MOD_PLUGIN_1] = &mod_plugin_def,
-    [MOD_PLUGIN_2] = &mod_plugin_def,
-    [MOD_PLUGIN_3] = &mod_plugin_def,
-    [MOD_PLUGIN_4] = &mod_plugin_def,
-    [MOD_PLUGIN_5] = &mod_plugin_def,
-    [MOD_PLUGIN_6] = &mod_plugin_def,
-    [MOD_PLUGIN_7] = &mod_plugin_def,
-    [MOD_PLUGIN_8] = &mod_plugin_def,
-    [MOD_PLUGIN_9] = &mod_plugin_def,
-    [MOD_PLUGIN_10] = &mod_plugin_def,
-    [MOD_PLUGIN_11] = &mod_plugin_def,
-    [MOD_PLUGIN_12] = &mod_plugin_def,
-    [MOD_PLUGIN_13] = &mod_plugin_def,
-    [MOD_PLUGIN_14] = &mod_plugin_def,
-    [MOD_PLUGIN_15] = &mod_plugin_def,
-    [MOD_PLUGIN_16] = &mod_plugin_def,
 
     // everything else is a panel this face leaves out. the id stays valid and simply draws nothing
 };

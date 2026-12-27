@@ -60,8 +60,8 @@ const SettingsSchema mosaic_custom_theme_schema = {
 static char s_custom_more[MOSAIC_CUSTOM_MORE_LEN];
 static bool s_custom_more_read;
 
-// each module's colours and flags as the string sets them
-static LookEntry s_looks[MOD_TYPE_COUNT];
+// each module's colours and flags as the string sets them, by module_row
+static LookEntry s_looks[MOD_ROW_COUNT];
 // false until the saved blobs have been parsed into s_looks. mosaic_set_custom_colors clears it so the next
 // read parses again. cheaper than holding a copy of the string to compare
 static bool s_custom_parsed;
@@ -95,21 +95,21 @@ static void ensure_custom_parsed(void)
     ensure_more_read();
 
     // an older string's colours are keyed by each group's head, so the walk needs every module's head
-    uint8_t alias[MOD_TYPE_COUNT];
-    for (int id = 0; id < MOD_TYPE_COUNT; id++)
+    uint8_t alias[MOD_ROW_COUNT];
+    for (int id = 0; id < MOD_ROW_COUNT; id++)
     {
         alias[id] = module_def((ModuleType)id)->theme_alias;
     }
 
     look_string_read(s_custom_theme.colors, sizeof(s_custom_theme.colors), s_custom_more, sizeof(s_custom_more),
-                     s_custom_flags.flags, sizeof(s_custom_flags.flags), alias, s_looks, MOD_TYPE_COUNT);
+                     s_custom_flags.flags, sizeof(s_custom_flags.flags), alias, s_looks, MOD_ROW_COUNT);
 }
 
 ModuleColors mosaic_custom_color(uint8_t module)
 {
     // no record is kept for the empty module, so an id past the catalogue reads as unset through it
     ensure_custom_parsed();
-    const LookEntry *entry = &s_looks[module < MOD_TYPE_COUNT ? module : MOD_EMPTY];
+    const LookEntry *entry = &s_looks[module < MOD_TYPE_COUNT ? module_row((ModuleType)module) : MOD_EMPTY];
     return (ModuleColors){ .accent = { .argb = entry->accent }, .value = { .argb = entry->value },
                            .icon = { .argb = entry->icon }, .subtitle = { .argb = entry->subtitle } };
 }
@@ -125,7 +125,7 @@ bool mosaic_headerless(uint8_t module, ModuleSize size)
     ensure_custom_parsed();
     if (module < MOD_TYPE_COUNT && size < MSIZE_COUNT)
     {
-        return (s_looks[module].flags & (1 << size)) != 0;
+        return (s_looks[module_row((ModuleType)module)].flags & (1 << size)) != 0;
     }
     return false;
 }
@@ -135,7 +135,7 @@ bool mosaic_borderless(uint8_t module, ModuleSize size)
     ensure_custom_parsed();
     if (module < MOD_TYPE_COUNT && size < MSIZE_COUNT)
     {
-        return (s_looks[module].flags & (1 << (4 + size))) != 0;
+        return (s_looks[module_row((ModuleType)module)].flags & (1 << (4 + size))) != 0;
     }
     return false;
 }

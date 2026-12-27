@@ -24,6 +24,15 @@
 extern const ModuleDef mod_plugin_def;
 
 /**
+ * @brief Fills in how one placed Plugin panel looks: its border, its colours, and its header's words, or
+ * no header. The engine calls it for every MOD_PLUGIN id before it draws the frame.
+ *
+ * @param module The panel's MOD_PLUGIN id.
+ * @param[out] look Starts zeroed. A free number leaves it that way, so it draws in the theme's colours.
+ */
+void plugin_panel_look(ModuleType module, PanelLook *look);
+
+/**
  * @brief What the readings store starts or reconfigures with for the placed Plugin panels.
  *
  * The store is always live, even with no panel placed. Its mask then says it shows nothing, so the phone

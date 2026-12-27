@@ -53,6 +53,24 @@ describe('resolveColors', () => {
   });
 });
 
+describe('buildHeader', () => {
+  /** A row past MOD_PLUGIN_1 would not compile on the watch, and a row cut before it would leave a panel mono. */
+  test('stops the C table at MOD_PLUGIN_1, which the later Plugin panels share', () => {
+    const plugins = {
+      'MOD_A': { color: 'Red' },
+      'MOD_B': { alias: 'MOD_A' },
+      'MOD_PLUGIN_1': { color: 'Malachite' },
+      'MOD_PLUGIN_2': { alias: 'MOD_PLUGIN_1' },
+    };
+
+    const result = buildHeader(['MOD_A', 'MOD_B', 'MOD_PLUGIN_1', 'MOD_PLUGIN_2'], plugins);
+
+    expect(result).toContain('[MOD_B] = { .accent = GColorRed');
+    expect(result).toContain('[MOD_PLUGIN_1] = { .accent = GColorMalachite');
+    expect(result).not.toContain('[MOD_PLUGIN_2]');
+  });
+});
+
 describe('validate', () => {
   /** A palette typo would compile in C as an unknown GColor or render a box in the editor. */
   test('rejects a colour that is not a Pebble-64 name', () => {

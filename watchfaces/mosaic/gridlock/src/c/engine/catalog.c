@@ -71,7 +71,7 @@
 // core/pkjs/module-panels.ts. a reading with nothing beside it sticks to the half sizes (1x2/2x2), since a
 // lonely "80%" in a full-width panel just looks like a mistake
 
-const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT] = {
+const ModuleDef *const mosaic_module_defs[MOD_ROW_COUNT] = {
 #if !defined(PBL_PLATFORM_GABBRO)
     // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
     // app. HEART_PANELS in core/settings/layout/watch.ts keeps the same ones out of the palette
@@ -159,20 +159,6 @@ const ModuleDef *const mosaic_module_defs[MOD_TYPE_COUNT] = {
     [MOD_TIME_MIN_BIG] = &mod_time_min_big_def,
     [MOD_TIME_BIGCLOCK] = &mod_time_bigclock_def,
     // every watch number draws through the one Plugin panel, which reads its own record by the id it was placed as
+    // every Plugin panel shares this row, as module_row folds them onto it
     [MOD_PLUGIN_1] = &mod_plugin_def,
-    [MOD_PLUGIN_2] = &mod_plugin_def,
-    [MOD_PLUGIN_3] = &mod_plugin_def,
-    [MOD_PLUGIN_4] = &mod_plugin_def,
-    [MOD_PLUGIN_5] = &mod_plugin_def,
-    [MOD_PLUGIN_6] = &mod_plugin_def,
-    [MOD_PLUGIN_7] = &mod_plugin_def,
-    [MOD_PLUGIN_8] = &mod_plugin_def,
-    [MOD_PLUGIN_9] = &mod_plugin_def,
-    [MOD_PLUGIN_10] = &mod_plugin_def,
-    [MOD_PLUGIN_11] = &mod_plugin_def,
-    [MOD_PLUGIN_12] = &mod_plugin_def,
-    [MOD_PLUGIN_13] = &mod_plugin_def,
-    [MOD_PLUGIN_14] = &mod_plugin_def,
-    [MOD_PLUGIN_15] = &mod_plugin_def,
-    [MOD_PLUGIN_16] = &mod_plugin_def,
 };

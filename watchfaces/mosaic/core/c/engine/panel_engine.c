@@ -16,6 +16,7 @@
 #include "mosaic/draw/header_fonts.h"
 #include "mosaic/draw/panel_styles.h"
 #include "mosaic/engine/vibrant_table.g.h"
+#include "mosaic/modules/plugin/plugin_panel.h"
 #include "settings_schema.h"
 #include "mosaic/custom_colors.h"
 #include "mosaic/theme.h"
@@ -778,7 +779,7 @@ static Palette module_palette(uint8_t own, uint8_t group)
     Palette pal = s_base_pal;
     if (s_theme == THEME_VIBRANT)
     {
-        lay_colors(&pal, &MODULE_VIBRANT[group]);
+        lay_colors(&pal, &MODULE_VIBRANT[module_row((ModuleType)group)]);
     }
 
     if (s_theme == THEME_CUSTOM || mosaic_custom_everywhere())
@@ -839,11 +840,12 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
         .flat_below = slot->header_curves ? slot->frame.origin.y + slot->frame.size.h / 2 < ROUND_MID : slot->header_below,
 #endif
     };
-    // a panel that sets its own header, border, and colour says how this placement looks
+    // a Plugin panel sets its own header, border, and colour, so it says how this placement looks
+    bool own_look = module_is_plugin(slot->module);
     PanelLook look = {0};
-    if (def->look)
+    if (own_look)
     {
-        def->look(slot->module, slot->msize, &look);
+        plugin_panel_look(slot->module, &look);
     }
 
     // the Vibrant colours follow theme_alias, but the Look colours and the header/border flags below stay
@@ -867,9 +869,9 @@ void panel_draw(GContext *ctx, GRect bounds, const void *data)
     // some of those modules have room for a header after all where it follows the ring, and then the toggle decides
     never_headed = never_headed && !(slot->header_curves && (def->curved_sizes & (1 << slot->msize)));
 #endif
-    // a panel with a look hook carries its own header and border settings, so the face's switches never apply
-    gctx.headerless = never_headed || (def->look ? look.headerless : mosaic_headerless(slot->module, slot->msize));
-    gctx.borderless = def->look ? look.borderless : mosaic_borderless(slot->module, slot->msize);
+    // a Plugin panel carries its own header and border settings, so the face's switches never apply
+    gctx.headerless = never_headed || (own_look ? look.headerless : mosaic_headerless(slot->module, slot->msize));
+    gctx.borderless = own_look ? look.borderless : mosaic_borderless(slot->module, slot->msize);
     const char *label_text = look.label ? look.label : (def->get_label ? def->get_label(gctx.size) : def->label);
     draw_frame(&gctx, def, label_text);
 

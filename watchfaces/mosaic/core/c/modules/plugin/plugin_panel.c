@@ -112,9 +112,8 @@ static const char *header_words(const ReadingsPanelPlace *place, const char *lab
     return (place->header == READINGS_HEADER_FIELD || !name[0]) ? label : name;
 }
 
-static void plugin_look(ModuleType module, ModuleSize size, PanelLook *look)
+void plugin_panel_look(ModuleType module, PanelLook *look)
 {
-    (void)size;
     ReadingsPanelPlace place;
     read_place(module, &place);
     if (!place.fields)
@@ -462,7 +461,6 @@ const ModuleDef mod_plugin_def = {
     .features = FEATURE_READINGS,
     .body = plugin_body,
     .theme_alias = MOD_PLUGIN_1,
-    .look = plugin_look,
 };
 
 ReadingsConfig plugin_panels_readings(void)
