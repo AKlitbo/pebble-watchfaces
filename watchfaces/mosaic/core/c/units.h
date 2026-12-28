@@ -36,13 +36,12 @@ bool mosaic_clock_is_24h(void);
 const char *mosaic_format_clock(char *out, size_t n, int hour24, int minute);
 
 /**
- * @brief Where a field is in the wearer's date format, so a panel that writes the date its own way can keep the
- * day and the month the same way round.
+ * @brief Whether the wearer's date format puts the day ahead of the month, as a name or a number, so a panel that
+ * writes the date its own way can keep them the same way round.
  *
- * @param field The field's strftime letter, such as 'd' for the day.
- * @return How far into the format it is, or -1 when the format leaves it out.
+ * @return True when the day comes first, false when it does not or the format leaves either out.
  */
-int mosaic_date_field_at(char field);
+bool mosaic_date_day_first(void);
 
 /**
  * @brief Whether distances read in miles.

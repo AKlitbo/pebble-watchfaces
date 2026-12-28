@@ -21,7 +21,8 @@ const char *mosaic_format_clock(char *out, size_t n, int hour24, int minute)
     return clock_format_hm(out, n, hour24, minute, readout_clock_style());
 }
 
-int mosaic_date_field_at(char field)
+// where a field is in the wearer's date format, or -1 when the format leaves it out
+static int date_field_at(char field)
 {
     // looked for by hand, since the firmware does not export strstr and linking it costs over 1 KB
     const char *format = settings_str(SETTING_DATE_FORMAT);
@@ -33,6 +34,14 @@ int mosaic_date_field_at(char field)
         }
     }
     return -1;
+}
+
+bool mosaic_date_day_first(void)
+{
+    int day = date_field_at('d');
+    int month = date_field_at('b');
+    month = month >= 0 ? month : date_field_at('m');
+    return day >= 0 && day < month;
 }
 
 bool mosaic_distance_in_miles(void)
