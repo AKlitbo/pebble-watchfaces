@@ -315,7 +315,7 @@ static void calendar_vibe(void)
 // call after launch only remembers the hour, so reopening the face in minute 0 stays quiet
 static void on_time_changed(void)
 {
-    vibe_hourly(time_store_tm(), gridlock_hourly_vibe());
+    vibe_hourly(time_store_tm(), settings_u8(SETTING_HOURLY_VIBE));
     calendar_vibe();
     layout_switch_tick();
 

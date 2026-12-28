@@ -109,7 +109,7 @@ jobs:
       - uses: AKlitbo/pebble-app-framework-cli/.github/actions/sync@v2.2.1
       - run: paf typecheck
 
-  # the generated files each face commits, such as its Clay components and thumbnails, still match
+  # the generated files each face commits, such as its settings data and dials, still match
   # what the framework's generators would write
   check:
     runs-on: ubuntu-latest

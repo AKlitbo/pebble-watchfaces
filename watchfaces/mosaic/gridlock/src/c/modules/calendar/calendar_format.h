@@ -77,6 +77,16 @@ void cal_draw_event_line(GridCtx *gctx, const CalendarEvent *event, FontId font,
 void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y, bool next);
 
 /**
+ * @brief Draws the next few events as agenda rows, from a line down.
+ *
+ * @param gctx The grid context.
+ * @param rows The most events to draw.
+ * @param top The first row's line.
+ * @param now The time to look from.
+ */
+void cal_draw_agenda_list(GridCtx *gctx, int rows, int top, time_t now);
+
+/**
  * @brief Draws the next few events as agenda rows, in the middle of the lines they are given.
  *
  * @param gctx The grid context.

@@ -5,6 +5,7 @@
  * @ingroup mosaic_mod_health
  */
 #include "health_steps.h"
+#include "health_charts.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/health_store.h"
 #include "health/goals.h"
@@ -13,19 +14,6 @@
 #include "system/units/units.h"
 #include "text/number_format.h"
 #include <stdio.h>
-
-// fills `val` with the grouped step count, or the placeholder while there is no reading yet
-static void format_step_count(char *val, size_t n)
-{
-    int steps = health_store_steps();
-    if (steps < 0)
-    {
-        snprintf(val, n, "--");
-        return;
-    }
-
-    number_group(val, n, steps);
-}
 
 // fills `val` with the steps readout honouring the STEPS_MODE setting: a grouped step
 // count by default, or today's walked distance in miles/km when the user picks one.
@@ -42,7 +30,7 @@ static const char *format_steps_readout(char *val, size_t n)
         return units_distance_unit(miles);
     }
 
-    format_step_count(val, n);
+    health_fmt_total(val, n, health_store_steps());
     return NULL;
 }
 
@@ -94,7 +82,7 @@ STAT_PANEL_GOAL(health_steps, "STEPS", SZ_1x2 | SZ_2x2, FEATURE_HEALTH, 0, &step
 static void steps_count_1x2(char *out, size_t n, const char **unit_out)
 {
     (void)unit_out;
-    format_step_count(out, n);
+    health_fmt_total(out, n, health_store_steps());
 }
 
 const StatPanelDesc health_steps_goal_desc = {

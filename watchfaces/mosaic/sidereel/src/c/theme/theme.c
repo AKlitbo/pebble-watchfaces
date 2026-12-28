@@ -10,7 +10,6 @@
 #include "theme.h"
 
 #include "settings_schema.h"
-#include "system/settings/settings.h"
 
 /**
  * @addtogroup watchface-sidereel

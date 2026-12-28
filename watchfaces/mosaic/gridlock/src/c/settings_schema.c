@@ -139,11 +139,11 @@ typedef struct GridlockClock
 } GridlockClock;
 _Static_assert(sizeof(GridlockClock) == GRIDLOCK_CLOCK_SIZE, "clock blob size is frozen; fields append only");
 
-/** @brief Bluetooth settings: the icon and the connect and disconnect vibes. */
+/** @brief Bluetooth settings: the connect and disconnect vibes. */
 typedef struct GridlockBluetooth
 {
     uint8_t version;
-    bool    bluetooth_icon;
+    uint8_t spare; ///< nothing reads it. it holds the place of a byte that saved blobs have
     uint8_t vibe_connect;
     uint8_t vibe_disconnect;
 } GridlockBluetooth;
@@ -252,19 +252,16 @@ static const SettingField s_goal_vibe_fields[] = {
 // --- clock (key 5) ---
 static const SettingField s_clock_fields[] = {
     KNOWN_DATE_FORMAT(GridlockClock, date_format),
-    { .id = SETTING_TIME_FORMAT, .message_key = &MESSAGE_KEY_CLOCK_TIME_FORMAT,
-      .type = SETTING_ENUM_U8, .offset = offsetof(GridlockClock, time_format),
-      .enum_count = TIME_FORMAT_COUNT, .affects_layout = true, .default_num = 0 },
+    KNOWN_TIME_FORMAT(offsetof(GridlockClock, time_format)),
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_CLOCK_TIMEZONE_1, .type = SETTING_CSTRING,
       .offset = offsetof(GridlockClock, time_zone_offset_1), .size = sizeof(s_clock.time_zone_offset_1),
       .default_str = "" },
-    FACE_ENUM(GridlockClock, hourly_vibe, CLOCK_HOURLY_VIBE, VIBE_COUNT, 0),
+    KNOWN_HOURLY_VIBE(offsetof(GridlockClock, hourly_vibe)),
     FACE_ENUM(GridlockClock, week_start, CLOCK_WEEK_START, 2, 0),
 };
 
 // --- bluetooth (key 6) ---
 static const SettingField s_bluetooth_fields[] = {
-    KNOWN_BLUETOOTH_ICON(offsetof(GridlockBluetooth, bluetooth_icon)),
     KNOWN_BLUETOOTH_VIBE_CONNECT(offsetof(GridlockBluetooth, vibe_connect)),
     KNOWN_BLUETOOTH_VIBE_DISCONNECT(offsetof(GridlockBluetooth, vibe_disconnect)),
 };
@@ -499,11 +496,6 @@ uint8_t mosaic_panel_style(void)
 uint8_t mosaic_header_font(void)
 {
     return s_core.header_font;
-}
-
-uint8_t gridlock_hourly_vibe(void)
-{
-    return s_clock.hourly_vibe;
 }
 
 uint8_t mosaic_week_start(void)

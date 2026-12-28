@@ -125,12 +125,12 @@ static void draw_chrome(GContext *ctx, GRect bounds, const void *data)
  * @brief The day track around the outside.
  *
  * @param ctx The graphics context.
- * @param bounds The slot bounds (the full window).
+ * @param bounds Unused.
  * @param data Unused.
  */
 static void draw_band(GContext *ctx, GRect bounds, const void *data)
 {
-    band_draw(ctx, bounds, theme_chrome());
+    band_draw(ctx, theme_chrome());
 }
 
 /**
@@ -284,7 +284,8 @@ uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds)
     return index > max ? max : index;
 }
 
-void sidereel_apply_theme(void)
+// takes the palette again. the caller's rebuild is what puts the new colours on every slot
+static void apply_theme(void)
 {
     theme_refresh();
 
@@ -296,7 +297,7 @@ void mosaic_before_rebuild(void)
     // the scroll timer marks the reel layer dirty, and the rebuild is about to destroy that layer
     reel_cancel();
     // the new layout can have its own theme, which the reel, the pointer, and the window all take
-    sidereel_apply_theme();
+    apply_theme();
 }
 
 void sidereel_teardown(void)

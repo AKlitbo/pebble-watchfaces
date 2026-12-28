@@ -236,7 +236,19 @@ static void draw_letters(GridCtx *gctx, const char *letters, GRect value_rect, F
             GTextAlignmentLeft);
 }
 
-void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, FontId value_font)
+/**
+ * @brief Puts an icon so its bottom edge matches the visible bottom of a value that
+ * was already drawn, sat 5px in from the right edge. We figure out the value's bottom
+ * from the font's size facts.
+ *
+ * A 1x2 pins its icon to the bottom corner instead.
+ *
+ * @param gctx The grid context.
+ * @param icon The icon to place.
+ * @param value_rect The box the value was drawn in.
+ * @param value_font The font the value used, so we know its cap height.
+ */
+static void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, FontId value_font)
 {
     if (icon->letters)
     {
@@ -588,7 +600,6 @@ static const InkFont s_small_numbers[] = { TEKO_34_INK, TEKO_26_INK, TEKO_24_INK
 #define RING_PAD 2
 #define BAR_ENDS (RING_PAD + SPINE_PAD) ///< kept off the two ends of a bar
 #define ROW_TAIL_MAX 3       ///< the longest sign or unit that comes off a number
-#define MARK_GAP 4           ///< between a row and the mark at its end
 #define UNIT_INK_TOP 4       ///< the empty lines over a unit's capitals in its text box
 #define UNIT_INK_H 8         ///< how tall a unit's capitals are
 /// more room after a unit that goes first, whose last letter is a straight stem against the number
@@ -631,11 +642,6 @@ static int unit_room(const GridCtx *gctx, const char *unit)
     return trailing_width(unit) + (unit_first(gctx, unit) ? FIRST_GAP : 0);
 }
 
-// the room a row's mark takes at its end
-static int mark_room(const GhRow *row)
-{
-    return row->mark ? icon_art(row->mark).w + MARK_GAP : 0;
-}
 #define ROW_ICON_OVER 6      ///< how much taller than its reading an icon beside it may be
 
 /**
@@ -676,9 +682,6 @@ static const InkFont *row_fonts(const GridCtx *gctx, const GhRow *row, int *coun
         case GH_ROW_VALUE:
             // with its captions beside it or no bar, the number has the height for the biggest
             from = !gctx->level ? AT_54 : row->under || row->tall ? AT_80 : AT_72;
-            break;
-        case GH_ROW_CLOCK:
-            from = gctx->level ? AT_54 : AT_46;
             break;
         case GH_ROW_SMALL:
             from = gctx->level ? AT_26 : AT_22;
@@ -732,11 +735,6 @@ static bool row_parts(const GhRow *row, const InkFont *ink, RowParts *parts)
 static bool row_shows(const GhRow *row)
 {
     return row->text && row->text[0];
-}
-
-static bool row_is_reading(const GhRow *row)
-{
-    return row->kind == GH_ROW_VALUE || row->kind == GH_ROW_CLOCK;
 }
 
 // which row goes step places from the wide edge. a reading goes nearest it, where the panel is widest, and
@@ -801,7 +799,7 @@ static int reading_size(const GridCtx *gctx, const GhRow *rows, int count, int e
         const InkFont *smallest = row_fonts(gctx, row, &sizes);
         smallest += sizes - 1;
         bool shows = row_shows(row);
-        widths[step] = shows ? gh_text_w(row->text, smallest->font) + row->beside + mark_room(row) : 0;
+        widths[step] = shows ? gh_text_w(row->text, smallest->font) + row->beside : 0;
         heights[step] = shows ? smallest->ink_h : 0;
     }
 
@@ -869,7 +867,7 @@ static void pick_row(const GridCtx *gctx, const GhRow *row, int from, int edge, 
         pick->ink = &tries[size];
         pick->room = row_room(gctx, edge, out, tries[size].ink_h, &pick->left, &pick->right);
         if (row_parts(row, &tries[size], &pick->parts) &&
-            pick->parts.text_w + pick->parts.tail_w + pick->parts.unit_w + row->beside + mark_room(row) <= pick->room)
+            pick->parts.text_w + pick->parts.tail_w + pick->parts.unit_w + row->beside <= pick->room)
         {
             break;
         }
@@ -904,7 +902,7 @@ static GRect draw_row(GridCtx *gctx, const GhRow *row, const PickedRow *pick, in
     }
 
     // a caption cut short gets a box one line tall, so it ends in dots rather than wrapping
-    bool reading = row_is_reading(row) || row->kind == GH_ROW_SMALL;
+    bool reading = row->kind == GH_ROW_VALUE || row->kind == GH_ROW_SMALL;
     GColor color = row->color ? *row->color : reading ? gctx->color_value : gctx->color_subtitle;
     draw_text(gctx, parts->text, ink->font, color, GRect(x, top - ink->ink_top, text_w + 2, reading ? 100 : 16),
               reading ? GTextOverflowModeFill : GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
@@ -931,13 +929,6 @@ static GRect draw_row(GridCtx *gctx, const GhRow *row, const PickedRow *pick, in
                     GTextAlignmentLeft);
             unit_y += UNIT_PITCH;
         }
-    }
-    if (row->mark)
-    {
-        // the row's outer end is its right in the right column and its left in the left one
-        GSize art = icon_art(row->mark);
-        int mark_x = gctx->spine_right ? box.origin.x - MARK_GAP - art.w : box.origin.x + box.size.w + MARK_GAP;
-        icon_draw_art(gctx, row->mark, mark_x, top + (ink->ink_h - art.h) / 2);
     }
     return box;
 }
@@ -1067,7 +1058,7 @@ static GRect fill_middle(GridCtx *gctx, const GhRow *rows, int count, int bar_h,
     for (int index = 0; index < count; index++)
     {
         const GhRow *row = &rows[index];
-        if (row_is_reading(row))
+        if (row->kind == GH_ROW_VALUE)
         {
             reading = row;
         }
@@ -1076,7 +1067,7 @@ static GRect fill_middle(GridCtx *gctx, const GhRow *rows, int count, int bar_h,
             PickedRow pick;
             pick_row(gctx, row, 0, edge, start, &pick);
             captions_h += pick.ink->ink_h + ROW_GAP;
-            int caption_w = pick.parts.text_w + mark_room(row);
+            int caption_w = pick.parts.text_w;
             captions_w = caption_w > captions_w ? caption_w : captions_w;
         }
     }
@@ -1156,7 +1147,7 @@ static GRect fill_middle(GridCtx *gctx, const GhRow *rows, int count, int bar_h,
     for (int index = 0; index < count; index++)
     {
         const GhRow *row = &rows[index];
-        if (!row_is_reading(row) && row_shows(row))
+        if (row->kind != GH_ROW_VALUE && row_shows(row))
         {
             PickedRow caption;
             pick_row(gctx, row, 0, edge, start, &caption);
@@ -1332,7 +1323,6 @@ static GRect corner_reading(GridCtx *gctx, const char *val, const char *trailing
     while (text_w + fit_w > row_room(gctx, edge, CORNER_GAP, tries[size].ink_h, &left, &right) + CORNER_SPARE && size < sizes - 1)
     {
         text_w = gh_text_w(val, tries[++size].font);
-        row_room(gctx, edge, CORNER_GAP, tries[size].ink_h, &left, &right);
     }
 
     int shared = grid_share_size(gctx, gctx->rim_bar ? SHARE_SMALL_BAR : SHARE_SMALL, tries[size].teko, true);

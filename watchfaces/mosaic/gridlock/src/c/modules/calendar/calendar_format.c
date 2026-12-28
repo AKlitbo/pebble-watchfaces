@@ -6,7 +6,6 @@
  */
 #include "calendar_format.h"
 #include "settings_schema.h"
-#include "mosaic/theme.h"
 #include "clock/weekday.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/icons.h"
@@ -185,14 +184,20 @@ static int count_upcoming(int limit, time_t now)
     return shown;
 }
 
-void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now)
+void cal_draw_agenda_list(GridCtx *gctx, int rows, int top, time_t now)
 {
     int shown = count_upcoming(rows, now);
-    int top = from + (to - from - (shown - 1) * CAL_ROW_H - ROW_INK_H) / 2 - ROW_INK_TOP;
     for (int row = 0; row < shown; row++)
     {
         cal_draw_agenda_row(gctx, cal_upcoming(row, now), gctx->body, top + row * CAL_ROW_H, row == 0);
     }
+}
+
+void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now)
+{
+    int shown = count_upcoming(rows, now);
+    int top = from + (to - from - (shown - 1) * CAL_ROW_H - ROW_INK_H) / 2 - ROW_INK_TOP;
+    cal_draw_agenda_list(gctx, shown, top, now);
 }
 
 #if defined(PBL_ROUND)

@@ -8,6 +8,7 @@
 #include "engine/grid_engine.h"
 #include "weather_forecast_common.h"
 #include "mosaic/draw/grid_helpers.h"
+#include "mosaic/draw/ink_text.h"
 #include "text/number_format.h"
 #include "mosaic/draw/icons.h"
 #include "io/stores/weather_store.h"
@@ -19,20 +20,16 @@
 // when the panel is bordered so a borderless forecast stays clean
 static void draw_dividers(GridCtx *gctx, GRect body, uint8_t count)
 {
-    if (gctx->borderless || count < 2)
+    if (count < 2)
     {
         return;
     }
 
-    graphics_context_set_stroke_color(gctx->ctx, gctx->color_accent);
     int col_w = body.size.w / count;
     for (uint8_t i = 1; i < count; i++)
     {
         int x = body.origin.x + i * col_w;
-        for (int y = body.origin.y + 1; y < body.origin.y + body.size.h - 1; y += 2)
-        {
-            graphics_draw_pixel(gctx->ctx, GPoint(x, y));
-        }
+        ink_dotted(gctx, GPoint(x, body.origin.y + 1), GPoint(x, body.origin.y + body.size.h - 2));
     }
 }
 

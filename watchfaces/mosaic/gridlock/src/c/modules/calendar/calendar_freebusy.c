@@ -235,15 +235,7 @@ static void draw_2x4(GridCtx *gctx)
 
     // as many events as fit under the strip, so a headerless panel's taller body shows one more
     int rows = (body.origin.y + body.size.h - list_top) / CAL_ROW_H;
-    for (int i = 0; i < rows; i++)
-    {
-        const CalendarEvent *event = cal_upcoming(i, now);
-        if (!event)
-        {
-            break;
-        }
-        cal_draw_agenda_row(gctx, event, body, list_top + i * CAL_ROW_H, i == 0);
-    }
+    cal_draw_agenda_list(gctx, rows, list_top, now);
 }
 
 // --- 2x2: the next event with a short four-hour strip ---

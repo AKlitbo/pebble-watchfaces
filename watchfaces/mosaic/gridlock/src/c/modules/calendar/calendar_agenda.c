@@ -44,15 +44,7 @@ static void calendar_agenda_body(GridCtx *gctx)
     int to = !gctx->headerless && gctx->flat_below ? body.origin.y + body.size.h : gctx->bounds.size.h - 1;
     cal_draw_agenda_rows(gctx, rows, from, to, now);
 #else
-    for (int i = 0; i < rows; i++)
-    {
-        const CalendarEvent *event = cal_upcoming(i, now);
-        if (!event)
-        {
-            break;
-        }
-        cal_draw_agenda_row(gctx, event, body, body.origin.y + i * CAL_ROW_H, i == 0);
-    }
+    cal_draw_agenda_list(gctx, rows, body.origin.y, now);
 #endif
 }
 

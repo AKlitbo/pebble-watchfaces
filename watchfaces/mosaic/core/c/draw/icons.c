@@ -25,7 +25,7 @@ const IconSpec ICON_GLOBE           = { .res = RESOURCE_ID_ICON_SYSTEM_GLOBE };
 const IconSpec ICON_HUMIDITY        = { .res = RESOURCE_ID_ICON_WEATHER_HUMIDITY };
 const IconSpec ICON_SUNRISE         = { .res = RESOURCE_ID_ICON_WEATHER_SUNRISE };
 const IconSpec ICON_SUNSET          = { .res = RESOURCE_ID_ICON_WEATHER_SUNSET };
-const IconSpec ICON_WIND            = { .res = RESOURCE_ID_ICON_WEATHER_WIND };
+static const IconSpec ICON_WIND     = { .res = RESOURCE_ID_ICON_WEATHER_WIND };
 const IconSpec ICON_BLUETOOTH       = { .res = RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_ON };
 const IconSpec ICON_BLUETOOTH_SLASH = { .res = RESOURCE_ID_ICON_CONNECTION_BLUETOOTH_OFF };
 
@@ -40,7 +40,8 @@ void icon_lend(const GBitmap *bmp, bool tint)
     s_lent_tint = tint;
 }
 
-GBitmap *icon_get_any(uint32_t res)
+// the picture for a resource id, or the lent one for ICON_LENT
+static GBitmap *icon_get_any(uint32_t res)
 {
     return res == ICON_LENT ? s_lent : icon_get(res);
 }
@@ -189,11 +190,6 @@ GSize icon_art(uint32_t res)
     GSize size = icon_size_any(res);
     IconMargins trim = icon_margins_any(res);
     return GSize(size.w - trim.e - trim.w, size.h - trim.n - trim.s);
-}
-
-int icon_visible_width(uint32_t res)
-{
-    return icon_art(res).w;
 }
 
 void icon_draw_art(GridCtx *gctx, uint32_t res, int x, int y)
