@@ -20,10 +20,18 @@
   --mo-ink-off: #8a93a1; // the words on a control that cannot be used now. 4.5:1 or better on every fill
   --mo-accent: #ff6a1f; // tap here, or this one is picked. never plain status text
   --mo-accent-press: #e85e15;
+  --mo-accent-ink: #ff6a1f; // the accent as words or a drawing, for a face whose accent is too dark to read
+  --mo-accent-on-white: #c2410c; // the accent on a Mono Light watch, 3:1 or better on its white
   --mo-accent-tint: rgba(255, 106, 31, 0.2);
+  --mo-edited-tint: rgba(255, 106, 31, 0.08); // the card just edited. faint, so a greyed Place still reads at 4.8:1
+  // a select's arrow. a picture cannot read a variable, so a face with its own accent brings its own
+  --mo-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23ff6a1f'/%3E%3C/svg%3E");
   --mo-on-accent: #140903;
   --mo-picked: #ffb98f; // what a row is set to, so it reads apart from the row's name
+  --mo-info-line: #ff6a1f; // a note that only informs
+  --mo-info-tint: rgba(255, 106, 31, 0.2);
   --mo-danger-line: #c25a4c;
+  --mo-blocked: rgba(194, 90, 76, 0.25); // over a spot the dragged panel cannot drop on
   --mo-danger-ink: #ff9a8e; // a button that wipes something, and text that says something went wrong
   // a warning, such as the watch out of reach or the readings nearing the limit. 8.6:1 or better on every
   // card and well

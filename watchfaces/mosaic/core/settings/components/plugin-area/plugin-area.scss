@@ -142,10 +142,6 @@
   }
 }
 
-// the light tint on the card just edited. it stays this faint so the words of a greyed Place still read at
-// 4.8:1 on it
-$edited-tint: rgba(255, 106, 31, 0.08);
-
 // the card the wearer just came back from wears an orange rail and a light tint inside its own edges, so they
 // see which one they edited. both fade after about two seconds and the card's words slide back into line
 .plugin-area-card.is-focused {
