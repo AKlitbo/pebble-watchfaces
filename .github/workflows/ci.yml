@@ -21,7 +21,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { face: radar-array, unit: watchfaces/radar-array }
           - { face: runtime, unit: watchfaces/runtime }
           - { face: gridlock, unit: watchfaces/mosaic }
           - { face: sidereel, unit: watchfaces/mosaic }

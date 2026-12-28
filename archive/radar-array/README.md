@@ -1,6 +1,9 @@
 # Radar Array
 
-<img src="../../.github/images/radar-array/theme_default.png" width="100" alt="Default" title="Default"> <img src="../../.github/images/radar-array/theme_rescue.png" width="100" alt="Rescue" title="Rescue"> <img src="../../.github/images/radar-array/theme_neon.png" width="100" alt="Neon" title="Neon"> <img src="../../.github/images/radar-array/theme_stealth.png" width="100" alt="Stealth" title="Stealth"> <img src="../../.github/images/radar-array/theme_phosphor.png" width="100" alt="Phosphor" title="Phosphor"> <img src="../../.github/images/radar-array/theme_crimson.png" width="100" alt="Crimson" title="Crimson"> <img src="../../.github/images/radar-array/theme_mono.png" width="100" alt="Mono" title="Mono">
+> [!NOTE]
+> Radar Array is archived and no longer maintained. The final release is tagged `radar-array-v1.6.3`.
+
+<img src="images/theme_default.png" width="100" alt="Default" title="Default"> <img src="images/theme_rescue.png" width="100" alt="Rescue" title="Rescue"> <img src="images/theme_neon.png" width="100" alt="Neon" title="Neon"> <img src="images/theme_stealth.png" width="100" alt="Stealth" title="Stealth"> <img src="images/theme_phosphor.png" width="100" alt="Phosphor" title="Phosphor"> <img src="images/theme_crimson.png" width="100" alt="Crimson" title="Crimson"> <img src="images/theme_mono.png" width="100" alt="Mono" title="Mono">
 
 A radar-scope watchface for the Pebble Time 2 with the time centred in the display.
 

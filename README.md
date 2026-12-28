@@ -6,7 +6,6 @@ These are my Pebble watchfaces, all built on my shared [framework](https://githu
 
 | Preview | Watchface | What It Shows | Supported Watches |
 | :--: | :-- | :-- | :-- |
-| <img src=".github/images/radar-array/theme_default.png" width="75" alt="Radar Array" title="Radar Array"> | [Radar Array](watchfaces/radar-array/) | A radar scope displaying time, date, GPS coordinates, temperature, heart rate, and steps. | Pebble Time 2 |
 | <img src=".github/images/runtime/desktops-classic.gif" width="75" alt="Runtime" title="Runtime"> | [Runtime](watchfaces/runtime/) | Six classic and modern desktops, from VS Code to DOS, with weather, heart rate, steps, and battery. | Pebble Time 2 |
 | <img src=".github/images/gridlock/layout_everyday.png" width="75" alt="Gridlock" title="Gridlock"> | [Gridlock](watchfaces/mosaic/gridlock/) | A customizable panel grid for time, weather, forecasts, health, calendar, stocks, and Now Playing. | Pebble Time 2, Pebble Round 2 |
 | <img src=".github/images/sidereel/layout_everyday.png" width="75" alt="Sidereel" title="Sidereel"> | [Sidereel](watchfaces/mosaic/sidereel/) | A scrolling minute reel paired with an hour pointer, plus customizable date, weather, and health panels. | Pebble Time 2, Pebble Round 2 |
@@ -27,7 +26,7 @@ LCARS Stardate lives in [its own repository](https://github.com/AKlitbo/pebble-w
 Grab a watchface's `.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
 
 - Each watchface has its own version, and each release's notes come from its `CHANGELOG.md`.
-- Filenames that include a platform, such as `radar-array-emery-1.6.3.pbw`, target that watch only (Emery is the Pebble Time 2).
+- Filenames that include a platform, such as `runtime-emery-3.0.0.pbw`, target that watch only (Emery is the Pebble Time 2).
 - Filenames with only a version, such as `sketchbook-horizon-1.1.0.pbw`, include builds for every watch that face supports.
 - Gridlock comes as both a watchface and a watchapp. See [Gridlock's installation notes](watchfaces/mosaic/gridlock/#installation) for details.
 
@@ -103,9 +102,9 @@ To join a family instead, create it at `watchfaces/<family>/<name>/`. It builds 
 I push a `<face>-v<version>` tag, and [release.yml](.github/workflows/release.yml) builds that face, pulls the notes from the matching `CHANGELOG.md` section, and publishes the `.pbw`.
 
 ```sh
-# date the [1.7.0] heading in watchfaces/radar-array/CHANGELOG.md first, then:
-git tag radar-array-v1.7.0
-git push origin radar-array-v1.7.0
+# date the [3.1.0] heading in watchfaces/runtime/CHANGELOG.md first, then:
+git tag runtime-v3.1.0
+git push origin runtime-v3.1.0
 ```
 
 Before building, the workflow checks that the tag matches `version` in `pebble.appinfo.json`, the changelog entry is dated, the tag has not already been released, and `paf/` uses a released framework tag.

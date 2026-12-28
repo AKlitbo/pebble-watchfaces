@@ -12,10 +12,6 @@ Each face bundles its `.ttf` files under `watchfaces/<face>/resources/fonts/`, a
 
 All fonts below are under the SIL Open Font License 1.1, published at <https://openfontlicense.org>. Each face ships an `OFL.txt` beside its fonts carrying the full licence text and the copyright notice each font declares in its own metadata.
 
-### Radar Array
-
-- **[Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono)**: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'. Licence text in [OFL.txt](watchfaces/radar-array/resources/fonts/OFL.txt)
-
 ### Sketchbook Horizon
 
 Sketchbook Horizon uses a single typeface and bundles its own copy.
@@ -52,11 +48,18 @@ Its fonts share one [OFL.txt](watchfaces/runtime/resources/fonts/OFL.txt), which
 
 The SVG sources for the weather, glyph, and Bluetooth icons are not in this repository. They are fetched to regenerate the icons, and only the rendered PNGs are bundled.
 
-Which of these a face bundles depends on what it draws. See each face's `resources/icons.json`. Radar Array draws no weather or health icons, so it bundles only the Bluetooth glyphs. Sketchbook Horizon draws its weather into the scene, so it bundles the Bluetooth, speaker, and health glyphs.
+Which of these a face bundles depends on what it draws. See each face's `resources/icons.json`. Sketchbook Horizon draws its weather into the scene, so it bundles the Bluetooth, speaker, and health glyphs.
 
 - **[Weather Icons by Erik Flowers](https://github.com/erikflowers/weather-icons)**: SIL Open Font License 1.1 for the font, MIT for the code. Rendered PNGs bundled by Gridlock and Sidereel
 - **[UXWing](https://uxwing.com)** (the health, weather, time and system glyphs): the [UXWing licence](https://uxwing.com/license/), which allows use without attribution but does not allow redistributing the icons themselves. SVG sources fetched separately, rendered PNGs bundled by Runtime, Sketchbook Horizon, Gridlock and Sidereel
 - **[SVG Repo](https://www.svgrepo.com)** (the Bluetooth glyphs): [CC Attribution](https://www.svgrepo.com/page/licensing/#CC%20Attribution). SVG sources fetched into `vendor/svgrepo/`, rendered PNGs bundled by every face but Runtime, which shows no Bluetooth glyph
+
+## Archived Watchfaces
+
+The retired faces in [archive/](archive/) still carry their bundled fonts and rendered icon PNGs in this repository under the same licences above:
+
+- **Radar Array** (`archive/radar-array/`): **[Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono)** ([OFL.txt](archive/radar-array/resources/fonts/OFL.txt)) and Bluetooth glyphs from **[SVG Repo](https://www.svgrepo.com)**.
+- **Sketchbook family (Ridgeline, Shoreline, Skyline, and Treeline)** (`archive/sketchbook/`): **[Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)** (`OFL.txt` in each face's `resources/fonts/`), health and status glyphs from **[UXWing](https://uxwing.com)**, and Bluetooth glyphs from **[SVG Repo](https://www.svgrepo.com)**.
 
 ## Trademarks
 

@@ -4,6 +4,7 @@ Retired watchfaces kept for historical reference and AGPL source access. These f
 
 | Watchface | Replaced By | Final Release Tag |
 | :-- | :-- | :-- |
+| [Radar Array](radar-array/) | None | `radar-array-v1.6.3` |
 | [Ridgeline](sketchbook/ridgeline/) | [Sketchbook Horizon](../watchfaces/sketchbook-horizon/) | `ridgeline-v1.5.2` |
 | [Shoreline](sketchbook/shoreline/) | [Sketchbook Horizon](../watchfaces/sketchbook-horizon/) | `shoreline-v1.4.2` |
 | [Skyline](sketchbook/skyline/) | [Sketchbook Horizon](../watchfaces/sketchbook-horizon/) | `skyline-v1.0.2` |
