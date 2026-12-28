@@ -100,28 +100,36 @@
   }
 }
 
-// wide enough for its longest words, so the pill does not twitch as the save comes and goes
+// how the save stands, in a small solid block with no edge, so it reads as a label beside the edged buttons
+// rather than one more to tap. it is wide enough for its longest words, so the layout's button does not
+// twitch as the save comes and goes
 .status-bar-save {
   flex: none;
-  min-width: 70px;
-  padding: 0 2px;
+  min-width: 80px;
+  margin-left: $space-1;
+  padding: 0 $space-2;
+  box-sizing: border-box;
   font-size: $text-small;
   font-weight: 700;
-  text-align: right;
+  line-height: 28px;
+  text-align: center;
   white-space: nowrap;
 
   &.is-ok,
   &.is-busy {
-    color: $ink-muted;
+    background: $raise;
+    color: $ink-2;
   }
 
   // offline is a warning, since the page keeps trying. red is kept for a save the watch refused
   &.is-warning {
-    color: $warn;
+    background: $warn;
+    color: $page;
   }
 
   &.is-danger {
-    color: $danger-ink;
+    background: $danger-ink;
+    color: $page;
   }
 }
 

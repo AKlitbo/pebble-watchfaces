@@ -29,7 +29,7 @@ export interface Opened {
  * of the phone's Synced and Offline.
  */
 export interface AwayWords {
-  /** What the save chip says once a save is kept, such as "Saved in this browser". */
+  /** What the save chip says once a save is kept, such as "Saved". It is short, since the chip shares a phone's width with the layout. */
   saved: string;
   /** What the save chip says while saves fail. */
   failed: string;

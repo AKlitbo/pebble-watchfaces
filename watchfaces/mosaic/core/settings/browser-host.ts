@@ -34,7 +34,7 @@ export const STORE_PREFIX = 'pebble-settings';
 
 /** How the top bar words the save in a browser. */
 export const BROWSER_WORDS: AwayWords = {
-  saved: 'Saved in this browser',
+  saved: 'Saved',
   failed: 'Not Saved',
   failedLine: 'This browser is not keeping your changes, which happens when its storage is full or turned off. Keep editing, and the page keeps trying.',
 };

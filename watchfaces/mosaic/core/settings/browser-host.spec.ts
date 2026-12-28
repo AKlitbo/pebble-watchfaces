@@ -127,7 +127,7 @@ describe('browserHost', () => {
     expect(result).toEqual({ error: 'The quota has been exceeded.' });
   });
 
-  /** A storage that refuses writes opened saying Saved in this browser until the first change failed, though nothing could be kept. */
+  /** A storage that refuses writes opened saying Saved until the first change failed, though nothing could be kept. */
   test('opens saying nothing is kept when the storage refuses a write', async () => {
     const result = await hostFor(memoryStorage(true)).getSettings();
 
