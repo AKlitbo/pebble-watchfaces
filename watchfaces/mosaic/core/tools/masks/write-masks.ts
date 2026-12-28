@@ -74,11 +74,14 @@ export const REFERENCES: Record<string, string> = { vibrant: '.', 'mono-white': 
 /**
  * Reads a screenshot crop as the watch colour of each pixel.
  *
+ * The file is read whole before sharp decodes it, since sharp opening it by path is about 15 times slower on a
+ * Windows drive under WSL.
+ *
  * @param file The PNG.
  * @return Its pixels, as 6 bit rgb.
  */
 export async function readPicture(file: string): Promise<Picture> {
-  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(fs.readFileSync(file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const rgb = new Uint8Array(info.width * info.height);
 
   for (let pixel = 0; pixel < rgb.length; pixel++) {

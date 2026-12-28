@@ -46,7 +46,7 @@ for (const [face, folder] of ['gridlock', 'sidereel'].flatMap((name) => [[name, 
 
 /** A mask file read back, each pixel's index the red channel of its grey, the way the page reads it. */
 async function readMask(file: string, formulas: string[]): Promise<Mask> {
-  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(fs.readFileSync(file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 
   return { width: info.width, height: info.height, formulas, indices: Uint8Array.from({ length: info.width * info.height }, (_unused, pixel) => data[pixel * 3]) };
 }
