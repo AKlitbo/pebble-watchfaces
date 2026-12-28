@@ -6,9 +6,9 @@
  * leaves out gridlock's clocks, since the reel tells the time, and its connection, Quiet Time,
  * Status, calendar, stock, and HRV panels.
  *
- * The ModuleType enum keeps every id gridlock has, including the ones with no case below, so a
- * layout string and a Clay option value mean the same thing on both faces. An id with no case
- * lands on the empty module and draws nothing.
+ * The ModuleType enum holds every id in the family, including the ones with no row below, so a layout
+ * string means the same thing on both faces. An id with no row lands on the empty module and draws
+ * nothing.
  *
  * @ingroup watchface-sidereel
  */
