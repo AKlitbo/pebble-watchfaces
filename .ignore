@@ -1,0 +1,2 @@
+# Skip archived watchfaces in ripgrep, fd, and search tools while keeping them tracked by Git
+/archive/

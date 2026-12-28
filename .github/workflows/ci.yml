@@ -5,9 +5,11 @@ on:
     branches: [main]
     paths-ignore:
       - '**.md'
+      - 'archive/**'
   pull_request:
     paths-ignore:
       - '**.md'
+      - 'archive/**'
 
 jobs:
   # build each watchface (regenerates the manifest, compiles the TS pkjs, runs pebble build).

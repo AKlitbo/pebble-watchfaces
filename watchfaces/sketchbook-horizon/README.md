@@ -113,4 +113,4 @@ Full licence details are in [NOTICES](../../NOTICES.md).
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for release history. Sketchbook Horizon brings together my earlier Ridgeline, Shoreline, Skyline, and Treeline watchfaces, archived in [.retired/sketchbook/](../../.retired/sketchbook/).
+See [CHANGELOG.md](CHANGELOG.md) for release history. Sketchbook Horizon brings together my earlier Ridgeline, Shoreline, Skyline, and Treeline watchfaces, archived in [archive/sketchbook/](../../archive/sketchbook/).

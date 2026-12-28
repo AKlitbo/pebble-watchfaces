@@ -3,7 +3,11 @@
 
 # Binary assets
 *.png   binary
+*.gif   binary
 *.ttf   binary
 *.woff  binary
 *.woff2 binary
 *.pbw   binary
+
+# Archived watchfaces: exclude from GitHub language stats and collapse in diffs
+archive/** linguist-vendored
