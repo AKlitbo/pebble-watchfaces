@@ -32,7 +32,7 @@ function color(messageKey: string, label: string, description: string, def: numb
 // the sections come in the family's order: build the layout, give it a look, set the clock, then make each kind
 // of panel work
 const config = [
-  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, pluginPanels: true }),
+  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS }),
   // --- Appearance ---
   {
     type: 'section',
@@ -60,7 +60,7 @@ const config = [
         visibleWhen: FACE_COLORS_ON,
       },
       // the Plugin panels pick their own colours on the Plugins page
-      panelColoursItem(MODULE_OPTIONS, PLUGIN_FIRST_ID),
+      panelColoursItem(PLUGIN_FIRST_ID),
       headerFontItem(),
       panelStyleItem(),
       // this face draws its own status glyphs in the hour pointer rather than carrying gridlock's

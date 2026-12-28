@@ -39,9 +39,6 @@ export function locationSection(): ClayConfigItem {
         label: 'Manual Location',
         description: 'The city for the weather when GPS is off or cannot find you.',
         ...HIDES,
-        attributes: {
-          placeholder: 'Search a city, e.g. Phoenix',
-        },
       },
     ],
   };
@@ -59,8 +56,5 @@ export function timeZoneItem(): ClayConfigItem {
     timeZone: true,
     label: 'Alternate Time Zone',
     description: 'Shown on the Time Zone 1 panel. Search a city or a zone such as Europe/London, or type an offset such as UTC+05:30.',
-    attributes: {
-      placeholder: 'e.g. Phoenix, UTC, or Europe/London',
-    },
   };
 }
