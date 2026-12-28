@@ -1,8 +1,9 @@
 /**
  * Specs for the page the settings site serves.
  *
- * The site loads the page as a fresh phone with no plugins would open it, and that phone gets warnings to
- * fix the Pebble app's plugins. On the site those would tell a visitor to fix something they cannot.
+ * The site loads the page as a fresh phone with only a weather plugin would open it, and that phone gets
+ * warnings to fix the Pebble app's other plugins. On the site those would tell a visitor to fix something
+ * they cannot.
  */
 import { describe, expect, test } from 'vitest';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
@@ -19,5 +20,16 @@ describe('sitePage', () => {
     const result = sitePage(page);
 
     expect(result).toEqual([page[1]]);
+  });
+
+  /** The weather's Data Source moves its help into a note shown for one choice, so taking every note off left the select with no words on what it does. */
+  test('keeps a note that shows for one choice of a select', () => {
+    const page = [
+      { type: 'section', items: [{ type: 'select', messageKey: 'WEATHER_PROVIDER' }, { type: 'pluginNote', tone: 'plain', defaultValue: 'Where the weather comes from.', visibleWhen: { key: 'WEATHER_PROVIDER', notIn: ['plugin'] } }] },
+    ] as ClayConfigItem[];
+
+    const result = sitePage(page);
+
+    expect(result).toEqual(page);
   });
 });

@@ -4,6 +4,12 @@ All notable changes to the Gridlock watchface are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-12-27
+
+### Fixed
+
+- Fixed the weather Data Source missing from the browser settings page, which left it out of backups made there. Nothing changes on the watch.
+
 ## [3.0.0] - 2026-12-27
 
 ### Added
