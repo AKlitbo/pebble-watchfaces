@@ -8,6 +8,8 @@
 import type { FaceSetup } from '../face';
 import { moduleOf } from '../model/catalogue';
 import type { Block } from '../types';
+import { isPluginModule } from '../store/doc';
+import { joinNames } from '../words';
 import { HEART_PANELS, ROUND_PANELS } from './watch';
 
 /** The blocks a layout keeps, and what it left out. */
@@ -33,14 +35,13 @@ export interface Fitted<T extends Block> {
  */
 export function fitBlocks<T extends Block>(face: FaceSetup, blocks: readonly T[], platform: string): Fitted<T> {
   const missing = platform === 'gabbro' ? HEART_PANELS : platform ? ROUND_PANELS : [];
-  const firstId = face.data.pluginFirstId;
   const kept: T[] = [];
   const notOnWatch: string[] = [];
   let overlapped = 0;
   let unknown = 0;
 
   blocks.forEach((block) => {
-    const plugin = firstId !== null && block.module >= firstId && block.module < firstId + 16;
+    const plugin = isPluginModule(face, block.module);
     const panel = plugin ? undefined : moduleOf(face.data, block.module);
 
     if (!plugin && !panel) {
@@ -67,11 +68,6 @@ export function fitBlocks<T extends Block>(face: FaceSetup, blocks: readonly T[]
   return { blocks: kept, notOnWatch, overlapped, unknown };
 }
 
-/** Names in a sentence, as "Heart Rate, HRV, and Night HRV". */
-function listed(names: string[]): string {
-  return names.length <= 2 ? names.join(' and ') : names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1];
-}
-
 /**
  * The line saying what a layout left out, or empty when it kept everything.
  *
@@ -86,7 +82,7 @@ export function fitNote(fitted: Omit<Fitted<Block>, 'blocks'>, platform: string)
   if (names.length > 0) {
     const watch = platform === 'gabbro' ? 'the round watch' : 'the square watch';
 
-    lines.push(listed(names) + (names.length === 1 ? " isn't" : " aren't") + ' on ' + watch + ', so ' + (names.length === 1 ? 'it was' : 'they were') + ' left out.');
+    lines.push(joinNames(names) + (names.length === 1 ? " isn't" : " aren't") + ' on ' + watch + ', so ' + (names.length === 1 ? 'it was' : 'they were') + ' left out.');
   }
 
   if (fitted.overlapped > 0) {
@@ -119,5 +115,5 @@ export function takesSize(face: Pick<FaceSetup, 'sizes'>, size: unknown): boolea
  * @return The line.
  */
 export function sizesLine(face: Pick<FaceSetup, 'name' | 'sizes'>): string {
-  return face.name + ' takes ' + listed(face.sizes.map((size) => size.label)) + ' only.';
+  return face.name + ' takes ' + joinNames(face.sizes.map((size) => size.label)) + ' only.';
 }

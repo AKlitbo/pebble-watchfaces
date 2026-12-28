@@ -11,7 +11,7 @@ import { serializeLayout } from '../layout/wire';
 import { ROLE_NONE, parseLibrary, seedLibrary, watchValues } from '../layout/library';
 import { ownTag, parseAppearance, savedTag, serializeAppearance } from '../theme/codec';
 import { THEME_CUSTOM, THEME_MONO } from '../model/colours';
-import { newPanelId, sizesByNumber } from '../plugin/model';
+import { SAVE_REFUSED, newPanelId, sizesByNumber } from '../plugin/model';
 import { assignmentFrom, panelSettings, panelsFromKept, readKeptPanels, readLibraryState } from '../../../paf/ts/readings/plugin-panels';
 import type { PanelCatalogue, PanelDef, SlotAssignment } from '../../../paf/ts/readings/plugin-panels';
 import { readReadingsPanels } from '../../../paf/ts/pkjs/wire';
@@ -279,7 +279,7 @@ export function writeValues(face: FaceSetup, doc: Doc, last: SlotAssignment | nu
     readings = settings.assignment.used;
 
     if (settings.assignment.over) {
-      refused = 'Too many readings to save. Remove a reading or a plugin panel.';
+      refused = SAVE_REFUSED;
     } else {
       assignment = settings.assignment;
       numbers = settings.assignment.numbers;

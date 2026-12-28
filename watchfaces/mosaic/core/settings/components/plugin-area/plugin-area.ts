@@ -10,7 +10,7 @@ import { exportPanels } from '../../../../paf/ts/readings/plugin-panels';
 import type { PanelCatalogue, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import { ROLE_NONE } from '../../layout/library';
 import { budgetOf } from '../../model/budget';
-import { complicationIs, pickChange, stampedTile, withoutStamps } from '../../model/plugin-view';
+import { complicationIs, stampChange, stampedTile, withoutStamps } from '../../model/plugin-view';
 import { useStore } from '../../store/context';
 import type { Store } from '../../store/context';
 import { layoutName, noRoomText, placedLine, showsComplication } from '../../store/doc';
@@ -197,7 +197,7 @@ export function warningOf(panel: LibraryPanel, catalogue: PanelCatalogue): strin
     checks.push('Check its goal.');
   }
 
-  const change = checks.length > 0 ? pickChange(panel, catalogue) : null;
+  const change = checks.length > 0 ? stampChange(panel, catalogue) : null;
 
   return change ? ['Made for ' + change.was + ', now showing ' + change.now + '.', ...checks].join(' ') : '';
 }

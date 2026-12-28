@@ -32,6 +32,7 @@ import { looksLikeAppearance, savedTag } from '../theme/codec';
 import { openDoc, writeValues } from './codec';
 import type { Doc } from './doc';
 import { fitBlocks, fitNote, sizesLine, takesSize } from '../layout/fit';
+import { joinNames } from '../words';
 
 /** What the file says it is. */
 export const BACKUP_FORMAT = 'pebble-settings-backup';
@@ -493,19 +494,6 @@ function count(amount: number, noun: string): string {
   return (amount === 0 ? 'no' : amount) + ' ' + noun + (amount === 1 ? '' : 's');
 }
 
-/** Names in a sentence, as "Clock, Weather, and Health". */
-function listed(names: string[]): string {
-  if (names.length <= 1) {
-    return names.join('');
-  }
-
-  if (names.length === 2) {
-    return names[0] + ' and ' + names[1];
-  }
-
-  return names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1];
-}
-
 /** The Layouts group's line: what it replaces, and how much the backup holds. */
 function layoutsLine(face: FaceSetup, read: Doc): string {
   const plugins = face.data.pluginFirstId !== null;
@@ -537,7 +525,7 @@ function settingsLine(page: Page, keys: string[], doc: Doc, read: Doc): string {
   }
 
   const sections = page.sections.filter((section) => section.rows.some((row) => row.key !== undefined && changed.includes(row.key))).map((section) => section.title);
-  const where = sections.length > 3 ? count(sections.length, 'section') : listed(sections);
+  const where = sections.length > 3 ? count(sections.length, 'section') : joinNames(sections);
 
   return (changed.length === 1 ? '1 change' : changed.length + ' changes') + ' in ' + where + '.';
 }
@@ -569,7 +557,7 @@ function fitImport(face: FaceSetup, doc: Doc, platform: string): { doc: Doc; not
 
     return fit.blocks.length === layout.blocks.length ? layout : { ...layout, blocks: fit.blocks };
   });
-  const sizeNote = sized.length === 0 ? '' : listed(sized.map((panel) => panel.name)) + (sized.length === 1 ? ' was' : ' were') + ' left out, since ' + sizesLine(face).replace(/\.$/, '') + '.';
+  const sizeNote = sized.length === 0 ? '' : joinNames(sized.map((panel) => panel.name)) + (sized.length === 1 ? ' was' : ' were') + ' left out, since ' + sizesLine(face).replace(/\.$/, '') + '.';
 
   return { doc: { ...doc, layouts, library }, note: [fitNote(left, platform), sizeNote].filter(Boolean).join(' ') };
 }
@@ -739,5 +727,5 @@ function sameValues(first: Record<string, SettingValue>, second: Record<string, 
  * @return The line.
  */
 export function importedNote(picked: GroupName[]): string {
-  return 'Imported ' + listed(GROUPS.filter((group) => picked.includes(group)).map((group) => GROUP_LABELS[group]));
+  return 'Imported ' + joinNames(GROUPS.filter((group) => picked.includes(group)).map((group) => GROUP_LABELS[group]));
 }

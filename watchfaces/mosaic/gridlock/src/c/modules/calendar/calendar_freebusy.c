@@ -290,7 +290,7 @@ static void draw_2x2(GridCtx *gctx)
     icon_draw(gctx, &ICON_DATE_TIME, GAlignBottomRight, -EDGE_PAD(gctx), -5);
 
     // the short four-hour strip sits where the Next Event progress bar does: bottom-left, leaving
-    // room for the icon on the right (the same width maths draw_progress_bar uses)
+    // room for the icon on the right (the same width maths gh_body_progress_bar uses)
     int icon_w = icon_size(ICON_DATE_TIME.res).w;
     int bar_w = gctx->body.size.w - PANEL_PAD * 2 - icon_w - 6;
     if (bar_w > 0)

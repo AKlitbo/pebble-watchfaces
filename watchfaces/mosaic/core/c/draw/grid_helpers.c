@@ -387,7 +387,7 @@ void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, const char *ampm, con
     {
         icon_draw(gctx, icon, GAlignBottomRight, -EDGE_PAD(gctx), -5);
     }
-    draw_progress_bar(gctx, progress_pct, icon ? icon_size_any(icon->res).w : 0);
+    gh_body_progress_bar(gctx, progress_pct, icon ? icon_size_any(icon->res).w : 0);
 #endif
 }
 

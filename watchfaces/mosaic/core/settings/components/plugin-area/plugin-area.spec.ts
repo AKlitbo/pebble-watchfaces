@@ -18,7 +18,7 @@ import { writeValues } from '../../store/codec';
 import { NO_ROOM, applyChange, placedFrom, placedLine } from '../../store/doc';
 import { cardSummary, complicationRows, meterOf, placeComplication, placePanel, rowLine, rowSize, sizeMark, warningOf, whereOf } from './plugin-area.ts';
 import { makeReducer, startState } from '../../store/store';
-import { pickChange, restamped, stampedTile } from '../../model/plugin-view';
+import { stampChange, restamped, stampedTile } from '../../model/plugin-view';
 import { draftFor, newEditId, saveOf } from '../plugin-editor/plugin-editor.ts';
 import { emptyDoc, readDoc } from '../../testing/fixtures';
 
@@ -308,7 +308,7 @@ describe('a pick changed under a variation', () => {
     const two = saveOf(face, start.doc, draft, []).next;
     const saved = saveOf(face, two, restamped(two.library[0], steps), []).next;
 
-    const result = saved.library.map((panel) => pickChange(panel, steps));
+    const result = saved.library.map((panel) => stampChange(panel, steps));
 
     expect(result).toEqual([null, { was: 'Phone: Battery', now: 'Health: Steps' }]);
   });

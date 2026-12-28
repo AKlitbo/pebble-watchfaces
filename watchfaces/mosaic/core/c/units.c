@@ -8,49 +8,17 @@
 
 #include "system/settings/setting_values.h"
 #include "system/settings/settings.h"
+#include "ui/readouts.h"
 #include "units/wind.h"
-
-#include <stdio.h>
 
 bool mosaic_clock_is_24h(void)
 {
-    switch (settings_u8(SETTING_TIME_FORMAT))
-    {
-        case TIME_FORMAT_24H:
-            return true;
-
-        case TIME_FORMAT_12H:
-        case TIME_FORMAT_12H_NO_LEAD:
-            return false;
-
-        default:
-            return clock_is_24h_style();
-    }
+    return readout_clock_style() == CLOCK_STYLE_24H;
 }
 
 const char *mosaic_format_clock(char *out, size_t n, int hour24, int minute)
 {
-    // keep the numbers in range so the formatted string can never overrun
-    if (hour24 < 0 || hour24 > 23)
-    {
-        hour24 = 0;
-    }
-    if (minute < 0 || minute > 59)
-    {
-        minute = 0;
-    }
-
-    if (mosaic_clock_is_24h())
-    {
-        snprintf(out, n, "%02d:%02d", hour24, minute);
-        return NULL;
-    }
-
-    // 0 and 12 both read as 12
-    int h12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-    bool lead = settings_u8(SETTING_TIME_FORMAT) != TIME_FORMAT_12H_NO_LEAD;
-    snprintf(out, n, lead ? "%02d:%02d" : "%d:%02d", h12, minute);
-    return hour24 < 12 ? "AM" : "PM";
+    return clock_format_hm(out, n, hour24, minute, readout_clock_style());
 }
 
 int mosaic_date_field_at(char field)

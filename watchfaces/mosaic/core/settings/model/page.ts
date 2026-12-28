@@ -7,6 +7,7 @@
  */
 
 import type { ClayConfigItem, VisibilityCondition, VisibilityRule } from '../../../paf/ts/clay/types';
+import { allItems } from '../../../paf/ts/clay/rows';
 import type { SettingValue } from '../data';
 
 /** One row the app draws, the fields of its Clay item it reads. */
@@ -165,11 +166,6 @@ function rowOf(item: ClayConfigItem): Row {
   }
 
   return row;
-}
-
-/** Every item on the page, groups and sections opened up, in page order. */
-function allItems(items: ClayConfigItem[]): ClayConfigItem[] {
-  return items.flatMap((item) => [item, ...(item.items ? allItems(item.items) : [])]);
 }
 
 /**

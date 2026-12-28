@@ -89,7 +89,7 @@ static void time_beats_2x2(GridCtx *gctx)
     gh_caption(gctx, "OF 1000", 27);
     gh_caption(gctx, caption, 39);
     icon_draw(gctx, &ICON_GLOBE, GAlignBottomRight, -EDGE_PAD(gctx), -5);
-    draw_progress_bar(gctx, pct_of(units_swatch_beats(), BEATS_PER_DAY), icon_size(ICON_GLOBE.res).w);
+    gh_body_progress_bar(gctx, pct_of(units_swatch_beats(), BEATS_PER_DAY), icon_size(ICON_GLOBE.res).w);
 #endif
 }
 

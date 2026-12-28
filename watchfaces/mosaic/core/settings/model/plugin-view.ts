@@ -346,7 +346,7 @@ export function withoutStamps(panels: readonly LibraryPanel[]): PanelDef[] {
 }
 
 /** What a complication panel was made for and what its complication shows now. */
-export interface PickChange {
+export interface StampChange {
   was: string;
   now: string;
 }
@@ -359,7 +359,7 @@ export interface PickChange {
  * @param catalogue The phone's picks.
  * @return The two picks' names, or null when there is nothing to say.
  */
-export function pickChange(panel: LibraryPanel, catalogue: PanelCatalogue): PickChange | null {
+export function stampChange(panel: LibraryPanel, catalogue: PanelCatalogue): StampChange | null {
   const stamp = stampOf(panel);
   const now = panel.complication === undefined ? undefined : pickStamp(catalogue, panel.complication);
 

@@ -14,7 +14,7 @@
 import { describe, expect, test } from 'vitest';
 import type { PanelCatalogue } from '../../../paf/ts/readings/plugin-panels';
 import type { LibraryPanel } from '../store/doc';
-import { panelView, pickChange, pickStamp, restamped, withoutStamps } from './plugin-view';
+import { panelView, stampChange, pickStamp, restamped, withoutStamps } from './plugin-view';
 import type { FieldGauge, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import type { NumberKind } from '../../../paf/ts/plugin-sources/plugin-copy';
 
@@ -48,38 +48,38 @@ describe('pickStamp', () => {
   });
 });
 
-describe('pickChange', () => {
+describe('stampChange', () => {
   /** The case the stamp exists for: the wearer changed the pick in the Pebble app and the variation still looks set for the battery. */
   test('names both picks when the pick changed', () => {
-    const result = pickChange(following(), picking(STEPS, 'Health: Steps'));
+    const result = stampChange(following(), picking(STEPS, 'Health: Steps'));
 
     expect(result).toEqual({ was: 'Phone: Battery', now: 'Health: Steps' });
   });
 
   /** Changing the pick back makes the variation right again, so the warning has to go with it. */
   test('says nothing once the pick is changed back', () => {
-    const result = pickChange(following(), picking(BATTERY, 'Phone: Battery'));
+    const result = stampChange(following(), picking(BATTERY, 'Phone: Battery'));
 
     expect(result).toBeNull();
   });
 
   /** The Pebble app can rename a pick, and the same pick under a new name is no change for the wearer. */
   test('goes by the pick rather than its name', () => {
-    const result = pickChange(following(), picking(BATTERY, 'Phone: Battery Level'));
+    const result = stampChange(following(), picking(BATTERY, 'Phone: Battery Level'));
 
     expect(result).toBeNull();
   });
 
   /** A panel brought in by an import has no stamp and takes the pick it has, or every imported panel would warn at once. */
   test('says nothing for a panel with no stamp', () => {
-    const result = pickChange(following(null), picking(STEPS, 'Health: Steps'));
+    const result = stampChange(following(null), picking(STEPS, 'Health: Steps'));
 
     expect(result).toBeNull();
   });
 
   /** A complication left unassigned in the Pebble app shows nothing at all, which its card already says. */
   test('says nothing for an unassigned complication', () => {
-    const result = pickChange(following(), picking(null, ''));
+    const result = stampChange(following(), picking(null, ''));
 
     expect(result).toBeNull();
   });
@@ -90,7 +90,7 @@ describe('restamped', () => {
   test('stamps a saved panel with the pick it shows now', () => {
     const catalogue = picking(STEPS, 'Health: Steps');
 
-    const result = pickChange(restamped(following(), catalogue), catalogue);
+    const result = stampChange(restamped(following(), catalogue), catalogue);
 
     expect(result).toBeNull();
   });

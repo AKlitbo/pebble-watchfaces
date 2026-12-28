@@ -76,7 +76,7 @@ static void draw_1x4(GridCtx *gctx, const CalendarEvent *event)
             return;
         }
 #endif
-        cal_draw_agenda_rows(gctx, 2, 1, gctx->bounds.size.h - 1, now);
+        cal_draw_agenda_centred(gctx, 2, 1, gctx->bounds.size.h - 1, now);
         return;
     }
 

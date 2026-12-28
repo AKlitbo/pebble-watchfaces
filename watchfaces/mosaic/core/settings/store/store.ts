@@ -8,7 +8,7 @@
 
 import type { FaceSetup } from '../face';
 import { applyChange } from './doc';
-import type { Change, Doc } from './doc';
+import type { Change, PinChange, Doc } from './doc';
 import { push, redo, startHistory, undo } from './history';
 import type { History } from './history';
 import { pinCopy } from './handouts';
@@ -180,7 +180,7 @@ export interface State {
 }
 
 export type Action =
-  | { type: 'change'; change: Change }
+  | { type: 'change'; change: Change | PinChange }
   | { type: 'undo' }
   | { type: 'redo' }
   | { type: 'open'; layout: number }

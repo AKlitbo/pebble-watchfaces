@@ -123,7 +123,6 @@ interface ModulePickerProps {
   module: ModuleData;
   /** The size the example draws the panel at. */
   size: string;
-  first?: ChannelKey;
   onClose: () => void;
 }
 
@@ -132,10 +131,10 @@ interface ModulePickerProps {
  * colours on the open layout's theme, with Theme for a channel left to the theme. A size with no mask draws the
  * stand-in panel in the same colours. Apply saves them.
  *
- * @param props The panel, the size, the channel to open on, and what closing does.
+ * @param props The panel, the size, and what closing does.
  * @return The picker sheet.
  */
-export function ModuleColourPicker({ title, module, size, first = 'accent', onClose }: ModulePickerProps) {
+export function ModuleColourPicker({ title, module, size, onClose }: ModulePickerProps) {
   const { face, doc, state, change } = useStore();
   const theme = doc.layouts[state.open].theme;
   const box = sheetBox(size);
@@ -145,7 +144,7 @@ export function ModuleColourPicker({ title, module, size, first = 'accent', onCl
     return picture ? <PanelPicture picture={picture} width={box.width} height={box.height} /> : <ExamplePanel label={module.label} colours={paint.slots[0]} header={paint.header && !headerlessAt(module, size)} border={paint.border} />;
   };
 
-  return <ColourPicker title={title} channels={CHANNELS} values={pickerValuesOf(doc.colors, module.value)} first={first} unsetLabel="Theme" example={example} onApply={(values) => change({ type: 'colours', module: module.value, record: colourRecordOf(values) })} onClose={onClose} />;
+  return <ColourPicker title={title} channels={CHANNELS} values={pickerValuesOf(doc.colors, module.value)} first="accent" unsetLabel="Theme" example={example} onApply={(values) => change({ type: 'colours', module: module.value, record: colourRecordOf(values) })} onClose={onClose} />;
 }
 
 interface PluginPickerProps {

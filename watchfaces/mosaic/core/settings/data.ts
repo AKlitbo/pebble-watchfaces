@@ -33,8 +33,6 @@ export type PanelMasks = Omit<MaskIndex, 'plain'>;
 
 /** Everything the generator reads out of a face. */
 export interface SettingsData {
-  /** The sizes the face has room for. */
-  sizes: string[];
   /** The id of the face's first Plugin panel, or null for a face without them. */
   pluginFirstId: number | null;
   modules: ModuleData[];

@@ -13,6 +13,7 @@ import { byteLength, cutToBytes } from '../../../paf/ts/pkjs/wire';
 import type { PanelDef, PanelSize } from '../../../paf/ts/readings/plugin-panels';
 import { sizeKey } from '../layout/grid';
 import type { Block } from '../types';
+import { joinNames } from '../words';
 
 /** How many watch numbers a face has for Plugin panels, one for each placed panel. */
 export const PANEL_NUMBERS = WIRE_CAPS.READINGS_PANELS_MAX;
@@ -265,9 +266,5 @@ export function placedWords(roles: { name: string; places: boolean }[]): string 
     return 'not placed';
   }
 
-  if (names.length === 1) {
-    return 'on ' + names[0];
-  }
-
-  return 'on ' + names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  return 'on ' + joinNames(names);
 }

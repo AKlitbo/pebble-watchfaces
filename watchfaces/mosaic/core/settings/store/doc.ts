@@ -75,6 +75,9 @@ export type Tile =
 /** The part of a library panel's look the placed-panel sheet and the Look page change. */
 export type PanelLook = Partial<Pick<PanelDef, 'header' | 'border' | 'colours'>>;
 
+/** Keeping the watch in view or letting it scroll. The store sets it on every Doc in the history, so undo leaves it alone. */
+export type PinChange = { type: 'pin'; on: boolean };
+
 /** A change to the Doc. Every one of them goes on the undo list. */
 export type Change =
   | { type: 'place'; layout: number; tile: Tile; row: number; col: number }
@@ -96,7 +99,6 @@ export type Change =
   | { type: 'bringBack'; colors: ColorMap }
   | { type: 'importLayout'; layout: number; blocks: Placed[]; /** The toast's line, when it is not an import from the share sheet. */ note?: string }
   | { type: 'flag'; module: number; size: string; flag: 'header' | 'border'; on: boolean }
-  | { type: 'pin'; on: boolean }
   | { type: 'savePanel'; panel: LibraryPanel }
   /** A new panel saved and placed at a spot as one undo step. */
   | { type: 'savePlace'; panel: LibraryPanel; layout: number; row: number; col: number }
@@ -719,9 +721,6 @@ export function applyChange(face: FaceSetup, doc: Doc, change: Change): Outcome 
       return { doc: { ...doc, [key]: map }, note: 'Turned ' + change.flag + (change.on ? ' on' : ' off') + ' for ' + panelName(face, change.module) + ' at ' + sizeText(change.size) };
     }
 
-    case 'pin':
-      return { doc: { ...doc, pin: change.on } };
-
     case 'savePanel': {
       if (!change.panel.id) {
         return { doc };
@@ -826,6 +825,6 @@ export function applyChange(face: FaceSetup, doc: Doc, change: Change): Outcome 
 export function isPluginModule(face: FaceSetup, module: number): boolean {
   const firstId = face.data.pluginFirstId;
 
-  return firstId !== null && module >= firstId && module < firstId + 16;
+  return firstId !== null && module >= firstId && module < firstId + PANEL_NUMBERS;
 }
 

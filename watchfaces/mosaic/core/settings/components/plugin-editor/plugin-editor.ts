@@ -26,6 +26,7 @@ import type { Written } from '../../store/codec';
 import type { FaceSetup } from '../../face';
 import type { AppStore } from '../../host';
 import { POSITIONS, isMultiple, positionName } from '../../plugin/store-names';
+import { joinNames } from '../../words';
 
 /**
  * The prefix an editing id takes for a panel not made yet, followed by its size, and for a new variation
@@ -470,9 +471,7 @@ export function needsLine(needs: string[]): string {
     return '';
   }
 
-  const listed = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
-
-  return 'Needs the ' + listed + (names.length === 1 ? ' permission.' : ' permissions.');
+  return 'Needs the ' + joinNames(names) + (names.length === 1 ? ' permission.' : ' permissions.');
 }
 
 /**
@@ -677,9 +676,7 @@ export function shrinkNote(face: Pick<FaceSetup, 'sizes'>, before: PanelDef, aft
     return switched ? 'Switched to Big Value to fit ' + size + '.' : null;
   }
 
-  const listed = dropped.length === 1 ? dropped[0] : dropped.length === 2 ? dropped.join(' and ') : dropped.slice(0, -1).join(', ') + ', and ' + dropped[dropped.length - 1];
-
-  return 'Dropped ' + listed + ' to fit ' + size + (switched ? ', and switched to Big Value.' : '.');
+  return 'Dropped ' + joinNames(dropped) + ' to fit ' + size + (switched ? ', and switched to Big Value.' : '.');
 }
 
 // Stocks + Crypto's uuid, the one plugin whose ids the wearer is likely to know, so the Which One hint can give

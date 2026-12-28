@@ -16,7 +16,7 @@ import { shapeOf } from '../model/shape';
 import type { WatchShape } from '../model/shape';
 import { writeValues } from './codec';
 import type { Written } from './codec';
-import type { Change, Doc } from './doc';
+import type { Change, PinChange, Doc } from './doc';
 import { carryHandout, importHandout, startHandouts, stepHandout } from './handouts';
 import type { SentHandout } from './handouts';
 import { createSaver } from './save';
@@ -35,7 +35,7 @@ export interface Store {
   state: State;
   doc: Doc;
   dispatch: (action: Action) => void;
-  change: (change: Change) => void;
+  change: (change: Change | PinChange) => void;
   /** What the Doc writes, worked out once per change, which the readings counter reads. */
   written: Written;
   /** Where the last save the phone took put each reading, which the next save hands out from. */

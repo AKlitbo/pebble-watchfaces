@@ -193,23 +193,23 @@ static void receive_custom_colors(const char *value)
  */
 static void load_fonts(void)
 {
-    fonts_register(FONT_TEKO_96, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_96)));
-    fonts_register(FONT_TEKO_88, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_88)));
-    fonts_register(FONT_TEKO_72, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_72)));
-    fonts_register(FONT_TEKO_54, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_54)));
-    fonts_register(FONT_TEKO_46, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_46)));
-    fonts_register(FONT_TEKO_34, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_34)));
-    fonts_register(FONT_TEKO_26, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_26)));
-    fonts_register(FONT_TEKO_22, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_22)));
-    fonts_register(FONT_TEKO_24, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_24)));
-    fonts_register(FONT_STM_14, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_STM_14)));
-    fonts_register(FONT_STM_12, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_STM_12)));
+    fonts_load(FONT_TEKO_96, RESOURCE_ID_FONT_TEKO_96);
+    fonts_load(FONT_TEKO_88, RESOURCE_ID_FONT_TEKO_88);
+    fonts_load(FONT_TEKO_72, RESOURCE_ID_FONT_TEKO_72);
+    fonts_load(FONT_TEKO_54, RESOURCE_ID_FONT_TEKO_54);
+    fonts_load(FONT_TEKO_46, RESOURCE_ID_FONT_TEKO_46);
+    fonts_load(FONT_TEKO_34, RESOURCE_ID_FONT_TEKO_34);
+    fonts_load(FONT_TEKO_26, RESOURCE_ID_FONT_TEKO_26);
+    fonts_load(FONT_TEKO_22, RESOURCE_ID_FONT_TEKO_22);
+    fonts_load(FONT_TEKO_24, RESOURCE_ID_FONT_TEKO_24);
+    fonts_load(FONT_STM_14, RESOURCE_ID_FONT_STM_14);
+    fonts_load(FONT_STM_12, RESOURCE_ID_FONT_STM_12);
 #if defined(PBL_ROUND)
-    fonts_register(FONT_TEKO_80, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_80)));
-    fonts_register(FONT_TEKO_64, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_64)));
-    fonts_register(FONT_TEKO_42, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_42)));
+    fonts_load(FONT_TEKO_80, RESOURCE_ID_FONT_TEKO_80);
+    fonts_load(FONT_TEKO_64, RESOURCE_ID_FONT_TEKO_64);
+    fonts_load(FONT_TEKO_42, RESOURCE_ID_FONT_TEKO_42);
 #endif
-    fonts_register(FONT_TEKO_18, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEKO_18)));
+    fonts_load(FONT_TEKO_18, RESOURCE_ID_FONT_TEKO_18);
     mosaic_apply_header_font();
 }
 
