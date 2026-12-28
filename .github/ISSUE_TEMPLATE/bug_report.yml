@@ -1,0 +1,77 @@
+name: Bug Report
+description: Report something broken in any of my watchfaces or the settings site.
+type: Bug
+body:
+  - type: dropdown
+    id: watchface
+    attributes:
+      label: Watchface
+      options:
+        - Gridlock (Watchface)
+        - Gridlock (Watchapp)
+        - Sidereel
+        - Runtime
+        - Sketchbook Horizon
+        - LCARS Stardate
+        - Settings Site (Web)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Watchface Version
+      description: Enter N/A for the settings site.
+      placeholder: e.g. 3.0.1 (check the Pebble app or Releases)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: watch
+    attributes:
+      label: Watch Model
+      options:
+        - Pebble Time 2 (Emery)
+        - Pebble Round 2 (Gabbro)
+        - Emulator
+        - N/A (Settings Site only)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: phone-os
+    attributes:
+      label: Phone OS
+      options:
+        - Android
+        - iOS
+        - Desktop / Browser only
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Watch Firmware & Pebble App Version
+      description: Optional, especially helpful for Round 2 or plugin issues.
+      placeholder: e.g. Firmware 4.44.3, Pebble app 2.0.0
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened?
+      description: Describe what went wrong and what you expected to see instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce & Setup
+      description: Include relevant settings, weather source (Open-Meteo vs. plugin), or Pebble app plugins if applicable.
+
+  - type: textarea
+    id: extras
+    attributes:
+      label: Screenshots or Settings Backup
+      description: Drag and drop watch photos/screenshots, or paste a Gridlock/Sidereel backup export. A backup includes your manual location, so remove it first if you'd rather not share it. Keep API keys out of screenshots.

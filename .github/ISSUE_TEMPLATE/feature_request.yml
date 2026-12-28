@@ -1,0 +1,47 @@
+name: Feature Request
+description: Suggest a new panel, theme, scene, setting, or improvement.
+type: Feature
+body:
+  - type: dropdown
+    id: watchface
+    attributes:
+      label: Watchface
+      options:
+        - Gridlock
+        - Sidereel
+        - Runtime
+        - Sketchbook Horizon
+        - LCARS Stardate
+        - Settings Site (Web)
+        - General / New Watchface
+    validations:
+      required: true
+
+  - type: dropdown
+    id: watch
+    attributes:
+      label: Watch Model
+      options:
+        - Both (Time 2 & Round 2)
+        - Pebble Time 2 (Emery)
+        - Pebble Round 2 (Gabbro)
+
+  - type: textarea
+    id: request
+    attributes:
+      label: What Would You Like to See?
+      description: Describe the panel, scene, theme, setting, or behaviour you'd like.
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why Would This Be Useful?
+      description: What problem does it solve or how would you use it?
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples or Mockups
+      description: Optional sketches, links, or layout ideas.

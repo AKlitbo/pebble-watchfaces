@@ -1,0 +1,62 @@
+name: Label Issues
+
+# reads the Watchface and Watch Model dropdowns from issue forms and applies matching labels
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const body = context.payload.issue.body ?? '';
+
+            // GitHub renders each YAML form field as "### <Label>\n\n<Value>"
+            const section = (heading) => {
+              const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const match = body.match(new RegExp(`^### ${escaped}\\r?\\n\\r?\\n([^\\r\\n]+)`, 'm'));
+              return match ? match[1].trim() : '';
+            };
+
+            const FACE_LABELS = {
+              'Gridlock (Watchface)': 'face: gridlock',
+              'Gridlock (Watchapp)': 'face: gridlock',
+              'Gridlock': 'face: gridlock',
+              'Sidereel': 'face: sidereel',
+              'Runtime': 'face: runtime',
+              'Sketchbook Horizon': 'face: sketchbook',
+              'LCARS Stardate': 'face: lcars-stardate',
+              'Settings Site (Web)': 'site',
+            };
+
+            const WATCH_LABELS = {
+              'Pebble Time 2 (Emery)': ['platform: emery'],
+              'Pebble Round 2 (Gabbro)': ['platform: gabbro'],
+              'Both (Time 2 & Round 2)': ['platform: emery', 'platform: gabbro'],
+            };
+
+            const labels = [];
+            const face = section('Watchface');
+            if (FACE_LABELS[face]) {
+              labels.push(FACE_LABELS[face]);
+            }
+
+            const watch = section('Watch Model');
+            if (WATCH_LABELS[watch]) {
+              labels.push(...WATCH_LABELS[watch]);
+            }
+
+            if (labels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels,
+              });
+            }

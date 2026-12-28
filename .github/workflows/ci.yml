@@ -6,10 +6,14 @@ on:
     paths-ignore:
       - '**.md'
       - 'archive/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/workflows/label-issues.yml'
   pull_request:
     paths-ignore:
       - '**.md'
       - 'archive/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/workflows/label-issues.yml'
 
 jobs:
   # build each watchface (regenerates the manifest, compiles the TS pkjs, runs pebble build).

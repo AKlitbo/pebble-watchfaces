@@ -93,7 +93,7 @@ A watchface is any folder holding a `pebble.appinfo.json`, either at `watchfaces
 1. Create `watchfaces/<name>/` following the layout above.
 2. Copy `paf.config.json`, `package.json`, `config/`, `tsconfig.json`, and `.gitignore` from another standalone face.
 3. Run `paf pin <name> <tag>`, which also writes the `package-lock.json` to commit.
-4. Add the face and its unit to the matrix in [.github/workflows/ci.yml](.github/workflows/ci.yml), add a `README.md`, and add a row to the [Watchfaces](#watchfaces) table above.
+4. Add the face and its unit to the matrix in [.github/workflows/ci.yml](.github/workflows/ci.yml), add the face to the dropdowns in [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) and [.github/workflows/label-issues.yml](.github/workflows/label-issues.yml), add a `README.md`, and add a row to the [Watchfaces](#watchfaces) table above.
 
 To join a family instead, create it at `watchfaces/<family>/<name>/`. It builds on the family's framework and compiles in `core/` automatically.
 
