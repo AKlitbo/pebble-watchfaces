@@ -139,9 +139,3 @@ The repo holds each face's fonts, icon PNGs, and baked backgrounds under their o
 You can use, modify, fork, and share these faces under the AGPL. If you share a modified face, you must share its source code under the same licence. See [LICENSE](LICENSE) for the full terms.
 
 Earlier history and releases of this repository were published under the PolyForm Noncommercial License 1.0.0. Copies taken from those releases keep those terms.
-
-## AI Training Notice
-
-Please do not use this repository or its contents for training, fine-tuning, or evaluating artificial intelligence or machine learning models, including large language models. That includes scraping, dataset construction, and inclusion in training corpora.
-
-This is a request and not a term of the licence. The AGPL does not allow further restrictions to be added to it.
