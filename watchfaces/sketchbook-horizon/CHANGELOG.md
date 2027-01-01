@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-01
+
 ### Added
 
 - Added saved setups. Keep up to five looks, each with its own scene, palette, layout, stats spots, and Quick View choice, and pick one for the day, one for the night, and one for Quiet Time.
