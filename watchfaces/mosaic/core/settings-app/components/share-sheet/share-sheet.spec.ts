@@ -77,6 +77,32 @@ describe('readLayout', () => {
     expect(result).toEqual({ blocks: null, words: 'This layout holds only plugin panels, which stay behind, so there was nothing to take.' });
   });
 
+  /**
+   * An LCARS or a Runtime setup code read as a layout, and its first numbers came in as a stray panel. Mosaic
+   * writes blocks of five numbers, so a code of another shape is refused whole, naming the face.
+   */
+  test.each([
+    ['an LCARS setup code', '2,12,0,72,64,72|84,20,20,20,23,20,0,1,85,20,20,20'],
+    ['a Runtime setup code', '1,0,3,0,5,40,0'],
+  ])('refuses %s', (_name, text) => {
+    const result = readLayout(face, text, 'emery');
+
+    expect(result).toEqual({ blocks: null, words: 'The text is not a layout exported from Gridlock.' });
+  });
+
+  /**
+   * A layout from the other mosaic face is still a layout, so Sidereel's code comes onto Gridlock. A code a chat
+   * handed back with a space or a line break in it is still the same code.
+   */
+  test.each([
+    ['as exported', '2,0,0,2,1;3,1,0,2,1'],
+    ['with a space and a line break', '2,0,0,2,1; 3,1,\n0,2,1'],
+  ])('takes a layout from the other face %s', (_name, text) => {
+    const result = readLayout(face, text, 'emery');
+
+    expect(result.blocks?.map((block) => block.module)).toEqual([2, 3]);
+  });
+
   /** An id the face does not have was taken and drawn as a box called Panel. */
   test('refuses a layout of only panels the face does not have', () => {
     const result = readLayout(face, '999,0,0,2,1', 'emery');

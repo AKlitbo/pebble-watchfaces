@@ -15,8 +15,8 @@ export function bluetoothSection(): ClayConfigItem {
     type: 'section',
     items: [
       heading('Bluetooth'),
-      select('CONNECTION_VIBE_CONNECT', 'Vibrate on Connect', VIBE_OPTIONS, 0),
-      select('CONNECTION_VIBE_DISCONNECT', 'Vibrate on Disconnect', VIBE_OPTIONS, 0),
+      select('CONNECTION_VIBE_CONNECT', 'Vibrate on Connect', VIBE_OPTIONS, 0, 'Buzz the watch when the phone reconnects.'),
+      select('CONNECTION_VIBE_DISCONNECT', 'Vibrate on Disconnect', VIBE_OPTIONS, 0, 'Buzz the watch when the phone disconnects.'),
     ],
   };
 }

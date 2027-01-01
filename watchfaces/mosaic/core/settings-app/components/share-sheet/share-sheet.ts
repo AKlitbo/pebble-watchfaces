@@ -18,10 +18,16 @@ import type { Taken } from '../../../../paf/plugins/settings/app/components/shar
 export type ShareKind = 'panels' | 'layout' | 'colours' | 'backup';
 
 /**
+ * A layout code as mosaic writes it: blocks of five whole numbers joined with semicolons. A trailing semicolon is
+ * taken too, since the framework's emptyPluginRecords ends every block with one.
+ */
+const LAYOUT_CODE = /^[0-9]+(,[0-9]+){4}(;[0-9]+(,[0-9]+){4})*;?$/;
+
+/**
  * A layout someone shared, read onto the face's grid. Its plugin panel records are left out, since their
  * numbers name panels in someone else's library, and so is any block that overlaps one before it, names a
- * panel the face does not have, or names one this watch leaves out. A text that reads as no panels is
- * refused, and one that keeps none says why.
+ * panel the face does not have, or names one this watch leaves out. A text of another shape, such as another
+ * face's setup code, or one that reads as no panels is refused, and one that keeps none says why.
  *
  * @param face The face.
  * @param text What the wearer pasted.
@@ -29,12 +35,20 @@ export type ShareKind = 'panels' | 'layout' | 'colours' | 'backup';
  * @return The blocks to take, or null when there are none, and the line saying what was left out.
  */
 export function readLayout(face: FaceSetup, text: string, platform: string): { blocks: Placed[] | null; words: string } {
-  const emptied = emptyPluginRecords(text.trim(), face.data.pluginFirstId);
+  // a chat or a notes app can hand a code back with spaces or line breaks in it
+  const code = text.replace(/\s+/g, '');
+  const refused = 'The text is not a layout exported from ' + face.name + '.';
+
+  if (!LAYOUT_CODE.test(code)) {
+    return { blocks: null, words: refused };
+  }
+
+  const emptied = emptyPluginRecords(code, face.data.pluginFirstId);
   const read = face.parse(emptied.layout).filter((block) => !isPluginModule(face, block.module));
   const stayed = emptied.emptied === 0 ? '' : emptied.emptied === 1 ? 'Its plugin panel stayed behind.' : 'Its ' + emptied.emptied + ' plugin panels stayed behind.';
 
   if (read.length === 0) {
-    return { blocks: null, words: stayed ? 'This layout holds only plugin panels, which stay behind, so there was nothing to take.' : 'The text is not a layout exported from this face.' };
+    return { blocks: null, words: stayed ? 'This layout holds only plugin panels, which stay behind, so there was nothing to take.' : refused };
   }
 
   const fitted = fitBlocks(face, read, platform);

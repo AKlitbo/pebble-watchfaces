@@ -3,7 +3,7 @@
  * backup's layouts are checked and read. The shell's backup.ts does the rest, the Plugin panel library included,
  * and the write is the one mosaic's model saves with.
  *
- * Layouts holds the five layouts with their roles and themes, the Plugin panel library, and the Layout section's
+ * Layouts holds the five layouts with their jobs and themes, the Plugin panel library, and the Layout section's
  * own rows. A layout names its Plugin panels by watch number, and the numbers only mean something next to the
  * library they came with, so the two never import apart. Look holds the Look string and the Appearance
  * section's rows. Settings holds every other row on the page.
@@ -61,7 +61,7 @@ function layoutsError(layouts: Record<string, SettingValue>): string | null {
 function layoutsLine(read: MosaicFace): string {
   const used = read.layouts.filter((layout) => layout.blocks.length > 0).length;
 
-  return 'Replaces all five layouts with their roles and themes, and the plugin panel library. ' + shell.backupHas(LAYOUT_NOUN, used, read.library);
+  return 'Replaces all five layouts with their Day, Night, and Quiet Time jobs and their themes, and the plugin panel library. ' + shell.backupHas(LAYOUT_NOUN, used, read.library);
 }
 
 /** The Look group's line. */

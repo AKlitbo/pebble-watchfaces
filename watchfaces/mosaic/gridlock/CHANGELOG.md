@@ -32,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fixed a long picked city pushing Clear onto a line of its own. The city now sits under the row's name, with Clear beside it.
 - Tidied the settings page's spacing, from the top bar's buttons and the Synced block to a lone filter chip stretching across its row.
 - Fixed layout names losing their second word on the Layouts sheet, and a new Plugin panel offering Save & Place with no free spot.
+- Fixed a setup code from another watchface, such as LCARS, being taken as a layout and leaving a stray panel on it. It is now refused.
 
 ## [3.0.1] - 2026-12-27
 
