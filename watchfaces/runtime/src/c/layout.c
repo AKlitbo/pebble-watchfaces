@@ -13,6 +13,7 @@
 #include "ui/icon_cache.h"
 #include "theme/theme.h"
 #include "widgets/widgets.h"
+#include "readout/plugin_readout.h"
 #include "settings_schema.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
@@ -232,6 +233,12 @@ void vscode_apply_theme(void)
         frame = table->background_dark;
     }
 
+    // a look that gives Plugin panels no colour of their own shows them in the colour of the other readouts
+    if (gcolor_equal(s_layout.colors.values[READOUT_KIND_PLUGIN], GColorClear))
+    {
+        s_layout.colors.values[READOUT_KIND_PLUGIN] = s_layout.colors.values[READOUT_KIND_OTHER];
+    }
+
     apply_zone_colors();
 
     // the fonts only change with the desktop, and the engine rebuild that follows makes the
@@ -269,7 +276,16 @@ _Static_assert(ENGINE_SLOTS_MAX >= 7, "vscode_build writes seven slots");
 /** @brief Write what a readout slot shows, in the form the desktop uses. */
 static void write_slot(SlotId slot, char *out, size_t n)
 {
-    readout_write(vscode_slot(slot), s_layout.form, out, n);
+    uint8_t readout = vscode_slot(slot);
+
+    // a Plugin panel's value can run far longer than the face's own, so it is fitted to the slot's fonts
+    if (plugin_pick_is(readout))
+    {
+        plugin_readout_write(readout, &s_layout.zones[ZONE_SLOTS + slot], s_layout.form, out, n);
+        return;
+    }
+
+    readout_write(readout, s_layout.form, out, n);
 }
 
 // the engine hands a text slot nothing but its buffer, so each readout slot has a function of its own

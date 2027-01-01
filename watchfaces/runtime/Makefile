@@ -9,8 +9,12 @@ BUILD = targets/spec
 # each spec's include folders and sources
 look_code = -Ipaf/c/core -Isrc/c src/c/look/look_code.spec.c src/c/look/look_code.c \
 	paf/c/core/role/setup_code.c paf/c/core/layout/layout_string.c
+plugin_text = -Ipaf/c/core -Isrc/c src/c/readout/plugin_text.spec.c src/c/readout/plugin_text.c \
+	paf/c/core/text/cstring_fit.c
+plugin_picks = -Ipaf/c/core -Isrc/c src/c/readout/plugin_picks.spec.c src/c/readout/plugin_picks.c \
+	paf/c/core/wire/readings_panels.c
 
-SPECS = look_code
+SPECS = look_code plugin_text plugin_picks
 
 .PHONY: spec unity $(SPECS)
 .DEFAULT_GOAL := spec

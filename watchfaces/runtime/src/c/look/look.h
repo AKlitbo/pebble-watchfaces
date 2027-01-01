@@ -48,4 +48,13 @@ bool runtime_look_sync(void);
  */
 bool runtime_look_any(bool (*test)(uint8_t id), uint8_t id);
 
+/**
+ * @brief Visits every look the watch can wear, the same looks runtime_look_any asks, with each on show in turn.
+ * The look on show is put back afterwards.
+ *
+ * @param visit Called once for each look.
+ * @param context What to hand @p visit.
+ */
+void runtime_look_each(void (*visit)(void *context), void *context);
+
 /** @} */

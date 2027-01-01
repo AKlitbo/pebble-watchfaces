@@ -35,3 +35,12 @@ _Static_assert(RUNTIME_ROLES_KEY != VSCODE_SETTINGS_KEY, "the two settings blobs
 // key landing on it would have the two overwrite each other
 _Static_assert(HEALTH_STORE_KEY != SETTINGS_PLUGIN_SOURCE_KEY && WEATHER_STORE_KEY != SETTINGS_PLUGIN_SOURCE_KEY,
                "a store key collides with the framework's weather source key");
+
+// --- the placed Plugin panels (240 to 244, the framework's own) ---
+// the framework keeps them across SETTINGS_PANELS_KEY_COUNT keys from SETTINGS_PANELS_FIRST_KEY, so a
+// reinstalled Pebble app gets them back. a key of the face's inside that run would be written over
+#define PANELS_KEPT_LAST_KEY (SETTINGS_PANELS_FIRST_KEY + SETTINGS_PANELS_KEY_COUNT - 1)
+
+_Static_assert(RUNTIME_ROLES_KEY < SETTINGS_PANELS_FIRST_KEY, "the settings keys must stay below the kept panels");
+_Static_assert(PANELS_KEPT_LAST_KEY < SETTINGS_PLUGIN_SOURCE_KEY && PANELS_KEPT_LAST_KEY < HEALTH_STORE_KEY,
+               "the kept panels must stay below the weather source key and the store keys");

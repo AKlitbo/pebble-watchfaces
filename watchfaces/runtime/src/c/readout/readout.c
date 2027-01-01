@@ -70,7 +70,7 @@ static const ReadoutInfo *info_for(uint8_t readout)
 
 ReadoutKind readout_kind(uint8_t readout)
 {
-    return info_for(readout)->kind;
+    return plugin_pick_is(readout) ? READOUT_KIND_PLUGIN : info_for(readout)->kind;
 }
 
 const char *readout_name(uint8_t readout, ReadoutForm form)

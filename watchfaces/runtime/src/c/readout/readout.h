@@ -8,6 +8,8 @@
 #pragma once
 #include <pebble.h>
 
+#include "readout/plugin_picks.h"
+
 /**
  * @addtogroup watchface-vscode
  * @{
@@ -23,7 +25,12 @@ typedef enum
     SLOT_COUNT
 } SlotId;
 
-/** @brief What a slot can show. A saved pick is its number, so a new one goes on the end. */
+/**
+ * @brief What a slot can show. A saved pick is its number, so the numbers never move.
+ *
+ * The face's own readouts come first. The picks from READOUT_COUNT up each show one of the wearer's Plugin
+ * panels, as plugin_picks.h sets out.
+ */
 typedef enum
 {
     READOUT_DEFAULT,  ///< whatever the desktop starts the slot with
@@ -50,8 +57,12 @@ typedef enum
     READOUT_EMPTY,
     READOUT_DISTANCE_KM,
     READOUT_DISTANCE_MI,
-    READOUT_COUNT
+    READOUT_COUNT,                             ///< the face's own readouts, which readout.c names in its table
+    READOUT_PICKS = READOUT_COUNT + READINGS_PANELS_MAX,  ///< every pick a slot can hold, the panel picks included
 } ReadoutId;
+
+_Static_assert(READOUT_COUNT == PLUGIN_PICK_FIRST, "the panel picks start one past the face's own readouts");
+_Static_assert(READOUT_PICKS == PLUGIN_PICK_END, "every watch number has a panel pick");
 
 /** @brief What a readout reads, which picks its colour. */
 typedef enum
@@ -59,6 +70,7 @@ typedef enum
     READOUT_KIND_WEATHER,
     READOUT_KIND_HEART,
     READOUT_KIND_OTHER,
+    READOUT_KIND_PLUGIN,  ///< a Plugin panel's reading. A look that gives it no colour of its own takes the other colour
     READOUT_KIND_COUNT
 } ReadoutKind;
 
@@ -75,7 +87,7 @@ typedef enum
 /**
  * @brief What a readout reads.
  *
- * @param readout The ReadoutId.
+ * @param readout The ReadoutId, or a panel pick.
  * @return The kind, which picks the readout's colour.
  */
 ReadoutKind readout_kind(uint8_t readout);

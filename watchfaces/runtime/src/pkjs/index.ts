@@ -9,14 +9,22 @@
  */
 import app from '../../paf/ts/pkjs/app';
 import { phoneOnlyKeys } from '../../paf/ts/pkjs/phone-only-keys';
+import readings from '../../paf/ts/readings/feature';
 import weather from '../../paf/ts/weather/feature';
 import settingsConfig from './config';
+
+// the characters every slot's value and label fonts hold. VT323 at 20 is cut to printable ASCII, so that is the
+// set they all share
+const READING_CHARS = '[ -~]';
 
 app.startPebbleApp({
   settingsConfig,
   features: [
     // weather with no coordinates, since this face never displays them
     weather,
+    // a slot can show a Plugin panel, with its icon at the 12px of the face's own readout glyphs. the text comes
+    // in the plugin's own case, since each desktop writes its labels its own way
+    readings.with({ pluginPanels: true, iconSize: { w: 12, h: 12 }, uppercase: false, labelChars: READING_CHARS, valueChars: READING_CHARS }),
     // the five saved setups are the settings page's own. the watch wears its three looks from their own keys,
     // so the library would spend a few hundred bytes of every save and preview for nothing
     phoneOnlyKeys(['APPEARANCE_SETUPS']),

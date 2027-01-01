@@ -77,14 +77,29 @@ void test_look_code_parse_refuses_both_markers_for_no_setup(void)
     TEST_ASSERT_TRUE(zero);
 }
 
-/** @brief The last of each kind still reads, so NetBeans, Amber, and Distance in miles can be a Night look. */
+/** @brief The last of each kind still reads, so NetBeans, Amber, and the last Plugin panel can be a Night look. */
 void test_look_code_parse_takes_the_last_value_of_each(void)
 {
     RuntimeLook look = untouched();
 
-    bool result = look_code_parse("5,6,3,23,23,23,23", &look);
+    bool result = look_code_parse("5,6,3,39,39,39,39", &look);
 
     TEST_ASSERT_TRUE(result);
+    TEST_ASSERT_EQUAL_UINT8(39, look.slots[3]);
+}
+
+/**
+ * @brief A Plugin panel's pick reads in a Night look, the first one just past the face's own readouts, so a
+ * night slot can follow a complication.
+ */
+void test_look_code_parse_takes_a_plugin_panel_pick(void)
+{
+    RuntimeLook look = untouched();
+
+    bool result = look_code_parse("0,0,0,24,0,0,0", &look);
+
+    TEST_ASSERT_TRUE(result);
+    TEST_ASSERT_EQUAL_UINT8(24, look.slots[0]);
 }
 
 /**
@@ -96,8 +111,8 @@ void test_look_code_parse_refuses_a_number_past_its_list(void)
     bool desktop = refused_whole("6,0,0,0,0,0,0");
     bool theme = refused_whole("0,7,0,0,0,0,0");
     bool desktop_theme = refused_whole("1,0,4,0,0,0,0");
-    bool first_slot = refused_whole("1,0,0,24,0,0,0");
-    bool last_slot = refused_whole("1,0,0,0,0,0,24");
+    bool first_slot = refused_whole("1,0,0,40,0,0,0");
+    bool last_slot = refused_whole("1,0,0,0,0,0,40");
 
     TEST_ASSERT_TRUE(desktop);
     TEST_ASSERT_TRUE(theme);
@@ -121,6 +136,7 @@ int main(void)
     RUN_TEST(test_look_code_parse_refuses_no_code);
     RUN_TEST(test_look_code_parse_refuses_both_markers_for_no_setup);
     RUN_TEST(test_look_code_parse_takes_the_last_value_of_each);
+    RUN_TEST(test_look_code_parse_takes_a_plugin_panel_pick);
     RUN_TEST(test_look_code_parse_refuses_a_number_past_its_list);
     RUN_TEST(test_look_code_parse_leaves_the_look_alone_when_the_last_number_is_bad);
     return UNITY_END();

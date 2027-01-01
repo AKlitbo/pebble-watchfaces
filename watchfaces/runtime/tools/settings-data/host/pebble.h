@@ -125,6 +125,7 @@ static inline bool gcolor_equal(GColor8 one, GColor8 other)
 GFont fonts_get_system_font(const char *font_key);
 GBitmap *gbitmap_create_with_resource(uint32_t resource_id);
 void gbitmap_destroy(GBitmap *bitmap);
+GRect gbitmap_get_bounds(const GBitmap *bitmap);
 BitmapLayer *bitmap_layer_create(GRect frame);
 void bitmap_layer_destroy(BitmapLayer *bitmap_layer);
 Layer *bitmap_layer_get_layer(const BitmapLayer *bitmap_layer);

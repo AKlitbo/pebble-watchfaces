@@ -8,7 +8,8 @@
     "emery"
   ],
   "defines": {
-    "PLUGIN_WEATHER": 1
+    "PLUGIN_WEATHER": 1,
+    "PLUGIN_READINGS": 1
   },
   "providers": {
     "weather": ["plugin", "openmeteo"]
@@ -133,6 +134,7 @@
       { "type": "bitmap", "name": "ICON_READOUT_ACTIVE", "file": "icons/readout-active.png" },
       { "type": "bitmap", "name": "ICON_READOUT_ALARM", "file": "icons/readout-alarm.png" },
       { "type": "bitmap", "name": "ICON_READOUT_CALENDAR", "file": "icons/readout-calendar.png" },
+      { "type": "bitmap", "name": "ICON_READOUT_PLUG", "file": "icons/readout-plug.png" },
       { "type": "bitmap", "name": "ICON_ACTIVITY_FILES", "file": "icons/activity-files.png" },
       { "type": "bitmap", "name": "ICON_ACTIVITY_SEARCH", "file": "icons/activity-search.png" },
       { "type": "bitmap", "name": "ICON_ACTIVITY_GIT", "file": "icons/activity-git.png" },

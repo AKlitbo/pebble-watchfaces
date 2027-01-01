@@ -23,7 +23,7 @@
 #define LOOK_CODE_DESKTOPS       6   ///< DESKTOP_COUNT
 #define LOOK_CODE_THEMES         7   ///< the VS Code themes
 #define LOOK_CODE_DESKTOP_THEMES 4   ///< DESKTOP_THEME_COUNT
-#define LOOK_CODE_READOUTS       24  ///< READOUT_COUNT
+#define LOOK_CODE_READOUTS       40  ///< READOUT_PICKS, the face's own readouts and a pick for each Plugin panel
 #define LOOK_CODE_SLOTS          4   ///< SLOT_COUNT
 
 /// how many numbers a code holds: the desktop, both themes, and the four slots
@@ -42,7 +42,7 @@ typedef struct
     uint8_t desktop;                 ///< a DesktopId
     uint8_t theme;                   ///< the VS Code theme, kept while another desktop is on
     uint8_t desktop_theme;           ///< a DesktopTheme, the look of every desktop but VS Code
-    uint8_t slots[LOOK_CODE_SLOTS];  ///< a ReadoutId for each slot, where 0 is the desktop's own
+    uint8_t slots[LOOK_CODE_SLOTS];  ///< a ReadoutId or a panel pick for each slot, where 0 is the desktop's own
 } RuntimeLook;
 
 _Static_assert(sizeof(RuntimeLook) == LOOK_CODE_NUMBERS, "a look is one byte for each number in its code");

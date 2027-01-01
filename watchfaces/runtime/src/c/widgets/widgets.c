@@ -14,6 +14,7 @@
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
 #include "ui/readouts.h"
+#include "readout/plugin_readout.h"
 #include "readout/readout.h"
 #include "settings_schema.h"
 #include "widgets/pixel_art.h"
@@ -431,6 +432,49 @@ void widgets_draw_spaced_clock(GContext *ctx, const DesktopLayout *layout)
     }
 }
 
+/**
+ * @brief Draw the icon or the name beside a slot showing a Plugin panel.
+ *
+ * A glyph desktop draws the reading's own icon, tinted to the panel's colour unless it is a colour image, and
+ * its plug glyph for a reading with no icon. A word desktop writes the reading's label in its own form.
+ */
+static void draw_plugin_label(GContext *ctx, const DesktopLayout *layout, SlotId slot, uint8_t pick, GFont font)
+{
+    GRect box = layout->labels[slot];
+    GColor colour = layout->colors.values[READOUT_KIND_PLUGIN];
+
+    if (layout->form != READOUT_FORM_GLYPH)
+    {
+        char label[PLUGIN_LABEL_LEN];
+        plugin_readout_label(pick, layout->form, font, box, label, sizeof(label));
+
+        graphics_context_set_text_color(ctx, layout->colors.label);
+        graphics_draw_text(ctx, label, font, box, GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+        return;
+    }
+
+    bool tint = false;
+    const GBitmap *icon = plugin_readout_icon(pick, &tint);
+    if (!icon)
+    {
+        draw_tinted(ctx, RESOURCE_ID_ICON_READOUT_PLUG, box, colour);
+        return;
+    }
+
+    // the store owns the bitmap and lets the face tint it, since it hands it back again on every paint
+    if (tint)
+    {
+        icon_tint((GBitmap *)icon, colour);
+    }
+
+    // drawn at its own size in the middle of the box, since a bitmap drawn in a bigger box repeats to fill it
+    GSize size = gbitmap_get_bounds(icon).size;
+    GRect at = GRect(box.origin.x + (box.size.w - size.w) / 2, box.origin.y + (box.size.h - size.h) / 2, size.w, size.h);
+
+    graphics_context_set_compositing_mode(ctx, GCompOpSet);
+    graphics_draw_bitmap_in_rect(ctx, icon, at);
+}
+
 void widgets_draw_labels(GContext *ctx, const DesktopLayout *layout)
 {
     // a full name sits over its value in the firmware's small font, and the rest share the value's own
@@ -439,6 +483,12 @@ void widgets_draw_labels(GContext *ctx, const DesktopLayout *layout)
     for (uint8_t slot = 0; slot < SLOT_COUNT; slot++)
     {
         uint8_t readout = vscode_slot(slot);
+
+        if (plugin_pick_is(readout))
+        {
+            draw_plugin_label(ctx, layout, slot, readout, font);
+            continue;
+        }
 
         if (layout->form == READOUT_FORM_GLYPH)
         {

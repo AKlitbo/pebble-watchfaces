@@ -24,7 +24,7 @@
 // a setup code's limits stand in for these enums in a file that needs no SDK
 _Static_assert(LOOK_CODE_DESKTOPS == DESKTOP_COUNT, "a setup code's desktop limit is the desktop count");
 _Static_assert(LOOK_CODE_DESKTOP_THEMES == DESKTOP_THEME_COUNT, "a setup code's Desktop Theme limit is the theme count");
-_Static_assert(LOOK_CODE_READOUTS == READOUT_COUNT, "a setup code's slot limit is the readout count");
+_Static_assert(LOOK_CODE_READOUTS == READOUT_PICKS, "a setup code's slot limit is every pick a slot can hold");
 _Static_assert(LOOK_CODE_SLOTS == SLOT_COUNT, "a setup code carries every slot");
 
 /**
@@ -56,7 +56,7 @@ typedef struct VscodeSettings
     uint8_t hourly_vibe;        // nothing reads this either
     uint8_t desktop;
     uint8_t desktop_theme;
-    uint8_t slots[SLOT_COUNT];  // a ReadoutId for each SlotId
+    uint8_t slots[SLOT_COUNT];  // a ReadoutId or a panel pick for each SlotId
     uint8_t wind_unit;
 } VscodeSettings;
 
@@ -69,11 +69,12 @@ static VscodeSettings s_settings;
 #define SETTING_DESKTOP_THEME ((SettingId)(SETTING_COUNT + 1))
 #define SETTING_SLOT(slot) ((SettingId)(SETTING_COUNT + 2 + (slot)))
 
-// a readout slot's field, which starts on the desktop's own readout
+// a readout slot's field, which starts on the desktop's own readout. the page's list holds the face's own
+// readouts, held to the table in readout.c, and a slot can also show a Plugin panel through a pick past them
 #define SLOT_FIELD(slot, key) \
     { .id = SETTING_SLOT(slot), .message_key = &MESSAGE_KEY_##key, \
       .type = SETTING_ENUM_U8, .offset = offsetof(VscodeSettings, slots) + (slot), \
-      .enum_count = SETTINGS_COUNT_CHECKED(key, READOUT_COUNT), .default_num = READOUT_DEFAULT }
+      .enum_count = SETTINGS_COUNT_CHECKED(key, READOUT_COUNT) + READINGS_PANELS_MAX, .default_num = READOUT_DEFAULT }
 
 // every KNOWN_ entry takes its default from the settings page, so the date opens on the compact
 // single line ("JUN 18") the page sets to fit the terminal panel

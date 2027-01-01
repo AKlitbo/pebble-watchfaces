@@ -16,6 +16,7 @@
   "readout-active":                  { "svg": "pixel/active-12",                      "size": [12, 12] },
   "readout-alarm":                   { "svg": "pixel/alarm-12",                       "size": [12, 12] },
   "readout-calendar":                { "svg": "pixel/calendar-12",                    "size": [12, 12] },
+  "readout-plug":                    { "svg": "pixel/plug-12",                        "size": [12, 12] },
   "activity-files":                  { "svg": "pixel/files-10",                       "size": [10, 10] },
   "activity-search":                 { "svg": "pixel/search-10",                      "size": [10, 10] },
   "activity-git":                    { "svg": "pixel/branch-10",                      "size": [10, 10] },
