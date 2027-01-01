@@ -1,14 +1,15 @@
 /**
- * Specs for the Style card's samples.
+ * Specs for the Style card's sample.
  *
- * The card's rows are cut into runs so each sample sits under its own row. A cut that drops or reorders a row
- * loses a setting from the page, and a sample set in the wrong letters shows a font the watch never draws.
+ * The Look page's own rows are split so the Style card holds only the rows its sample shows. A split that
+ * drops or reorders a row loses a setting from the page, and a sample set in the wrong letters shows a font
+ * the watch never draws.
  */
 
 import { describe, expect, test } from 'vitest';
 import type { Row, Section } from '../../../../paf/plugins/settings/app/rows/page';
 import type { HeaderFontSample } from '../../data';
-import { HEADER_FONT_KEY, PANEL_STYLE_KEY, layLine, styleRuns } from './style-sample';
+import { HEADER_FONT_KEY, PANEL_STYLE_KEY, layLine, splitStyle } from './style-sample';
 
 /** A select row with just the key. */
 function row(key: string): Row {
@@ -20,30 +21,22 @@ function section(keys: string[]): Section {
   return { id: 'appearance', title: 'Appearance', rows: keys.map(row) };
 }
 
-describe('styleRuns', () => {
-  /** Each sample goes straight under its own row, and every row stays on the page in the order it came. */
-  test('cuts after the Header Font and the Panel Style, keeping every row in order', () => {
-    const result = styleRuns(section(['COLOURS', HEADER_FONT_KEY, PANEL_STYLE_KEY, 'ANALOG']));
+describe('splitStyle', () => {
+  /** The Style card holds only what its sample shows, and a row left out of both cards is a setting gone from the page. */
+  test('puts the Header Font and the Panel Style in the Style card and every other row in the next, each in order', () => {
+    const result = splitStyle(section(['FACE_COLORS', HEADER_FONT_KEY, PANEL_STYLE_KEY, 'POINTER_ICON', 'QUIET_ICON']));
 
-    expect(result.map((run) => [run.section.rows.map((each) => each.key), run.sample])).toEqual([
-      [['COLOURS', HEADER_FONT_KEY], HEADER_FONT_KEY],
-      [[PANEL_STYLE_KEY], PANEL_STYLE_KEY],
-      [['ANALOG'], null],
+    expect([result.style.rows.map((each) => each.key), result.own.rows.map((each) => each.key)]).toEqual([
+      [HEADER_FONT_KEY, PANEL_STYLE_KEY],
+      ['FACE_COLORS', 'POINTER_ICON', 'QUIET_ICON'],
     ]);
   });
 
-  /** The round watch has no Panel Style, and a section ending on the Header Font leaves no empty run after it. */
-  test('ends on the sample when the Header Font is the last row', () => {
-    const result = styleRuns(section(['COLOURS', HEADER_FONT_KEY]));
+  /** The round watch drops the Panel Style and the dial, which can leave a face nothing for the second card, so it stays off the page. */
+  test('leaves the second card empty when the Header Font is the only row', () => {
+    const result = splitStyle(section([HEADER_FONT_KEY]));
 
-    expect(result.map((run) => run.sample)).toEqual([HEADER_FONT_KEY]);
-  });
-
-  /** A section without either row draws as one run with no sample. */
-  test('keeps a section with neither row whole', () => {
-    const result = styleRuns(section(['COLOURS']));
-
-    expect(result).toEqual([{ section: section(['COLOURS']), sample: null }]);
+    expect(result.own.rows).toEqual([]);
   });
 });
 

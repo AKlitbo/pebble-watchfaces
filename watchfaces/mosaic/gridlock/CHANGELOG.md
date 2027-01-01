@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Added a picture of your layout in each theme to the theme buttons on the Look page, and samples of the picked header font and panel corners under their settings.
+- Added a picture of your layout in each theme to the theme buttons on the Look page, and a sample panel in the picked header font and panel corners at the top of the Style card.
 - Added a line under a panel's move arrows on the settings page saying why they are greyed out when no spot beside it is free.
 
 ### Changed

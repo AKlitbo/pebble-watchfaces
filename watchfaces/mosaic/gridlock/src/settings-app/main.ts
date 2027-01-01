@@ -32,4 +32,6 @@ export const face: FaceSetup = {
   starters: STARTERS,
   presets: LAYOUT_PRESETS,
   round: { ring: ROUND_RING, presets: ROUND_PRESETS, bar: clockRow },
+  // the Analog Clock Style is the one look row the Style card's sample does not show
+  lookCard: 'Analog Clock',
 };

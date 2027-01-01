@@ -31,4 +31,6 @@ export const face: FaceSetup = {
   // the field starts as far down from the top as it sits in from the left
   field: { ...SQUARE_FIELD, top: SQUARE_FIELD.edge },
   picture: 'face-square.png',
+  // the reel and pointer colours and the pointer's icons, named after Custom Face Colours
+  lookCard: 'Face',
 };

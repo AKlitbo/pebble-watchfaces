@@ -1,7 +1,7 @@
 /**
- * The samples on the Look page's Style card. The panel pictures there are shot in the standard header font
- * and corners, so a line set in the picked Header Font and a panel in the picked Panel Style show what the
- * watch draws instead.
+ * The sample on the Look page's Style card. The panel pictures there are shot in the standard header font
+ * and corners, so a panel set in the picked Header Font with the picked Panel Style shows what the watch
+ * draws instead.
  */
 
 import type { Row, Section } from '../../../../paf/plugins/settings/app/rows/page';
@@ -13,33 +13,28 @@ export const HEADER_FONT_KEY = 'APPEARANCE_HEADER_FONT';
 /** The Panel Style's key. */
 export const PANEL_STYLE_KEY = 'APPEARANCE_PANEL_STYLE';
 
-/** One run of a section's rows, and the sample that follows it, or null for the last run. */
-export interface StyleRun {
-  section: Section;
-  sample: typeof HEADER_FONT_KEY | typeof PANEL_STYLE_KEY | null;
+/** A section's rows split between the Style card and the card after it. */
+export interface StyleSplit {
+  /** The Header Font and the Panel Style, the rows the sample shows. */
+  style: Section;
+  /** Every other row, the face's own look such as its dial or its pointer colours. */
+  own: Section;
 }
 
 /**
- * A section's rows cut after each row that takes a sample, so the sample sits straight under its row. The
- * rows keep their order, and a section with neither row stays one run.
+ * A section's rows split so the Style card holds only the rows its sample shows. Each side keeps the rows in
+ * the order they came, and a section with neither row puts all of them in the second card.
  *
  * @param section The section.
- * @return The runs, in order.
+ * @return The Style card's rows and the rest.
  */
-export function styleRuns(section: Section): StyleRun[] {
-  const runs: StyleRun[] = [];
-  let rows: Row[] = [];
+export function splitStyle(section: Section): StyleSplit {
+  const shown = (row: Row) => row.key === HEADER_FONT_KEY || row.key === PANEL_STYLE_KEY;
 
-  section.rows.forEach((row) => {
-    rows.push(row);
-
-    if (row.key === HEADER_FONT_KEY || row.key === PANEL_STYLE_KEY) {
-      runs.push({ section: { ...section, rows }, sample: row.key });
-      rows = [];
-    }
-  });
-
-  return rows.length > 0 || runs.length === 0 ? [...runs, { section: { ...section, rows }, sample: null }] : runs;
+  return {
+    style: { ...section, rows: section.rows.filter(shown) },
+    own: { ...section, rows: section.rows.filter((row) => !shown(row)) },
+  };
 }
 
 /** A letter placed along the line. */

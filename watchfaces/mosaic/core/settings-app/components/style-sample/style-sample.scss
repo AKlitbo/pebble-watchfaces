@@ -1,8 +1,9 @@
 @use 'tokens' as *;
 
-// a sample sits under its row's help, and the rule before the next row comes after it
+// the sample sits above the Style card's rows, with the rule the rows draw between themselves under it
 .style-sample {
-  padding: 0 0 $space-2;
+  padding: $space-3 0;
+  border-bottom: 1px solid $line;
 }
 
 .style-sample-header {

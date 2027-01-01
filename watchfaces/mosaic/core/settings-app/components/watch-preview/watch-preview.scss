@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use 'watch-screen' as *;
 
 .watch-preview {
   position: relative;
@@ -52,9 +53,6 @@
 .watch-preview-screen {
   position: relative;
   flex: none;
-  background-color: #000;
-  background-size: 100% 100%;
-  image-rendering: pixelated;
   border-radius: 6px;
   box-shadow:
     0 0 0 6px #22262d,
@@ -66,30 +64,19 @@
   user-select: none;
   -webkit-touch-callout: none;
 
+  @include watch-screen('.watch-preview-rim');
+
   // the ring and the slots are the page's own marks drawn on the wearer's white. the page's orange is under
   // 3:1 on white, so a Mono Light watch draws them in a darker orange that clears it
   &.is-light {
     --sa-accent: var(--mo-accent-on-white);
     --sa-accent-ink: var(--mo-accent-on-white);
-
-    background-color: #fff;
-  }
-
-  // the round watch clips its panels to the circle, as the glass does
-  &.is-round {
-    overflow: hidden;
-    border-radius: 50%;
   }
 }
 
-// the round face's rim, drawn again over the panels. the Clay builder cuts it at 124 of the watch's pixels
+// the rim sits over every panel, even a picked one, and a tap goes through it to the panel under it
 .watch-preview-rim {
-  position: absolute;
-  inset: 0;
   z-index: 5;
-  background-size: 100% 100%;
-  -webkit-mask-image: radial-gradient(circle, transparent calc(124px * var(--watch-scale)), #000 calc(124px * var(--watch-scale)));
-  mask-image: radial-gradient(circle, transparent calc(124px * var(--watch-scale)), #000 calc(124px * var(--watch-scale)));
   pointer-events: none;
 }
 

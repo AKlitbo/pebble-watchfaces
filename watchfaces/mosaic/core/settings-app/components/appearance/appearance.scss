@@ -55,15 +55,10 @@
   flex: none;
 }
 
-// the Style card's selects each take a line of their own under their name, whatever the choice's width,
-// so the card reads as one column
-.appearance-style .settings-rows-line > select {
+// the look rows' selects each take a line of their own under their name, whatever the choice's width,
+// so each card reads as one column
+.appearance-rows .settings-rows-line > select {
   flex-basis: 100%;
-}
-
-// the rows run on past a sample, so the row after one takes the rule the rows draw between themselves
-.appearance-style .style-sample + .settings-rows > .settings-rows-item:first-child {
-  border-top: 1px solid $line;
 }
 
 // a line set in a box above the Style card's rows, saying the page's pictures do not follow them

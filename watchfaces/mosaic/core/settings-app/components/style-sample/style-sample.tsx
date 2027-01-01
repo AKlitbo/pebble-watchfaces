@@ -1,6 +1,6 @@
 /**
- * A sample under the Header Font or the Panel Style: a panel header set in the picked font, and under the
- * Panel Style a whole panel with the picked corners. Both draw at twice the watch's pixels.
+ * The sample at the top of the Style card: a panel with its header set in the picked Header Font and the
+ * picked Panel Style's corners, drawn at twice the watch's pixels.
  */
 
 import { HEADER_SAMPLE } from '../../data';
@@ -24,8 +24,8 @@ const ROUNDED_RADIUS = 5;
 interface Props {
   /** The picked Header Font's letters, or undefined for a face with none. */
   font: HeaderFontSample | undefined;
-  /** The picked corners, or null for the header alone. */
-  rounded: boolean | null;
+  /** Whether the corners are rounded. A face with no Panel Style keeps them square. */
+  rounded: boolean;
 }
 
 /**
@@ -43,25 +43,18 @@ export function StyleSample({ font, rounded }: Props) {
   const width = Math.ceil(line.width) + PAD * 2;
   // the capitals sit in the middle of the strip
   const baseline = (HEADER_H + font.capHeight) / 2;
-  const header = (
-    <svg class="style-sample-header" viewBox={`0 0 ${width} ${HEADER_H}`} width={width * SCALE} height={HEADER_H * SCALE} role="img" aria-label={'Sample header: ' + HEADER_SAMPLE}>
-      <rect class="style-sample-strip" width={width} height={HEADER_H} />
-      <g transform={`translate(${PAD} ${baseline})`}>
-        {line.glyphs.map((glyph, index) => (
-          <path key={index} class="style-sample-ink" d={glyph.d} transform={`translate(${glyph.x} 0)`} />
-        ))}
-      </g>
-    </svg>
-  );
-
-  if (rounded === null) {
-    return <div class="style-sample">{header}</div>;
-  }
 
   return (
     <div class="style-sample">
       <span class="style-sample-panel" style={{ borderRadius: rounded ? ROUNDED_RADIUS * SCALE : 0 }}>
-        {header}
+        <svg class="style-sample-header" viewBox={`0 0 ${width} ${HEADER_H}`} width={width * SCALE} height={HEADER_H * SCALE} role="img" aria-label={'Sample header: ' + HEADER_SAMPLE}>
+          <rect class="style-sample-strip" width={width} height={HEADER_H} />
+          <g transform={`translate(${PAD} ${baseline})`}>
+            {line.glyphs.map((glyph, index) => (
+              <path key={index} class="style-sample-ink" d={glyph.d} transform={`translate(${glyph.x} 0)`} />
+            ))}
+          </g>
+        </svg>
         <span class="style-sample-body" style={{ height: BODY_H * SCALE }} />
       </span>
     </div>

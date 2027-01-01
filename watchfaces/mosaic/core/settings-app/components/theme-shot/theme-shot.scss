@@ -1,38 +1,21 @@
-// the watch's screen at a chip's size, black as the watch is, or white under Mono Light
+@use '../watch-preview/watch-screen' as *;
+
+// the watch's screen at a chip's size
 .theme-shot {
   position: relative;
   display: block;
   flex: none;
   margin: 0 auto;
   overflow: hidden;
-  background-color: #000;
-  background-size: 100% 100%;
-  image-rendering: pixelated;
   border-radius: 3px;
   box-shadow: 0 0 0 2px #22262d;
   pointer-events: none;
 
-  &.is-light {
-    background-color: #fff;
-  }
-
-  // the round watch clips its panels to the circle, as the glass does
-  &.is-round {
-    border-radius: 50%;
-  }
+  @include watch-screen('.theme-shot-rim');
 }
 
 .theme-shot-panel {
   position: absolute;
   display: block;
   overflow: hidden;
-}
-
-// the round face's rim, drawn again over the panels and cut where the watch on Build cuts it
-.theme-shot-rim {
-  position: absolute;
-  inset: 0;
-  background-size: 100% 100%;
-  -webkit-mask-image: radial-gradient(circle, transparent calc(124px * var(--watch-scale)), #000 calc(124px * var(--watch-scale)));
-  mask-image: radial-gradient(circle, transparent calc(124px * var(--watch-scale)), #000 calc(124px * var(--watch-scale)));
 }

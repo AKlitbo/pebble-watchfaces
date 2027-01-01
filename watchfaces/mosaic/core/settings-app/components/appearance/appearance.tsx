@@ -1,11 +1,10 @@
 /**
- * The Look page: the open layout's theme, then the page's own look rows, which every layout shares, then one
- * list of the built-in panels, each with its colours and its header and border at each size under its size
- * tabs, the open layout's panels first. A plugin or complication panel sets its look on the Plugins page,
- * which a line at the top of the list links to.
+ * The Look page: the open layout's theme, then the page's own look rows, which every layout shares, split
+ * between the Style card and a card for the face's own look, then one list of the built-in panels, each with
+ * its colours and its header and border at each size under its size tabs, the open layout's panels first. A
+ * plugin or complication panel sets its look on the Plugins page, which a line at the top of the list links to.
  */
 
-import { Fragment } from 'preact';
 import { memo } from 'preact/compat';
 import { useRef, useState } from 'preact/hooks';
 import type { ChannelKey } from '../../types';
@@ -23,7 +22,7 @@ import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings
 import { LookCard } from '../look-card/look-card.tsx';
 import { ThemeShot } from '../theme-shot/theme-shot.tsx';
 import { StyleSample } from '../style-sample/style-sample.tsx';
-import { HEADER_FONT_KEY, PANEL_STYLE_KEY, styleRuns } from '../style-sample/style-sample.ts';
+import { HEADER_FONT_KEY, PANEL_STYLE_KEY, splitStyle } from '../style-sample/style-sample.ts';
 import { readChoice } from '../../../../paf/plugins/settings/app/store/values';
 import { sizeTab } from '../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.tsx';
 import { CHANNELS, cardId, colourRecordOf, pickerExample, pickerValuesOf, sheetBox, sizeRowLabel, useAppearance } from './appearance.ts';
@@ -32,7 +31,7 @@ import './appearance.scss';
 type Look = ReturnType<typeof useAppearance>;
 
 interface Props {
-  /** The page's own Appearance section, such as Header Font, whose rows draw in the Style card. */
+  /** The page's own Appearance section, such as Header Font, whose rows draw in the Style card and the card after it. */
   section?: PageSection;
 }
 
@@ -45,6 +44,8 @@ interface Props {
  */
 export const Appearance = memo(function AppearanceView({ section }: Props) {
   const look = useAppearance();
+  const { face } = useStore();
+  const split = section && splitStyle(section);
   // a card starts again on the size the watch shows whenever that changes, as after a panel is placed at another size
   const card = (module: LookPanel<ModuleData>) => <PanelCard key={module.value + ':' + look.placed(module).join(',')} module={module} look={look} />;
   const pluginLink = (
@@ -74,12 +75,21 @@ export const Appearance = memo(function AppearanceView({ section }: Props) {
 
       {/* the page's own rows, such as Header Font, are one setting for every layout. the panel pictures are
           painted from masks shot in the standard font and corners, so the line says they keep that look. the
-          samples under the Header Font and the Panel Style show the picks */}
-      {section && (
+          sample above the rows shows the picks */}
+      {split && split.style.rows.length > 0 && (
         <Section id="look-style" title="Style" status="Every Layout">
           <p class="appearance-note">These show on your watch. The panel pictures here keep the standard look.</p>
-          <div class="appearance-style">
-            <StyleRows section={section} />
+          <div class="appearance-rows">
+            <StyleRows section={split.style} />
+          </div>
+        </Section>
+      )}
+
+      {/* the rest of the face's look, such as its dial or its pointer colours, which the sample does not show */}
+      {split && split.own.rows.length > 0 && (
+        <Section id="look-own" title={face.lookCard || split.own.title} status="Every Layout">
+          <div class="appearance-rows">
+            <SettingsRows section={split.own} />
           </div>
         </Section>
       )}
@@ -122,23 +132,20 @@ export const Appearance = memo(function AppearanceView({ section }: Props) {
 });
 
 /**
- * The Style card's rows, with a sample set straight under the Header Font and under the Panel Style. Each
- * sample follows what the row picks, as the watch draws it.
+ * The Style card's rows under one sample, a panel in the picked Header Font with the picked Panel Style's
+ * corners, as the watch draws it. A face with no Panel Style row keeps the sample's corners square.
  */
 function StyleRows({ section }: { section: PageSection }) {
   const { face, settings } = useStore();
   const fonts = face.data.headerFonts;
   const font = fonts.find((each) => each.value === readChoice(settings, HEADER_FONT_KEY, fonts.length, 0)) || fonts[0];
-  const rounded = readChoice(settings, PANEL_STYLE_KEY, 2, 0) === 1;
+  const cornered = section.rows.some((row) => row.key === PANEL_STYLE_KEY);
+  const rounded = cornered && readChoice(settings, PANEL_STYLE_KEY, 2, 0) === 1;
 
   return (
     <>
-      {styleRuns(section).map((run, index) => (
-        <Fragment key={index}>
-          <SettingsRows section={run.section} />
-          {run.sample && <StyleSample font={font} rounded={run.sample === PANEL_STYLE_KEY ? rounded : null} />}
-        </Fragment>
-      ))}
+      <StyleSample font={font} rounded={rounded} />
+      <SettingsRows section={section} />
     </>
   );
 }

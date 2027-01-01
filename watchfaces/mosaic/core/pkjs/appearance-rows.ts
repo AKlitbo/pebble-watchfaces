@@ -26,11 +26,20 @@ export function panelColoursItem(pluginFirstId: number): ClayConfigItem {
 }
 
 /**
- * The font each Header Font value draws with, as the face's resource name. The order is the select's, and
- * header_fonts.c on the watch keeps the same one. The settings data generator reads the letters for the Look
- * page's sample line out of these.
+ * Each Header Font choice, with the font it draws with as the face's resource name. A choice's place in the list
+ * is its value, and header_fonts.c on the watch keeps the same order. The settings data generator reads the
+ * letters for the Look page's sample line out of these fonts.
  */
-export const HEADER_FONT_RESOURCES = ['FONT_STM_12', 'FONT_LECO_12', 'FONT_PRESS_8', 'FONT_PIXELIFY_12', 'FONT_ALDRICH_11', 'FONT_KODEMONO_12', 'FONT_ELECTRO_12', 'FONT_QUANTICO_11'];
+export const HEADER_FONTS = [
+  { label: 'Share Tech Mono (Default)', resource: 'FONT_STM_12' },
+  { label: 'LECO', resource: 'FONT_LECO_12' },
+  { label: 'Press Start 2P', resource: 'FONT_PRESS_8' },
+  { label: 'Pixelify Sans', resource: 'FONT_PIXELIFY_12' },
+  { label: 'Aldrich', resource: 'FONT_ALDRICH_11' },
+  { label: 'Kode Mono', resource: 'FONT_KODEMONO_12' },
+  { label: 'Electrolize', resource: 'FONT_ELECTRO_12' },
+  { label: 'Quantico', resource: 'FONT_QUANTICO_11' },
+];
 
 /**
  * The header font picker. The values line up with the watch's own font list.
@@ -44,16 +53,7 @@ export function headerFontItem(): ClayConfigItem {
     label: 'Header Font',
     description: 'The font on the panel headers.',
     defaultValue: 0,
-    options: [
-      { label: 'Share Tech Mono (Default)', value: 0 },
-      { label: 'LECO', value: 1 },
-      { label: 'Press Start 2P', value: 2 },
-      { label: 'Pixelify Sans', value: 3 },
-      { label: 'Aldrich', value: 4 },
-      { label: 'Kode Mono', value: 5 },
-      { label: 'Electrolize', value: 6 },
-      { label: 'Quantico', value: 7 },
-    ],
+    options: HEADER_FONTS.map(({ label }, value) => ({ label, value })),
   };
 }
 

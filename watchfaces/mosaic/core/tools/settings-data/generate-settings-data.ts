@@ -39,7 +39,7 @@ import { allItems } from '../../../paf/ts/clay/rows.ts';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types.ts';
 import { Font } from '../../../paf/tools/ring-letters/font-outlines.ts';
 import type { FontPoint } from '../../../paf/tools/ring-letters/font-outlines.ts';
-import { HEADER_FONT_RESOURCES } from '../../pkjs/appearance-rows.ts';
+import { HEADER_FONTS } from '../../pkjs/appearance-rows.ts';
 import { HEADER_SAMPLE, MONO_SETS } from '../../settings-app/data.ts';
 import type { HeaderFontSample, MonoFiles, PanelMasks } from '../../settings-app/data.ts';
 import type { MaskIndex } from '../../../paf/plugins/thumbnails/masks/mask-file.ts';
@@ -266,7 +266,7 @@ export function headerFontsOf(face: string, config: unknown[]): HeaderFontSample
   const media: { name: string; file: string }[] = JSON.parse(fs.readFileSync(path.join(faceDir(face), 'pebble.appinfo.json'), 'utf8')).resources.media;
 
   return (row.options as { value: number }[]).map(({ value }) => {
-    const name = HEADER_FONT_RESOURCES[value];
+    const name = HEADER_FONTS[value]?.resource;
     const entry = media.find((each) => each.name === name);
     const size = name ? Number((/_(\d+)$/.exec(name) || [])[1]) : NaN;
 

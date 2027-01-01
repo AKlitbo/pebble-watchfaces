@@ -1,0 +1,25 @@
+// the watch's screen as both pictures of it draw it. it is black as the watch is, or white under Mono Light,
+// and the round watch clips its panels to the circle, as the glass does. the round face's rim goes over the
+// panels again, cut at 124 of the watch's pixels where the Clay builder cuts it
+@mixin watch-screen($rim) {
+  background-color: #000;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+
+  &.is-light {
+    background-color: #fff;
+  }
+
+  &.is-round {
+    overflow: hidden;
+    border-radius: 50%;
+  }
+
+  #{$rim} {
+    position: absolute;
+    inset: 0;
+    background-size: 100% 100%;
+    -webkit-mask-image: radial-gradient(circle, transparent calc(124px * var(--watch-scale)), #000 calc(124px * var(--watch-scale)));
+    mask-image: radial-gradient(circle, transparent calc(124px * var(--watch-scale)), #000 calc(124px * var(--watch-scale)));
+  }
+}
