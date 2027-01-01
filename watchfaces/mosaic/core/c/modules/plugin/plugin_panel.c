@@ -13,10 +13,9 @@
 #include "mosaic/draw/icons.h"
 #include "mosaic/layout_switch.h"
 #include "system/settings/settings.h"
-#include "ui/readouts.h"
+#include "ui/readings_fields.h"
 #include "wire/readings_panels.h"
 #include <stdio.h>
-#include <string.h>
 
 #define LINE_LEN 32  ///< a caption line, which holds a field with its unit
 #define ROW_BAR_H 6  ///< how thick a row's bar is
@@ -30,20 +29,6 @@
 // have to line up one for one
 _Static_assert(MOD_PLUGIN_16 - MOD_PLUGIN_1 + 1 == READINGS_PANELS_MAX, "one MOD_PLUGIN id for each READINGS_PANELS record");
 
-/** @brief One field of a panel, read from its slot and ready to draw. */
-typedef struct
-{
-    uint8_t slot;                          ///< the reading slot it reads
-    uint8_t kind;                          ///< one of the READINGS_KIND_ values
-    char value[24];                        ///< the reading as text, a moment already written out
-    const char *unit;                      ///< the small unit beside it, AM or PM beside a time, or NULL
-    int gauge;                             ///< how far along its range or goal, 0 to 100, or -1 for no bar
-    char of_line[READINGS_NOTE_LEN];       ///< a goal's OF line, or empty
-    char word[READINGS_NOTE_LEN];          ///< the word after the goal, such as GOAL, or empty
-    const char *label;                     ///< the field's name, such as BATTERY LEVEL
-    const char *name;                      ///< the instance's name, or the wearer's own header text
-} Field;
-
 static void read_place(ModuleType module, ReadingsPanelPlace *place)
 {
     ReadingsPanels panels;
@@ -52,58 +37,7 @@ static void read_place(ModuleType module, ReadingsPanelPlace *place)
 }
 
 // a 1x2 holds one field, a 1x4 two, and the big sizes three, so a panel shows as many of its own as fit
-static int fields_shown(const ReadingsPanelPlace *place, ModuleSize size)
-{
-    static const uint8_t room[MSIZE_COUNT] = {[MSIZE_1x2] = 1, [MSIZE_1x4] = 2, [MSIZE_2x2] = 3, [MSIZE_2x4] = 3};
-    int fields = place->complication ? 1 : place->fields;
-    return fields < room[size] ? fields : room[size];
-}
-
-static void read_field(uint8_t slot, Field *field)
-{
-    const ReadingSlot *reading = readings_store_slot(slot);
-    *field = (Field){
-        .slot = slot,
-        .kind = reading ? reading->kind : READINGS_KIND_EMPTY,
-        .gauge = -1,
-        .label = reading ? reading->label : "",
-        .name = reading ? reading->name : "",
-    };
-    field->unit = readout_reading(field->value, sizeof(field->value), slot);
-
-    bool with_unit = false;
-    if (reading && readings_slot_shows(reading, &with_unit) != READING_SHOWS_DASH && reading->gauge != READINGS_NO_GAUGE)
-    {
-        field->gauge = reading->gauge;
-    }
-
-    // the note is the OF line and its word either side of a break, which the panel draws apart or together
-    const char *note = readings_slot_note(slot);
-    const char *split = strchr(note, READINGS_NOTE_BREAK);
-    size_t of_len = split ? (size_t)(split - note) : strlen(note);
-    of_len = of_len < sizeof(field->of_line) - 1 ? of_len : sizeof(field->of_line) - 1;
-    memcpy(field->of_line, note, of_len);
-    field->of_line[of_len] = '\0';
-    if (split)
-    {
-        strncpy(field->word, split + 1, sizeof(field->word) - 1);
-    }
-}
-
-// the word a panel shows for a reading it cannot show, on a caption line where it has one
-static const char *reason_of(const Field *field)
-{
-    switch (field->kind)
-    {
-    case READINGS_KIND_WAITING:
-        return "WAITING";
-    case READINGS_KIND_NO_PLUGIN:
-    case READINGS_KIND_UNAVAILABLE:
-        return "NOT AVAILABLE";
-    default:
-        return NULL;
-    }
-}
+static const uint8_t s_room[MSIZE_COUNT] = {[MSIZE_1x2] = 1, [MSIZE_1x4] = 2, [MSIZE_2x2] = 3, [MSIZE_2x4] = 3};
 
 // the header's words for a panel's first field: the instance's name or the wearer's own text, which the phone
 // writes into its name, or the field's own name for a Field header or a reading with no name
@@ -164,14 +98,14 @@ static FontId fit_number(const char *value, const char **unit, int room, size_t 
 }
 
 // a field as one caption line, its value and its unit
-static void field_line(const Field *field, char *out, size_t n)
+static void field_line(const ReadingsField *field, char *out, size_t n)
 {
     snprintf(out, n, field->unit ? "%s %s" : "%s", field->value, field->unit ? field->unit : "");
 }
 
 // a 1x4 with no bar: the value at the left, a caption after it, and the icon at the right. at the top or bottom of
 // a round watch the value goes alone along the wide edge, the way the cap's bar panel puts it
-static void draw_line_1x4(GridCtx *gctx, const Field *field, const char *caption, const IconSpec *icon)
+static void draw_line_1x4(GridCtx *gctx, const ReadingsField *field, const char *caption, const IconSpec *icon)
 {
 #if defined(PBL_ROUND)
     if (gctx->narrow)
@@ -210,11 +144,11 @@ static void draw_line_1x4(GridCtx *gctx, const Field *field, const char *caption
 }
 
 // Big: the first field large with its unit, and the caption lines under it where the size has them
-static void draw_big(GridCtx *gctx, const Field *fields, int count, const ReadingsPanelPlace *place,
+static void draw_big(GridCtx *gctx, const ReadingsField *fields, int count, const ReadingsPanelPlace *place,
                      const IconSpec *icon)
 {
-    const Field *first = &fields[0];
-    const char *reason = reason_of(first);
+    const ReadingsField *first = &fields[0];
+    const char *reason = readings_reason(first->kind, place->complication);
 
     // the caption lines in the order they give way: the reason a reading is missing, a goal's two parts, the
     // name a header would carry, and the second field
@@ -292,7 +226,7 @@ static void draw_big(GridCtx *gctx, const Field *fields, int count, const Readin
 
 #if defined(PBL_ROUND)
 // a corner of the watch stacks two fields as a name over its value, the way its own corners stack two readings
-static void draw_corner_rows(GridCtx *gctx, const Field *fields)
+static void draw_corner_rows(GridCtx *gctx, const ReadingsField *fields)
 {
     const GhBlock blocks[2] = {
         {.label = fields[0].label, .value = fields[0].value, .unit = fields[0].unit},
@@ -303,7 +237,7 @@ static void draw_corner_rows(GridCtx *gctx, const Field *fields)
 #endif
 
 // a 1x4 puts its two fields side by side with a dotted line between them, and leaves their names out
-static void draw_pair(GridCtx *gctx, const Field *fields)
+static void draw_pair(GridCtx *gctx, const ReadingsField *fields)
 {
     int from = 0;
     int to = 0;
@@ -333,7 +267,7 @@ static void draw_pair(GridCtx *gctx, const Field *fields)
 
 // Rows: one line for each field, its name at the left and its value at the right, with a bar between them on a
 // 2x4 when the field has a range
-static void draw_rows(GridCtx *gctx, const Field *fields, int count)
+static void draw_rows(GridCtx *gctx, const ReadingsField *fields, int count)
 {
 #if defined(PBL_ROUND)
     if (gctx->size == MSIZE_2x2 && !gctx->level)
@@ -362,7 +296,7 @@ static void draw_rows(GridCtx *gctx, const Field *fields, int count)
 
     for (int index = 0; index < count; index++)
     {
-        const Field *field = &fields[index];
+        const ReadingsField *field = &fields[index];
         int row = from + (to - from) * index / count;
         int next = from + (to - from) * (index + 1) / count;
         int middle = (row + next) / 2;
@@ -406,24 +340,13 @@ static void draw_rows(GridCtx *gctx, const Field *fields, int count)
 static void plugin_body(GridCtx *gctx)
 {
     ReadingsPanelPlace place;
-    read_place(gctx->module, &place);
-
-    Field fields[READINGS_PANEL_FIELDS_MAX];
-    int count = fields_shown(&place, gctx->size);
-    for (int index = 0; index < count; index++)
-    {
-        read_field(place.first_slot + index, &fields[index]);
-    }
-    if (place.complication && fields[0].kind == READINGS_KIND_EMPTY)
-    {
-        // nothing picked in the Pebble app for its complication, which the wearer can only fix there
-        fields[0].kind = READINGS_KIND_UNAVAILABLE;
-    }
+    ReadingsField fields[READINGS_PANEL_FIELDS_MAX];
+    int count = readings_panel_fields(gctx->module - MOD_PLUGIN_1, s_room[gctx->size], &place, fields);
     bool free_number = count == 0;
     if (free_number)
     {
         // a free number shows a dash, the way an empty reading does
-        fields[0] = (Field){.kind = READINGS_KIND_EMPTY, .gauge = -1, .label = "", .name = "", .value = "--"};
+        fields[0] = (ReadingsField){.kind = READINGS_KIND_EMPTY, .gauge = -1, .label = "", .name = "", .value = "--"};
         count = 1;
     }
 
@@ -431,7 +354,7 @@ static void plugin_body(GridCtx *gctx)
     // no slot, so it has no picture either
     const GBitmap *picture = NULL;
     bool tint = false;
-    if (reason_of(&fields[0]))
+    if (readings_reason(fields[0].kind, place.complication))
     {
         gctx->color_value = gctx->color_subtitle;
     }
@@ -468,20 +391,20 @@ ReadingsConfig plugin_panels_readings(void)
     ReadingsPanels panels;
     readings_panels_read(settings_plugin_panels(), &panels);
 
-    // a panel draws only its first field's icon, so the store keeps none for the slots of the fields after it
-    uint16_t mask = 0;
-    uint16_t icons = 0;
+    // each placed panel counts with room for all its fields and its icon. Gridlock and Sidereel each size a
+    // placed panel in their own way, so this does not ask, and a panel on a small cell keeps the slots of
+    // the fields it leaves out. that costs a reading the watch never draws, where asking wrong would blank
+    // a field it does draw
+    ReadingsPanelSlots slots = {0};
     for (uint8_t number = 0; number < READINGS_PANELS_MAX; number++)
     {
-        const ReadingsPanelPlace *panel = &panels.panel[number];
-        if (mosaic_places_module(MOD_PLUGIN_1 + number) && panel->fields)
+        if (mosaic_places_module(MOD_PLUGIN_1 + number))
         {
-            mask |= readings_panel_mask(panel);
-            icons |= (uint16_t)(1u << panel->first_slot);
+            readings_panel_slots_add(&slots, &panels.panel[number], READINGS_PANEL_FIELDS_MAX, true);
         }
     }
-    return (ReadingsConfig){.live = true, .mask = mask, .icon_size = GSize(ICON_SIDE, ICON_SIDE),
-                            .iconless = (uint16_t)(mask & ~icons)};
+    return (ReadingsConfig){.live = true, .mask = slots.mask, .icon_size = GSize(ICON_SIDE, ICON_SIDE),
+                            .iconless = readings_panel_slots_iconless(&slots)};
 }
 
 bool plugin_panels_show_a_moment(void)

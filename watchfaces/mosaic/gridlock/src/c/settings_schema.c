@@ -14,6 +14,7 @@
 #include "persist_keys.h"
 #include "system/settings/settings_catalog.h"
 #include "system/settings/setting_values.h"
+#include "health/hrv_choices.h"
 #include "engine/layouts.h"
 #include "mosaic/theme.h"
 #include "mosaic/engine/catalog.h"
@@ -120,10 +121,7 @@ typedef struct GridlockHealth
     uint8_t goal_active;
     uint8_t goal_hr;
     uint8_t goal_distance;
-    uint8_t hrv_count;  ///< which HRV bursts count, an HrvCount
-    uint8_t hrv_still;  ///< the still limit, as the menu choice
-    uint8_t hrv_walk;   ///< the steps that make a walk, as the menu choice
-    uint8_t hrv_settle; ///< the beat gaps each burst leaves out while the sensor settles, as the menu choice
+    HrvSettings hrv;    ///< the four HRV picks, each as its menu choice
 } GridlockHealth;
 _Static_assert(sizeof(GridlockHealth) == GRIDLOCK_HEALTH_SIZE, "health blob size is frozen; fields append only");
 
@@ -187,15 +185,6 @@ static GridlockAnalog    s_analog;
 static GridlockCalendar  s_calendar;
 static GridlockGoalVibe  s_goal_vibe;
 
-// the top of still for an HRV burst, in milli-g a sample at 10 Hz
-static const int16_t s_hrv_still_limits[] = {30, 40, 50, 60, 80, 100, 150, 200};
-// the steps through an HRV burst that make it a walk
-static const int16_t s_hrv_walk_steps[] = {5, 10, 15, 20, 30};
-// the beat gaps an HRV burst leaves out at its start while the sensor settles. the store holds a
-// count from 1 to 20, and 10 is its own default. the page's HRV_SETTLE_GAPS has to match this table,
-// and config.spec.ts checks the two
-static const int16_t s_hrv_settle_gaps[] = {3, 5, 8, 10, 12, 15, 20};
-
 /// face-only enum field. rides its own message key and is read straight off its owning struct
 #define FACE_ENUM(owner, member, key, count, dflt) \
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_ENUM_U8, \
@@ -235,10 +224,7 @@ static const SettingField s_health_fields[] = {
     KNOWN_GOAL_ACTIVE(offsetof(GridlockHealth, goal_active)),
     KNOWN_GOAL_HR(offsetof(GridlockHealth, goal_hr)),
     KNOWN_GOAL_DISTANCE(offsetof(GridlockHealth, goal_distance)),
-    FACE_ENUM(GridlockHealth, hrv_count, HEALTH_HRV_COUNT, 3, 0),
-    FACE_ENUM(GridlockHealth, hrv_still, HEALTH_HRV_STILL, ARRAY_LENGTH(s_hrv_still_limits), 3),
-    FACE_ENUM(GridlockHealth, hrv_walk, HEALTH_HRV_WALK, ARRAY_LENGTH(s_hrv_walk_steps), 1),
-    FACE_ENUM(GridlockHealth, hrv_settle, HEALTH_HRV_SETTLE, ARRAY_LENGTH(s_hrv_settle_gaps), 3),
+    HRV_SETTINGS_FIELDS(GridlockHealth, hrv),
 };
 
 // --- goal vibe (key 11) ---
@@ -443,39 +429,24 @@ const char *mosaic_time_zone(void)
     return s_clock.time_zone_offset_1;
 }
 
-// --- menu tables ---
-
-/**
- * @brief Looks up a value by its saved menu choice, kept inside the table.
- *
- * @param table The table of option values.
- * @param count How long the table is.
- * @param index The saved menu choice.
- * @return The value found.
- */
-static int menu_value(const int16_t *table, uint8_t count, uint8_t index)
-{
-    return table[index < count ? index : 0];
-}
-
 uint8_t gridlock_hrv_count(void)
 {
-    return s_health.hrv_count;
+    return s_health.hrv.count;
 }
 
 int gridlock_hrv_still_mg(void)
 {
-    return menu_value(s_hrv_still_limits, ARRAY_LENGTH(s_hrv_still_limits), s_health.hrv_still);
+    return hrv_choice_still_mg(s_health.hrv.still);
 }
 
 int gridlock_hrv_walk_steps(void)
 {
-    return menu_value(s_hrv_walk_steps, ARRAY_LENGTH(s_hrv_walk_steps), s_health.hrv_walk);
+    return hrv_choice_walk_steps(s_health.hrv.walk);
 }
 
 int gridlock_hrv_settle_gaps(void)
 {
-    return menu_value(s_hrv_settle_gaps, ARRAY_LENGTH(s_hrv_settle_gaps), s_health.hrv_settle);
+    return hrv_choice_settle_gaps(s_health.hrv.settle);
 }
 
 uint8_t mosaic_wind_show(void)

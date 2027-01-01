@@ -11,7 +11,8 @@
  */
 
 import type { ClayConfigItem, ClayOption } from '../../paf/ts/clay/types';
-import { select, heading, subheading } from '../../paf/ts/pkjs/config-rows';
+import { select, heading } from '../../paf/ts/pkjs/config-rows';
+import { hrvRows } from '../../paf/ts/pkjs/hrv-rows';
 import {
   activityHeading,
   stepGoalRow,
@@ -41,36 +42,6 @@ const FANFARES: ClayOption[] = [
 // the Pebble Round 2 has no heart rate sensor, so the rows that set one up stay off its page
 const HEART_WATCHES = ['NOT_PLATFORM_GABBRO'];
 
-const HRV_STILL = [30, 40, 50, 60, 80, 100, 150, 200].map((n, i) => ({ label: String(n), value: i }));
-const HRV_WALK = [5, 10, 15, 20, 30].map((n, i) => ({ label: n + ' steps', value: i }));
-/**
- * The gaps between heartbeats each HRV reading leaves out at its start, in the order the page sends
- * them. The page sends the index and the watch keeps the counts, so its table has to match this one.
- */
-const HRV_SETTLE_GAPS = [3, 5, 8, 10, 12, 15, 20];
-
-/** The index the settle choice starts on, which is 10 gaps, the framework's own default. */
-const HRV_SETTLE_DEFAULT = 3;
-
-const HRV_SETTLE = HRV_SETTLE_GAPS.map((n, i) => ({ label: n + ' gaps', value: i }));
-
-/** The HRV settings under their own subheading, for a face that has HRV panels. */
-function hrvItems(): ClayConfigItem[] {
-  const rows = [
-    subheading('HRV'),
-    select('HEALTH_HRV_COUNT', 'HRV Readings', [
-      { label: 'Not While Walking', value: 0 },
-      { label: 'Only When Still', value: 1 },
-      { label: 'Any Time', value: 2 },
-    ], 0, 'Which readings count toward your HRV. Walking makes it read high, so Not While Walking is a good place to start.'),
-    select('HEALTH_HRV_STILL', 'Still Up To', HRV_STILL, 3, 'How much your wrist can move and still count as still. A higher number lets more readings in. The HRV Tuning panel shows the movement in each of yours.'),
-    select('HEALTH_HRV_WALK', 'Walking From', HRV_WALK, 1, 'How many steps during a reading count as walking, since typing moves your wrist too. The HRV Tuning panel shows the steps in each of yours.'),
-    select('HEALTH_HRV_SETTLE', 'Skip at Start', HRV_SETTLE, HRV_SETTLE_DEFAULT, 'How many gaps between heartbeats to skip while the sensor settles. Raise it if your readings start out uneven. KEPT on the HRV Tuning panel shows how much of each reading counted.'),
-  ];
-
-  return rows.map((row) => ({ ...row, capabilities: HEART_WATCHES }));
-}
-
 /**
  * The whole section, ready to drop into the page.
  *
@@ -98,7 +69,7 @@ export function healthSection(options: { hrv?: boolean } = {}): ClayConfigItem {
       sleepGoalRow(),
       heartHeading(HEART_WATCHES),
       heartRateLimitRow({ description: 'The heart rate that fills the bar on the 2×2 Heart Rate panel.', capabilities: HEART_WATCHES }),
-      ...(options.hrv ? hrvItems() : []),
+      ...(options.hrv ? hrvRows({ capabilities: HEART_WATCHES, tuning: 'the HRV Tuning panel' }) : []),
       ...goalAlertRows({
         description: 'Vibrates once a day for each step, distance, calorie, and activity goal you reach. The fanfares are longer rhythms, and Custom plays your own.',
         vibePicks: FANFARES,

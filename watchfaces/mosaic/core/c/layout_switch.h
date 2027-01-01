@@ -3,10 +3,9 @@
  * @brief Keeps the layout on screen in step with whatever should be bringing it in.
  *
  * A mosaic face holds three layouts and this decides which one is showing. Two things can ask for
- * one: the night schedule, and Quiet Time. The picking itself is plain logic and lives in the framework
- * (role/role.h and clock/nightsched.h). What is here is the wiring: reading the clock,
- * the sun and the watch's own Quiet Time setting, and telling the engine to rebuild on the few
- * minutes a day the answer actually changes.
+ * one: the night schedule, and Quiet Time. The framework's role switch (system/role/role_switch.h) reads the
+ * clock, the sun, and the watch's own Quiet Time setting and picks the role. What is here is the layouts each
+ * role shows, and telling the engine to rebuild on the few minutes a day the answer actually changes.
  *
  * The night and Quiet Time layouts are saved here, each under its own key. The face keeps the day one in its
  * own settings and hands it over through mosaic_day_layout. Its persist_keys.h gives the keys, the versions,

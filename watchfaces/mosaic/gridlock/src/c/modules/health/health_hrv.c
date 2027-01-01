@@ -12,6 +12,7 @@
 #include "text/number_format.h"
 #include "io/stores/health_store.h"
 #include "health/hrv_log.h"
+#include "health/hrv_shown.h"
 #include "math/series.h"
 #include "mosaic/theme.h"
 #include "settings_schema.h"
@@ -70,8 +71,7 @@ static bool hrv_newest_counted(int *ms, uint32_t *at_min, uint8_t *state)
 }
 
 /**
- * @brief Writes how long ago a reading was taken, such as "NOW", "8M", or "2H", short enough for a
- * caption beside a value.
+ * @brief Writes how long ago a reading was taken, such as "NOW", "8M", or "2H".
  *
  * @param out Where the text goes.
  * @param n The room in out.
@@ -79,59 +79,20 @@ static bool hrv_newest_counted(int *ms, uint32_t *at_min, uint8_t *state)
  */
 static void hrv_age(char *out, size_t n, uint32_t at_min)
 {
-    uint32_t now_min = (uint32_t)time(NULL) / 60;
-    uint32_t age = now_min > at_min ? now_min - at_min : 0;
-
-    if (age < 1)
-    {
-        snprintf(out, n, "NOW");
-    }
-    else if (age < 60)
-    {
-        snprintf(out, n, "%luM", (unsigned long)age);
-    }
-    else
-    {
-        snprintf(out, n, "%luH", (unsigned long)(age / 60));
-    }
+    // the log files each reading under time(NULL) in minutes, so its age is read against the same clock
+    hrv_age_text(out, n, at_min, (uint32_t)time(NULL) / 60);
 }
 
 /**
- * @brief The reading the main panels show. The current one when there is one, else the newest
- * reading that counts under the wearer's HRV Readings setting, else the newest of any kind, so a
- * panel is never blank once a single burst has landed.
+ * @brief The reading the main panels show, and the words after it, under the wearer's HRV Readings setting.
  *
- * @param after Where to write what goes after the value: "MS" for the current reading, its age for
- * an older one that counts, and "WLK" or "BSY" for one the setting leaves out.
+ * @param after Where the words after the value go.
  * @param n The room in after.
  * @return The reading in ms, or -1 with none at all.
  */
-static int hrv_shown(char *after, size_t n)
+static int hrv_main_reading(char *after, size_t n)
 {
-    int ms = health_store_hrv_ms();
-    if (ms >= 0)
-    {
-        snprintf(after, n, "MS");
-        return ms;
-    }
-
-    uint32_t at = 0;
-    uint8_t state = 0;
-    if (hrv_newest_counted(&ms, &at, &state))
-    {
-        hrv_age(after, n, at);
-        return ms;
-    }
-
-    uint8_t flags = 0;
-    if (hrv_log_get(health_store_hrv_log(), 0, &ms, &at, &flags))
-    {
-        snprintf(after, n, "%s", (flags & HRV_LOG_STATE_MASK) == HRV_STATE_WALKING ? "WLK" : "BSY");
-        return ms;
-    }
-
-    snprintf(after, n, "MS");
-    return -1;
+    return health_store_hrv_shown((HrvCount)gridlock_hrv_count(), after, n);
 }
 
 /**
@@ -168,7 +129,7 @@ static int hrv_bar_h(int ms, int top, int h)
 static void hrv_value_1x2(char *out, size_t n, const char **unit_out)
 {
     static char after[8];
-    fmt_int_or_dash(out, n, hrv_shown(after, sizeof(after)), "%d");
+    fmt_int_or_dash(out, n, hrv_main_reading(after, sizeof(after)), "%d");
     *unit_out = after;
 }
 
@@ -210,7 +171,7 @@ static void health_hrv_trend_body(GridCtx *gctx)
 
     char val[8];
     char after[8];
-    fmt_int_or_dash(val, sizeof(val), hrv_shown(after, sizeof(after)), "%d");
+    fmt_int_or_dash(val, sizeof(val), hrv_main_reading(after, sizeof(after)), "%d");
     gh_stat_1x2(gctx, val, after, NULL);
 
     // an arrow only means something against the current reading, not an older one. the average
@@ -326,7 +287,7 @@ static void health_heart_body(GridCtx *gctx)
     char hrv[8];
     char after[8];
     char kind[8] = "";
-    int shown = hrv_shown(after, sizeof(after));
+    int shown = hrv_main_reading(after, sizeof(after));
     fmt_int_or_dash(hrv, sizeof(hrv), shown, "%d");
     if (health_store_hrv_ms() < 0)
     {

@@ -12,11 +12,8 @@
 #include "mosaic/layout_places.h"
 #include "mosaic/theme.h"
 #include "ui/engine/engine.h"
-#include "clock/nightsched.h"
 #include "layout/layout_string.h"
-#include "role/role.h"
-#include "io/stores/time_store.h"
-#include "io/stores/weather_store.h"
+#include "system/role/role_switch.h"
 
 #include <stddef.h>
 
@@ -39,12 +36,10 @@
  */
 typedef struct
 {
-    uint8_t version;
-    uint8_t mode;       ///< a NightSchedMode: off, follow the sun, or the fixed pair
-    uint8_t start_slot; ///< half-hour slot 0..47, so 21:00 is 42
-    uint8_t end_slot;
-    char    layout[MOSAIC_LAYOUT_LEN];
-    uint8_t theme;      ///< the theme it is drawn in, or LAYOUT_THEME_DAY
+    uint8_t      version;
+    RoleSchedule schedule; ///< when night comes
+    char         layout[MOSAIC_LAYOUT_LEN];
+    uint8_t      theme;    ///< the theme it is drawn in, or LAYOUT_THEME_DAY
 } MosaicNight;
 _Static_assert(sizeof(MosaicNight) == MOSAIC_NIGHT_FIRST_SIZE + 1, "night blob size is frozen; fields append only");
 
@@ -73,12 +68,8 @@ static MosaicQuiet s_quiet;
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_CSTRING, \
       .offset = offsetof(owner, layout), .size = MOSAIC_LAYOUT_LEN, .default_str = NO_LAYOUT }
 
-// the times are half-hour slots rather than an "HH:MM" string: one byte instead of six, no parse,
-// and the framework's enum_count clamp sanitizes them for free
 static const SettingField s_night_fields[] = {
-    ENUM_FIELD(MosaicNight, mode, LAYOUT_NIGHT_MODE, NIGHT_SCHED_COUNT, NIGHT_SCHED_OFF),
-    ENUM_FIELD(MosaicNight, start_slot, LAYOUT_NIGHT_START, 48, 42), // 21:00
-    ENUM_FIELD(MosaicNight, end_slot, LAYOUT_NIGHT_END, 48, 14),     // 07:00
+    ROLE_SCHEDULE_FIELDS(MosaicNight, schedule, LAYOUT_NIGHT_MODE, LAYOUT_NIGHT_START, LAYOUT_NIGHT_END),
     LAYOUT_FIELD(MosaicNight, LAYOUT_NIGHT),
     ENUM_FIELD(MosaicNight, theme, LAYOUT_NIGHT_THEME, LAYOUT_THEME_DAY + 1, LAYOUT_THEME_DAY),
 };
@@ -106,8 +97,6 @@ const SettingsSchema mosaic_night_schema = {
     .companion = &s_quiet_schema,
 };
 
-static Role s_role; // which of the three layouts is on screen
-
 /** @brief Whether a layout names at least one real panel, so a cleared or corrupt grid does not count. */
 static bool layout_set(const char *layout)
 {
@@ -116,13 +105,15 @@ static bool layout_set(const char *layout)
 
 const char *mosaic_layout(void)
 {
+    Role role = role_switch_role();
+
     // the role was picked on the same test. this catches a blob that went bad after it was
-    if (s_role == ROLE_QUIET && layout_set(s_quiet.layout))
+    if (role == ROLE_QUIET && layout_set(s_quiet.layout))
     {
         return s_quiet.layout;
     }
 
-    if (s_role == ROLE_NIGHT && layout_set(s_night.layout))
+    if (role == ROLE_NIGHT && layout_set(s_night.layout))
     {
         return s_night.layout;
     }
@@ -132,7 +123,8 @@ const char *mosaic_layout(void)
 
 uint8_t mosaic_theme(void)
 {
-    uint8_t theme = s_role == ROLE_QUIET ? s_quiet.theme : s_role == ROLE_NIGHT ? s_night.theme : LAYOUT_THEME_DAY;
+    Role role = role_switch_role();
+    uint8_t theme = role == ROLE_QUIET ? s_quiet.theme : role == ROLE_NIGHT ? s_night.theme : LAYOUT_THEME_DAY;
 
     // a theme past the ones this build has counts as the day's, so the marker can sit clear of them
     return theme < THEME_COUNT ? theme : settings_u8(SETTING_THEME);
@@ -144,34 +136,6 @@ bool mosaic_places_module(uint8_t type)
            layout_places_module(s_quiet.layout, type);
 }
 
-// what Quiet Time read last time we looked. the panels that draw it are tagged as system readings
-// and nothing else raises that tag on a tick, so noticing the flip here is what keeps them honest
-static bool s_quiet_was_on;
-
-/**
- * @brief Whether the night window is open right now.
- *
- * The sun times are used however old they are. Near the solstices last month's sunset is within
- * minutes of tonight's, but near the equinoxes it moves about an hour a month, so night can switch
- * on up to an hour off. That costs less than dropping to the fixed hours for a reason nobody can
- * see.
- *
- * @return True inside the window. It is never true with no night layout to show.
- */
-static bool night_is_on(void)
-{
-    if (s_night.mode == NIGHT_SCHED_OFF)
-    {
-        return false;
-    }
-
-    const struct tm *now = time_store_tm();
-    int minutes = now ? now->tm_hour * 60 + now->tm_min : -1;
-
-    return night_schedule_active(s_night.mode, minutes, weather_store_sunrise(), weather_store_sunset(),
-                                 s_night.start_slot * 30, s_night.end_slot * 30, layout_set(s_night.layout));
-}
-
 /**
  * @brief Work out which layout should be showing and switch if it is not already.
  *
@@ -179,18 +143,15 @@ static bool night_is_on(void)
  */
 static bool layout_sync(void)
 {
-    Role want = role_pick(quiet_time_is_active(), layout_set(s_quiet.layout), night_is_on(), layout_set(s_night.layout));
-    bool changed = want != s_role;
-
-    s_role = want;
-    return changed;
+    return role_switch_sync(&s_night.schedule, layout_set(s_night.layout), layout_set(s_quiet.layout));
 }
 
 void layout_switch_init(void)
 {
-    // the engine does not exist yet, so settle the role and let the first build read it
-    s_quiet_was_on = quiet_time_is_active();
+    // the engine does not exist yet, so settle the role and let the first build read it. that build
+    // draws Quiet Time as it stands, so a launch inside Quiet Time is not a flip to repaint for
     layout_sync();
+    role_switch_quiet_moved();
 }
 
 void layout_switch_settings_changed(void)
@@ -202,11 +163,13 @@ void layout_switch_settings_changed(void)
 
 void layout_switch_tick(void)
 {
-    bool quiet = quiet_time_is_active();
-    bool quiet_moved = quiet != s_quiet_was_on;
-    s_quiet_was_on = quiet;
+    bool changed = layout_sync();
 
-    if (layout_sync())
+    // the panels that draw Quiet Time are tagged as system readings, and nothing else raises that tag
+    // on a tick. it is read every tick, so a flip the rebuild below covers is not repainted next minute
+    bool quiet_moved = role_switch_quiet_moved();
+
+    if (changed)
     {
         // the face settles anything holding a layer the rebuild is about to destroy
         mosaic_before_rebuild();

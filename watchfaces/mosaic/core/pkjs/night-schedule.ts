@@ -7,7 +7,7 @@
  */
 
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
-import { NIGHT_MODE, nightScheduleRows } from '../../paf/ts/clay/night-schedule-rows';
+import { nightScheduleRows } from '../../paf/ts/clay/night-schedule-rows';
 
 /**
  * The three rows, ready to drop into a config section under the layout builder.
@@ -17,7 +17,5 @@ import { NIGHT_MODE, nightScheduleRows } from '../../paf/ts/clay/night-schedule-
 export function nightScheduleItems(): ClayConfigItem[] {
   return nightScheduleRows({
     keys: { mode: 'LAYOUT_NIGHT_MODE', start: 'LAYOUT_NIGHT_START', end: 'LAYOUT_NIGHT_END' },
-    // 21:00 and 07:00
-    defaults: { mode: NIGHT_MODE.never, start: 42, end: 14 },
   });
 }
