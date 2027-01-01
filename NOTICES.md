@@ -1,10 +1,10 @@
 # Third-Party Notices
 
-The watchfaces in this repository are under the AGPL-3.0-or-later, see [LICENSE](LICENSE). They bundle the third-party work below, each of which keeps its own licence. This file passes those licences on to anyone who receives a watchface or this repository.
+The watchfaces in this repository are under the AGPL-3.0-or-later (see [LICENSE](LICENSE)). They bundle the third-party assets below, and each keeps its own licence. This file passes those licences on to anyone who receives a watchface or this repository.
 
-For who made these and what they are used for, see the Credits section of each face's README, linked from the [Watchfaces](README.md#watchfaces) table.
+For author credits and how each face uses these assets, see the Credits section of each face's README (linked from the [Watchfaces](README.md#watchfaces) table).
 
-Each face bundles only what it uses, so the notices are grouped by what ships in which `.pbw`.
+Each face bundles only what it uses, so this file groups notices by what ships in each `.pbw`.
 
 ## Fonts
 
@@ -16,11 +16,11 @@ All fonts below are under the SIL Open Font License 1.1, published at <https://o
 
 Sketchbook Horizon uses a single typeface and bundles its own copy.
 
-- **[Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)**: Copyright (c) 2010-2012 Patrick Wagesreiter, with Reserved Font Name "Patrick Hand". Licence text in its [OFL.txt](watchfaces/sketchbook-horizon/resources/fonts/OFL.txt). The settings page carries a Latin subset of it, renamed Sketchbook Hand as the licence asks of a modified version under a Reserved Font Name, built by `watchfaces/sketchbook-horizon/tools/page-font.py`.
+- **[Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)**: Copyright (c) 2010-2012 Patrick Wagesreiter, with Reserved Font Name "Patrick Hand". Licence text in its [OFL.txt](watchfaces/sketchbook-horizon/resources/fonts/OFL.txt). The settings page carries a Latin subset built by `watchfaces/sketchbook-horizon/tools/page-font.py` and renamed Sketchbook Hand, as the licence requires for a modified version under a Reserved Font Name.
 
-### Mosaic
+### Gridlock and Sidereel
 
-Gridlock and Sidereel bundle the same set. The clock and values are set in Teko and Share Tech Mono, and the rest are the header-font options the settings page offers, so a build carries all of them whichever one is picked. Each face bundles its own copy under one `OFL.txt` ([Gridlock](watchfaces/mosaic/gridlock/resources/fonts/OFL.txt), [Sidereel](watchfaces/mosaic/sidereel/resources/fonts/OFL.txt)), which carries a copyright notice for each.
+Gridlock and Sidereel bundle the same set. The clock and values use Teko and Share Tech Mono, and the rest are the choices for the Header Font setting, so a build carries all of them whichever one you pick. Each face bundles its own copy under one `OFL.txt` ([Gridlock](watchfaces/gridlock/resources/fonts/OFL.txt), [Sidereel](watchfaces/sidereel/resources/fonts/OFL.txt)), which carries a copyright notice for each.
 
 - **[Teko](https://fonts.google.com/specimen/Teko)**: Copyright 2023 The Teko Project Authors
 - **[Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono)**: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'
@@ -33,26 +33,26 @@ Gridlock and Sidereel bundle the same set. The clock and values are set in Teko 
 
 One of the header fonts is not under the OFL:
 
-- **[LECO 2014](https://www.1001fonts.com/leco-2014-font.html)**: released into the public domain by its author. It ships as `LECO2014-Regular.ttf` beside the others, and the note at the foot of each face's `OFL.txt` says so, since the OFL text there does not cover it.
+- **[LECO 2014](https://www.1001fonts.com/leco-2014-font.html)**: Released into the public domain by its author. It ships as `LECO2014-Regular.ttf` beside the other fonts, and a note in each face's `OFL.txt` marks it as outside the OFL.
 
 ### Runtime
 
-Its fonts share one [OFL.txt](watchfaces/runtime/resources/fonts/OFL.txt), which carries a copyright notice for each.
+Runtime's fonts share one [OFL.txt](watchfaces/runtime/resources/fonts/OFL.txt), which carries a copyright notice for each.
 
 - **[Teko](https://fonts.google.com/specimen/Teko)**: Copyright 2023 The Teko Project Authors
-- **[Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono)**: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'. The settings page carries a Latin subset of it, renamed Runtime Mono as the licence asks of a modified version under a Reserved Font Name, built by `watchfaces/runtime/tools/page-font.py` along with a subset of VT323
+- **[Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono)**: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'. The settings page carries a Latin subset built by `watchfaces/runtime/tools/page-font.py` (along with a subset of VT323) and renamed Runtime Mono, as the licence requires for a modified version under a Reserved Font Name.
 - **[VT323](https://fonts.google.com/specimen/VT323)**: Copyright 2011, The VT323 Project Authors
 - **[Cousine](https://fonts.google.com/specimen/Cousine)**: Copyright 2026 The Cousine Project Authors
 
 ## Icons
 
-The SVG sources for the weather, glyph, and Bluetooth icons are not in this repository. They are fetched to regenerate the icons, and only the rendered PNGs are bundled.
+This repository does not hold the SVG sources for the icons. I fetch them locally to regenerate the icons, and each face bundles only the rendered PNGs.
 
 Which of these a face bundles depends on what it draws. See each face's `resources/icons.json`. Sketchbook Horizon draws its weather into the scene, so it bundles the Bluetooth, speaker, and health glyphs.
 
-- **[Weather Icons by Erik Flowers](https://github.com/erikflowers/weather-icons)**: SIL Open Font License 1.1 for the font, MIT for the code. Rendered PNGs bundled by Gridlock and Sidereel
-- **[UXWing](https://uxwing.com)** (the health, weather, time and system glyphs): the [UXWing licence](https://uxwing.com/license/), which allows use without attribution but does not allow redistributing the icons themselves. SVG sources fetched separately, rendered PNGs bundled by Runtime, Sketchbook Horizon, Gridlock and Sidereel
-- **[SVG Repo](https://www.svgrepo.com)** (the Bluetooth glyphs): [CC Attribution](https://www.svgrepo.com/page/licensing/#CC%20Attribution). SVG sources fetched into `vendor/svgrepo/`, rendered PNGs bundled by every face but Runtime, which shows no Bluetooth glyph
+- **[Weather Icons by Erik Flowers](https://github.com/erikflowers/weather-icons)**: SIL Open Font License 1.1 for the font, MIT for the code. Rendered PNGs bundled by Gridlock and Sidereel.
+- **[UXWing](https://uxwing.com)** (the health, weather, time, and system glyphs): The [UXWing licence](https://uxwing.com/license/) allows use without attribution, but does not allow redistributing the icons themselves. I fetch the SVG sources locally, and Runtime, Sketchbook Horizon, Gridlock, and Sidereel bundle only the rendered PNGs.
+- **[SVG Repo](https://www.svgrepo.com)** (the Bluetooth glyphs): [CC Attribution](https://www.svgrepo.com/page/licensing/#CC%20Attribution). SVG sources fetched into `vendor/svgrepo/`, rendered PNGs bundled by every face but Runtime, which shows no Bluetooth glyph.
 
 ## Archived Watchfaces
 

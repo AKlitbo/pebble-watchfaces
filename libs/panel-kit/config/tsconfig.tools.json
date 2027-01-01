@@ -1,0 +1,11 @@
+// typechecks what runs under node: the lib's own tools, the settings app's baseline shots, and the unit's test config
+{
+  "extends": "../paf/tsconfig.tools.json",
+  "include": [
+    "../src/tools/**/*.ts",
+    "../src/settings-app/baseline/shots.ts",
+    "../src/settings-app/baseline/compare.ts",
+    "*.config.ts"
+  ],
+  "exclude": ["../node_modules", "../targets", "../**/*.spec.ts"]
+}

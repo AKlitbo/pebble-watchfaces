@@ -18,7 +18,7 @@ on:
 jobs:
   # build each watchface (regenerates the manifest, compiles the TS pkjs, runs pebble build).
   # one job per face so a failing face does not block the others' artifacts. each face builds in its
-  # own paf unit, the family or face folder under watchfaces/ that holds it
+  # own paf unit, the face's own folder under watchfaces/ or the lib under libs/ that lists it
   pebble:
     runs-on: ubuntu-latest
     strategy:
@@ -26,13 +26,13 @@ jobs:
       matrix:
         include:
           - { face: runtime, unit: watchfaces/runtime }
-          - { face: gridlock, unit: watchfaces/mosaic }
-          - { face: sidereel, unit: watchfaces/mosaic }
+          - { face: gridlock, unit: libs/panel-kit }
+          - { face: sidereel, unit: libs/panel-kit }
           - { face: sketchbook-horizon, unit: watchfaces/sketchbook-horizon }
     steps:
       - uses: actions/checkout@v7
 
-      # paf fills the unit's paf/ from the framework tag in its paf.config.json and installs its
+      # paf fills the unit's paf/ from the framework tag in its paf.config.json or paf.lib.json and installs its
       # node_modules from the committed lock
       - uses: AKlitbo/pebble-app-framework-cli/.github/actions/sync@v2.2.1
         with:
@@ -82,9 +82,9 @@ jobs:
       - uses: AKlitbo/pebble-app-framework-cli/.github/actions/sync@v2.2.1
       - run: paf test
 
-      # Mosaic's unit has Unity in paf/
-      - name: Mosaic C Specs
-        working-directory: watchfaces/mosaic
+      # panel-kit's unit has Unity in paf/
+      - name: panel-kit C Specs
+        working-directory: libs/panel-kit
         run: make spec
 
   lint:
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: AKlitbo/pebble-app-framework-cli/.github/actions/sync@v2.2.1
       - run: paf lint
-      # passes with one line for each unit until it turns Prettier on in its paf.config.json
+      # passes with one line for each unit until it turns Prettier on in its paf.config.json or paf.lib.json
       - run: paf format --check
 
   typecheck:

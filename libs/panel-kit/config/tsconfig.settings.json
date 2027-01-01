@@ -1,0 +1,20 @@
+// typechecks the settings app in src/settings-app and each face's src/settings-app, which run in the phone's
+// web view as Preact, on the settings plugin's compiler options
+{
+  "extends": "../paf/plugins/settings/tsconfig.settings.json",
+  "include": [
+    "../src/settings-app/**/*.ts",
+    "../src/settings-app/**/*.tsx",
+    "../../../watchfaces/gridlock/src/settings-app/**/*.ts",
+    "../../../watchfaces/sidereel/src/settings-app/**/*.ts",
+    "../paf/ts/pkjs/pebble.d.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../targets",
+    "../**/*.spec.ts",
+    "../../../watchfaces/*/src/**/*.spec.ts",
+    "../src/settings-app/testing/**",
+    "../src/settings-app/baseline/**"
+  ]
+}

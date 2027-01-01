@@ -1,0 +1,497 @@
+{
+  "name": "sidereel",
+  "displayName": "Sidereel",
+  "version": "3.0.1",
+  "watchface": true,
+  "uuid": "c8d3a53e-3ca1-4fb5-8a0a-af7c5fba781c",
+  "settingsPage": {
+    "entry": "src/settings-app/page.ts",
+    "assets": {
+      "thumbs-mask": "resources/thumbnails/mask",
+      "thumbs-mask-bare": "resources/thumbnails/mask-bare",
+      "round-mask": "resources/round/mask",
+      "round-face.png": "resources/round/face.png",
+      "round-battery-battery-1x2.png": "resources/round/battery-battery-1x2.png",
+      "round-mono-white-battery-battery-1x2.png": "resources/round/mono-white/battery-battery-1x2.png",
+      "round-mono-black-battery-battery-1x2.png": "resources/round/mono-black/battery-battery-1x2.png",
+      "round-hilo-1x2.png": "resources/round/hilo-1x2.png",
+      "round-mono-white-hilo-1x2.png": "resources/round/mono-white/hilo-1x2.png",
+      "round-mono-black-hilo-1x2.png": "resources/round/mono-black/hilo-1x2.png",
+      "face-square.png": "resources/face-square.png"
+    },
+    "tsconfig": "../../libs/panel-kit/paf/plugins/settings/tsconfig.settings.json"
+  },
+  "targetPlatforms": [
+    "emery",
+    "gabbro"
+  ],
+  "linkTimeOptimization": true,
+  "defines": {
+    "PLUGIN_WEATHER": 1,
+    "PLUGIN_PHONE": 1,
+    "PLUGIN_READINGS": 1,
+    "ICON_CACHE_MAX": 12
+  },
+  "providers": {
+    "weather": ["plugin", "openmeteo"]
+  },
+  "capabilities": [
+    "health"
+  ],
+  "messageKeys": [
+    "SETTINGS_REQUEST",
+    "SETTINGS_FRESH",
+    "SETTINGS_PREVIEW",
+    "APPEARANCE_THEME",
+    "APPEARANCE_QUIET_TIME_ICON",
+    "APPEARANCE_CUSTOM_COLORS",
+    "LAYOUT",
+    "LAYOUT_SLOTS",
+    "LAYOUT_NIGHT",
+    "LAYOUT_NIGHT_THEME",
+    "LAYOUT_NIGHT_MODE",
+    "LAYOUT_NIGHT_START",
+    "LAYOUT_NIGHT_END",
+    "LAYOUT_QUIET",
+    "LAYOUT_QUIET_THEME",
+    "CLOCK_DATE_FORMAT",
+    "CLOCK_TIME_FORMAT",
+    "CLOCK_HOURLY_VIBE",
+    "CLOCK_TIMEZONE_1",
+    "HEALTH_STEPS_MODE",
+    "CONNECTION_BLUETOOTH_ICON",
+    "CONNECTION_VIBE_CONNECT",
+    "CONNECTION_VIBE_DISCONNECT",
+    "LOCATION_LATITUDE",
+    "LOCATION_LONGITUDE",
+    "LOCATION_NAME",
+    "LOCATION_USE_GPS",
+    "LOCATION_GPS_FALLBACK",
+    "WEATHER_TEMPERATURE_UNIT",
+    "WEATHER_CONDITION_LABEL",
+    "WEATHER_HUMIDITY",
+    "WEATHER_WIND_SPEED",
+    "WEATHER_WIND_DIR",
+    "WEATHER_SUNRISE",
+    "WEATHER_SUNSET",
+    "WEATHER_UV_INDEX",
+    "WEATHER_TEMP_MAX",
+    "WEATHER_TEMP_MIN",
+    "WEATHER_PRECIP_CHANCE",
+    "WEATHER_FEELS_LIKE",
+    "WEATHER_PRESSURE",
+    "WEATHER_DEW_POINT",
+    "HEALTH_GOAL_STEPS",
+    "HEALTH_GOAL_CALORIES",
+    "HEALTH_GOAL_SLEEP",
+    "HEALTH_GOAL_ACTIVE",
+    "HEALTH_GOAL_HR",
+    "HEALTH_GOAL_DISTANCE",
+    "HEALTH_DISTANCE_UNIT",
+    "HEALTH_GOAL_VIBE",
+    "HEALTH_GOAL_VIBE_CUSTOM",
+    "WEATHER_WIND_UNIT",
+    "WEATHER_WIND_DIRECTION",
+    "CLOCK_WEEK_START",
+    "APPEARANCE_PANEL_STYLE",
+    "APPEARANCE_HEADER_FONT",
+    "APPEARANCE_FACE_COLORS",
+    "APPEARANCE_POINTER_COLOR",
+    "APPEARANCE_POINTER_INK",
+    "APPEARANCE_REEL_COLOR",
+    "APPEARANCE_REEL_INK",
+    "APPEARANCE_REDUCE_MOTION",
+    "LAYOUT_PIN",
+    "READINGS_PANELS",
+    "READINGS_PANELS_KEPT",
+    "READINGS_PANEL_LIBRARY"
+  ],
+  "resources": {
+    "media": [
+      {
+        "type": "raw",
+        "name": "RING_STM",
+        "file": "data/ring-stm.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_LECO",
+        "file": "data/ring-leco.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_PRESS",
+        "file": "data/ring-press.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_PIXELIFY",
+        "file": "data/ring-pixelify.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_ALDRICH",
+        "file": "data/ring-aldrich.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_KODEMONO",
+        "file": "data/ring-kodemono.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_ELECTRO",
+        "file": "data/ring-electro.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "raw",
+        "name": "RING_QUANTICO",
+        "file": "data/ring-quantico.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_CLEAR", "file": "icons/weather-now-clear.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_CLEAR", "file": "icons/weather-now-night-clear.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_PARTLY_CLOUDY", "file": "icons/weather-now-partly-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_PARTLY_CLOUDY", "file": "icons/weather-now-night-partly-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_CLOUDY", "file": "icons/weather-now-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_CLOUDY", "file": "icons/weather-now-night-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_FOG", "file": "icons/weather-now-fog.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_FOG", "file": "icons/weather-now-night-fog.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_DRIZZLE", "file": "icons/weather-now-drizzle.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_DRIZZLE", "file": "icons/weather-now-night-drizzle.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_RAIN", "file": "icons/weather-now-rain.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_RAIN", "file": "icons/weather-now-night-rain.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_SHOWERS", "file": "icons/weather-now-showers.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_SHOWERS", "file": "icons/weather-now-night-showers.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_SLEET", "file": "icons/weather-now-sleet.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_SLEET", "file": "icons/weather-now-night-sleet.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_SNOW", "file": "icons/weather-now-snow.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_SNOW", "file": "icons/weather-now-night-snow.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_SNOW_WIND", "file": "icons/weather-now-snow-wind.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_SNOW_WIND", "file": "icons/weather-now-night-snow-wind.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_THUNDERSTORM", "file": "icons/weather-now-thunderstorm.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NIGHT_THUNDERSTORM", "file": "icons/weather-now-night-thunderstorm.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_NOW_NA", "file": "icons/weather-now-na.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_CLEAR", "file": "icons/weather-big-clear.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_CLEAR", "file": "icons/weather-big-night-clear.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_PARTLY_CLOUDY", "file": "icons/weather-big-partly-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_PARTLY_CLOUDY", "file": "icons/weather-big-night-partly-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_CLOUDY", "file": "icons/weather-big-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_CLOUDY", "file": "icons/weather-big-night-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_FOG", "file": "icons/weather-big-fog.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_FOG", "file": "icons/weather-big-night-fog.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_DRIZZLE", "file": "icons/weather-big-drizzle.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_DRIZZLE", "file": "icons/weather-big-night-drizzle.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_RAIN", "file": "icons/weather-big-rain.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_RAIN", "file": "icons/weather-big-night-rain.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_SHOWERS", "file": "icons/weather-big-showers.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_SHOWERS", "file": "icons/weather-big-night-showers.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_SLEET", "file": "icons/weather-big-sleet.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_SLEET", "file": "icons/weather-big-night-sleet.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_SNOW", "file": "icons/weather-big-snow.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_SNOW", "file": "icons/weather-big-night-snow.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_SNOW_WIND", "file": "icons/weather-big-snow-wind.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_SNOW_WIND", "file": "icons/weather-big-night-snow-wind.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_THUNDERSTORM", "file": "icons/weather-big-thunderstorm.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NIGHT_THUNDERSTORM", "file": "icons/weather-big-night-thunderstorm.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_BIG_NA", "file": "icons/weather-big-na.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_SUNRISE", "file": "icons/weather-sunrise.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_SUNSET", "file": "icons/weather-sunset.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_HILO_UP", "file": "icons/weather-hilo-up.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_HILO_DOWN", "file": "icons/weather-hilo-down.png" },
+      { "type": "bitmap", "name": "ICON_HEALTH_HEART", "file": "icons/health-heart.png" },
+      { "type": "bitmap", "name": "ICON_HEALTH_STEPS", "file": "icons/health-steps.png" },
+      { "type": "bitmap", "name": "ICON_HEALTH_CALORIES", "file": "icons/health-calories.png" },
+      { "type": "bitmap", "name": "ICON_HEALTH_DISTANCE", "file": "icons/health-distance.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_HUMIDITY", "file": "icons/weather-humidity.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND", "file": "icons/weather-wind.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_N", "file": "icons/weather-wind-n.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_NNE", "file": "icons/weather-wind-nne.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_NE", "file": "icons/weather-wind-ne.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_ENE", "file": "icons/weather-wind-ene.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_E", "file": "icons/weather-wind-e.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_ESE", "file": "icons/weather-wind-ese.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_SE", "file": "icons/weather-wind-se.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_SSE", "file": "icons/weather-wind-sse.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_S", "file": "icons/weather-wind-s.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_SSW", "file": "icons/weather-wind-ssw.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_SW", "file": "icons/weather-wind-sw.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_WSW", "file": "icons/weather-wind-wsw.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_W", "file": "icons/weather-wind-w.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_WNW", "file": "icons/weather-wind-wnw.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_NW", "file": "icons/weather-wind-nw.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_WIND_NNW", "file": "icons/weather-wind-nnw.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_UV", "file": "icons/weather-uv.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_THERMOMETER", "file": "icons/weather-thermometer.png" },
+      { "type": "bitmap", "name": "ICON_TIME_CLOCK", "file": "icons/time-clock.png" },
+      { "type": "bitmap", "name": "ICON_TIME_LATE", "file": "icons/time-late.png" },
+      { "type": "bitmap", "name": "ICON_DATE_TIME", "file": "icons/date-time.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_GLOBE", "file": "icons/system-globe.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_SNOOZE", "file": "icons/system-snooze.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_ALARM", "file": "icons/system-alarm.png" },
+      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON", "file": "icons/connection-bluetooth-on.png" },
+      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF", "file": "icons/connection-bluetooth-off.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_0", "file": "icons/time-moon-0.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_1", "file": "icons/time-moon-1.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_2", "file": "icons/time-moon-2.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_3", "file": "icons/time-moon-3.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_4", "file": "icons/time-moon-4.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_5", "file": "icons/time-moon-5.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_6", "file": "icons/time-moon-6.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_7", "file": "icons/time-moon-7.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_8", "file": "icons/time-moon-8.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_9", "file": "icons/time-moon-9.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_10", "file": "icons/time-moon-10.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_11", "file": "icons/time-moon-11.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_12", "file": "icons/time-moon-12.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_13", "file": "icons/time-moon-13.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_14", "file": "icons/time-moon-14.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_15", "file": "icons/time-moon-15.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_16", "file": "icons/time-moon-16.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_17", "file": "icons/time-moon-17.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_18", "file": "icons/time-moon-18.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_19", "file": "icons/time-moon-19.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_20", "file": "icons/time-moon-20.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_21", "file": "icons/time-moon-21.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_22", "file": "icons/time-moon-22.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_23", "file": "icons/time-moon-23.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_24", "file": "icons/time-moon-24.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_25", "file": "icons/time-moon-25.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_26", "file": "icons/time-moon-26.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_27", "file": "icons/time-moon-27.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_0", "file": "icons/time-moon-lg-0.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_1", "file": "icons/time-moon-lg-1.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_2", "file": "icons/time-moon-lg-2.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_3", "file": "icons/time-moon-lg-3.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_4", "file": "icons/time-moon-lg-4.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_5", "file": "icons/time-moon-lg-5.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_6", "file": "icons/time-moon-lg-6.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_7", "file": "icons/time-moon-lg-7.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_8", "file": "icons/time-moon-lg-8.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_9", "file": "icons/time-moon-lg-9.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_10", "file": "icons/time-moon-lg-10.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_11", "file": "icons/time-moon-lg-11.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_12", "file": "icons/time-moon-lg-12.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_13", "file": "icons/time-moon-lg-13.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_14", "file": "icons/time-moon-lg-14.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_15", "file": "icons/time-moon-lg-15.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_16", "file": "icons/time-moon-lg-16.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_17", "file": "icons/time-moon-lg-17.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_18", "file": "icons/time-moon-lg-18.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_19", "file": "icons/time-moon-lg-19.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_20", "file": "icons/time-moon-lg-20.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_21", "file": "icons/time-moon-lg-21.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_22", "file": "icons/time-moon-lg-22.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_23", "file": "icons/time-moon-lg-23.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_24", "file": "icons/time-moon-lg-24.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_25", "file": "icons/time-moon-lg-25.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_26", "file": "icons/time-moon-lg-26.png" },
+      { "type": "bitmap", "name": "ICON_TIME_MOON_LG_27", "file": "icons/time-moon-lg-27.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_VOLUME_MUTED", "file": "icons/system-volume-muted.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_VOLUME_FULL", "file": "icons/system-volume-full.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_WATCH_CHARGE", "file": "icons/system-watch-charge.png" },
+      { "type": "bitmap", "name": "ICON_SYSTEM_PHONE_CHARGE", "file": "icons/system-phone-charge.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_CLEAR", "file": "icons/weather-fc-clear.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_PARTLY_CLOUDY", "file": "icons/weather-fc-partly-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_CLOUDY", "file": "icons/weather-fc-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_FOG", "file": "icons/weather-fc-fog.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_DRIZZLE", "file": "icons/weather-fc-drizzle.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_SLEET", "file": "icons/weather-fc-sleet.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_RAIN", "file": "icons/weather-fc-rain.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_SNOW", "file": "icons/weather-fc-snow.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_SHOWERS", "file": "icons/weather-fc-showers.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_SNOW_WIND", "file": "icons/weather-fc-snow-wind.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_THUNDERSTORM", "file": "icons/weather-fc-thunderstorm.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NA", "file": "icons/weather-fc-na.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_CLEAR", "file": "icons/weather-fc-night-clear.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_PARTLY_CLOUDY", "file": "icons/weather-fc-night-partly-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_CLOUDY", "file": "icons/weather-fc-night-cloudy.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_FOG", "file": "icons/weather-fc-night-fog.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_DRIZZLE", "file": "icons/weather-fc-night-drizzle.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_SLEET", "file": "icons/weather-fc-night-sleet.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_RAIN", "file": "icons/weather-fc-night-rain.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_SNOW", "file": "icons/weather-fc-night-snow.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_SHOWERS", "file": "icons/weather-fc-night-showers.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_SNOW_WIND", "file": "icons/weather-fc-night-snow-wind.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_FC_NIGHT_THUNDERSTORM", "file": "icons/weather-fc-night-thunderstorm.png" },
+      { "type": "bitmap", "name": "ICON_WEATHER_SUNRISE_SM", "file": "icons/weather-sunrise-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_WEATHER_SUNSET_SM", "file": "icons/weather-sunset-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_WEATHER_HUMIDITY_SM", "file": "icons/weather-humidity-sm.png", "targetPlatforms": ["gabbro"] },
+      {
+        "type": "raw",
+        "name": "ICONS_WIND_SM",
+        "file": "icons/wind-sm.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      { "type": "bitmap", "name": "ICON_WEATHER_UV_LG", "file": "icons/weather-uv-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_WEATHER_THERMOMETER_SM", "file": "icons/weather-thermometer-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_HEALTH_CALORIES_LG", "file": "icons/health-calories-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_HEALTH_CALORIES_SM", "file": "icons/health-calories-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_SYSTEM_SNOOZE_LG", "file": "icons/system-snooze-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_SYSTEM_ALARM_LG", "file": "icons/system-alarm-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_SYSTEM_ALARM_SM", "file": "icons/system-alarm-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_TIME_LATE_LG", "file": "icons/time-late-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_TIME_LATE_SM", "file": "icons/time-late-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_HEALTH_STEPS_LG", "file": "icons/health-steps-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_HEALTH_DISTANCE_LG", "file": "icons/health-distance-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_TIME_CLOCK_LG", "file": "icons/time-clock-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_DATE_TIME_LG", "file": "icons/date-time-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_DATE_TIME_SM", "file": "icons/date-time-sm.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_SYSTEM_GLOBE_LG", "file": "icons/system-globe-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_ON_LG", "file": "icons/connection-bluetooth-on-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_CONNECTION_BLUETOOTH_OFF_LG", "file": "icons/connection-bluetooth-off-lg.png", "targetPlatforms": ["gabbro"] },
+      {
+        "type": "raw",
+        "name": "ICONS_MOONS_SM",
+        "file": "icons/moons-sm.g.bin",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      { "type": "bitmap", "name": "ICON_SYSTEM_WATCH_CHARGE_LG", "file": "icons/system-watch-charge-lg.png", "targetPlatforms": ["gabbro"] },
+      { "type": "bitmap", "name": "ICON_SYSTEM_PHONE_CHARGE_LG", "file": "icons/system-phone-charge-lg.png", "targetPlatforms": ["gabbro"] },
+      {
+        "type": "font",
+        "name": "FONT_CLOCK_56",
+        "file": "fonts/Teko-SemiBold.ttf",
+        "characterRegex": "[0-9]"
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_54",
+        "file": "fonts/Teko-SemiBold.ttf",
+        "characterRegex": "[0-9:@APMHhm .,'-]",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_34",
+        "file": "fonts/Teko-SemiBold.ttf"
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_26",
+        "file": "fonts/Teko-SemiBold.ttf"
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_24",
+        "file": "fonts/Teko-SemiBold.ttf"
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_22",
+        "file": "fonts/Teko-SemiBold.ttf"
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_46",
+        "file": "fonts/Teko-SemiBold.ttf",
+        "characterRegex": "[0-9:@APMHhm .,'-]",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_42",
+        "file": "fonts/Teko-SemiBold.ttf",
+        "characterRegex": "[0-9:@APMHhm .,'-]",
+        "targetPlatforms": [
+          "gabbro"
+        ]
+      },
+      {
+        "type": "font",
+        "name": "FONT_TEKO_18",
+        "file": "fonts/Teko-SemiBold.ttf"
+      },
+      {
+        "type": "font",
+        "name": "FONT_STM_14",
+        "file": "fonts/ShareTechMono-Regular.ttf"
+      },
+      {
+        "type": "font",
+        "name": "FONT_STM_12",
+        "file": "fonts/ShareTechMono-Regular.ttf"
+      },
+      {
+        "type": "font",
+        "name": "FONT_LECO_12",
+        "file": "fonts/LECO2014-Regular.ttf",
+        "characterRegex": "[A-Z0-9 /.'+:-]",
+        "pixelHeight": 12
+      },
+      {
+        "type": "font",
+        "name": "FONT_PRESS_8",
+        "file": "fonts/PressStart2P-Regular.ttf",
+        "characterRegex": "[A-Z0-9 /.'+:-]",
+        "pixelHeight": 8
+      },
+      {
+        "type": "font",
+        "name": "FONT_PIXELIFY_12",
+        "file": "fonts/PixelifySans.ttf",
+        "characterRegex": "[A-Z0-9 /.'+:-]",
+        "pixelHeight": 12
+      },
+      {
+        "type": "font",
+        "name": "FONT_ALDRICH_11",
+        "file": "fonts/Aldrich-Regular.ttf",
+        "characterRegex": "[A-Z0-9 /.'+:-]",
+        "pixelHeight": 11
+      },
+      {
+        "type": "font",
+        "name": "FONT_KODEMONO_12",
+        "file": "fonts/KodeMono-SemiBold.ttf",
+        "characterRegex": "[A-Z0-9 /.'+:-]",
+        "pixelHeight": 12
+      },
+      {
+        "type": "font",
+        "name": "FONT_ELECTRO_12",
+        "file": "fonts/Electrolize-Regular.ttf",
+        "characterRegex": "[A-Z0-9 /.'+:-]",
+        "pixelHeight": 12
+      },
+      {
+        "type": "font",
+        "name": "FONT_QUANTICO_11",
+        "file": "fonts/Quantico-Bold.ttf",
+        "characterRegex": "[A-Z0-9 /.'+:-]",
+        "pixelHeight": 11
+      }
+    ]
+  }
+}

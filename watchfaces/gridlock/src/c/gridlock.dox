@@ -1,0 +1,97 @@
+/**
+ * @defgroup gridlock Gridlock Watchface
+ *
+ * The Gridlock face itself: the grid it resolves, its layouts, and its
+ * settings schema. Everything here is specific to this face. It sits on the @ref lib-panel-kit
+ * tier, which carries the panel bodies it shares with Sidereel, and that sits on the framework.
+ *
+ * The subgroups below split it up by job.
+ */
+
+/**
+ * @defgroup gridlock_engine Engine
+ * @ingroup gridlock
+ *
+ * The grid engine and the pieces around it: the catalogue of modules, the layouts, and the app
+ * setup in main. It hands each cell its own clipped layer and repaints when a reading changes.
+ */
+
+/**
+ * @defgroup gridlock_draw Draw Helpers
+ * @ingroup gridlock
+ *
+ * The face's font slots. The helpers the panels draw with are shared with Sidereel and live in @ref panel_kit_draw.
+ */
+
+/**
+ * @defgroup gridlock_settings Settings
+ * @ingroup gridlock
+ *
+ * The face's own settings schema and its persist keys. The night and Quiet Time layouts, the custom
+ * colours, and the themes are shared with Sidereel and live in @ref lib-panel-kit.
+ */
+
+/**
+ * @defgroup gridlock_dev Dev Tools
+ * @ingroup gridlock
+ *
+ * The hooks the dev plugin's walks call to show one panel or one whole layout, with the rest of a
+ * dev build laid out in the lib's paf.dev.config.json. Only a dev build compiles them.
+ */
+
+/**
+ * @defgroup gridlock_modules Panel Modules
+ * @ingroup gridlock
+ *
+ * The panels only this face draws, split by what they show. The ones it shares with Sidereel
+ * live in @ref panel_kit_modules instead.
+ */
+
+/**
+ * @defgroup gridlock_mod_time Time
+ * @ingroup gridlock_modules
+ *
+ * The 1x2 clock, the analog clock, the big digit clocks, and the month grid.
+ */
+
+/**
+ * @defgroup gridlock_mod_health Health
+ * @ingroup gridlock_modules
+ *
+ * The Daily Goals and HRV panels. The other single readings and goals are shared with Sidereel.
+ */
+
+/**
+ * @defgroup gridlock_mod_weather Weather
+ * @ingroup gridlock_modules
+ *
+ * The hourly and daily forecast strips, and the Weather Now panel.
+ */
+
+/**
+ * @defgroup gridlock_mod_calendar Calendar
+ * @ingroup gridlock_modules
+ *
+ * The agenda, the countdown to the next event, and the free or busy view.
+ */
+
+/**
+ * @defgroup gridlock_mod_stock Stock
+ * @ingroup gridlock_modules
+ *
+ * A single quote and the watchlist of a few tickers.
+ */
+
+/**
+ * @defgroup gridlock_mod_system System
+ * @ingroup gridlock_modules
+ *
+ * The phone connection, Quiet Time, and the Status panel that shows both beside the battery.
+ */
+
+/**
+ * @defgroup gridlock_mod_music Music
+ * @ingroup gridlock_modules
+ *
+ * What the phone is playing, with its album art.
+ */

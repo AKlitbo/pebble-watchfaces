@@ -1,0 +1,100 @@
+/**
+ * @defgroup lib-panel-kit The panel-kit Lib
+ * @brief The panel engine Gridlock and Sidereel share: the panel bodies themselves, the chrome
+ * they are framed in, and the draw helpers that keep them all painting the same shapes.
+ *
+ * A tier between the framework and a face. The framework is skin-agnostic and reaches into no face. This is the
+ * opposite, which is why this code is not in the framework: it knows a reading is drawn as a panel in a
+ * cell, and it is compiled only into the faces that sit beside it.
+ *
+ * What it may reach back into is fixed and short:
+ *
+ * - `engine/grid_engine.h`, which brings the face's font slots and the shared `GridCtx` a panel body is handed
+ * - `engine/ring.h`, how big the face's ring is on a round watch and where its panels end
+ * - `draw/fonts.h`, the face's font slot names, so a body can ask for a size by name
+ * - `settings_schema.h`, the answers a panel body reads from the face's own settings, such as the week
+ *   start and the wind arrow, with `panel-kit/layout_switch.h` and `panel-kit/units.h` behind it
+ * - `persist_keys.h`, the keys, versions, and lengths for the settings blobs this tier keeps, which are the
+ *   night and Quiet Time layouts and the custom colours
+ * - the functions `panel-kit/layout_switch.h`, `panel-kit/units.h`, and `panel-kit/engine/panel_engine.h` list for the
+ *   face to answer, such as the day layout and the header font pick
+ * - `panel_kit_module_defs`, the face's own catalogue
+ * - `dev/dev.h`, the face's dev hooks
+ * - anything from the framework, the same as any face
+ *
+ * Nothing else. A face's own grid, the rest of its saved settings, and the cells it
+ * resolves stay with the face, because those are what make it that face rather than another one.
+ * That contract is why the same panel body compiles into a full grid on one face and a
+ * single column of cells on the other.
+ *
+ * @{
+ * @}
+ */
+
+/**
+ * @defgroup panel_kit_engine Engine
+ * @ingroup lib-panel-kit
+ *
+ * The panel engine both faces sit on: the context a body draws into, the border and header around it, the ring a
+ * round watch's panels follow, and the catalogue that maps an id to the body which draws it.
+ */
+
+/**
+ * @defgroup panel_kit_draw Draw Helpers
+ * @ingroup lib-panel-kit
+ *
+ * Shared drawing helpers the panels lean on: the stat panel drawer, icons, metrics, panel styles,
+ * and the header fonts. Keeps every panel painting the same shapes the same way.
+ */
+
+/**
+ * @defgroup panel_kit_modules Panel Modules
+ * @ingroup lib-panel-kit
+ *
+ * The panels themselves, split by what they show. Each module is just data plus a little draw
+ * function, and the face's chrome wraps it in a frame.
+ */
+
+/**
+ * @defgroup panel_kit_mod_time Time
+ * @ingroup panel_kit_modules
+ *
+ * Clock, date, other time zones, the moon, and swatch .beats.
+ */
+
+/**
+ * @defgroup panel_kit_mod_weather Weather
+ * @ingroup panel_kit_modules
+ *
+ * The current weather plus the many readouts around it: temperature, wind, humidity, the sun
+ * times, the forecast strips, and friends.
+ */
+
+/**
+ * @defgroup panel_kit_mod_health Health
+ * @ingroup panel_kit_modules
+ *
+ * Steps, heart rate, calories, sleep, distance, and the little activity graphs.
+ */
+
+/**
+ * @defgroup panel_kit_mod_system System
+ * @ingroup panel_kit_modules
+ *
+ * The watch's own bits: battery, the phone connection, and the quiet time marker, plus the phone's
+ * battery from the Pebble app.
+ */
+
+/**
+ * @defgroup panel_kit_mod_composite Composite
+ * @ingroup panel_kit_modules
+ *
+ * Panels that fold a few readings into one tile, like the combined date and time.
+ */
+
+/**
+ * @defgroup panel_kit_mod_plugin Plugin
+ * @ingroup panel_kit_modules
+ *
+ * The Plugin panel, which shows fields of any plugin on the phone, or one of the Pebble app's complications.
+ */

@@ -1,0 +1,17 @@
+// typechecks each face's phone code against the framework's runtime, which it imports from paf/
+{
+  "extends": "../paf/tsconfig.json",
+  "include": [
+    "../src/pkjs/**/*.ts",
+    "../../../watchfaces/gridlock/src/pkjs/**/*.ts",
+    "../../../watchfaces/sidereel/src/pkjs/**/*.ts",
+    "../paf/ts/**/*.d.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../targets",
+    "../src/pkjs/testing/**",
+    "../**/*.spec.ts",
+    "../../../watchfaces/*/src/**/*.spec.ts"
+  ]
+}

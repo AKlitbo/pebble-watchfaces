@@ -6,7 +6,7 @@ name: Release
 run-name: ${{ github.event.head_commit.message }}
 
 # faces version independently, so a release is tagged per face as <face>-v<version>, such as
-# ridgeline-v1.5.0. pushing that tag is the whole release process
+# gridlock-v3.1.0. pushing that tag is the whole release process
 on:
   push:
     tags: ['*-v*']
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # paf fills every unit's paf/ from the framework tag in its paf.config.json and installs its
+      # paf fills every unit's paf/ from the framework tag in its paf.config.json or paf.lib.json and installs its
       # node_modules from the committed lock. the face is only known once the tag is read, so every unit
       # is filled
       - uses: AKlitbo/pebble-app-framework-cli/.github/actions/sync@v2.2.1

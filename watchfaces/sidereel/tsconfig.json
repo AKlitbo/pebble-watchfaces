@@ -1,0 +1,11 @@
+// points an editor at the panel-kit lib's projects, which typecheck this face with the lib's code
+// an editor only looks for a tsconfig.json above the file it opens, and the lib sits outside this folder
+// it holds no files of its own, so paf typecheck checks each project from the lib rather than from here
+{
+  "files": [],
+  "references": [
+    { "path": "../../libs/panel-kit/config/tsconfig.json" },
+    { "path": "../../libs/panel-kit/config/tsconfig.spec.json" },
+    { "path": "../../libs/panel-kit/config/tsconfig.settings.json" }
+  ]
+}

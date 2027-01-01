@@ -1,4 +1,4 @@
-# each face or family under watchfaces/ ignores its own paf/, node_modules/, and targets/
+# each unit, a face under watchfaces/ or a lib under libs/, ignores its own paf/, node_modules/, and targets/
 
 # Node
 node_modules/

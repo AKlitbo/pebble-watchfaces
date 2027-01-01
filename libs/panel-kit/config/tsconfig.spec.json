@@ -1,0 +1,24 @@
+// typechecks the unit's specs, which run under Vitest
+// a spec of the settings app reaches its Preact files, so the JSX settings match tsconfig.settings.json
+{
+  "extends": "../paf/tsconfig.spec.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "allowImportingTsExtensions": true,
+    // a face's spec sits outside the lib, where no node_modules above it holds vitest
+    "paths": { "vitest": ["../node_modules/vitest"] }
+  },
+  // the base config's files carry pebble.d.ts, which naming files here would drop, so it is named again
+  // beside the settings plugin's stylesheet declarations, which a spec reaching a component's .scss needs
+  "files": ["../paf/ts/pkjs/pebble.d.ts", "../paf/plugins/settings/app/styles/styles.d.ts"],
+  "include": [
+    "../**/*.spec.ts",
+    "../**/testing/**/*.ts",
+    "../../../watchfaces/gridlock/src/**/*.spec.ts",
+    "../../../watchfaces/sidereel/src/**/*.spec.ts",
+    "../src/settings-app/baseline/harness.ts",
+    "../src/settings-app/baseline/scenes.ts"
+  ],
+  "exclude": ["../node_modules", "../targets", "../paf", "../paf.paf-*"]
+}

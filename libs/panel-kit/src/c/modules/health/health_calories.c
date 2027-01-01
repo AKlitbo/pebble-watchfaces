@@ -1,0 +1,37 @@
+/**
+ * @file health_calories.c
+ * @brief The calories panel and its goal bar, from the day's active calories.
+ * @ingroup panel_kit_mod_health
+ */
+#include "health_calories.h"
+#include "health_charts.h"
+#include "panel-kit/draw/stat_panel.h"
+#include "io/stores/health_store.h"
+#include "health/goals.h"
+#include "system/settings/settings.h"
+#include "text/number_format.h"
+
+static void cal_value_1x2(char *out, size_t n, const char **unit_out)
+{
+    health_fmt_total(out, n, health_store_calories());
+}
+
+static void cal_goal(char *out, size_t n, int *value, int *goal)
+{
+    int target = goals_calories(settings_u8(SETTING_GOAL_CALORIES));
+    number_group(out, n, target);
+    *value = health_store_calories();
+    *goal = target;
+}
+
+const StatPanelDesc health_calories_desc = {
+    .base = {
+        .value_1x2 = cal_value_1x2,
+        .icon = &ICON_FIRE,
+    },
+    .goal_2x2 = cal_goal,
+    .goal_caption = "GOAL",
+};
+
+STAT_PANEL_GOAL(health_calories, "CALORIES", SZ_1x2 | SZ_2x2, FEATURE_HEALTH, 0, &health_calories_desc);
+STAT_PANEL_GOAL_BAR(health_calories_goal, "CALORIE GOAL", FEATURE_HEALTH, MOD_HEALTH_CALORIES, &health_calories_desc);
