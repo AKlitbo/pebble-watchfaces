@@ -94,37 +94,35 @@ export const Appearance = memo(function AppearanceView({ section }: Props) {
         </Section>
       )}
 
-      {look.hasPanels && (
-        <Section
-          id="look-panels"
-          title="Panels"
-          status={look.all ? 'Showing Every Panel' : 'Showing ' + look.layout}
-          foot={
-            look.hidden > 0 && (
-              <button type="button" class="appearance-more" onClick={() => look.setAll(!look.all)}>
-                {look.all ? 'Show Only This Layout’s Panels' : 'Show Every Panel (' + look.hidden + ' More)'}
-              </button>
-            )
-          }
-        >
-          {pluginLink}
-          <div class="appearance-panels-head">
-            <p class="appearance-help is-flush">{look.shown.length > 0 ? 'Each panel’s colours show on every layout, in every theme.' : 'Nothing on this layout yet.'}</p>
-            <span class="appearance-share">
-              <button type="button" class="appearance-small" onClick={look.importColours}>
-                Import
-              </button>
-              <button type="button" class="appearance-small" onClick={look.exportColours}>
-                Export
-              </button>
-            </span>
-          </div>
-          <ul class="appearance-list">
-            {look.shown.map(card)}
-            {look.rest.map(card)}
-          </ul>
-        </Section>
-      )}
+      <Section
+        id="look-panels"
+        title="Panels"
+        status={look.all ? 'Showing Every Panel' : 'Showing ' + look.layout}
+        foot={
+          look.hidden > 0 && (
+            <button type="button" class="appearance-more" onClick={() => look.setAll(!look.all)}>
+              {look.all ? 'Show Only This Layout’s Panels' : 'Show Every Panel (' + look.hidden + ' More)'}
+            </button>
+          )
+        }
+      >
+        {pluginLink}
+        <div class="appearance-panels-head">
+          <p class="appearance-help is-flush">{look.shown.length > 0 ? 'Each panel’s colours show on every layout, in every theme.' : 'Nothing on this layout yet.'}</p>
+          <span class="appearance-share">
+            <button type="button" class="appearance-small" onClick={look.importColours}>
+              Import
+            </button>
+            <button type="button" class="appearance-small" onClick={look.exportColours}>
+              Export
+            </button>
+          </span>
+        </div>
+        <ul class="appearance-list">
+          {look.shown.map(card)}
+          {look.rest.map(card)}
+        </ul>
+      </Section>
 
       {look.picking && <ModuleColourPicker title={look.picking.module.label} module={look.picking.module} size={look.picking.size} onClose={() => look.setPicking(null)} />}
     </div>

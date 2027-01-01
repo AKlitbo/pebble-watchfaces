@@ -20,7 +20,6 @@ import type { Block } from '../../pkjs/types';
 import type { FaceSetup } from '../face';
 import type { SettingValue } from '../data';
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
-import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
 import { keptText, keptValue, readSettings } from '../../../paf/plugins/settings/app/store/values';
 import type { Written } from '../../../paf/plugins/settings/app/types';
 import { isPluginModule, placedFrom } from './doc';
@@ -272,19 +271,6 @@ export function writeFace(face: FaceSetup, doc: MosaicFace, last: SlotAssignment
   values.LAYOUT_PIN = doc.pin ? '1' : '0';
 
   return { values, refused, readings, assignment };
-}
-
-/**
- * Every setting the whole Doc stands for, the settings rows with mosaic's own keys laid over them, as a save
- * sends them.
- *
- * @param face The face.
- * @param doc The Doc.
- * @param last What the last save handed out, or null to start from the library's own numbers.
- * @return The values by key, and whether the layouts were left out.
- */
-export function writeValues(face: FaceSetup, doc: MosaicDoc, last: SlotAssignment | null = null): Written {
-  return writeDoc({ write: (part: MosaicFace, _settings, handout) => writeFace(face, part, handout) }, doc, last);
 }
 
 /** A block as the layout string writes it, a Plugin panel under its watch number. */

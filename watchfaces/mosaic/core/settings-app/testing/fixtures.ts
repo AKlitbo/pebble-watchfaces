@@ -1,15 +1,16 @@
 /**
  * The Docs the mosaic specs start from: a fresh mosaic part with every layout blank, and a whole Doc read from
- * the settings the phone keeps.
+ * the settings the phone keeps. Also what a whole Doc writes, as a save sends it.
  */
 
 import { LAYOUT_COUNT, ROLE_NONE } from '../layout/library';
-import { openDoc } from '../store/codec';
+import { openDoc, writeFace } from '../store/codec';
 import type { MosaicDoc, MosaicFace } from '../store/doc';
-import type { Settings } from '../../../paf/plugins/settings/app/types';
+import type { Settings, Written } from '../../../paf/plugins/settings/app/types';
 import type { FaceSetup } from '../face';
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
-import type { PanelCatalogue } from '../../../paf/ts/readings/plugin-panels';
+import type { PanelCatalogue, SlotAssignment } from '../../../paf/ts/readings/plugin-panels';
+import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
 
 /**
  * The Doc for the settings the phone keeps, as openDoc reads it, without what the move off an older Look
@@ -53,4 +54,17 @@ export function emptyDoc(): MosaicFace {
  */
 export function docOf(face: MosaicFace, settings: Settings = {}): MosaicDoc {
   return { settings, face };
+}
+
+/**
+ * Every setting the whole Doc stands for, the settings rows with mosaic's own keys laid over them, as a save
+ * sends them.
+ *
+ * @param face The face.
+ * @param doc The Doc.
+ * @param last What the last save handed out, or null to start from the library's own numbers.
+ * @return The values by key, and whether the layouts were left out.
+ */
+export function writeValues(face: FaceSetup, doc: MosaicDoc, last: SlotAssignment | null = null): Written {
+  return writeDoc({ write: (part: MosaicFace, _settings, handout) => writeFace(face, part, handout) }, doc, last);
 }

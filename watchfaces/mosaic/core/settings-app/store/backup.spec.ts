@@ -16,7 +16,6 @@ import sidereelConfig from '../../../sidereel/src/pkjs/config';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { KEPT_TYPES } from '../mosaic/sections';
-import { writeValues } from './codec';
 import { applySetting, isShellChange } from '../../../paf/plugins/settings/app/store/doc';
 import type { ShellChange } from '../../../paf/plugins/settings/app/store/doc';
 import { BACKUP_BYTES_MAX, applyImport, backupApp, backupWith, exportBackup, planImport, readBackup } from '../../../paf/plugins/settings/app/backup/backup';
@@ -25,7 +24,7 @@ import type { FaceSetup } from '../face';
 import { mosaicModel } from '../mosaic/model';
 import { applyChange } from './doc';
 import type { Change, MosaicDoc, MosaicFace } from './doc';
-import { readDoc } from '../testing/fixtures';
+import { readDoc, writeValues } from '../testing/fixtures';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
 const sidereelPage = readPage(sidereelConfig as ClayConfigItem[], 'emery', KEPT_TYPES);

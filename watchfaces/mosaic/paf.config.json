@@ -27,6 +27,9 @@
     },
     "mask-probes": {
       "script": "core/tools/masks/generate-probes.ts"
+    },
+    "value-sides": {
+      "script": "core/tools/fonts/generate-value-sides.ts"
     }
   }
 }

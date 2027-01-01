@@ -310,7 +310,6 @@ export function useAppearance() {
   return {
     defaultsShown: (module: number) => panelColours(face.data, doc, theme, module),
 
-    hasPanels: modules.length > 0,
     openPlugins: () => dispatch({ type: 'page', page: 'plugins' }),
     layout: name,
     theme,

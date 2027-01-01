@@ -63,21 +63,6 @@ export function spotFor(face: FaceSetup, blocks: Block[], at: { row: number; col
   return covers && face.canPlace(blocks, snapped.row, snapped.col, span.w, span.h) ? snapped : null;
 }
 
-/**
- * The size a panel goes in at with a tap: the first of its sizes, in the face's tab order, that has a free
- * spot.
- *
- * @param face The face.
- * @param blocks The open layout's blocks.
- * @param sizes The sizes the panel comes in.
- * @return The size, or null when none has room.
- */
-export function roomFor(face: FaceSetup, blocks: Block[], sizes: string[]): SizeKey | null {
-  const order = face.sizes.map((size) => size.key).filter((key) => sizes.includes(key));
-
-  return order.find((size) => firstSpot(face, blocks, size)) || null;
-}
-
 // emery's screen, in the watch's pixels
 export const SCREEN_W = 200;
 export const SCREEN_H = 228;

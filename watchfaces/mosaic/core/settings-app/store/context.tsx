@@ -51,13 +51,6 @@ export interface Store {
   readPlugin: (uuid: string) => Promise<void>;
   /** The backup's groups and how a backup is read. */
   backup: BackupModel<MosaicFace>;
-  /** Sends a save that failed straight away rather than waiting for the next try. */
-  retry: () => void;
-  /**
-   * Sends the Doc as it stands in this call, changes not yet drawn included, for a page about to go or a box
-   * the wearer just finished. Does nothing when that Doc is already sent.
-   */
-  saveNow: () => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -145,8 +138,6 @@ function MosaicStore({ face, page, backup, children }: MosaicProps) {
     catalogue: shell.catalogue,
     readPlugin: shell.readPlugin,
     backup,
-    retry: shell.retry,
-    saveNow: shell.saveNow,
   };
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;

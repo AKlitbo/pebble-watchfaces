@@ -24,13 +24,12 @@ import { draftFor, editorKey, newEditId, savePlaceOf, usePluginEditor } from '..
 import { stampedTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { panelsFor } from '../layout/watch';
 import { shapeOf } from '../model/shape';
-import { writeValues } from '../store/codec';
 import { StoreProvider, useStore } from '../store/context';
 import { NO_ROOM, applyChange, noRoomText, placedFrom, placedLine } from '../store/doc';
 import type { MosaicFace } from '../store/doc';
 import { makeReducer, startState } from '../store/store';
 import type { Action, State } from '../store/store';
-import { docOf, emptyDoc, readDoc } from '../testing/fixtures';
+import { docOf, emptyDoc, readDoc, writeValues } from '../testing/fixtures';
 import { MosaicPlugins, mosaicPorts } from './plugin-ports.tsx';
 import { KEPT_TYPES } from './sections';
 

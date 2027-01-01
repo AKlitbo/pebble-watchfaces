@@ -1,9 +1,8 @@
 /**
- * Mosaic's side of the frame: its tabs, what a tap on one does, and when Undo and Redo rest.
+ * Mosaic's side of the frame: its tabs and what a tap on one does.
  */
 
 import { waitingPicks } from './plugin-budget';
-import { historyButtons as shellHistoryButtons } from '../../../paf/plugins/settings/app/components/status-bar/status-bar.ts';
 import type { Tab } from '../../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
 import { pluginTabActions, withPluginsBadge } from '../../../paf/plugins/settings/app/plugins/tabs';
 import type { Store } from '../store/context';
@@ -40,15 +39,4 @@ export function tabActions(state: Pick<State, 'page' | 'editing' | 'editFrom' | 
   const own: Action[] = state.selected ? [{ type: 'select', id: null }] : [];
 
   return [...own, ...pluginTabActions(state, to)];
-}
-
-/**
- * Whether the bar's Undo and Redo have anything to take back or put back. Both rest while the plugin editor
- * is open, since its draft is not in the history and Cancel is the way out of it.
- *
- * @param state The store's state.
- * @return Whether each button can be tapped.
- */
-export function historyButtons(state: Pick<State, 'history' | 'editing'>): { canUndo: boolean; canRedo: boolean } {
-  return shellHistoryButtons(state, state.editing !== null);
 }

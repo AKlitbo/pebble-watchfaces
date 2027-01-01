@@ -19,6 +19,7 @@ import { fitBlocks, fitNote, sizesLine, takesSize } from '../layout/fit';
 import { LAYOUT_NOUN } from '../layout/library';
 import { LAYOUT_SECTION, LOOK_SECTION } from '../mosaic/sections';
 import * as shell from '../../../paf/plugins/settings/app/backup/backup';
+import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
 import type { BackupModel } from '../../../paf/plugins/settings/app/backup/backup';
 import type { SettingValue } from '../../../paf/plugins/settings/app/store/values';
 import { joinNames } from '../../../paf/plugins/settings/app/words';
@@ -26,9 +27,8 @@ import { looksLikeAppearance, savedTag } from '../theme/codec';
 import { openDoc } from './codec';
 import type { MosaicDoc, MosaicFace } from './doc';
 
-/** The layout library and the Plugin panel library, which the save writes as JSON text. */
+/** The layout library, which the save writes as JSON text. */
 const LAYOUTS_KEY = 'LAYOUT_SLOTS';
-const LIBRARY_KEY = 'READINGS_PANEL_LIBRARY';
 const LOOK_KEY = 'APPEARANCE_CUSTOM_COLORS';
 
 /**
@@ -36,34 +36,7 @@ const LOOK_KEY = 'APPEARANCE_CUSTOM_COLORS';
  * page's save carries every provider's key in. The watch's own layout and theme values are left out too, since
  * the save works them out of the layout library again.
  */
-export const LOCAL_KEYS = ['LAYOUT_PIN', 'READINGS_PANELS', 'READINGS_PANELS_KEPT', PAGE_KEYS_FIELD, 'LAYOUT', 'LAYOUT_NIGHT', 'LAYOUT_QUIET', 'APPEARANCE_THEME', 'LAYOUT_NIGHT_THEME', 'LAYOUT_QUIET_THEME'];
-
-/** The library text with each panel's pick stamp taken off, since the pick belongs to the phone it was made on. */
-function withoutStamps(text: string): string {
-  try {
-    const parsed = JSON.parse(text);
-
-    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.panels)) {
-      return text;
-    }
-
-    const panels = parsed.panels.map((panel: unknown) => {
-      if (!panel || typeof panel !== 'object') {
-        return panel;
-      }
-
-      const copy = { ...(panel as Record<string, unknown>) };
-
-      delete copy.madeFor;
-
-      return copy;
-    });
-
-    return JSON.stringify({ ...parsed, panels });
-  } catch {
-    return text;
-  }
-}
+export const LOCAL_KEYS = ['LAYOUT_PIN', PANELS_KEY, KEPT_KEY, PAGE_KEYS_FIELD, 'LAYOUT', 'LAYOUT_NIGHT', 'LAYOUT_QUIET', 'APPEARANCE_THEME', 'LAYOUT_NIGHT_THEME', 'LAYOUT_QUIET_THEME'];
 
 /**
  * Why the layout library or the Plugin panel library in a Layouts group cannot be read, or null when both read.
@@ -168,7 +141,6 @@ export function mosaicBackup(face: FaceSetup): BackupModel<MosaicFace> {
     waits: 'Export waits until your layouts can save.',
     otherFormat: { format: PANELS_FORMAT, words: shell.PANELS_NOT_A_BACKUP },
     refuse: (group, values) => (group === 'layouts' ? libraryError(face, values) : null),
-    exportValue: (key, value) => (key === LIBRARY_KEY ? withoutStamps(String(value)) : value),
     // a Look string has to be the empty table or tagged and whole records, since the read takes an untagged one,
     // or one with a space in front, as no colours, which would wipe every panel's
     holdsValue: (key, value) => (key === LOOK_KEY ? value === '' || value === '0' || (typeof value === 'string' && savedTag(value) !== null && looksLikeAppearance(value)) : undefined),

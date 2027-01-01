@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Put the layout starters on the settings page under a Start Fresh heading, which says a starter keeps the layout's name.
 - Renamed the HRV settings heading to Heart Rate Variability, and each HRV limit's help now names its column on the HRV Tuning panel.
+- Made the Skip at Start help say that KEPT on the HRV Tuning panel counts each reading out of 100.
 - Put Replace With first on an empty layout in the Layouts sheet, ahead of Name and Use For.
 
 ### Fixed

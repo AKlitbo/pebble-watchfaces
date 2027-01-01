@@ -14,13 +14,12 @@ import { SIZE_PX, spotFor } from '../model/grid';
 import type { WatchShape } from '../model/shape';
 import { fitBox } from '../../../paf/plugins/settings/app/plugins/fit-box';
 import { spanOf } from '../../../paf/plugins/settings/app/plugins/model';
-import { PluginsProvider } from '../../../paf/plugins/settings/app/plugins/ports';
-import type { PickRow as ShownRow, PluginPorts, PluginStore } from '../../../paf/plugins/settings/app/plugins/ports';
+import { PluginsProvider, pluginStoreOf } from '../../../paf/plugins/settings/app/plugins/ports';
+import type { PickRow as ShownRow, PluginPorts } from '../../../paf/plugins/settings/app/plugins/ports';
 import { PanelPicture } from '../components/panel-picture/panel-picture.tsx';
 import { boxCaption, boxColours, pluginPicture } from '../components/panel-picture/panel-picture.ts';
 import { writeFace } from '../store/codec';
 import { useStore } from '../store/context';
-import type { Store } from '../store/context';
 import { applyChange, layoutName, noRoomText, sizeNote } from '../store/doc';
 import type { Change, MosaicFace } from '../store/doc';
 import type { PickAt, Spot } from '../store/store';
@@ -92,50 +91,19 @@ export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleD
     boxColours: (doc, layout, colours) => boxColours(colours, doc.layouts[layout].theme),
     Preview: MosaicPreview,
     pickList: (doc, layout, at, catalogue, written) => pickList({ face, offered, doc, catalogue, written, shape }, layout, at),
-    isSwap: (at) => Boolean(at.swap),
-    pickSize: (doc, layout, at, sizes) => startSize(sizes, at.swap ? doc.layouts[layout].blocks.find((block) => block.id === at.swap) : undefined),
-    pickChange: (at, layout, row: ShownRow) => pickChange(at, layout, row as PickRow),
     pickSpot: (doc, layout, at, size) => newHereSpot({ face, doc }, layout, at, size),
-    pickPicture: (shown: ShownRow) => {
-      const row = shown as PickRow;
-      const span = spanOf(row.size);
-      const box = fitBox(shape.rect(row.row, row.col, span.w, span.h), PICTURE_ROOM, PICTURE_MOST, Math.round);
+    picker: {
+      isSwap: (at) => Boolean(at.swap),
+      pickSize: (doc, layout, at, sizes) => startSize(sizes, at.swap ? doc.layouts[layout].blocks.find((block) => block.id === at.swap) : undefined),
+      pickChange: (at, layout, row: ShownRow) => pickChange(at, layout, row as PickRow),
+      pickPicture: (shown: ShownRow) => {
+        const row = shown as PickRow;
+        const span = spanOf(row.size);
+        const box = fitBox(shape.rect(row.row, row.col, span.w, span.h), PICTURE_ROOM, PICTURE_MOST, Math.round);
 
-      return <PanelPicture picture={row.draw()} width={box.width} height={box.height} />;
+        return <PanelPicture picture={row.draw()} width={box.width} height={box.height} />;
+      },
     },
-  };
-}
-
-/**
- * What the plugin pages read, from mosaic's store.
- *
- * @param store Mosaic's store as it stands.
- * @param ports Mosaic's answers for the face and the watch.
- * @return The plugin pages' store.
- */
-export function pluginStoreOf(store: Store, ports: MosaicPorts): PluginStore<MosaicFace, Change, Spot, PickAt> {
-  const { state } = store;
-
-  return {
-    ports,
-    face: store.doc,
-    page: {
-      open: state.open,
-      editing: state.editing,
-      editAt: state.editAt,
-      pickAt: state.pickAt || NO_PICK,
-      areaTab: state.areaTab,
-      focusPanel: state.focusPanel,
-      headerBefore: state.headerBefore,
-      editorUndo: state.toast ? state.toast.editorUndo : undefined,
-    },
-    host: store.host,
-    catalogue: store.catalogue,
-    assignment: store.assignment,
-    written: store.written,
-    readPlugin: store.readPlugin,
-    dispatch: store.dispatch,
-    change: store.change,
   };
 }
 
@@ -150,5 +118,5 @@ export function MosaicPlugins({ children }: { children: ComponentChildren }) {
   const { face, shape, offered } = store;
   const ports = useMemo(() => mosaicPorts(face, shape, offered), [face, shape, offered]);
 
-  return <PluginsProvider value={pluginStoreOf(store, ports)}>{children}</PluginsProvider>;
+  return <PluginsProvider value={pluginStoreOf({ ...store, doc: { face: store.doc } }, ports, NO_PICK)}>{children}</PluginsProvider>;
 }

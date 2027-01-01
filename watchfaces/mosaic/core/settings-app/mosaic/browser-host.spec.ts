@@ -13,10 +13,10 @@ import { browserHost, standInCatalogue } from '../../../paf/plugins/settings/app
 import type { KeptStorage } from '../../../paf/plugins/settings/app/host/browser-host';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { KEPT_TYPES } from './sections';
-import { openDoc, writeValues } from '../store/codec';
+import { openDoc } from '../store/codec';
 import { applyChange } from '../store/doc';
 import type { MosaicDoc } from '../store/doc';
-import { readDoc } from '../testing/fixtures';
+import { readDoc, writeValues } from '../testing/fixtures';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
 

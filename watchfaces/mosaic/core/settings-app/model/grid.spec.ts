@@ -9,7 +9,7 @@
 import { describe, expect, test } from 'vitest';
 import { face as sidereel } from '../../../sidereel/src/settings-app/main';
 import { face as gridlock } from '../../../gridlock/src/settings-app/main';
-import { cellAt, cellRect, firstSpot, roomFor } from './grid';
+import { cellAt, cellRect, firstSpot } from './grid';
 import { sizeText } from '../../../paf/plugins/settings/app/plugins/model';
 
 describe('cellRect and cellAt', () => {
@@ -48,34 +48,6 @@ describe('firstSpot', () => {
     const result = firstSpot(gridlock, [{ module: 2, row: 0, col: 0, w: 2, h: 1 }], '1x4');
 
     expect(result).toEqual({ row: 1, col: 0 });
-  });
-});
-
-describe('roomFor', () => {
-  /** A tap has to go in at the first size with room, or a layout with only a small spot left takes nothing. */
-  test('falls back to a smaller size when the bigger one has no room', () => {
-    const blocks = [
-      { module: 2, row: 0, col: 0, w: 4, h: 2 },
-      { module: 3, row: 2, col: 0, w: 4, h: 2 },
-      { module: 4, row: 4, col: 0, w: 2, h: 1 },
-    ];
-
-    const result = roomFor(gridlock, blocks, ['2x2', '1x2']);
-
-    expect(result).toBe('1x2');
-  });
-
-  /** A panel whose only size has no room must not be placed at all. */
-  test('finds no room when none of the sizes fits', () => {
-    const blocks = [
-      { module: 2, row: 0, col: 0, w: 4, h: 2 },
-      { module: 3, row: 2, col: 0, w: 4, h: 2 },
-      { module: 4, row: 4, col: 0, w: 2, h: 1 },
-    ];
-
-    const result = roomFor(gridlock, blocks, ['2x2']);
-
-    expect(result).toBeNull();
   });
 });
 

@@ -18,11 +18,11 @@ import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { KEPT_TYPES } from '../mosaic/sections';
 import type { ColorMap, ColorRecord } from '../types';
-import { openDoc, writeValues } from './codec';
+import { openDoc } from './codec';
 import { applyChange, placedFrom } from './doc';
 import type { MosaicDoc } from './doc';
 import { BRING_BACK, SPREAD_NOTE, migrateLook, openingToast } from './migrate';
-import { emptyDoc } from '../testing/fixtures';
+import { emptyDoc, writeValues } from '../testing/fixtures';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
 
