@@ -11,10 +11,10 @@
   }
 }
 
-// a card's ✓ On is a word about the card rather than a button, so it drops the edge the shell gives Place's room
-// and keeps to one line, cut short when the setup's name runs long. the shell has no part for it, so it goes by
-// its class names. Runtime Mono comes in one weight, so bold would smear it
-.plugin-area-card .plugin-area-on {
+// ✓ On is a word about the panel rather than a button, on a card and in the Complication Editor beside Remove, so
+// it drops the edge the shell gives Place's room and keeps to one line, cut short when the setup's name runs long.
+// the shell has no part for it, so it goes by its class names. Runtime Mono comes in one weight, so bold would smear it
+.plugin-area-card-tools .plugin-area-on {
   display: block;
   align-self: center;
   min-height: 0;

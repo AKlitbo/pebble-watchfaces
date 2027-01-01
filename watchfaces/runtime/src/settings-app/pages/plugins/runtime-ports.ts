@@ -7,7 +7,7 @@
  * picker's answers out.
  */
 
-import { SETUP_NOUN, fullSetupName } from '../../../../paf/plugins/settings/app/library/setups';
+import { SETUP_NOUN, setupName } from '../../../../paf/plugins/settings/app/library/setups';
 import type { PluginPorts } from '../../../../paf/plugins/settings/app/plugins/ports';
 import { slotBox } from '../../components/screen/screen-slots';
 import { lookPlace } from '../../models/look-place';
@@ -62,7 +62,7 @@ export function runtimePorts(Preview: RuntimePorts['Preview']): RuntimePorts {
     controls: RUNTIME_CONTROLS,
     layouts: PANELS.layoutIds,
     noun: SETUP_NOUN,
-    layoutName: (face, index) => fullSetupName(SETUP_RULES, face, index),
+    layoutName: (face, index) => setupName(SETUP_RULES, face, index),
     firstSpot: (face, layout) => {
       const setup = face.setups[layout];
       const slot = setup ? firstFreeSlot(setup.look) : -1;

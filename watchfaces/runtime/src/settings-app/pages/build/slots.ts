@@ -7,8 +7,9 @@
  * undo step, and a tap on what the slot already shows takes none.
  */
 
+import { complicationIs, isAssigned } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LibraryPanel } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
-import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
+import type { PanelCatalogue, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import { DESKTOP_NAMES } from '../../../pkjs/look-names';
 import { READOUT_DEFAULT, SLOT_COUNT, slotTitle } from '../../models/runtime-look';
 import type { RuntimeLook } from '../../models/runtime-look';
@@ -107,6 +108,28 @@ export function slotViews(look: RuntimeLook, library: readonly LibraryPanel[]): 
 
     return { slot, pick, shown, name: readoutName(shown), short: readoutShort(shown), isDefault };
   });
+}
+
+/**
+ * What a slot's button under Add Readouts says: the readout's name, and a quieter line under it. A slot on Default
+ * says so there. A complication goes by its number, since every complication's name starts the same and a cut
+ * name leaves them all reading alike. Its quieter line is its reading now, such as 74%, or Unassigned for one the
+ * Pebble app has nothing assigned to. What the app assigned runs as long as Weather: Temperature, which a 360 px
+ * card cuts partway, and its second half alone can be as vague as Level.
+ *
+ * @param view The slot.
+ * @param catalogue The phone's complication picks.
+ * @return The name, and the line under it or null for none.
+ */
+export function slotCard(view: SlotView, catalogue: PanelCatalogue): { name: string; line: string | null } {
+  if (view.panel && view.panel.complication !== undefined) {
+    const number = view.panel.complication;
+    const entry = catalogue.complications.find((each) => each.number === number);
+
+    return { name: view.short, line: isAssigned(catalogue, number) ? (entry && entry.reading) || null : complicationIs(catalogue, number) };
+  }
+
+  return { name: view.name, line: view.isDefault ? 'Default' : null };
 }
 
 /**

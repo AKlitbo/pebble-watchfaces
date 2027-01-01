@@ -9,7 +9,7 @@
  */
 
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
-import { SETUP_NOUN, SETUP_TAKES_AWAY, applySetupChange, fullSetupName, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
+import { SETUP_NOUN, SETUP_TAKES_AWAY, applySetupChange, isSetupChange, setupName } from '../../../paf/plugins/settings/app/library/setups';
 import { savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
 import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
@@ -51,9 +51,9 @@ export const KEEPS_SIZE = 'A plugin readout always fills one slot.';
 
 const NOTES = libraryNotes(SETUP_NOUN);
 
-/** The toast's line for a plugin readout placed in a slot, naming the slot, such as "Placed Energy in Slot 4 on VSCode Dark". */
+/** The toast's line for a plugin readout placed in a slot, naming the slot, such as "Placed Energy in Slot 4 on VSCode". */
 function placedInSlot(face: RuntimeFace, index: number, name: string, slot: number): string {
-  return placedLine(name, fullSetupName(SETUP_RULES, face, index), slotTitle(slot));
+  return placedLine(name, setupName(SETUP_RULES, face, index), slotTitle(slot));
 }
 
 /** Whether a value is a whole number from 0 up to the count. */

@@ -69,11 +69,16 @@
   min-width: 0;
 }
 
-.rb-slot-name {
+// a plugin's reading can run long, so both lines cut short
+.rb-slot-name,
+.rb-slot-tag {
   overflow: hidden;
-  font-size: $text-help;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.rb-slot-name {
+  font-size: $text-help;
 }
 
 .rb-slot-tag,

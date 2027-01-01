@@ -13,7 +13,7 @@ import { slotTitle } from '../../models/runtime-look';
 import type { RuntimeLook } from '../../models/runtime-look';
 import type { PluginWords } from '../../components/screen/plugin-shows';
 import { useBuild } from './build.page.tsx';
-import { slotViews } from './slots';
+import { slotCard, slotViews } from './slots';
 import { WatchScreen } from '../../components/screen/screen.component.tsx';
 import './build.page.scss';
 
@@ -93,26 +93,30 @@ export function SlotsSection() {
     <Section id="add" title="Add Readouts">
       <p class="rb-hint">{WATCH_SAMPLE}</p>
       <div class="rb-slots" role="group" aria-label="Slots">
-        {slotViews(look, build.words.library).map((view) => (
-          <button
-            key={view.slot}
-            type="button"
-            class="rb-slot"
-            data-part="button"
-            aria-label={slotTitle(view.slot) + ': ' + view.name + (view.isDefault ? ', Default' : '')}
-            aria-haspopup="dialog"
-            aria-expanded={build.slot === view.slot}
-            onClick={() => build.openSlot(view.slot)}
-          >
-            <span class="rb-slot-number" aria-hidden="true">
-              {view.slot + 1}
-            </span>
-            <span class="rb-slot-text" aria-hidden="true">
-              <span class="rb-slot-name">{view.name}</span>
-              {view.isDefault && <span class="rb-slot-tag">Default</span>}
-            </span>
-          </button>
-        ))}
+        {slotViews(look, build.words.library).map((view) => {
+          const card = slotCard(view, build.words.catalogue);
+
+          return (
+            <button
+              key={view.slot}
+              type="button"
+              class="rb-slot"
+              data-part="button"
+              aria-label={slotTitle(view.slot) + ': ' + view.name + (card.line ? ', ' + card.line : '')}
+              aria-haspopup="dialog"
+              aria-expanded={build.slot === view.slot}
+              onClick={() => build.openSlot(view.slot)}
+            >
+              <span class="rb-slot-number" aria-hidden="true">
+                {view.slot + 1}
+              </span>
+              <span class="rb-slot-text" aria-hidden="true">
+                <span class="rb-slot-name">{card.name}</span>
+                {card.line && <span class="rb-slot-tag">{card.line}</span>}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </Section>
   );

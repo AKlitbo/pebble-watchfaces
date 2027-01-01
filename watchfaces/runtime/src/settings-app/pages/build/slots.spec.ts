@@ -12,9 +12,9 @@ import { describe, expect, test } from 'vitest';
 import { DEFAULT_LOOK } from '../../models/runtime-look';
 import type { RuntimeLook } from '../../models/runtime-look';
 import { READOUT_NOTHING } from '../../models/readouts';
-import { defaultLine, openLook, pickChange, slotShowing, slotViews, swapChange, swapLine } from './slots';
+import { defaultLine, openLook, pickChange, slotCard, slotShowing, slotViews, swapChange, swapLine } from './slots';
 import { watchPicture } from '../../models/pictures';
-import { PICK_1, PICK_2, plugin } from '../../testing/plugin-fixtures';
+import { CATALOGUE, PICK_1, PICK_2, plugin } from '../../testing/plugin-fixtures';
 import { faceOf, run, savedOf, startStore } from '../../testing/store';
 
 /** Desktop 95 in Classic with every slot on Default. */
@@ -225,6 +225,40 @@ describe('slotViews', () => {
     const result = slotViews({ ...DESKTOP_95, slots: [PICK_2, 0, 0, 0] }, [plugin('c2', 'Complication 2', 2, { complication: 2 })])[0].short;
 
     expect(result).toBe('Comp 2');
+  });
+});
+
+describe('slotCard', () => {
+  /** Complication 1 in slot 1 and Complication 2 in slot 2. */
+  const library = [plugin('c1', 'Complication 1', 1, { complication: 1 }), plugin('c2', 'Complication 2', 2, { complication: 2 })];
+  const views = slotViews({ ...DESKTOP_95, slots: [PICK_1, PICK_2, 0, 0] }, library);
+
+  /** Two complications cut to Complicatio... at 360 px read alike, so each goes by its number with its reading under it. */
+  test('calls a complication by its number over its reading', () => {
+    const result = [slotCard(views[0], CATALOGUE), slotCard(views[1], CATALOGUE)];
+
+    expect(result).toEqual([
+      { name: 'Comp 1', line: '21 C' },
+      { name: 'Comp 2', line: '74%' },
+    ]);
+  });
+
+  /** A complication with nothing assigned would show a blank line, so it says Unassigned as the Plugins page does. */
+  test('says Unassigned under a complication with nothing assigned', () => {
+    const unassigned = slotViews({ ...DESKTOP_95, slots: [PICK_1, 0, 0, 0] }, [plugin('c3', 'Complication 3', 1, { complication: 3 })]);
+
+    const result = slotCard(unassigned[0], CATALOGUE);
+
+    expect(result).toEqual({ name: 'Comp 3', line: 'Unassigned' });
+  });
+
+  /** Only a slot on Default is tagged, so a built in readout picked on purpose has no line. */
+  test('tags a slot on Default and leaves a picked readout bare', () => {
+    const picked = slotViews({ ...DESKTOP_95, slots: [0, 0, 0, 7] }, []);
+
+    const result = [slotCard(picked[0], CATALOGUE).line, slotCard(picked[3], CATALOGUE).line];
+
+    expect(result).toEqual(['Default', null]);
   });
 });
 
