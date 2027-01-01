@@ -39,7 +39,7 @@ export function tabsNow(store: Store): Tab[] {
 export function tabActions(state: Pick<State, 'page' | 'editing' | 'editFrom' | 'sheet' | 'selected'>, to: PageName): Action[] {
   const own: Action[] = state.selected ? [{ type: 'select', id: null }] : [];
 
-  return [...own, ...(pluginTabActions(state, to) as Action[])];
+  return [...own, ...pluginTabActions(state, to)];
 }
 
 /**

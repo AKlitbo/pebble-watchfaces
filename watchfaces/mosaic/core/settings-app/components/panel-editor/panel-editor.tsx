@@ -19,7 +19,7 @@ import { ModuleColourPicker } from '../appearance/appearance.tsx';
 import { FlagNote } from '../flag-note/flag-note.tsx';
 import { PanelColourPicker } from '../../../../paf/plugins/settings/app/plugins/editor/panel-colours.tsx';
 import { sheetBox } from '../appearance/appearance.ts';
-import { useWide } from '../../../../paf/plugins/settings/app/wide';
+import { usePinnable, useWide } from '../../../../paf/plugins/settings/app/wide';
 import { useLiftPanel, usePanelEditor } from './panel-editor.ts';
 import './panel-editor.scss';
 
@@ -35,8 +35,11 @@ export function PanelEditor() {
   const { doc } = useStore();
   // wide, the sheet sits beside the watch rather than over it, so the panel never needs lifting into view
   const wide = useWide();
+  // the watch rides pinned only on an upright phone, so a short window scrolls the page as an unpinned one does
+  const pinnable = usePinnable();
+  const pinned = doc.pin && pinnable;
 
-  useLiftPanel(editor && !wide ? editor.block : null, doc.pin, editor ? editor.coloursOpen : false);
+  useLiftPanel(editor && !wide ? editor.block : null, pinned, editor ? editor.coloursOpen : false);
 
   if (!editor) {
     return null;

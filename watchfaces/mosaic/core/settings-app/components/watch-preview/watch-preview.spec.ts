@@ -3,10 +3,9 @@
  *
  * Each mark opens the picker for its spot, so a mark on a spot the face never takes a panel at, such as
  * Sidereel's reel or pointer, opens a picker with nothing in it. A layout with room left and no mark hides
- * the quickest way to fill it. The marks, and the square watch's panels, have to be big enough to hit on the
- * pinned watch too. The watch has to fit its card on a narrow phone, or its case runs over the card's edges.
- * A mark's words have to fit its slot on one line, or the round watch's narrow slots by the ring cut them in
- * half.
+ * the quickest way to fill it. The panels have to be big enough to hit on the pinned watch too. The watch has
+ * to fit its card on a narrow phone, or its case runs over the card's edges. A mark's words have to fit its
+ * slot on one line, or the round watch's narrow slots by the ring cut them in half.
  */
 
 import { describe, expect, test } from 'vitest';
@@ -15,7 +14,7 @@ import { face as sidereel } from '../../../../sidereel/src/settings-app/main';
 import { faceFor } from '../../face';
 import type { FaceSetup } from '../../face';
 import { shapeOf } from '../../model/shape';
-import { fitScale, openSpots, spotTarget } from './watch-preview.ts';
+import { fitScale, openSpots } from './watch-preview.ts';
 
 const ROUND = faceFor(gridlock, 'gabbro');
 
@@ -58,26 +57,6 @@ describe('openSpots', () => {
     const result = [spotsOn(sidereel, ''), spotsOn(sidereel, '3,0,0,2,2'), spotsOn(sidereel, '3,0,0,2,2;16,3,0,2,2')];
 
     expect(result).toEqual([['0,0', '1,0', '3,0', '4,0'], ['3,0', '4,0'], []]);
-  });
-});
-
-describe('spotTarget', () => {
-  /** A spot already bigger than a finger keeps its own box, so its mark lines up with the cell. */
-  test('keeps a spot that is big enough as it is', () => {
-    const shape = shapeOf(gridlock, 'emery');
-
-    const result = spotTarget(shape.rect(0, 0, 2, 1), shape.scale);
-
-    expect(result).toEqual({ left: 6, top: 12, width: 141, height: 60 });
-  });
-
-  /** The round watch's middle row drawn at 0.75 is 31.5 px tall, too small to hit without growing it. */
-  test('grows a spot smaller than a finger to 44 px about its middle', () => {
-    const shape = shapeOf(ROUND, 'gabbro');
-
-    const result = spotTarget(shape.rect(2, 0, 2, 1), 0.75);
-
-    expect([result.height, result.top]).toEqual([44, 75.5]);
   });
 });
 

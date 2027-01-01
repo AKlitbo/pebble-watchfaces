@@ -15,7 +15,8 @@ import { useStore } from '../../store/context';
 import { usePicture } from '../../../../paf/plugins/settings/app/pictures/source';
 import { PanelPicture } from '../panel-picture/panel-picture.tsx';
 import { headerBar, placedPicture, roundInset } from '../panel-picture/panel-picture.ts';
-import { barePicture, cellsOf, openSpots, spotTarget } from './watch-preview.ts';
+import { spotTarget } from '../../../../paf/plugins/settings/app/target';
+import { barePicture, cellsOf, openSpots } from './watch-preview.ts';
 import './watch-preview.scss';
 
 /** Whether the main pointer is a mouse or a trackpad, which drags at once rather than after a hold as a finger does. */
@@ -27,7 +28,7 @@ interface Props {
   watchRef: RefObject<HTMLDivElement>;
   /** How many page pixels to a watch pixel, which the card's width can bring down. */
   scale: number;
-  /** Whether the pin keeps the watch in view, which the wide layout never draws. */
+  /** Whether the pin keeps the watch in view, which only an upright phone draws. */
   pinned: boolean;
   drag: DragState | null;
   onPress: (source: DragSource, event: PointerEvent) => void;
@@ -105,7 +106,7 @@ export function WatchPreview({ watchRef, scale, pinned, drag, onPress, onActivat
               key={'spot-' + spot.row + '-' + spot.col}
               type="button"
               class={'watch-preview-spot' + (picked ? ' is-picked' : '')}
-              style={hit}
+              style={{ ...hit }}
               aria-label={`Open slot, row ${spot.row + 1} ${side}. Tap to pick a panel for it.`}
               onClick={() => onOpenSlot(spot.row, spot.col)}
             >

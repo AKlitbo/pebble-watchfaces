@@ -11,7 +11,7 @@ import type { Section } from '../../../paf/plugins/settings/app/rows/page';
 import { useStore } from '../store/context';
 import type { LeaveCheck } from '../../../paf/plugins/settings/app/components/page/page.ts';
 import { fitScale } from '../components/watch-preview/watch-preview.ts';
-import { useWide } from '../../../paf/plugins/settings/app/wide';
+import { usePinnable, useWide } from '../../../paf/plugins/settings/app/wide';
 
 /**
  * The page's sections split by where they go. Its Layout rows go in the Layouts sheet and on the Plugins
@@ -107,10 +107,11 @@ export function useApp() {
   }, []);
 
   const split = splitLayoutRows(sections.layout);
-  // wide, the watch is always in view beside the page, so the pin is not drawn. the saved pin is left as it
-  // is for the phone
+  // only an upright phone pins the watch, so the pin is drawn only there. the saved pin is left as it is for
+  // when the phone turns back upright
   const wide = useWide();
-  const pinned = doc.pin && !wide;
+  const pinnable = usePinnable();
+  const pinned = doc.pin && pinnable;
 
   return {
     store,
@@ -125,6 +126,7 @@ export function useApp() {
     start,
     activate,
     pinned,
+    pinnable,
     wide,
     landed: state.landed,
     openSlot: (row: number, col: number) => dispatch({ type: 'pick', at: { row, col } }),

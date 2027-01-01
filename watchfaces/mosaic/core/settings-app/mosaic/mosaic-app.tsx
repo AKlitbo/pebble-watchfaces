@@ -80,7 +80,7 @@ export function App() {
         undoWorks={canStep(state, 'undo')}
         watch={{
           view: (
-            <Section id="watch" title="Watch" action={app.wide ? undefined : <WatchPin />}>
+            <Section id="watch" title="Watch" action={app.pinnable ? <WatchPin /> : undefined}>
               <WatchPreview watchRef={app.watch} scale={app.watchScale} pinned={app.pinned} drag={app.drag} onPress={app.start} onActivate={app.activate} onOpenSlot={app.openSlot} landed={app.landed} />
             </Section>
           ),

@@ -9,9 +9,6 @@ import { GRID_ROWS } from '../../layout/grid';
 import type { FaceSetup } from '../../face';
 import type { Box, WatchShape } from '../../model/shape';
 
-// the smallest a finger can hit reliably, as $target in the tokens
-const TARGET = 44;
-
 // the watch's case on each side of the screen, its 6 px bezel and the 1 px edge round it in the stylesheet
 const CASE = 7;
 
@@ -59,28 +56,6 @@ export function openSpots(face: FaceSetup, blocks: Block[]): OpenSpot[] {
  */
 export function fitScale(most: number, width: number, room: number): number {
   return room > 0 ? Math.min(most, (room - 2 * CASE) / width) : most;
-}
-
-/**
- * Where an open spot's button sits on the page, at the scale the watch is drawn at. A spot smaller than a
- * finger, as on the pinned watch on a narrow phone, grows about its middle to the 44 px a tap needs. It runs a
- * few pixels under its neighbours there, and the panels sit over it, so a tap on a panel still lands on the
- * panel.
- *
- * @param box The spot's box, in the watch's pixels.
- * @param scale The scale the watch is drawn at.
- * @return The button's box, in the page's pixels.
- */
-export function spotTarget(box: Box, scale: number): Box {
-  const width = Math.max(TARGET, box.width * scale);
-  const height = Math.max(TARGET, box.height * scale);
-
-  return {
-    left: box.left * scale - (width - box.width * scale) / 2,
-    top: box.top * scale - (height - box.height * scale) / 2,
-    width,
-    height,
-  };
 }
 
 /** One cell the watch draws as empty, or as the face's own. */

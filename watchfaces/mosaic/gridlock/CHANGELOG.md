@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Put the layout starters on the settings page under a Start Fresh heading, which says a starter keeps the layout's name.
 - Renamed the HRV settings heading to Heart Rate Variability, and each HRV limit's help now names its column on the HRV Tuning panel.
+- Put Replace With first on an empty layout in the Layouts sheet, ahead of Name and Use For.
 
 ### Fixed
 
@@ -23,6 +24,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fixed the weather units and location vanishing without a word when Pebble App is the data source. A line now says the weather follows the Pebble app's weather settings.
 - Fixed a long Plugin panel reading, such as a Bitcoin price, being cut off with dots on a small panel. It now steps down a size to fit, and drops its unit if it still runs long.
 - Fixed a panel with its border off and a background colour looking like it had a border in that colour. The background now stops where the border would be, on the watch and on the settings page.
+- Fixed the ⋯ menu on a low Plugin panel card opening under the bottom bar. It now opens upward and stays between the top and bottom bars.
+- Fixed the settings page on a phone turned on its side. The watch no longer stays pinned over the page, and full sheets use the whole height.
+- Fixed Back from a new Plugin panel saving it without a word. A message now says so, with Undo, and an old message no longer covers a sheet as it opens.
+- Fixed a long picked city pushing Clear onto a line of its own. The city now sits under the row's name, with Clear beside it.
+- Fixed the top bar's buttons sitting too close together on the settings page, and a lone filter chip stretching across its row.
 
 ## [3.0.1] - 2026-12-27
 

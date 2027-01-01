@@ -153,7 +153,8 @@ static void walk_records(const LookText *text, size_t start, size_t end, bool es
     size_t off = start;
     while (off < end)
     {
-        char window[LOOK_WINDOW];
+        // the loop below always fills window[0], but gcc at -O2 cannot see that and warns
+        char window[LOOK_WINDOW] = {0};
         size_t filled = 0;
         while (filled < LOOK_WINDOW && off + filled < end)
         {
