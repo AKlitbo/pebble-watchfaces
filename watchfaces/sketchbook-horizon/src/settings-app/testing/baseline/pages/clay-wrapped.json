@@ -1,0 +1,66 @@
+{
+  "opening": "clay-wrapped",
+  "phone": null,
+  "steps": [
+    {
+      "step": "open and save",
+      "change": null,
+      "sent": {
+        "APPEARANCE_SCENE": { "value": "" },
+        "APPEARANCE_THEME": { "value": "" },
+        "APPEARANCE_PALETTE_MODE": { "value": "" },
+        "APPEARANCE_SHUFFLE_INTERVAL": { "value": "" },
+        "APPEARANCE_NIGHT_PALETTE_ON": { "value": true },
+        "APPEARANCE_NIGHT_PALETTE": { "value": "" },
+        "APPEARANCE_QUIET_PALETTE_ON": { "value": true },
+        "APPEARANCE_QUIET_PALETTE": { "value": "" },
+        "APPEARANCE_LAYOUT": { "value": "" },
+        "APPEARANCE_ANIMATION": { "value": "" },
+        "APPEARANCE_RAISE_DELAY": { "value": "" },
+        "APPEARANCE_QUIET_TIME_ICON": { "value": true },
+        "CONNECTION_BLUETOOTH_ICON": { "value": true },
+        "CONNECTION_VIBE_CONNECT": { "value": "" },
+        "CONNECTION_VIBE_DISCONNECT": { "value": "" },
+        "CLOCK_DATE_FORMAT": { "value": "" },
+        "CLOCK_TIME_FORMAT": { "value": "" },
+        "CLOCK_MERIDIEM": { "value": true },
+        "CLOCK_HOURLY_VIBE": { "value": "" },
+        "WEATHER_TEMPERATURE_UNIT": { "value": "" },
+        "LOCATION_USE_GPS": { "value": true },
+        "LOCATION_GPS_FALLBACK": { "value": true },
+        "LOCATION_NAME": { "value": "[object Object]" },
+        "HEALTH_STEPS_MODE": { "value": "" }
+      }
+    },
+    {
+      "step": "connection icon toggled",
+      "change": { "toggle": "CONNECTION_BLUETOOTH_ICON" },
+      "sent": {
+        "APPEARANCE_SCENE": { "value": "" },
+        "APPEARANCE_THEME": { "value": "" },
+        "APPEARANCE_PALETTE_MODE": { "value": "" },
+        "APPEARANCE_SHUFFLE_INTERVAL": { "value": "" },
+        "APPEARANCE_NIGHT_PALETTE_ON": { "value": true },
+        "APPEARANCE_NIGHT_PALETTE": { "value": "" },
+        "APPEARANCE_QUIET_PALETTE_ON": { "value": true },
+        "APPEARANCE_QUIET_PALETTE": { "value": "" },
+        "APPEARANCE_LAYOUT": { "value": "" },
+        "APPEARANCE_ANIMATION": { "value": "" },
+        "APPEARANCE_RAISE_DELAY": { "value": "" },
+        "APPEARANCE_QUIET_TIME_ICON": { "value": true },
+        "CONNECTION_BLUETOOTH_ICON": { "value": false },
+        "CONNECTION_VIBE_CONNECT": { "value": "" },
+        "CONNECTION_VIBE_DISCONNECT": { "value": "" },
+        "CLOCK_DATE_FORMAT": { "value": "" },
+        "CLOCK_TIME_FORMAT": { "value": "" },
+        "CLOCK_MERIDIEM": { "value": true },
+        "CLOCK_HOURLY_VIBE": { "value": "" },
+        "WEATHER_TEMPERATURE_UNIT": { "value": "" },
+        "LOCATION_USE_GPS": { "value": true },
+        "LOCATION_GPS_FALLBACK": { "value": true },
+        "LOCATION_NAME": { "value": "[object Object]" },
+        "HEALTH_STEPS_MODE": { "value": "" }
+      }
+    }
+  ]
+}

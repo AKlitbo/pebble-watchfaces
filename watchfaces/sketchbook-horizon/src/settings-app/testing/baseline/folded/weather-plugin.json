@@ -1,0 +1,975 @@
+[
+  { "type": "pluginKinds", "defaultValue": "{\"weather\":\"served\"}" },
+  { "type": "heading", "defaultValue": "Sketchbook Horizon" },
+  {
+    "type": "text",
+    "defaultValue": "Pick a scene and a palette, then set up your weather so the scene knows what it is drawing."
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Appearance" },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_SCENE",
+        "label": "Scene",
+        "description": "What the face draws under the clock: a mountain range, a shoreline, a city bridge, a forest, or one of the landmarks, such as Mount Fuji or the pyramids of Giza. They all share the same sky, weather, and palettes.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Ridgeline", "value": 0 },
+          { "label": "Shoreline", "value": 1 },
+          { "label": "Skyline", "value": 2 },
+          { "label": "Treeline", "value": 3 },
+          { "label": "Mount Fuji", "value": 4 },
+          { "label": "Giza", "value": 5 },
+          { "label": "Half Dome", "value": 6 },
+          { "label": "Uluru", "value": 7 },
+          { "label": "Niagara Falls", "value": 8 },
+          { "label": "Table Mountain", "value": 9 },
+          { "label": "Monument Valley", "value": 10 }
+        ]
+      },
+      {
+        "type": "themePreview",
+        "messageKey": "APPEARANCE_THEME",
+        "label": "Scene Palette",
+        "description": "Colours for the sky, the ground, and the linework. Each one has a day and a night version, and the face swaps between them at sunrise and sunset.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Sketchbook", "value": 0 },
+          { "label": "Daybreak", "value": 1 },
+          { "label": "Alpenglow", "value": 2 },
+          { "label": "Blueprint", "value": 3 },
+          { "label": "Forest", "value": 4 },
+          { "label": "Cyberpunk", "value": 6 },
+          { "label": "Neo Tokyo", "value": 7 },
+          { "label": "Mono (Black & White)", "value": 5 }
+        ],
+        "previews": {
+          "0": {
+            "0": {
+              "emery": [
+                "long text, 4622 characters, sha256 5038c206477a4110",
+                "long text, 5798 characters, sha256 adeaa4bfb6add5b9"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 5894 characters, sha256 f439338a6d9fdaf1",
+                "long text, 5590 characters, sha256 69cd231a3fd34f6d"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 5366 characters, sha256 c0f8985abff2b48b",
+                "long text, 5930 characters, sha256 94d2a8cc44f07fcb"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 5854 characters, sha256 2628812b4990438d",
+                "long text, 5438 characters, sha256 ec4ee91cee3d4a12"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 4470 characters, sha256 b06ca258acf2dcc6",
+                "long text, 6598 characters, sha256 246b04651edd536e"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 4722 characters, sha256 ffa34099c4f8ff81",
+                "long text, 3894 characters, sha256 34223c5c31d91bbb"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4114 characters, sha256 0092acc56a30b047",
+                "long text, 6174 characters, sha256 fcf1b4480926078f"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 5738 characters, sha256 92b8d05367837cb4",
+                "long text, 6446 characters, sha256 015c7566c319ce15"
+              ]
+            }
+          },
+          "1": {
+            "0": {
+              "emery": [
+                "long text, 4374 characters, sha256 34042d6d8cd174a7",
+                "long text, 3858 characters, sha256 da96f0816e3b858c"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 3258 characters, sha256 119b194d8dcba6fb",
+                "long text, 3590 characters, sha256 a65754489aaf7963"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 4410 characters, sha256 c6848c503fa92bc2",
+                "long text, 3718 characters, sha256 63af2402db4efc0b"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 4042 characters, sha256 de938fa820352953",
+                "long text, 4018 characters, sha256 fd4a57e2a799184c"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 4094 characters, sha256 f86ca952d24b70bf",
+                "long text, 6006 characters, sha256 6dc9d642b723bd69"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 3462 characters, sha256 43bfdab994020e8b",
+                "long text, 3378 characters, sha256 5721fc10c48291d8"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4210 characters, sha256 751bc89c00052db4",
+                "long text, 4086 characters, sha256 28ed376a005dba65"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 4378 characters, sha256 0cd2e4ea2cc2f6a4",
+                "long text, 6314 characters, sha256 52a3d0eadcf1cd0e"
+              ]
+            }
+          },
+          "2": {
+            "0": {
+              "emery": [
+                "long text, 3626 characters, sha256 d436a00a2262fb08",
+                "long text, 4986 characters, sha256 8ee73f742bf8825a"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 3870 characters, sha256 cf72b94ad4a6c16d",
+                "long text, 5094 characters, sha256 3da7acb81b88c747"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 4026 characters, sha256 e47faf4dc8e1625b",
+                "long text, 5374 characters, sha256 ca6ec29b6dd4e6f8"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 6138 characters, sha256 ef689672fb1fe785",
+                "long text, 4338 characters, sha256 3c16d906b5957e16"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 3746 characters, sha256 5650af394f25a20a",
+                "long text, 5202 characters, sha256 80b6afc31a267b44"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 3034 characters, sha256 05d2474911783668",
+                "long text, 3826 characters, sha256 f565c8019240e678"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4566 characters, sha256 b0383fe0d6bd79d8",
+                "long text, 5674 characters, sha256 c74333685a9a27c7"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 4694 characters, sha256 6e39c1a71d4a98db",
+                "long text, 5166 characters, sha256 cb71333bd14365d1"
+              ]
+            }
+          },
+          "3": {
+            "0": {
+              "emery": [
+                "long text, 5754 characters, sha256 2e1d4b10bb96d49d",
+                "long text, 4266 characters, sha256 4f324e23041e0f2f"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 4182 characters, sha256 973876861b1a6daa",
+                "long text, 4242 characters, sha256 12995afe65e8f761"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 5034 characters, sha256 1ef96e88d13eaf82",
+                "long text, 5754 characters, sha256 8e1b9ea785250b08"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 4674 characters, sha256 e064cf252c17e369",
+                "long text, 5502 characters, sha256 7d42b8ed12d05f57"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 4042 characters, sha256 307b3ab0ea1b0843",
+                "long text, 5442 characters, sha256 53eca8eead0611a1"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 3670 characters, sha256 e8b64ed43c743812",
+                "long text, 3662 characters, sha256 8891e5f1f6c38bfc"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4754 characters, sha256 23251b4a11f88431",
+                "long text, 4842 characters, sha256 97414597e051c19e"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 4678 characters, sha256 bdaf808c3e1039e4",
+                "long text, 6894 characters, sha256 0d491bf8efedf0d2"
+              ]
+            }
+          },
+          "4": {
+            "0": {
+              "emery": [
+                "long text, 5630 characters, sha256 6442482211ceaee3",
+                "long text, 4834 characters, sha256 49d9a4eba91367cb"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 4142 characters, sha256 07ceb8a8db595736",
+                "long text, 6694 characters, sha256 1cc45da4cc4acd76"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 4430 characters, sha256 f1915c5d75af6fc3",
+                "long text, 5202 characters, sha256 2bbb3deb2e7443d9"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 6110 characters, sha256 80edc85fc874cb6f",
+                "long text, 5354 characters, sha256 ea12e63f25fac3c3"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 3706 characters, sha256 84d5c6f774003d79",
+                "long text, 5034 characters, sha256 b80d94369e4c09c8"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 3490 characters, sha256 4470910cc25b892d",
+                "long text, 3854 characters, sha256 553f6fbf85865140"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4730 characters, sha256 e668a5060b35ecb5",
+                "long text, 4562 characters, sha256 250c83dcdd6288cf"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 5418 characters, sha256 5e7838da23a0204d",
+                "long text, 5574 characters, sha256 c151938432344054"
+              ]
+            }
+          },
+          "5": {
+            "0": {
+              "emery": [
+                "long text, 4406 characters, sha256 80d0ca46ce1135c5",
+                "long text, 4770 characters, sha256 b5c9e9dbff7ba264"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 4766 characters, sha256 6909a85ded40e4df",
+                "long text, 4682 characters, sha256 d7431bd42fdb9308"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 5066 characters, sha256 76a93ba4fd380014",
+                "long text, 4194 characters, sha256 47657ec1b1f7ade9"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 4618 characters, sha256 283985ac5fd8c5b8",
+                "long text, 4934 characters, sha256 a44ccc7896077d87"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 4462 characters, sha256 649e85472c43cbb4",
+                "long text, 5190 characters, sha256 1350b9ab795f8192"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 3766 characters, sha256 17fa932ac47513e9",
+                "long text, 3938 characters, sha256 6cf4f5f36d3ac2a2"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4554 characters, sha256 a41134f297c9fb5b",
+                "long text, 4642 characters, sha256 b8633cae2a76b859"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 5486 characters, sha256 132ce64b59a53289",
+                "long text, 5190 characters, sha256 c730410a151bd1ed"
+              ]
+            }
+          },
+          "6": {
+            "0": {
+              "emery": [
+                "long text, 3566 characters, sha256 c41cf6909a2f5f92",
+                "long text, 4986 characters, sha256 8772b44ced7afcf9"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 4006 characters, sha256 3117c5bbc1f22a1c",
+                "long text, 4150 characters, sha256 4a8ca123ff3f3d40"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 4862 characters, sha256 a3f55e8d169d1057",
+                "long text, 4182 characters, sha256 39275e984dffac98"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 4434 characters, sha256 b9ae911ae8d22da4",
+                "long text, 4726 characters, sha256 1534a878359623d4"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 4482 characters, sha256 126c46521840fcf3",
+                "long text, 4830 characters, sha256 860979248c69e713"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 3390 characters, sha256 6c930f69ff76baa4",
+                "long text, 4042 characters, sha256 66e9170d0021e5a8"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4566 characters, sha256 669ad4c6ea4a8ded",
+                "long text, 5006 characters, sha256 4e62723740688fcb"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 6766 characters, sha256 0941449746e9c4d3",
+                "long text, 4642 characters, sha256 c5d9e9f8765c94bd"
+              ]
+            }
+          },
+          "7": {
+            "0": {
+              "emery": [
+                "long text, 3910 characters, sha256 19a3e9fab3e8aa38",
+                "long text, 6282 characters, sha256 b6edfd405ffa7329"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 3570 characters, sha256 a54294e6d9185154",
+                "long text, 3770 characters, sha256 8e4218fbbecd587c"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 4470 characters, sha256 37ba64ee856b9c28",
+                "long text, 3602 characters, sha256 5e045cc24c27d37f"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 4650 characters, sha256 f91848251cd59959",
+                "long text, 3802 characters, sha256 643281118fe69967"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 4074 characters, sha256 42a94cfa90c9e46e",
+                "long text, 5194 characters, sha256 d41d1d4aa01593ac"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 3706 characters, sha256 8055f502867a321b",
+                "long text, 4054 characters, sha256 1f6bdf8cd2583142"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4170 characters, sha256 1117c710e6602e5f",
+                "long text, 4142 characters, sha256 4bd1f8e4d4cf77de"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 4322 characters, sha256 c32c65975184fc1c",
+                "long text, 4386 characters, sha256 3e3104c8218ed9c9"
+              ]
+            }
+          },
+          "8": {
+            "0": {
+              "emery": [
+                "long text, 3834 characters, sha256 93816aa4617aa3b1",
+                "long text, 4154 characters, sha256 f98770885fec72bf"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 3574 characters, sha256 7ef79504b948e09b",
+                "long text, 4334 characters, sha256 d662492687925c33"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 3154 characters, sha256 2af3967235286a9e",
+                "long text, 4246 characters, sha256 bcc630480cb7d4c3"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 4030 characters, sha256 946ae688d7b0042b",
+                "long text, 3582 characters, sha256 20e343e2968ae727"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 3894 characters, sha256 12848c38eced33e3",
+                "long text, 3478 characters, sha256 1dce0c7b535cbaeb"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 2678 characters, sha256 0160109e1d6ba7f5",
+                "long text, 2850 characters, sha256 bd219b4bdff4c5d2"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 3266 characters, sha256 058bbc4163dc8172",
+                "long text, 3530 characters, sha256 b9d8314a420961be"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 3742 characters, sha256 80e4c4b889cd86a8",
+                "long text, 4358 characters, sha256 58864548d3c64bf4"
+              ]
+            }
+          },
+          "9": {
+            "0": {
+              "emery": [
+                "long text, 3926 characters, sha256 b935f0eb49be6155",
+                "long text, 4442 characters, sha256 0ef767848aa112a8"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 4570 characters, sha256 ff625d12e63151e7",
+                "long text, 5538 characters, sha256 fade9580b407fa4d"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 4830 characters, sha256 5f76b21336418ff9",
+                "long text, 3854 characters, sha256 cec2fcacff7fcb00"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 5598 characters, sha256 82ffc75afebbdbe8",
+                "long text, 3850 characters, sha256 3da049c064cf2794"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 4702 characters, sha256 f7255bde5b34764e",
+                "long text, 3906 characters, sha256 805b3a036e852205"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 3322 characters, sha256 646739919e961fe7",
+                "long text, 3590 characters, sha256 31fcbee7db0b8e3d"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 3638 characters, sha256 a4b86160d959482d",
+                "long text, 4758 characters, sha256 c4ae8eaa40a3d8ae"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 4226 characters, sha256 df8c00758a756f72",
+                "long text, 5106 characters, sha256 06738c6840429d42"
+              ]
+            }
+          },
+          "10": {
+            "0": {
+              "emery": [
+                "long text, 3678 characters, sha256 0061d8ab09353a3d",
+                "long text, 4850 characters, sha256 aef233c3b539a6b5"
+              ]
+            },
+            "1": {
+              "emery": [
+                "long text, 5154 characters, sha256 0ddf2e044cea0cc0",
+                "long text, 4362 characters, sha256 e66e5f8e9e46f17c"
+              ]
+            },
+            "2": {
+              "emery": [
+                "long text, 4490 characters, sha256 61d307f97328126d",
+                "long text, 4266 characters, sha256 3029db946b53150e"
+              ]
+            },
+            "3": {
+              "emery": [
+                "long text, 4446 characters, sha256 277fccdc819e7be6",
+                "long text, 4438 characters, sha256 dda09c50851a8097"
+              ]
+            },
+            "4": {
+              "emery": [
+                "long text, 3594 characters, sha256 92e3168991e77809",
+                "long text, 4538 characters, sha256 2e443bcd93c11ba3"
+              ]
+            },
+            "5": {
+              "emery": [
+                "long text, 2750 characters, sha256 c9effa1f06d034f8",
+                "long text, 2638 characters, sha256 daa37e6e0dafedf1"
+              ]
+            },
+            "6": {
+              "emery": [
+                "long text, 4146 characters, sha256 cb9792d7f7bf2d12",
+                "long text, 5602 characters, sha256 638c9490a2c03438"
+              ]
+            },
+            "7": {
+              "emery": [
+                "long text, 4258 characters, sha256 11bbf9ea6f5d7f63",
+                "long text, 4514 characters, sha256 c80f2d83d586ff57"
+              ]
+            }
+          }
+        },
+        "previewsByKey": "APPEARANCE_SCENE"
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_PALETTE_MODE",
+        "label": "Palette Mode",
+        "description": "How the palette above is used. Fixed keeps it. Shuffle rotates through them all. Day / Night / Quiet keeps it by day and swaps to another after dark or while Quiet Time is on.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Fixed", "value": 0 },
+          { "label": "Shuffle", "value": 1 },
+          { "label": "Day / Night / Quiet", "value": 2 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_SHUFFLE_INTERVAL",
+        "visibleWhen": { "key": "APPEARANCE_PALETTE_MODE", "in": [1] },
+        "label": "Shuffle Every",
+        "description": "How long each palette stays up in Shuffle mode. It has no effect in the other modes.",
+        "defaultValue": 2,
+        "options": [
+          { "label": "15 Minutes", "value": 0 },
+          { "label": "30 Minutes", "value": 1 },
+          { "label": "Hour", "value": 2 },
+          { "label": "3 Hours", "value": 3 },
+          { "label": "6 Hours", "value": 4 },
+          { "label": "Day", "value": 5 }
+        ]
+      },
+      {
+        "type": "toggle",
+        "messageKey": "APPEARANCE_NIGHT_PALETTE_ON",
+        "visibleWhen": { "key": "APPEARANCE_PALETTE_MODE", "in": [2] },
+        "label": "Use Night Palette",
+        "description": "In Day / Night / Quiet mode, paint a different palette after dark. Off keeps the daytime one all night.",
+        "defaultValue": false
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_NIGHT_PALETTE",
+        "visibleWhen": [
+          { "key": "APPEARANCE_PALETTE_MODE", "in": [2] },
+          { "key": "APPEARANCE_NIGHT_PALETTE_ON", "in": [true] }
+        ],
+        "label": "Night Palette",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Sketchbook", "value": 0 },
+          { "label": "Daybreak", "value": 1 },
+          { "label": "Alpenglow", "value": 2 },
+          { "label": "Blueprint", "value": 3 },
+          { "label": "Forest", "value": 4 },
+          { "label": "Cyberpunk", "value": 6 },
+          { "label": "Neo Tokyo", "value": 7 },
+          { "label": "Mono (Black & White)", "value": 5 }
+        ]
+      },
+      {
+        "type": "toggle",
+        "messageKey": "APPEARANCE_QUIET_PALETTE_ON",
+        "visibleWhen": { "key": "APPEARANCE_PALETTE_MODE", "in": [2] },
+        "label": "Use Quiet Time Palette",
+        "description": "In Day / Night / Quiet mode, paint a different palette while Quiet Time is on. Quiet Time wins over night.",
+        "defaultValue": false
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_QUIET_PALETTE",
+        "visibleWhen": [
+          { "key": "APPEARANCE_PALETTE_MODE", "in": [2] },
+          { "key": "APPEARANCE_QUIET_PALETTE_ON", "in": [true] }
+        ],
+        "label": "Quiet Time Palette",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Sketchbook", "value": 0 },
+          { "label": "Daybreak", "value": 1 },
+          { "label": "Alpenglow", "value": 2 },
+          { "label": "Blueprint", "value": 3 },
+          { "label": "Forest", "value": 4 },
+          { "label": "Cyberpunk", "value": 6 },
+          { "label": "Neo Tokyo", "value": 7 },
+          { "label": "Mono (Black & White)", "value": 5 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_LAYOUT",
+        "capabilities": ["NOT_PLATFORM_GABBRO"],
+        "label": "Layout",
+        "description": "Controls how much space the clock takes. Larger layouts move the date into the top bar and remove the readouts to give the time more room.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Balanced", "value": 0 },
+          { "label": "Time Focused", "value": 1 },
+          { "label": "Clock Only", "value": 2 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_ANIMATION",
+        "label": "Animation",
+        "description": "Play a short animation of the scene when you open the watchface, and when you flick your wrist or raise it to look at the watch. The weather moves, and so do the details of the scene you picked. It holds still during Quiet Time and when the battery is low. Raise to Look uses a little more battery than a flick.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Off", "value": 0 },
+          { "label": "Flick of the Wrist", "value": 1 },
+          { "label": "Raise to Look", "value": 2 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_RAISE_DELAY",
+        "visibleWhen": { "key": "APPEARANCE_ANIMATION", "in": [2] },
+        "label": "Raise Delay",
+        "description": "How long the watch has to stay raised before the scene moves. Short starts sooner. Long ignores more arm swings.",
+        "defaultValue": 1,
+        "options": [
+          { "label": "Short", "value": 0 },
+          { "label": "Medium", "value": 1 },
+          { "label": "Long", "value": 2 }
+        ]
+      },
+      {
+        "type": "toggle",
+        "messageKey": "APPEARANCE_QUIET_TIME_ICON",
+        "label": "Show Quiet Time Icon",
+        "description": "Show a speaker next to bluetooth in the top bar, muted during Quiet Time.",
+        "defaultValue": false
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Bluetooth" },
+      {
+        "type": "toggle",
+        "messageKey": "CONNECTION_BLUETOOTH_ICON",
+        "label": "Show Connection Icon",
+        "description": "Show a bluetooth glyph in the top bar, slashed when the phone drops.",
+        "defaultValue": true
+      },
+      {
+        "type": "select",
+        "messageKey": "CONNECTION_VIBE_CONNECT",
+        "label": "Vibrate on Connect",
+        "description": "Buzz the watch when the phone reconnects.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "None", "value": 0 },
+          { "label": "Short", "value": 1 },
+          { "label": "Long", "value": 2 },
+          { "label": "Double", "value": 3 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "CONNECTION_VIBE_DISCONNECT",
+        "label": "Vibrate on Disconnect",
+        "description": "Buzz the watch when the phone disconnects.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "None", "value": 0 },
+          { "label": "Short", "value": 1 },
+          { "label": "Long", "value": 2 },
+          { "label": "Double", "value": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Clock" },
+      {
+        "type": "select",
+        "messageKey": "CLOCK_DATE_FORMAT",
+        "label": "Date Format",
+        "description": "How the date line is written. The .beat formats add Swatch Internet Time, so you can read both at once.",
+        "defaultValue": "%a %d %b",
+        "options": [
+          { "label": "2026.0618 (yyyy.mmdd)", "value": "%Y.%m%d" },
+          { "label": "2026.06.18 (yyyy.mm.dd)", "value": "%Y.%m.%d" },
+          { "label": "06.18.2026 (mm.dd.yyyy)", "value": "%m.%d.%Y" },
+          { "label": "18.06.2026 (dd.mm.yyyy)", "value": "%d.%m.%Y" },
+          { "label": "2026-06-18 (yyyy-mm-dd)", "value": "%Y-%m-%d" },
+          { "label": "06-18-2026 (mm-dd-yyyy)", "value": "%m-%d-%Y" },
+          { "label": "18-06-2026 (dd-mm-yyyy)", "value": "%d-%m-%Y" },
+          { "label": "2026/06/18 (yyyy/mm/dd)", "value": "%Y/%m/%d" },
+          { "label": "06/18/2026 (mm/dd/yyyy)", "value": "%m/%d/%Y" },
+          { "label": "18/06/2026 (dd/mm/yyyy)", "value": "%d/%m/%Y" },
+          { "label": "JUN 18 (mmm dd)", "value": "%b %d" },
+          { "label": "JUN 18 2026 (mmm dd yyyy)", "value": "%b %d %Y" },
+          { "label": "18 JUN 2026 (dd mmm yyyy)", "value": "%d %b %Y" },
+          { "label": "THU JUN 18 (ddd mmm dd)", "value": "%a %b %d" },
+          { "label": "THU 18 JUN (ddd dd mmm)", "value": "%a %d %b" },
+          { "label": "2026.169 (yyyy.dayofyear)", "value": "%Y.%j" },
+          { "label": "2026-169 (yyyy-dayofyear)", "value": "%Y-%j" },
+          { "label": "0618.672 (mmdd.beat)", "value": "%m%d.{B}" },
+          { "label": "2026.0618.672 (yyyy.mmdd.beat)", "value": "%Y.%m%d.{B}" }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "CLOCK_TIME_FORMAT",
+        "label": "Time Format",
+        "description": "How the main time is shown. .beats is Swatch Internet Time (Biel Mean Time).",
+        "defaultValue": 0,
+        "options": [
+          { "label": "System Default", "value": 0 },
+          { "label": "12-hour (08:30)", "value": 1 },
+          { "label": "12-hour (8:30)", "value": 4 },
+          { "label": "24-hour (20:30)", "value": 2 },
+          { "label": ".beats (Swatch Internet Time)", "value": 3 }
+        ]
+      },
+      {
+        "type": "toggle",
+        "messageKey": "CLOCK_MERIDIEM",
+        "label": "Show AM/PM",
+        "description": "Show the AM/PM marker on a 12-hour clock. It sits beside the digits in the Balanced layout, and above the colon in the others and on the Pebble Round 2.",
+        "defaultValue": true
+      },
+      {
+        "type": "select",
+        "messageKey": "CLOCK_HOURLY_VIBE",
+        "label": "Hourly Vibration",
+        "description": "Buzz at the top of every hour. Silenced automatically during Quiet Time.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "None", "value": 0 },
+          { "label": "Short", "value": 1 },
+          { "label": "Long", "value": 2 },
+          { "label": "Double", "value": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Weather" },
+      {
+        "type": "select",
+        "messageKey": "WEATHER_PROVIDER",
+        "label": "Data Source",
+        "defaultValue": "openmeteo",
+        "options": [
+          { "label": "Open-Meteo (Free, No Key)", "value": "openmeteo" },
+          { "label": "Pebble App: Preferred Source", "value": "plugin" }
+        ]
+      },
+      {
+        "type": "pluginNote",
+        "tone": "plain",
+        "defaultValue": "Where the weather comes from. Pebble App: Preferred Source uses the first location in the Pebble app&#39;s weather settings. For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin and pick Preferred Source.",
+        "visibleWhen": [{ "key": "WEATHER_PROVIDER", "notIn": ["plugin"] }]
+      },
+      {
+        "type": "pluginNote",
+        "tone": "info",
+        "defaultValue": "Your watch shows the weather for the first location in the Pebble app&#39;s weather settings, in the units set there.",
+        "visibleWhen": { "key": "WEATHER_PROVIDER", "in": ["plugin"] }
+      },
+      {
+        "type": "select",
+        "messageKey": "WEATHER_TEMPERATURE_UNIT",
+        "label": "Temperature Unit",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Celsius (°C)", "value": 0 },
+          { "label": "Fahrenheit (°F)", "value": 1 }
+        ],
+        "visibleWhen": [{ "key": "WEATHER_PROVIDER", "in": ["openmeteo"] }]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      {
+        "type": "heading",
+        "defaultValue": "Weather Location",
+        "visibleWhen": [{ "key": "WEATHER_PROVIDER", "in": ["openmeteo"] }]
+      },
+      {
+        "type": "toggle",
+        "messageKey": "LOCATION_USE_GPS",
+        "label": "Use Phone GPS",
+        "description": "Gets the weather for wherever you are.",
+        "defaultValue": true,
+        "visibleWhen": [{ "key": "WEATHER_PROVIDER", "in": ["openmeteo"] }]
+      },
+      {
+        "type": "toggle",
+        "messageKey": "LOCATION_GPS_FALLBACK",
+        "label": "Fall Back to Manual Location",
+        "description": "Uses the city below when GPS cannot find you.",
+        "defaultValue": true,
+        "visibleWhen": [
+          { "key": "LOCATION_USE_GPS", "in": [true] },
+          { "key": "WEATHER_PROVIDER", "in": ["openmeteo"] }
+        ]
+      },
+      {
+        "type": "locationsearch",
+        "messageKey": "LOCATION_NAME",
+        "label": "Manual Location",
+        "description": "The city for the weather when GPS is off or cannot find you.",
+        "attributes": { "placeholder": "Search a city, e.g. Phoenix" },
+        "visibleWhen": [{ "key": "WEATHER_PROVIDER", "in": ["openmeteo"] }]
+      }
+    ],
+    "hideWhenEmpty": true
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Health", "capabilities": ["NOT_PLATFORM_GABBRO"] },
+      {
+        "type": "select",
+        "messageKey": "HEALTH_STEPS_MODE",
+        "label": "Tracks Readout",
+        "description": "What the tracks in the stats row show: step count, or distance walked.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Steps", "value": 0 },
+          { "label": "Distance (Miles)", "value": 1 },
+          { "label": "Distance (Kilometres)", "value": 2 }
+        ],
+        "capabilities": ["NOT_PLATFORM_GABBRO"]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      {
+        "type": "pluginPanel",
+        "panel": {
+          "title": "Plugins This Face Supports",
+          "intro": "This face can read from these Pebble app plugins. Choose which one it uses under Preferred Sources in the Pebble app. The versions beside each plugin have been tested with this face, and may not include its newest.",
+          "off": "",
+          "kinds": [
+            {
+              "category": "weather",
+              "item": "location",
+              "label": "Weather",
+              "entries": [
+                { "name": "Weather", "tag": "Built Into the Pebble App", "listing": "" },
+                {
+                  "name": "MET Norway Weather",
+                  "tag": "v1.0.5",
+                  "listing": "https://apps.repebble.com/met-norway-weather_6972cb1f33e343d69e5b788e"
+                },
+                {
+                  "name": "Weather+",
+                  "tag": "v1.0.0",
+                  "listing": "https://apps.repebble.com/weather_48e0d519c06b49e284612dc5"
+                },
+                {
+                  "name": "Weather Enhanced",
+                  "tag": "v1.0.0 to v1.1.1",
+                  "listing": "https://apps.repebble.com/weather-enhanced_f62c8e74dd3c4157abf09a49"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  { "type": "submit", "defaultValue": "Save & Apply to Watch" }
+]

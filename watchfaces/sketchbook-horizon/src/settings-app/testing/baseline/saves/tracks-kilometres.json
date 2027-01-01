@@ -1,0 +1,67 @@
+{
+  "steps": [
+    { "step": "ready", "sent": [{ "SETTINGS_REQUEST": 2 }] },
+    {
+      "step": "open and save",
+      "sent": [
+        {
+          "SETTINGS_FRESH": 0,
+          "LOCATION_NAME": "{\"lat\":51.50853,\"lon\":-0.12574,\"label\":\"London, England, United Kingdom\",\"offset\":0,\"tz\":\"Europe/London\"}",
+          "LOCATION_USE_GPS": 0,
+          "LOCATION_GPS_FALLBACK": 1,
+          "WEATHER_TEMPERATURE_UNIT": "0",
+          "CLOCK_DATE_FORMAT": "%a %d %b",
+          "APPEARANCE_THEME": "4",
+          "APPEARANCE_SCENE": "6",
+          "APPEARANCE_QUIET_TIME_ICON": 0,
+          "APPEARANCE_LAYOUT": "0",
+          "APPEARANCE_PALETTE_MODE": "0",
+          "APPEARANCE_SHUFFLE_INTERVAL": "2",
+          "APPEARANCE_NIGHT_PALETTE_ON": 0,
+          "APPEARANCE_NIGHT_PALETTE": "0",
+          "APPEARANCE_QUIET_PALETTE_ON": 0,
+          "APPEARANCE_QUIET_PALETTE": "0",
+          "CLOCK_MERIDIEM": 1,
+          "HEALTH_STEPS_MODE": "2",
+          "CLOCK_TIME_FORMAT": "2",
+          "CLOCK_HOURLY_VIBE": "0",
+          "CONNECTION_BLUETOOTH_ICON": 1,
+          "CONNECTION_VIBE_CONNECT": "0",
+          "CONNECTION_VIBE_DISCONNECT": "0",
+          "APPEARANCE_ANIMATION": "0",
+          "APPEARANCE_RAISE_DELAY": "1"
+        }
+      ]
+    },
+    { "step": "connection icon toggled", "sent": [{ "CONNECTION_BLUETOOTH_ICON": 0 }] }
+  ],
+  "stored": {
+    "clay-settings": {
+      "APPEARANCE_SCENE": "6",
+      "APPEARANCE_THEME": "4",
+      "APPEARANCE_PALETTE_MODE": "0",
+      "APPEARANCE_SHUFFLE_INTERVAL": "2",
+      "APPEARANCE_NIGHT_PALETTE_ON": false,
+      "APPEARANCE_NIGHT_PALETTE": "0",
+      "APPEARANCE_QUIET_PALETTE_ON": false,
+      "APPEARANCE_QUIET_PALETTE": "0",
+      "APPEARANCE_LAYOUT": "0",
+      "APPEARANCE_ANIMATION": "0",
+      "APPEARANCE_RAISE_DELAY": "1",
+      "APPEARANCE_QUIET_TIME_ICON": false,
+      "CONNECTION_BLUETOOTH_ICON": false,
+      "CONNECTION_VIBE_CONNECT": "0",
+      "CONNECTION_VIBE_DISCONNECT": "0",
+      "CLOCK_DATE_FORMAT": "%a %d %b",
+      "CLOCK_TIME_FORMAT": "2",
+      "CLOCK_MERIDIEM": true,
+      "CLOCK_HOURLY_VIBE": "0",
+      "WEATHER_TEMPERATURE_UNIT": "0",
+      "LOCATION_USE_GPS": false,
+      "LOCATION_GPS_FALLBACK": true,
+      "LOCATION_NAME": "{\"lat\":51.50853,\"lon\":-0.12574,\"label\":\"London, England, United Kingdom\",\"offset\":0,\"tz\":\"Europe/London\"}",
+      "HEALTH_STEPS_MODE": "2"
+    },
+    "pluginSource:preferences/units": { "pluginUuid": null, "lastError": "noPlugin", "lastEmpty": false }
+  }
+}

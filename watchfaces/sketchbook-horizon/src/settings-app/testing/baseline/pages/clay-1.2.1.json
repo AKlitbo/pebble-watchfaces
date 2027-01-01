@@ -1,0 +1,70 @@
+{
+  "opening": "clay-1.2.1",
+  "phone": null,
+  "steps": [
+    {
+      "step": "open and save",
+      "change": null,
+      "sent": {
+        "APPEARANCE_SCENE": { "value": "4" },
+        "APPEARANCE_THEME": { "value": "3" },
+        "APPEARANCE_PALETTE_MODE": { "value": "2" },
+        "APPEARANCE_SHUFFLE_INTERVAL": { "value": "2" },
+        "APPEARANCE_NIGHT_PALETTE_ON": { "value": true },
+        "APPEARANCE_NIGHT_PALETTE": { "value": "7" },
+        "APPEARANCE_QUIET_PALETTE_ON": { "value": false },
+        "APPEARANCE_QUIET_PALETTE": { "value": "0" },
+        "APPEARANCE_LAYOUT": { "value": "1" },
+        "APPEARANCE_ANIMATION": { "value": "2" },
+        "APPEARANCE_RAISE_DELAY": { "value": "0" },
+        "APPEARANCE_QUIET_TIME_ICON": { "value": true },
+        "CONNECTION_BLUETOOTH_ICON": { "value": true },
+        "CONNECTION_VIBE_CONNECT": { "value": "1" },
+        "CONNECTION_VIBE_DISCONNECT": { "value": "3" },
+        "CLOCK_DATE_FORMAT": { "value": "%d.%m.%Y" },
+        "CLOCK_TIME_FORMAT": { "value": "2" },
+        "CLOCK_MERIDIEM": { "value": false },
+        "CLOCK_HOURLY_VIBE": { "value": "1" },
+        "WEATHER_TEMPERATURE_UNIT": { "value": "1" },
+        "LOCATION_USE_GPS": { "value": false },
+        "LOCATION_GPS_FALLBACK": { "value": true },
+        "LOCATION_NAME": {
+          "value": "{\"lat\":51.50853,\"lon\":-0.12574,\"label\":\"London, England, United Kingdom\",\"offset\":0,\"tz\":\"Europe/London\"}"
+        },
+        "HEALTH_STEPS_MODE": { "value": "0" }
+      }
+    },
+    {
+      "step": "connection icon toggled",
+      "change": { "toggle": "CONNECTION_BLUETOOTH_ICON" },
+      "sent": {
+        "APPEARANCE_SCENE": { "value": "4" },
+        "APPEARANCE_THEME": { "value": "3" },
+        "APPEARANCE_PALETTE_MODE": { "value": "2" },
+        "APPEARANCE_SHUFFLE_INTERVAL": { "value": "2" },
+        "APPEARANCE_NIGHT_PALETTE_ON": { "value": true },
+        "APPEARANCE_NIGHT_PALETTE": { "value": "7" },
+        "APPEARANCE_QUIET_PALETTE_ON": { "value": false },
+        "APPEARANCE_QUIET_PALETTE": { "value": "0" },
+        "APPEARANCE_LAYOUT": { "value": "1" },
+        "APPEARANCE_ANIMATION": { "value": "2" },
+        "APPEARANCE_RAISE_DELAY": { "value": "0" },
+        "APPEARANCE_QUIET_TIME_ICON": { "value": true },
+        "CONNECTION_BLUETOOTH_ICON": { "value": false },
+        "CONNECTION_VIBE_CONNECT": { "value": "1" },
+        "CONNECTION_VIBE_DISCONNECT": { "value": "3" },
+        "CLOCK_DATE_FORMAT": { "value": "%d.%m.%Y" },
+        "CLOCK_TIME_FORMAT": { "value": "2" },
+        "CLOCK_MERIDIEM": { "value": false },
+        "CLOCK_HOURLY_VIBE": { "value": "1" },
+        "WEATHER_TEMPERATURE_UNIT": { "value": "1" },
+        "LOCATION_USE_GPS": { "value": false },
+        "LOCATION_GPS_FALLBACK": { "value": true },
+        "LOCATION_NAME": {
+          "value": "{\"lat\":51.50853,\"lon\":-0.12574,\"label\":\"London, England, United Kingdom\",\"offset\":0,\"tz\":\"Europe/London\"}"
+        },
+        "HEALTH_STEPS_MODE": { "value": "0" }
+      }
+    }
+  ]
+}

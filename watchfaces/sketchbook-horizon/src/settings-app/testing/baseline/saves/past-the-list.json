@@ -1,0 +1,73 @@
+{
+  "steps": [
+    {
+      "step": "ready",
+      "sent": [
+        { "SETTINGS_REQUEST": 2 },
+        { "WEATHER_TEMPERATURE": 0, "WEATHER_CONDITIONS": "NO LOCATION", "WEATHER_OK": 0 }
+      ]
+    },
+    {
+      "step": "open and save",
+      "sent": [
+        {
+          "SETTINGS_FRESH": 0,
+          "LOCATION_NAME": "",
+          "LOCATION_USE_GPS": 1,
+          "LOCATION_GPS_FALLBACK": 1,
+          "WEATHER_TEMPERATURE_UNIT": "0",
+          "CLOCK_DATE_FORMAT": "%a %d %b",
+          "APPEARANCE_THEME": "",
+          "APPEARANCE_SCENE": "",
+          "APPEARANCE_QUIET_TIME_ICON": 0,
+          "APPEARANCE_LAYOUT": "",
+          "APPEARANCE_PALETTE_MODE": "",
+          "APPEARANCE_SHUFFLE_INTERVAL": "",
+          "APPEARANCE_NIGHT_PALETTE_ON": 0,
+          "APPEARANCE_NIGHT_PALETTE": "",
+          "APPEARANCE_QUIET_PALETTE_ON": 0,
+          "APPEARANCE_QUIET_PALETTE": "0",
+          "CLOCK_MERIDIEM": 1,
+          "HEALTH_STEPS_MODE": "",
+          "CLOCK_TIME_FORMAT": "0",
+          "CLOCK_HOURLY_VIBE": "0",
+          "CONNECTION_BLUETOOTH_ICON": 1,
+          "CONNECTION_VIBE_CONNECT": "0",
+          "CONNECTION_VIBE_DISCONNECT": "0",
+          "APPEARANCE_ANIMATION": "",
+          "APPEARANCE_RAISE_DELAY": ""
+        }
+      ]
+    },
+    { "step": "connection icon toggled", "sent": [{ "CONNECTION_BLUETOOTH_ICON": 0 }] }
+  ],
+  "stored": {
+    "clay-settings": {
+      "APPEARANCE_SCENE": "",
+      "APPEARANCE_THEME": "",
+      "APPEARANCE_PALETTE_MODE": "",
+      "APPEARANCE_SHUFFLE_INTERVAL": "",
+      "APPEARANCE_NIGHT_PALETTE_ON": false,
+      "APPEARANCE_NIGHT_PALETTE": "",
+      "APPEARANCE_QUIET_PALETTE_ON": false,
+      "APPEARANCE_QUIET_PALETTE": "0",
+      "APPEARANCE_LAYOUT": "",
+      "APPEARANCE_ANIMATION": "",
+      "APPEARANCE_RAISE_DELAY": "",
+      "APPEARANCE_QUIET_TIME_ICON": false,
+      "CONNECTION_BLUETOOTH_ICON": false,
+      "CONNECTION_VIBE_CONNECT": "0",
+      "CONNECTION_VIBE_DISCONNECT": "0",
+      "CLOCK_DATE_FORMAT": "%a %d %b",
+      "CLOCK_TIME_FORMAT": "0",
+      "CLOCK_MERIDIEM": true,
+      "CLOCK_HOURLY_VIBE": "0",
+      "WEATHER_TEMPERATURE_UNIT": "0",
+      "LOCATION_USE_GPS": true,
+      "LOCATION_GPS_FALLBACK": true,
+      "LOCATION_NAME": "",
+      "HEALTH_STEPS_MODE": ""
+    },
+    "pluginSource:preferences/units": { "pluginUuid": null, "lastError": "noPlugin", "lastEmpty": false }
+  }
+}
