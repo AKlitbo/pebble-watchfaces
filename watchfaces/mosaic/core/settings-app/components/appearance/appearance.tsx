@@ -5,6 +5,7 @@
  * which a line at the top of the list links to.
  */
 
+import { Fragment } from 'preact';
 import { memo } from 'preact/compat';
 import { useRef, useState } from 'preact/hooks';
 import type { ChannelKey } from '../../types';
@@ -20,6 +21,10 @@ import { PanelPicture } from '../panel-picture/panel-picture.tsx';
 import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
 import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
 import { LookCard } from '../look-card/look-card.tsx';
+import { ThemeShot } from '../theme-shot/theme-shot.tsx';
+import { StyleSample } from '../style-sample/style-sample.tsx';
+import { HEADER_FONT_KEY, PANEL_STYLE_KEY, styleRuns } from '../style-sample/style-sample.ts';
+import { readChoice } from '../../../../paf/plugins/settings/app/store/values';
 import { sizeTab } from '../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.tsx';
 import { CHANNELS, cardId, colourRecordOf, pickerExample, pickerValuesOf, sheetBox, sizeRowLabel, useAppearance } from './appearance.ts';
 import './appearance.scss';
@@ -54,25 +59,27 @@ export const Appearance = memo(function AppearanceView({ section }: Props) {
   return (
     <div class="appearance">
       {/* the theme is the open layout's own, so the header says which layout is being styled. the picked chip
-          already says which theme */}
+          already says which theme, and each chip shows the open layout drawn in its theme */}
       <Section id="look-theme" title="Theme" status={'On ' + look.layout}>
         <div class="appearance-chips" role="group" aria-label="Theme">
           {look.themes.map((theme) => (
             <button key={theme.value} type="button" class="appearance-chip" aria-pressed={look.theme === theme.value} onClick={() => look.pickTheme(theme.value)}>
-              {theme.name}
+              <ThemeShot theme={theme.value} />
+              <span>{theme.name}</span>
             </button>
           ))}
         </div>
         <p class="appearance-help">Each layout keeps its own theme.</p>
       </Section>
 
-      {/* the page's own rows, such as Header Font, are one setting for every layout. the pictures are painted
-          from masks shot in the standard font and corners, so the line says only the watch shows them */}
+      {/* the page's own rows, such as Header Font, are one setting for every layout. the panel pictures are
+          painted from masks shot in the standard font and corners, so the line says they keep that look. the
+          samples under the Header Font and the Panel Style show the picks */}
       {section && (
         <Section id="look-style" title="Style" status="Every Layout">
-          <p class="appearance-note">These show on your watch. The pictures here keep the standard look.</p>
+          <p class="appearance-note">These show on your watch. The panel pictures here keep the standard look.</p>
           <div class="appearance-style">
-            <SettingsRows section={section} />
+            <StyleRows section={section} />
           </div>
         </Section>
       )}
@@ -113,6 +120,28 @@ export const Appearance = memo(function AppearanceView({ section }: Props) {
     </div>
   );
 });
+
+/**
+ * The Style card's rows, with a sample set straight under the Header Font and under the Panel Style. Each
+ * sample follows what the row picks, as the watch draws it.
+ */
+function StyleRows({ section }: { section: PageSection }) {
+  const { face, settings } = useStore();
+  const fonts = face.data.headerFonts;
+  const font = fonts.find((each) => each.value === readChoice(settings, HEADER_FONT_KEY, fonts.length, 0)) || fonts[0];
+  const rounded = readChoice(settings, PANEL_STYLE_KEY, 2, 0) === 1;
+
+  return (
+    <>
+      {styleRuns(section).map((run, index) => (
+        <Fragment key={index}>
+          <SettingsRows section={run.section} />
+          {run.sample && <StyleSample font={font} rounded={run.sample === PANEL_STYLE_KEY ? rounded : null} />}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 interface ModulePickerProps {
   title: string;

@@ -1,0 +1,32 @@
+@use 'tokens' as *;
+
+// a sample sits under its row's help, and the rule before the next row comes after it
+.style-sample {
+  padding: 0 0 $space-2;
+}
+
+.style-sample-header {
+  display: block;
+}
+
+// the watch's header is the accent with the words cut out of it in black
+.style-sample-strip {
+  fill: $accent;
+}
+
+.style-sample-ink {
+  fill: #000;
+}
+
+// a panel on the watch: the header across its top, the black body, and the accent border round both
+.style-sample-panel {
+  display: inline-block;
+  overflow: hidden;
+  border: 2px solid $accent;
+  background: #000;
+  vertical-align: top;
+}
+
+.style-sample-body {
+  display: block;
+}

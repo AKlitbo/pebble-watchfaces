@@ -15,6 +15,8 @@
  *             shot in each Mono theme from the same folders inside it, kept only for strips with no mask,
  *             the round masks from its masks.json, and the bare face under them
  *             for a face that draws more than its panels
+ *   headerFonts  the letters of the Look page's sample line in each Header Font, read out of the font files
+ *             the watch draws its headers with
  *
  * The settings rows are not here. The phone hands the app the page as it folds it each time the
  * settings open, with the plugin choices and notes added, so the rows come from that.
@@ -35,8 +37,11 @@ import { faceDir } from '../../../paf/tools/shared/faces.ts';
 import { isMainScript } from '../../../paf/tools/shared/entry.ts';
 import { allItems } from '../../../paf/ts/clay/rows.ts';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types.ts';
-import { MONO_SETS } from '../../settings-app/data.ts';
-import type { MonoFiles, PanelMasks } from '../../settings-app/data.ts';
+import { Font } from '../../../paf/tools/ring-letters/font-outlines.ts';
+import type { FontPoint } from '../../../paf/tools/ring-letters/font-outlines.ts';
+import { HEADER_FONT_RESOURCES } from '../../pkjs/appearance-rows.ts';
+import { HEADER_SAMPLE, MONO_SETS } from '../../settings-app/data.ts';
+import type { HeaderFontSample, MonoFiles, PanelMasks } from '../../settings-app/data.ts';
 import type { MaskIndex } from '../../../paf/plugins/thumbnails/masks/mask-file.ts';
 
 /** The fields of a module option the app reads. The thumbnails and other heavy fields stay behind. */
@@ -201,6 +206,89 @@ export function unmaskedMono(mono: MonoFiles, masks: PanelMasks): MonoFiles {
   return Object.fromEntries(MONO_SETS.map((set) => [set, mono[set].filter(shown)])) as MonoFiles;
 }
 
+/** A length kept to a tenth of a watch pixel, which is finer than the page draws the line at. */
+function tenth(value: number): number {
+  return Math.round(value * 10) / 10 || 0;
+}
+
+/**
+ * One TrueType outline as an SVG path, with its curves kept as curves. The font's units go to watch pixels and
+ * its y axis is turned over, so the baseline is at 0 and the letter stands above it in negative y.
+ *
+ * @param outline The outline as the font has it.
+ * @param scale Watch pixels to one of the font's units.
+ * @return The path, closed.
+ */
+export function outlinePath(outline: FontPoint[], scale: number): string {
+  const points = outline.map((point) => ({ x: tenth(point.x * scale), y: tenth(-point.y * scale), on: point.on }));
+  const at = (point: { x: number; y: number }) => point.x + ' ' + point.y;
+  const middle = (one: { x: number; y: number }, other: { x: number; y: number }) => ({ x: tenth((one.x + other.x) / 2), y: tenth((one.y + other.y) / 2) });
+  const first = points.findIndex((point) => point.on);
+  // an outline of bends alone passes through the point halfway between its last bend and its first
+  const start = first === -1 ? middle(points[points.length - 1], points[0]) : points[first];
+  const rest = first === -1 ? points : [...points.slice(first + 1), ...points.slice(0, first)];
+  let drawn = 'M' + at(start);
+  let bend: { x: number; y: number } | null = null;
+
+  for (const point of rest) {
+    if (point.on) {
+      drawn += bend ? 'Q' + at(bend) + ' ' + at(point) : 'L' + at(point);
+      bend = null;
+      continue;
+    }
+
+    // two bends in a row pass through the point halfway between them
+    if (bend) {
+      drawn += 'Q' + at(bend) + ' ' + at(middle(bend, point));
+    }
+
+    bend = point;
+  }
+
+  return drawn + (bend ? 'Q' + at(bend) + ' ' + at(start) : '') + 'Z';
+}
+
+/**
+ * The letters of the Look page's sample line in each Header Font the face's select offers. A Pebble font's
+ * resource name ends in the size the watch draws it at, as FONT_STM_12, so each font is read at that size.
+ *
+ * @param face The face's name.
+ * @param config The face's config array.
+ * @return Each font's letters in the select's order, or none for a face with no Header Font.
+ */
+export function headerFontsOf(face: string, config: unknown[]): HeaderFontSample[] {
+  const row = rowsOf(config).find((item) => item.messageKey === 'APPEARANCE_HEADER_FONT');
+
+  if (!row || !Array.isArray(row.options)) {
+    return [];
+  }
+
+  const media: { name: string; file: string }[] = JSON.parse(fs.readFileSync(path.join(faceDir(face), 'pebble.appinfo.json'), 'utf8')).resources.media;
+
+  return (row.options as { value: number }[]).map(({ value }) => {
+    const name = HEADER_FONT_RESOURCES[value];
+    const entry = media.find((each) => each.name === name);
+    const size = name ? Number((/_(\d+)$/.exec(name) || [])[1]) : NaN;
+
+    if (!entry || !size) {
+      throw new Error(`the Header Font value ${value} has no font in pebble.appinfo.json to draw its sample from`);
+    }
+
+    const font = new Font(path.join(faceDir(face), 'resources', entry.file));
+    const scale = size / font.unitsPerEm;
+    const capitals = font.outlines(font.glyphFor('H'.charCodeAt(0))).flat().map((point) => point.y);
+    const glyphs = Object.fromEntries(
+      [...new Set(HEADER_SAMPLE)].map((char) => {
+        const glyph = font.glyphFor(char.charCodeAt(0));
+
+        return [char, { advance: tenth(font.advance(glyph) * scale), d: font.outlines(glyph).map((outline) => outlinePath(outline, scale)).join('') }];
+      })
+    );
+
+    return { value, capHeight: tenth(Math.max(0, ...capitals) * scale), glyphs };
+  });
+}
+
 /**
  * The generated file's text.
  *
@@ -228,6 +316,7 @@ export async function generate(face: string): Promise<string> {
       masks: roundMasks,
       face: strips.includes(ROUND_FACE) ? ROUND_FACE_ASSET : null,
     },
+    headerFonts: headerFontsOf(face, config),
   };
 
   const text = [

@@ -26,6 +26,13 @@ export function panelColoursItem(pluginFirstId: number): ClayConfigItem {
 }
 
 /**
+ * The font each Header Font value draws with, as the face's resource name. The order is the select's, and
+ * header_fonts.c on the watch keeps the same one. The settings data generator reads the letters for the Look
+ * page's sample line out of these.
+ */
+export const HEADER_FONT_RESOURCES = ['FONT_STM_12', 'FONT_LECO_12', 'FONT_PRESS_8', 'FONT_PIXELIFY_12', 'FONT_ALDRICH_11', 'FONT_KODEMONO_12', 'FONT_ELECTRO_12', 'FONT_QUANTICO_11'];
+
+/**
  * The header font picker. The values line up with the watch's own font list.
  *
  * @return The Header Font select, Share Tech Mono by default.

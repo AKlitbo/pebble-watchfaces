@@ -18,7 +18,7 @@ import { pageAssetFiles } from '../../../paf/tools/pkjs/own-page';
 import { squarePicture, stripPicture } from '../../settings-app/components/panel-picture/panel-picture';
 import { THEME_MONO_INVERSE, THEME_MONO, THEME_VIBRANT } from '../../settings-app/model/colours';
 import type { SettingsData } from '../../settings-app/data';
-import { generate, monoOf, outPath, picturesOf } from './generate-settings-data';
+import { generate, headerFontsOf, monoOf, outPath, outlinePath, picturesOf } from './generate-settings-data';
 
 const FACE_DATA: Record<string, SettingsData> = { gridlock: gridlockData, sidereel: sidereelData };
 
@@ -76,6 +76,43 @@ describe('monoOf', () => {
     const result = monoOf(thumbs, { Steps: { '1x2': 'steps-1x2.png' } });
 
     expect(result).toEqual({ 'mono-white': [], 'mono-black': [] });
+  });
+});
+
+describe('outlinePath', () => {
+  /** A curve read as a corner would draw every round letter, such as the O in a sample, with flat sides. */
+  test('keeps a bend between two points as a curve', () => {
+    const outline = [
+      { x: 0, y: 0, on: true },
+      { x: 10, y: 10, on: false },
+      { x: 20, y: 0, on: true },
+    ];
+
+    const result = outlinePath(outline, 1);
+
+    expect(result).toBe('M0 0Q10 -10 20 0Z');
+  });
+
+  /** TrueType leaves out the point between two bends in a row, so the path has to put it back or the curve kinks. */
+  test('passes through the point halfway between two bends in a row', () => {
+    const outline = [
+      { x: 0, y: 0, on: true },
+      { x: 10, y: 10, on: false },
+      { x: 30, y: 10, on: false },
+    ];
+
+    const result = outlinePath(outline, 1);
+
+    expect(result).toBe('M0 0Q10 -10 20 -10Q30 -10 0 0Z');
+  });
+});
+
+describe('headerFontsOf', () => {
+  /** A Header Font value with no font behind it would leave its sample blank, so the run stops and says which. */
+  test('refuses a Header Font value it has no font for', () => {
+    const config = [{ type: 'select', messageKey: 'APPEARANCE_HEADER_FONT', options: [{ label: 'Missing', value: 99 }] }];
+
+    expect(() => headerFontsOf('gridlock', config)).toThrow('Header Font value 99');
   });
 });
 

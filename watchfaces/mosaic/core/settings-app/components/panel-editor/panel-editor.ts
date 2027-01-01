@@ -50,6 +50,12 @@ export function sheetFlag(block: Placed, flag: 'header' | 'border', on: boolean)
   return { type: 'flag', module: block.module, size: sizeKey(block.w, block.h), flag, on };
 }
 
+/**
+ * The line under the Move on the Watch arrows when none of them can step. A drag still reaches an open spot
+ * further off, and a full watch needs a panel taken off first, so the line names both.
+ */
+export const NO_STEP_HELP = 'No open spot beside it. Drag it to an open spot, or remove a panel to make room.';
+
 /** The ways a placed panel can step, one cell at a time. */
 export type Step = 'up' | 'down' | 'left' | 'right';
 
@@ -254,6 +260,7 @@ export function usePanelEditor() {
   // the ones Look sets for it at its size
   const header = panel ? panel.header !== 'off' : !flagOn(doc.headerless, block.module, size);
   const border = panel ? panel.border !== false : !flagOn(doc.borderless, block.module, size);
+  const steps = stepsOf(face).map((step) => ({ step, to: stepTo(face, blocks, block, step) }));
   const look = (patch: PanelLook) => {
     if (panel && panel.id) {
       change({ type: 'panelLook', id: panel.id, look: patch });
@@ -278,7 +285,9 @@ export function usePanelEditor() {
     coloursOpen: picking === block.id,
     setPanelColours: (next: PanelColours) => look({ colours: next }),
     complication: panel && panel.complication !== undefined ? { number: panel.complication, is: complicationIs(catalogue, panel.complication) } : null,
-    steps: stepsOf(face).map((step) => ({ step, to: stepTo(face, blocks, block, step) })),
+    steps,
+    // with every arrow greyed out the card says why
+    stepHelp: steps.some((each) => each.to) ? null : NO_STEP_HELP,
     // the colours open a picker in this sheet's place, so the wearer stays on Build
     openColours: () => setPicking(block.id),
     closeColours: () => setPicking(null),

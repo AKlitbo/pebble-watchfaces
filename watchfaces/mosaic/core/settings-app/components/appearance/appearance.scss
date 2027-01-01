@@ -10,11 +10,16 @@
   margin-top: $space-2;
 }
 
+// a theme's chip carries the open layout drawn in it, with the name under the picture
 .appearance-chip {
   @include chip;
   @include focus-ring;
 
-  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
   line-height: 1.2;
 }
 
@@ -54,6 +59,11 @@
 // so the card reads as one column
 .appearance-style .settings-rows-line > select {
   flex-basis: 100%;
+}
+
+// the rows run on past a sample, so the row after one takes the rule the rows draw between themselves
+.appearance-style .style-sample + .settings-rows > .settings-rows-item:first-child {
+  border-top: 1px solid $line;
 }
 
 // a line set in a box above the Style card's rows, saying the page's pictures do not follow them

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Added a picture of your layout in each theme to the theme buttons on the Look page, and samples of the picked header font and panel corners under their settings.
+- Added a line under a panel's move arrows on the settings page saying why they are greyed out when no spot beside it is free.
+
 ### Changed
 
 - Put the layout starters on the settings page under a Start Fresh heading, which says a starter keeps the layout's name.

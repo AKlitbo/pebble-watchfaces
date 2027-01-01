@@ -137,6 +137,7 @@ export function PanelEditor() {
               </button>
             ))}
           </div>
+          {editor.stepHelp && <p class="panel-editor-help">{editor.stepHelp}</p>}
         </div>
       </div>
     </Sheet>
