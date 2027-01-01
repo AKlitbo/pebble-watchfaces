@@ -8,11 +8,5 @@
     "../paf/ts/pkjs/pebble.d.ts",
     "../paf/plugins/settings/app/styles/styles.d.ts"
   ],
-  "exclude": [
-    "../node_modules",
-    "../targets",
-    "../**/*.spec.ts",
-    "../src/settings-app/**/testing/**",
-    "../src/settings-app/baseline/**"
-  ]
+  "exclude": ["../node_modules", "../targets", "../**/*.spec.ts", "../src/settings-app/**/testing/**"]
 }

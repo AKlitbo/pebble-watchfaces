@@ -11,8 +11,8 @@ import { describe, expect, test } from 'vitest';
 import { READOUT_NOTHING } from '../build/readouts';
 import { ALREADY_ON, applyChange } from './apply';
 import type { RuntimeChange, RuntimeFace } from './doc';
-import { loadOpening, openFace } from './testing/fixtures';
-import { PICK_1, PICK_2, PICK_3, plugin, withSlots } from './testing/plugins';
+import { loadOpening, openFace } from '../testing/fixtures';
+import { PICK_1, PICK_2, PICK_3, plugin, withSlots } from '../testing/plugin-fixtures';
 import { SETUP_RULES } from './setups';
 
 /** The app's own save with all five setups full, with Garage on number 1 in Setup 1 and Kettle unplaced. */

@@ -11,7 +11,7 @@ import { describe, expect, test } from 'vitest';
 import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
 import { runtimeModel } from './model';
 import { readFace } from './read';
-import { loadOpening, openFace } from './testing/fixtures';
+import { loadOpening, openFace } from '../testing/fixtures';
 
 /** The look the 3.0.0 fixture holds, Desktop 2000 in Dark with four slots picked. */
 const CLAY_LOOK = { desktop: 2, theme: 4, desktopTheme: 2, slots: [8, 3, 22, 21] };

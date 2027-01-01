@@ -14,7 +14,7 @@ import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { startState } from '../face';
 import { applyChange } from '../model/apply';
 import type { RuntimeFace } from '../model/doc';
-import { loadOpening, openFace } from '../model/testing/fixtures';
+import { loadOpening, openFace } from '../testing/fixtures';
 import { badgeOf, batteryHelp, desktopCards, desktopChange, styleRows, themeCards, themeChange, withoutStyleRows } from './look.ts';
 import { DATA_PICTURES } from './pictures';
 

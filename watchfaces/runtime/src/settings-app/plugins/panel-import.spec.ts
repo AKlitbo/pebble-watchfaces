@@ -8,7 +8,7 @@
 import { describe, expect, test } from 'vitest';
 import { exportPanels } from '../../../paf/ts/readings/plugin-panels';
 import { RUNTIME_CONTROLS } from '../model/plugins';
-import { plugin } from '../model/testing/plugins';
+import { plugin } from '../testing/plugin-fixtures';
 import { RUNTIME_SIZES } from './runtime-ports';
 import { readImport } from './panel-import';
 

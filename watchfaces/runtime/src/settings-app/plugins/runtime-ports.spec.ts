@@ -9,8 +9,8 @@
 
 import { describe, expect, test } from 'vitest';
 import { READOUT_NOTHING } from '../build/readouts';
-import { loadOpening, openFace } from '../model/testing/fixtures';
-import { PICK_1, PICK_2, plugin, withSlots } from '../model/testing/plugins';
+import { loadOpening, openFace } from '../testing/fixtures';
+import { PICK_1, PICK_2, plugin, withSlots } from '../testing/plugin-fixtures';
 import { runtimePorts } from './runtime-ports';
 
 /** No picture, since a spec draws nothing. */

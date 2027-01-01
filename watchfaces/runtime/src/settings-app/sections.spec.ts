@@ -20,8 +20,8 @@ import { checkPageKeys } from '../../paf/plugins/settings/app/testing/page-keys'
 import { MODEL } from './face';
 import { STYLE_KEYS } from './look/look.ts';
 import { MODEL_KEYS, runtimeModel } from './model/model';
-import { loadOpening, openFace } from './model/testing/fixtures';
-import type { OpeningName } from './model/testing/fixtures';
+import { loadOpening, openFace } from './testing/fixtures';
+import type { OpeningName } from './testing/fixtures';
 import { KEPT_TYPES, settingsSections } from './sections';
 
 /** The page as the phone folds it for the watch. */

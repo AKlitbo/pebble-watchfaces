@@ -14,8 +14,8 @@ import type { RuntimeLook } from '../model/look';
 import { READOUT_NOTHING } from './readouts';
 import { defaultLine, openLook, pickChange, slotShowing, slotViews, swapChange, swapLine } from './slots';
 import { watchPicture } from '../data/pictures';
-import { PICK_1, PICK_2, plugin } from '../model/testing/plugins';
-import { faceOf, run, savedOf, startStore } from './testing/store';
+import { PICK_1, PICK_2, plugin } from '../testing/plugin-fixtures';
+import { faceOf, run, savedOf, startStore } from '../testing/store';
 
 /** Desktop 95 in Classic with every slot on Default. */
 const DESKTOP_95: RuntimeLook = { ...DEFAULT_LOOK, desktop: 1, slots: [0, 0, 0, 0] };

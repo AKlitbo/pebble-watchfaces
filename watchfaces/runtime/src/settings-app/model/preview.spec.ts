@@ -18,7 +18,7 @@ import { applyChange } from './apply';
 import { SETUP_COUNT } from './codec';
 import type { RuntimeChange, RuntimeFace } from './doc';
 import { runtimeModel } from './model';
-import { loadOpening, openFace } from './testing/fixtures';
+import { loadOpening, openFace } from '../testing/fixtures';
 
 type State = ShellState<RuntimeFace, RuntimeChange> & OpenState;
 

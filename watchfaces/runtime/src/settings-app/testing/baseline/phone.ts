@@ -19,22 +19,22 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { vi } from 'vitest';
-import { cleanEmit, compile, facePaths, writeTsconfig } from '../../../paf/tools/pkjs/build-pkjs.ts';
-import type { FacePaths } from '../../../paf/tools/pkjs/build-pkjs.ts';
-import { fillPreviewEmit } from '../../../paf/plugins/dev/clay-preview.ts';
-import { forgetCompiled, messageKeysFrom, startFacts } from '../../../paf/tools/pkjs/settings-page.ts';
-import { withAddedKeys } from '../../../paf/tools/manifest/feature-keys.ts';
-import { displayNameOf, readAppinfo, readDefines } from '../../../paf/tools/manifest/build-manifests.ts';
-import { readProviders } from '../../../paf/tools/manifest/providers.ts';
-import { appinfoPath } from '../../../paf/tools/shared/faces.ts';
-import { stubModuleLoad } from '../../../paf/ts/testing/module-load.ts';
-import { withFakePebble } from '../../../paf/ts/testing/pebble.ts';
-import { installFakeXhr } from '../../../paf/ts/testing/xhr.ts';
+import { cleanEmit, compile, facePaths, writeTsconfig } from '../../../../paf/tools/pkjs/build-pkjs.ts';
+import type { FacePaths } from '../../../../paf/tools/pkjs/build-pkjs.ts';
+import { fillPreviewEmit } from '../../../../paf/plugins/dev/clay-preview.ts';
+import { forgetCompiled, messageKeysFrom, startFacts } from '../../../../paf/tools/pkjs/settings-page.ts';
+import { withAddedKeys } from '../../../../paf/tools/manifest/feature-keys.ts';
+import { displayNameOf, readAppinfo, readDefines } from '../../../../paf/tools/manifest/build-manifests.ts';
+import { readProviders } from '../../../../paf/tools/manifest/providers.ts';
+import { appinfoPath } from '../../../../paf/tools/shared/faces.ts';
+import { stubModuleLoad } from '../../../../paf/ts/testing/module-load.ts';
+import { withFakePebble } from '../../../../paf/ts/testing/pebble.ts';
+import { installFakeXhr } from '../../../../paf/ts/testing/xhr.ts';
 import type { Scene } from './scenes.ts';
 
 const FACE = 'runtime';
 const BASELINE = import.meta.dirname;
-const UNIT = path.resolve(BASELINE, '../../..');
+const UNIT = path.resolve(BASELINE, '../../../..');
 const requireUnit = createRequire(path.join(UNIT, 'package.json'));
 
 /** The module the phone code builds its Clay from. */

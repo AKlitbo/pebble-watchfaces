@@ -9,8 +9,8 @@
 import { describe, expect, test } from 'vitest';
 import { SETUP_EXPORT_SHEET, pillWords, readSetupImport, setupsView } from '../../../paf/plugins/settings/app/library/setups';
 import type { RuntimeChange } from './doc';
-import { faceOf, recorder, run, startStore } from '../build/testing/store';
-import type { BuildAction, BuildState } from '../build/testing/store';
+import { faceOf, recorder, run, startStore } from '../testing/store';
+import type { BuildAction, BuildState } from '../testing/store';
 import { SETUP_RULES } from './setups';
 
 /** The sheet's view over the store, and what each of its controls sent. */

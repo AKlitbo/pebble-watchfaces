@@ -35,7 +35,7 @@ const SCENE_MS = 60000;
 /** Writes a recording in the unit's Prettier style, so paf format leaves it as it is. */
 async function write(file: string, value: unknown): Promise<void> {
   const prettier = await import('prettier');
-  const style = JSON.parse(fs.readFileSync(path.join(BASELINE, '../../../paf/plugins/code-style/prettier.config.json'), 'utf8'));
+  const style = JSON.parse(fs.readFileSync(path.join(BASELINE, '../../../../paf/plugins/code-style/prettier.config.json'), 'utf8'));
   const text = await prettier.format(JSON.stringify(value), { ...style, parser: 'json', filepath: file });
 
   fs.mkdirSync(path.dirname(file), { recursive: true });

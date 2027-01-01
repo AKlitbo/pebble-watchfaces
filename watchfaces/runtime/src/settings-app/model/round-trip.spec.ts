@@ -12,8 +12,8 @@
 
 import { describe, expect, test } from 'vitest';
 import { MODEL_KEYS } from './model';
-import { APP_SAVES, CLAY_OPENINGS, loadOpening, openFace, saveFace } from './testing/fixtures';
-import type { OpeningName } from './testing/fixtures';
+import { APP_SAVES, CLAY_OPENINGS, loadOpening, openFace, saveFace } from '../testing/fixtures';
+import type { OpeningName } from '../testing/fixtures';
 
 /** The keys of the model's the watch reads. The library is the phone's own and has its own tests. */
 const WATCH_KEYS = [

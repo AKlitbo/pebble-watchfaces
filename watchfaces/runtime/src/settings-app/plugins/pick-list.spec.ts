@@ -12,8 +12,8 @@ import { IN_SPOT } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pi
 import { ASSIGN_IT } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { READOUT_NOTHING } from '../build/readouts';
 import type { RuntimeFace } from '../model/doc';
-import { loadOpening, openFace } from '../model/testing/fixtures';
-import { CATALOGUE, PICK_1, PICK_2, plugin, withSlots } from '../model/testing/plugins';
+import { loadOpening, openFace } from '../testing/fixtures';
+import { CATALOGUE, PICK_1, PICK_2, plugin, withSlots } from '../testing/plugin-fixtures';
 import { ON_SETUP, pickList } from './pick-list';
 
 /** Setup 1 with the Garage readout in slot 1 and Complication 1's panel in slot 3. */

@@ -5,10 +5,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Page } from '../../../../paf/plugins/settings/app/rows/page';
-import type { Settings } from '../../../../paf/plugins/settings/app/types';
-import type { RuntimeFace } from '../doc';
-import { runtimeModel } from '../model';
+import type { Page } from '../../../paf/plugins/settings/app/rows/page';
+import type { Settings } from '../../../paf/plugins/settings/app/types';
+import type { RuntimeFace } from '../model/doc';
+import { runtimeModel } from '../model/model';
 
 /** What a phone keeps for the face, by key. */
 export type Opening = Record<string, unknown>;
@@ -22,7 +22,7 @@ export const APP_SAVES = ['app-five-full', 'app-night-empty', 'app-damaged-code'
 /** Any opening a spec can name. */
 export type OpeningName = (typeof CLAY_OPENINGS)[number] | (typeof APP_SAVES)[number];
 
-const MODEL = path.join(import.meta.dirname, '..');
+const TESTING = import.meta.dirname;
 
 /**
  * What the phone keeps when the page opens.
@@ -36,8 +36,8 @@ export function loadOpening(name: OpeningName): Opening {
   }
 
   const file = name.startsWith('app-')
-    ? path.join(MODEL, 'fixtures', name + '.json')
-    : path.join(MODEL, '..', 'baseline', 'openings', name + '.json');
+    ? path.join(TESTING, 'fixtures', name + '.json')
+    : path.join(TESTING, 'baseline', 'openings', name + '.json');
 
   return JSON.parse(fs.readFileSync(file, 'utf8')) as Opening;
 }

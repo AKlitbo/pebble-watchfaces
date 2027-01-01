@@ -7,7 +7,7 @@
 
 import { describe, expect, test } from 'vitest';
 import { pluginLabel } from '../build/screen-slots';
-import { CATALOGUE, PICK_1, PICK_2, plugin } from '../model/testing/plugins';
+import { CATALOGUE, PICK_1, PICK_2, plugin } from '../testing/plugin-fixtures';
 import { NO_READING, PLUGIN_WORDS, pluginShow } from './plugin-shows';
 
 describe('pluginLabel', () => {

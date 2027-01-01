@@ -3,14 +3,14 @@
  * beside it, so a spec counts undo steps and reads what a save would write.
  */
 
-import { writeDoc } from '../../../../paf/plugins/settings/app/store/doc';
-import type { ShellAction } from '../../../../paf/plugins/settings/app/store/shell';
-import type { Settings } from '../../../../paf/plugins/settings/app/types';
-import { MODEL, reduce, startState } from '../../face';
-import type { RuntimeAction, RuntimeState } from '../../face';
-import type { RuntimeChange, RuntimeFace } from '../../model/doc';
-import { loadOpening, openFace } from '../../model/testing/fixtures';
-import type { OpeningName } from '../../model/testing/fixtures';
+import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
+import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';
+import type { Settings } from '../../../paf/plugins/settings/app/types';
+import { MODEL, reduce, startState } from '../face';
+import type { RuntimeAction, RuntimeState } from '../face';
+import type { RuntimeChange, RuntimeFace } from '../model/doc';
+import { loadOpening, openFace } from './fixtures';
+import type { OpeningName } from './fixtures';
 
 /** The store's state, the shell's with the open setup beside it. */
 export type BuildState = RuntimeState;

@@ -15,8 +15,8 @@ import { writeDoc } from '../../paf/plugins/settings/app/store/doc';
 import { readSettings } from '../../paf/plugins/settings/app/store/values';
 import { MODEL } from './face';
 import type { RuntimeFace } from './model/doc';
-import { loadOpening, openFace } from './model/testing/fixtures';
-import { PICK_1, plugin, withSlots } from './model/testing/plugins';
+import { loadOpening, openFace } from './testing/fixtures';
+import { PICK_1, plugin, withSlots } from './testing/plugin-fixtures';
 import { KEPT_TYPES } from './sections';
 
 /** Runtime's backup with the face model's read and write filled in, as the backup card runs it. */
