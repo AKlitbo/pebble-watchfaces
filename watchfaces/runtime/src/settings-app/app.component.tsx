@@ -9,7 +9,6 @@
 import { useMemo, useRef } from 'preact/hooks';
 import { AppFrame } from '../../paf/plugins/settings/app/app.tsx';
 import type { PageDef } from '../../paf/plugins/settings/app/app.tsx';
-import { backupApp } from '../../paf/plugins/settings/app/backup/backup';
 import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
 import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
@@ -21,11 +20,11 @@ import { panelShare } from '../../paf/plugins/settings/app/plugins/panel-share.t
 import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
 import { PLUGINS_PAGE } from '../../paf/plugins/settings/app/plugins/ports';
 import { pluginTabActions, waitingPicks, withPluginsBadge } from '../../paf/plugins/settings/app/plugins/tabs';
-import { SettingsPage } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
+import { RuntimeSettings } from './pages/settings/settings.page.tsx';
 import { BuildProvider } from './pages/build/build.page.tsx';
 import { SlotSheet } from './pages/build/components/slot-sheet/slot-sheet.component.tsx';
 import { SlotsSection, WatchSection } from './pages/build/watch.component.tsx';
-import { FIRST_PAGE, MODEL, NAME, UUID } from './face';
+import { FIRST_PAGE, NAME } from './face';
 import type { RuntimeAction, RuntimeState } from './face';
 import { LookPage } from './pages/look/look.page.tsx';
 import { DATA_PICTURES } from './pages/look/look-pictures';
@@ -33,7 +32,7 @@ import type { RuntimeChange, RuntimeFace } from './models/doc.models';
 import { SETUP_RULES } from './services/setups';
 import { readImport } from './pages/plugins/panel-import';
 import { PAGE_PORTS, RuntimePlugins } from './pages/plugins/plugin-ports.tsx';
-import { pluginNotes, settingsSections } from './app.sections';
+import { pluginNotes } from './app.sections';
 import './pages/plugins/plugins.scss';
 import './skin/skin.scss';
 
@@ -61,9 +60,6 @@ const PanelShare = panelShare<RuntimeChange>({
 
 /** The sheets the app opens by id: the Setups sheet with its sharing, the backup's export, and the plugin readouts' import and export. */
 const SHEETS = { ...setupSheets(SETUP_RULES), [BACKUP_EXPORT_SHEET]: BackupShareSheet, import: PanelShare, export: PanelShare };
-
-/** The face a backup belongs to, and its groups, for the Backup card. */
-const BACKUP = { app: backupApp(NAME, UUID), backup: MODEL.backup };
 
 /**
  * The whole app, drawn from the store.
@@ -111,17 +107,4 @@ export function RuntimeApp() {
       </BuildProvider>
     </RuntimePlugins>
   );
-}
-
-/**
- * The Settings page: each section the Build and Look pages and the Setups sheet do not draw, then the Backup
- * card.
- *
- * @return The page.
- */
-function RuntimeSettings() {
-  const { page } = useShell<RuntimeFace, RuntimeChange, RuntimeState, RuntimeAction>();
-  const sections = useMemo(() => settingsSections(page.sections), [page]);
-
-  return <SettingsPage sections={sections} backup={BACKUP} />;
 }
