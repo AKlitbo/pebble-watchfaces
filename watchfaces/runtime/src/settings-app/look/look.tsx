@@ -77,7 +77,7 @@ export const LookPage = memo(function Look({ open, pictures, openSetups }: Props
         <p class="look-help">The four slots keep their readouts on every desktop.</p>
       </Section>
 
-      <Section id="look-theme" title={themes.title}>
+      <Section id="look-theme" title={themes.title} status={badge}>
         <div class="look-cards is-themes">
           {themes.cards.map((card) => (
             <PictureCard key={themes.kind + card.value} name={card.name} picture={card.picture} aspect={ASPECT} picked={card.picked} onPick={() => change(themeChange(open, themes.kind, card.value))} />

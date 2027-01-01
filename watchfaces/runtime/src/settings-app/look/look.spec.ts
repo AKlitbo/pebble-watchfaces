@@ -143,9 +143,9 @@ describe('styleRows', () => {
 
   /** Each desktop's line has to say what the setting changes there, or a wearer picks a choice that does nothing. */
   test.each<[string, number | null, string | null]>([
-    ['VSCode IDE', 0, 'How the battery shows on VSCode IDE: its icon, its percentage, or both.'],
-    ['DOS Norton Commander', 3, 'Shows or hides the battery gauge on DOS Norton Commander. Its percentage has a line of its own, so it always shows.'],
-    ['an empty setup', null, 'How the battery shows: its icon, its percentage, or both.'],
+    ['VSCode IDE', 0, 'How the battery shows on every setup. On VSCode IDE that is its icon, its percentage, or both.'],
+    ['DOS Norton Commander', 3, 'How the battery shows on every setup. On DOS Norton Commander it shows or hides the gauge, since the percentage has a line of its own and always shows.'],
+    ['an empty setup', null, 'How the battery shows on every setup: its icon, its percentage, or both.'],
   ])('says what Battery does on %s', (_name, desktop, line) => {
     const result = batteryHelp(desktop);
 

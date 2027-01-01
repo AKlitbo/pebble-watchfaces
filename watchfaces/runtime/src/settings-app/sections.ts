@@ -9,7 +9,7 @@
 
 import { SETUPS_SECTION } from '../../paf/plugins/settings/app/library/setups';
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
-import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.ts';
+import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-order.ts';
 import { withoutStyleRows } from './look/look.ts';
 
 /** The ids readPage makes from the headings of the sections holding only rows the model writes. */

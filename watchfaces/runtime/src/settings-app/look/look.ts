@@ -44,7 +44,7 @@ const BATTERY_KEY = 'BATTERY_DISPLAY';
 const DESKTOP_THEME_ORDER: readonly number[] = [0, 2, 1, 3];
 
 /**
- * The badge on the Desktop section, which says which setup the page is editing by the name the Setups pill
+ * The badge on the Desktop and theme sections, which says which setup the page is editing by the name the Setups pill
  * shows for it.
  *
  * @param face Runtime's part.
@@ -123,26 +123,28 @@ export function themeChange(open: number, kind: ThemeCards['kind'], value: numbe
 
 /**
  * What the Battery row says on a desktop, read from the watch's own battery fields, or null where all three
- * choices draw the same. A desktop whose percentage always shows only has its icon to show or hide, and one
- * with no icon as well has nothing the setting changes.
+ * choices draw the same. The line opens on every setup, since one setting covers them all, and then says what
+ * it changes on the open desktop. A desktop whose percentage always shows only has its icon to show or hide,
+ * and one with no icon as well has nothing the setting changes.
  *
  * @param desktop The open setup's desktop, or null for an empty setup.
  * @return The row's help line, or null to leave the row out.
  */
 export function batteryHelp(desktop: number | null): string | null {
   if (desktop === null) {
-    return 'How the battery shows: its icon, its percentage, or both.';
+    return 'How the battery shows on every setup: its icon, its percentage, or both.';
   }
 
   const battery = DESKTOP_BATTERY[desktop] || DESKTOP_BATTERY[DESKTOP_VSCODE];
   const name = DESKTOP_NAMES[desktop] || DESKTOP_NAMES[DESKTOP_VSCODE];
   const icon = battery.gauge ? 'gauge' : 'icon';
+  const opener = 'How the battery shows on every setup. On ' + name;
 
   if (battery.textAlways) {
-    return battery.icon ? 'Shows or hides the battery ' + icon + ' on ' + name + '. Its percentage has a line of its own, so it always shows.' : null;
+    return battery.icon ? opener + ' it shows or hides the ' + icon + ', since the percentage has a line of its own and always shows.' : null;
   }
 
-  return battery.icon ? 'How the battery shows on ' + name + ': its ' + icon + ', its percentage, or both.' : 'Shows or hides the battery percentage on ' + name + '.';
+  return battery.icon ? opener + ' that is its ' + icon + ', its percentage, or both.' : opener + ' it shows or hides the percentage.';
 }
 
 /**

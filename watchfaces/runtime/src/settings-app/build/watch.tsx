@@ -18,6 +18,9 @@ import './build.scss';
 /** What the Watch section says over the watch. */
 export const WATCH_HINT = 'Tap a slot below to pick what it shows.';
 
+/** What the Watch section says under the watch, which paints made up readings rather than the wearer's. */
+export const WATCH_SAMPLE = 'Your readings show on your watch. The picture here keeps a standard sample.';
+
 /** What the Watch section says for an empty setup. */
 export const EMPTY_SETUP = 'This setup is empty. Start it from a desktop or a copy in the Setups sheet.';
 
@@ -60,6 +63,7 @@ export function WatchSection() {
       <div class="rb-watch">
         <WatchPicture look={look} />
       </div>
+      <p class="rb-hint">{WATCH_SAMPLE}</p>
       <div class="rb-slots" role="group" aria-label="Slots">
         {slotViews(look).map((view) => (
           <button

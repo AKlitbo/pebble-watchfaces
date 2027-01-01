@@ -101,6 +101,14 @@ $default:
   inset -3px -3px var(--rt-shadow),
   inset 3px 3px var(--rt-light);
 
+// a danger button's edge, the default button's with its outer line in maroon
+$danger:
+  inset 0 0 0 1px var(--sa-danger-line),
+  inset -2px -2px var(--rt-dark),
+  inset 2px 2px var(--rt-hi),
+  inset -3px -3px var(--rt-shadow),
+  inset 3px 3px var(--rt-light);
+
 // the 95 dither: white and grey pixels in a check, which a pressed in toggle shows
 $dither: repeating-conic-gradient(var(--rt-hi) 0 25%, var(--rt-face) 0 50%) 0 0 / 2px 2px;
 
@@ -615,6 +623,18 @@ $computer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     &:disabled,
     &[aria-disabled='true'] {
       box-shadow: $raised;
+    }
+  }
+
+  // a button that clears or removes wears the default button's edge with its line in maroon, and maroon words,
+  // so it stands apart from Export beside it. the maroon reads at 6 to 1 on the grey. one that cannot be used
+  // keeps the plain greyed bevel, since it does nothing
+  [data-part='button'][data-tone='danger']:not(:disabled):not([aria-disabled='true']) {
+    box-shadow: $danger;
+    color: var(--sa-danger-line);
+
+    &:active {
+      box-shadow: $sunken;
     }
   }
 
