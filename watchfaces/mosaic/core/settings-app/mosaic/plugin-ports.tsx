@@ -10,7 +10,7 @@ import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { FAMILY_READING_CHARS } from '../../pkjs/reading-chars';
 import type { ModuleData } from '../data';
 import type { FaceSetup } from '../face';
-import { SIZE_PX, firstSpot, roomFor, spotFor } from '../model/grid';
+import { SIZE_PX, firstSpot, spotFor } from '../model/grid';
 import type { WatchShape } from '../model/shape';
 import { fitBox } from '../../../paf/plugins/settings/app/plugins/fit-box';
 import { spanOf } from '../../../paf/plugins/settings/app/plugins/model';
@@ -62,7 +62,6 @@ function MosaicPreview({ panel, width, height }: { panel: PanelDef; width: numbe
 export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleData[]): MosaicPorts {
   return {
     sizes: face.sizes,
-    hasPanels: face.data.pluginFirstId !== null,
     round: shape.round !== null,
     chars: FAMILY_READING_CHARS,
     panelPx: (size) => SIZE_PX[size],
@@ -72,7 +71,6 @@ export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleD
     jobs: (doc) => ({ day: doc.day, night: doc.night, quiet: doc.quiet }),
     firstSpot: (doc, layout, size) => firstSpot(face, doc.layouts[layout].blocks, size),
     spotFor: (doc, layout, at, size) => spotFor(face, doc.layouts[layout].blocks, at, size),
-    hasRoom: (doc, layout, size) => roomFor(face, doc.layouts[layout].blocks, [size]) !== null,
     noRoom: (size) => noRoomText(face, size),
     sizeNote: (doc, panel) => sizeNote(face, doc, panel),
     apply: (doc, change) => {

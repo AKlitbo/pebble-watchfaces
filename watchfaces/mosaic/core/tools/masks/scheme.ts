@@ -35,7 +35,8 @@
 import path from 'node:path';
 import { faceDir } from '../../../paf/tools/shared/faces.ts';
 import { BORDER, RIM_STEPS, THEME_MONO, THEME_MONO_INVERSE, THEME_VIBRANT, formatFormula, type Formula, type Look, type PlainFormula } from './roles.ts';
-import { MOSAIC_PROBES, dropMosaicAliases, readPalettes, savePalettes } from './probes.ts';
+import { savePalettes } from '../../../paf/plugins/thumbnails/masks/probe-file.ts';
+import { MOSAIC_PROBES, PROBE_FILE, dropMosaicAliases, readPalettes } from './probes.ts';
 import { panelIds, referenceLook } from './looks.ts';
 import type { FaceMasks, MaskRun, MaskScheme, MaskSet } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 
@@ -116,5 +117,5 @@ export function mosaicScheme(face: string, round = false): MaskScheme<Formula, L
  *   palettes.
  */
 export default function mosaicMasks({ face, round }: MaskRun): FaceMasks<Formula, Look> {
-  return { scheme: mosaicScheme(face, round), out: path.join(faceDir(face), 'resources', round ? 'round' : 'thumbnails'), savePalettes };
+  return { scheme: mosaicScheme(face, round), out: path.join(faceDir(face), 'resources', round ? 'round' : 'thumbnails'), savePalettes: (palettes) => savePalettes(PROBE_FILE, palettes) };
 }

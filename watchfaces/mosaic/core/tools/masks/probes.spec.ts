@@ -12,7 +12,8 @@ import { describe, expect, test } from 'vitest';
 import modulePanels from '../../pkjs/module-panels.ts';
 import { OUT_H, renderHeader } from './generate-probes.ts';
 import { collisions, searchPalettes } from '../../../paf/plugins/thumbnails/masks/probes.ts';
-import { MOSAIC_PROBES, dropMosaicAliases, palettesToFile, readPalettes } from './probes.ts';
+import { probeFileText } from '../../../paf/plugins/thumbnails/masks/probe-file.ts';
+import { MOSAIC_PROBES, PROBE_FILE, dropMosaicAliases, readPalettes } from './probes.ts';
 import { formatFormula, parseFormula } from './roles.ts';
 
 describe('the committed palettes', () => {
@@ -27,9 +28,9 @@ describe('the committed palettes', () => {
 describe('searchPalettes', () => {
   /** A change to the search that finds other palettes would make the next --search shoot every mask wrong without a word. */
   test('finds the committed palettes from the committed seed', () => {
-    const result = palettesToFile(searchPalettes(MOSAIC_PROBES, 1).palettes);
+    const result = probeFileText(PROBE_FILE, searchPalettes(MOSAIC_PROBES, 1).palettes);
 
-    expect(result).toEqual(palettesToFile(readPalettes()));
+    expect(result).toBe(fs.readFileSync(PROBE_FILE.file, 'utf8'));
   });
 });
 

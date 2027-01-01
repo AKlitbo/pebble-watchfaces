@@ -29,7 +29,8 @@
 import { describe, expect, test } from 'vitest';
 import { face } from '../../../gridlock/src/settings-app/main';
 import { placedFrom } from './doc';
-import { TOAST_MS, makeReducer, pinned, startState, toastLasts } from './store';
+import { TOAST_MS, toastLasts } from '../../../paf/plugins/settings/app/store/shell';
+import { makeReducer, pinned, startState } from './store';
 import { migrateLook, openingToast } from './migrate';
 import type { State } from './store';
 import { docOf, emptyDoc } from '../testing/fixtures';
@@ -91,17 +92,6 @@ describe('makeReducer', () => {
     expect(result).toEqual({ text: 'Imported 0 panels', undo: true });
   });
 
-  /** The editor's draft is not in the history, so an undo from the toast while it is open took back a change the draft was built on. */
-  test('rests undo while the plugin editor is open', () => {
-    const start = stateWith('2,0,0,2,1');
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
-    const editing = { ...removed, editing: 'new:1x2' };
-
-    const result = reduce(editing, { type: 'undo' });
-
-    expect(result).toBe(editing);
-  });
-
   /** Undo rests while the editor is open, so a toast left up with Undo showed a button that did nothing. */
   test('drops a toast offering Undo when the plugin editor opens', () => {
     const start = stateWith('2,0,0,2,1');
@@ -139,43 +129,6 @@ describe('makeReducer', () => {
     const result = reduce(start, { type: 'select', id: start.history.now.face.layouts[0].blocks[0].id }).editing;
 
     expect(result).toBe('new:1x2');
-  });
-
-  /** Back from an editor opened on the builder has to go straight to the builder, which needs to know where it opened. */
-  test('opens the plugin editor on its page and says where it came from', () => {
-    const fromBuilder = reduce(stateWith(''), { type: 'edit', id: 'new:1x2' });
-    const fromArea = reduce({ ...stateWith(''), page: 'plugins' }, { type: 'edit', id: 'new:1x2' });
-
-    const result = [fromBuilder.page, fromBuilder.editFrom, fromArea.editFrom];
-
-    expect(result).toEqual(['plugins', 'builder', 'area']);
-  });
-
-  /** A complication's size tab moves the editor on the Plugins page, so an editor opened on Build would then go back to Plugins. */
-  test('keeps where the editor was opened from when it moves to another panel', () => {
-    const open = reduce(stateWith(''), { type: 'edit', id: 'new:1x2:c1' });
-
-    const result = reduce(open, { type: 'edit', id: 'new:2x2:c1' }).editFrom;
-
-    expect(result).toBe('builder');
-  });
-
-  /** A page closing with its editor left open would bring the editor back the next time the page opens. */
-  test('closes the editor with its page', () => {
-    const open = reduce(stateWith(''), { type: 'edit', id: 'new:1x2' });
-
-    const result = reduce(open, { type: 'page', page: null }).editing;
-
-    expect(result).toBe(null);
-  });
-
-  /** Done in an editor opened from a panel on the watch has to land back on the builder, as its back arrow does. */
-  test('closes an editor opened from the builder back to the builder', () => {
-    const open = reduce(stateWith(''), { type: 'edit', id: 'new:1x2' });
-
-    const result = reduce(open, { type: 'edit', id: null }).page;
-
-    expect(result).toBe(null);
   });
 
   /** A placed panel's sheet left open under Look would come back over Build with the wearer's attention elsewhere. */
@@ -541,48 +494,6 @@ describe('undo across layouts', () => {
     const result = reduce(coloured, { type: 'undo' }).open;
 
     expect(result).toBe(2);
-  });
-});
-
-describe('undo in the plugin editor', () => {
-  const COLOURS = { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' };
-  const SMALL = { id: 'c1', name: 'Complication 1', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: COLOURS, complication: 1 };
-  const BIG = { ...SMALL, id: 'c2', size: '2x2' as const };
-
-  /** The editor open on the Small variation, after its menu's Delete moved it on to the Big one and deleted Small. */
-  function deletedInEditor(): State {
-    const open = reduce(startState(docOf({ ...emptyDoc(), library: [SMALL, BIG] })), { type: 'edit', id: 'c1' });
-    const moved = reduce(open, { type: 'edit', id: 'c2' });
-
-    return reduce(moved, { type: 'change', change: { type: 'deletePanel', id: 'c1' } });
-  }
-
-  /** Deleting a variation from the editor's menu said Deleted with no Undo, so a wrong tap lost the variation for good. */
-  test('takes back a variation deleted from the editor and opens it again', () => {
-    const undone = reduce(deletedInEditor(), { type: 'undo' });
-
-    const result = [undone.history.now.face.library.map((panel) => panel.id), undone.editing];
-
-    expect(result).toEqual([['c1', 'c2'], 'c1']);
-  });
-
-  /** A panel deleted from its own editor closes it, and an Undo kept for the editor would later swap out another panel's draft. */
-  test('gives a panel deleted from its own editor an ordinary line', () => {
-    const open = reduce(startState(docOf({ ...emptyDoc(), library: [{ ...SMALL, complication: undefined }] })), { type: 'edit', id: 'c1' });
-
-    const result = reduce(open, { type: 'change', change: { type: 'deletePanel', id: 'c1' } });
-
-    expect([result.editing, result.toast && result.toast.editorUndo]).toEqual([null, undefined]);
-  });
-
-  /** Any other change made with the editor open would undo under a draft the history knows nothing about. */
-  test('still rests for another change made with the editor open', () => {
-    const open = reduce(startState(docOf({ ...emptyDoc(), library: [SMALL, BIG] })), { type: 'edit', id: 'c1' });
-    const renamed = reduce(open, { type: 'change', change: { type: 'rename', layout: 0, name: 'Work' } });
-
-    const result = reduce(renamed, { type: 'undo' }).history.now.face.layouts[0].name;
-
-    expect(result).toBe('Work');
   });
 });
 

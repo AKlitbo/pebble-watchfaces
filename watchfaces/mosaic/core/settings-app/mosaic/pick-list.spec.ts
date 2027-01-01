@@ -89,15 +89,6 @@ describe('pickList', () => {
     expect(result && [result.row, result.col]).toEqual([0, 0]);
   });
 
-  /** A face without plugin panels can not place a complication, so the picker must not offer one. */
-  test('offers no complications on a face without plugin panels', () => {
-    const store = storeWith({ ...sidereel, data: { ...sidereel.data, pluginFirstId: null } }, '');
-
-    const result = rowOf(listAt(store, { row: 0, col: 0 }), 'c1-1x2');
-
-    expect(result).toBeUndefined();
-  });
-
   /** The watch draws a built-in panel once a layout, so a second copy from the picker would sit there blank. */
   test('holds back a built-in panel already on the layout', () => {
     const store = storeWith(gridlock, '3,0,0,2,1');

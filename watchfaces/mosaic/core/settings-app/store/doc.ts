@@ -27,8 +27,6 @@ import { moduleOf } from '../model/catalogue';
 import { THEME_MONO } from '../model/colours';
 import { placedPanels } from '../../../paf/plugins/settings/app/plugins/budget';
 
-export type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-
 /** The toast lines for the library's changes, worded the way every face's are. */
 const NOTES = libraryNotes(LAYOUT_NOUN);
 
@@ -174,10 +172,6 @@ function blockFor(face: FaceSetup, doc: MosaicFace, tile: Tile, row: number, col
 
   if (tile.kind === 'module') {
     return { block: { ...block, module: tile.module }, library: doc.library };
-  }
-
-  if (firstId === null) {
-    return null;
   }
 
   const made = tilePanel(doc.library, tile);
@@ -740,6 +734,5 @@ export function applyChange(face: FaceSetup, doc: MosaicFace, change: Change): O
 export function isPluginModule(face: FaceSetup, module: number): boolean {
   const firstId = face.data.pluginFirstId;
 
-  return firstId !== null && module >= firstId && module < firstId + PANEL_NUMBERS;
+  return module >= firstId && module < firstId + PANEL_NUMBERS;
 }
-

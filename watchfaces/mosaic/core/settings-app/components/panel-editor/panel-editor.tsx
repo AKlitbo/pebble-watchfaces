@@ -14,7 +14,9 @@
 import { sizeText } from '../../../../paf/plugins/settings/app/plugins/model';
 import { useStore } from '../../store/context';
 import { Sheet } from '../../../../paf/plugins/settings/app/components/sheet/sheet.tsx';
-import { Flag, FlagNote, ModuleColourPicker } from '../appearance/appearance.tsx';
+import { Flag } from '../../../../paf/plugins/settings/app/components/flag/flag.tsx';
+import { ModuleColourPicker } from '../appearance/appearance.tsx';
+import { FlagNote } from '../flag-note/flag-note.tsx';
 import { PanelColourPicker } from '../../../../paf/plugins/settings/app/plugins/editor/panel-colours.tsx';
 import { sheetBox } from '../appearance/appearance.ts';
 import { useWide } from '../../../../paf/plugins/settings/app/wide';

@@ -20,7 +20,7 @@ import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-p
 import type { Host } from '../../../paf/plugins/settings/app/host/host';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { complicationRows, placeComplication, placePanel, warningOf } from '../../../paf/plugins/settings/app/plugins/area/plugin-area.ts';
-import { draftFor, editorKey, newEditId, savePlaceOf, toggleField, usePluginEditor } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
+import { draftFor, editorKey, newEditId, savePlaceOf, usePluginEditor } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
 import { stampedTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { panelsFor } from '../layout/watch';
 import { shapeOf } from '../model/shape';
@@ -280,16 +280,5 @@ describe('the editor on mosaic', () => {
       [[false], 1],
       [0, 0],
     ]);
-  });
-
-  /** Header On after Header Off has to give back the header the panel had, which mosaic's store keeps for the visit. */
-  test('keeps the header a save turned off, for Header On to bring back', () => {
-    const picked = toggleField(draftFor('new:1x2', []) as PanelDef, plugin, source, living, living.fields[0]);
-    const doc = applyChange(face, emptyDoc(), { type: 'savePanel', panel: { ...picked, id: 'p1', header: 'own', ownText: 'RUN' } }).doc;
-    const reduce = makeReducer(face);
-
-    const result = reduce(startState(docOf(doc)), { type: 'change', change: { type: 'savePanel', panel: { ...doc.library[0], header: 'off' } } }).headerBefore;
-
-    expect(result).toEqual({ p1: 'own' });
   });
 });

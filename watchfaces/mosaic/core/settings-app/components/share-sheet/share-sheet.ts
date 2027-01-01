@@ -3,7 +3,7 @@
 import { newPanelId } from '../../../../paf/plugins/settings/app/plugins/model';
 import { IMPORT_BYTES_MAX, emptyPluginRecords, importPanels } from '../../../../paf/ts/readings/plugin-panels';
 import { byteLength } from '../../../../paf/ts/pkjs/wire';
-import { BACKUP_FORMAT } from '../../store/backup';
+import { BACKUP_FORMAT } from '../../../../paf/plugins/settings/app/backup/backup';
 import { looksLikeAppearance, ownTag, parseAppearance, savedTag } from '../../theme/codec';
 import type { AppearanceMaps } from '../../theme/codec';
 import { splitGroups } from '../../store/migrate';
@@ -110,7 +110,7 @@ export type ShareKind = 'panels' | 'layout' | 'colours' | 'backup';
  * @return The blocks to take, or null when there are none, and the line saying what was left out.
  */
 export function readLayout(face: FaceSetup, text: string, platform: string): { blocks: Placed[] | null; words: string } {
-  const emptied = face.data.pluginFirstId === null ? { layout: text.trim(), emptied: 0 } : emptyPluginRecords(text.trim(), face.data.pluginFirstId);
+  const emptied = emptyPluginRecords(text.trim(), face.data.pluginFirstId);
   const read = face.parse(emptied.layout).filter((block) => !isPluginModule(face, block.module));
   const stayed = emptied.emptied === 0 ? '' : emptied.emptied === 1 ? 'Its plugin panel stayed behind.' : 'Its ' + emptied.emptied + ' plugin panels stayed behind.';
 

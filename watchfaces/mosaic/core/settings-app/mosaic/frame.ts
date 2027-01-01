@@ -8,23 +8,13 @@ import type { Tab } from '../../../paf/plugins/settings/app/components/tab-bar/t
 import type { Store } from '../store/context';
 import type { Action, PageName, State } from '../store/store';
 
-/**
- * The bar's tabs. Plugins only shows on a face with plugin panels.
- *
- * @param plugins Whether the face has plugin panels.
- * @return Build, then each page the bar opens.
- */
-export function tabsFor(plugins: boolean): Tab[] {
-  const tabs: Tab[] = [{ page: null, label: 'Build', icon: 'build' }];
-
-  if (plugins) {
-    tabs.push({ page: 'plugins', label: 'Plugins', icon: 'plugins' });
-  }
-
-  tabs.push({ page: 'appearance', label: 'Look', icon: 'look' }, { page: 'settings', label: 'Settings', icon: 'settings' });
-
-  return tabs;
-}
+/** The bar's tabs: Build, then each page the bar opens. */
+const TABS: Tab[] = [
+  { page: null, label: 'Build', icon: 'build' },
+  { page: 'plugins', label: 'Plugins', icon: 'plugins' },
+  { page: 'appearance', label: 'Look', icon: 'look' },
+  { page: 'settings', label: 'Settings', icon: 'settings' },
+];
 
 /**
  * The bar's tabs as they stand, with the count on Plugins of the complications picked in the Pebble app that
@@ -36,7 +26,7 @@ export function tabsFor(plugins: boolean): Tab[] {
 export function tabsNow(store: Store): Tab[] {
   const unplaced = waitingPicks(store, store.state.open).length;
 
-  return tabsFor(store.face.data.pluginFirstId !== null).map((tab) => (tab.page === 'plugins' ? { ...tab, badge: { count: unplaced, words: unplaced + (unplaced === 1 ? ' complication' : ' complications') + ' to place' } } : tab));
+  return TABS.map((tab) => (tab.page === 'plugins' ? { ...tab, badge: { count: unplaced, words: unplaced + (unplaced === 1 ? ' complication' : ' complications') + ' to place' } } : tab));
 }
 
 /**

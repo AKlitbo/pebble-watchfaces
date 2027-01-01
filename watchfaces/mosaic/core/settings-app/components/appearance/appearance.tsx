@@ -14,7 +14,7 @@ import type { ModuleData } from '../../data';
 import type { Section as PageSection } from '../../../../paf/plugins/settings/app/rows/page';
 import { useStore } from '../../store/context';
 import { ColourPicker } from '../../../../paf/plugins/settings/app/colour/colour-picker/colour-picker.tsx';
-import { ExamplePanel } from '../../../../paf/plugins/settings/app/plugins/example-panel/example-panel.tsx';
+import { ExamplePanel } from '../example-panel/example-panel.tsx';
 import { titleOn } from '../../model/colours';
 import { PanelPicture } from '../panel-picture/panel-picture.tsx';
 import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
@@ -23,9 +23,6 @@ import { LookCard } from '../look-card/look-card.tsx';
 import { sizeTab } from '../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.tsx';
 import { CHANNELS, cardId, colourRecordOf, pickerExample, pickerValuesOf, sheetBox, sizeRowLabel, useAppearance } from './appearance.ts';
 import './appearance.scss';
-
-// the editors draw the same header and border switches as a card
-export { Flag, FlagNote } from '../../../../paf/plugins/settings/app/components/flag/flag.tsx';
 
 type Look = ReturnType<typeof useAppearance>;
 
@@ -45,7 +42,7 @@ export const Appearance = memo(function AppearanceView({ section }: Props) {
   const look = useAppearance();
   // a card starts again on the size the watch shows whenever that changes, as after a panel is placed at another size
   const card = (module: LookPanel<ModuleData>) => <PanelCard key={module.value + ':' + look.placed(module).join(',')} module={module} look={look} />;
-  const pluginLink = look.hasPlugins && (
+  const pluginLink = (
     <div class="appearance-link">
       <p class="appearance-help is-flush">Plugin and complication panels set their look on the Plugins page.</p>
       <button type="button" class="appearance-link-button" onClick={look.openPlugins}>

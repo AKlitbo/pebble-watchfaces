@@ -1,0 +1,14 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+// as wide and as tall as the switch it stands in for, so a column of them still lines up
+.flag-note {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  width: $flag-width;
+  min-height: $target;
+  color: $ink-muted;
+  font-size: $text-small;
+  line-height: 1.3;
+}

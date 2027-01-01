@@ -6,9 +6,10 @@
 
 import type { Picture } from '../panel-picture/panel-picture.ts';
 import { PanelPicture } from '../panel-picture/panel-picture.tsx';
-import { ColoursRow } from '../../../../paf/plugins/settings/app/colour/colours-row/colours-row.tsx';
+import { ColoursRow } from '../colours-row/colours-row.tsx';
 import type { StripSwatch } from '../../../../paf/plugins/settings/app/colour/swatch-strip/swatch-strip.tsx';
-import { Flag, FlagNote } from '../../../../paf/plugins/settings/app/components/flag/flag.tsx';
+import { Flag } from '../../../../paf/plugins/settings/app/components/flag/flag.tsx';
+import { FlagNote } from '../flag-note/flag-note.tsx';
 import { SizeTabs } from '../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.tsx';
 import type { SizeTab } from '../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.tsx';
 import './look-card.scss';

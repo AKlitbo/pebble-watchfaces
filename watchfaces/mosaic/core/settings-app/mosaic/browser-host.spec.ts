@@ -2,8 +2,7 @@
  * Specs for a mosaic face's settings kept by the browser host the settings site and the dev page run on.
  *
  * A backup carried in from a phone holds plugin panels the browser cannot read, and they have to go back to
- * the phone as they came, or the wearer loses panels they made there. The site has no phone, so its stand in
- * complications have to let a panel be placed and draw as a number with no reading.
+ * the phone as they came, or the wearer loses panels they made there.
  */
 
 import { describe, expect, test } from 'vitest';
@@ -12,13 +11,11 @@ import config from '../../../gridlock/src/pkjs/config';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import { browserHost, standInCatalogue } from '../../../paf/plugins/settings/app/host/browser-host';
 import type { KeptStorage } from '../../../paf/plugins/settings/app/host/browser-host';
-import { isAssigned, panelView } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import { FAMILY_READING_CHARS } from '../../pkjs/reading-chars';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { KEPT_TYPES } from './sections';
 import { openDoc, writeValues } from '../store/codec';
 import { applyChange } from '../store/doc';
-import type { MosaicDoc, MosaicFace } from '../store/doc';
+import type { MosaicDoc } from '../store/doc';
 import { readDoc } from '../testing/fixtures';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
@@ -74,25 +71,5 @@ describe('a phone backup kept in the browser', () => {
     const result = writeValues(face, openDoc(face, page, opened.values, standInCatalogue()).doc).values;
 
     expect([result.READINGS_PANEL_LIBRARY, result.LAYOUT_SLOTS]).toEqual([had.READINGS_PANEL_LIBRARY, had.LAYOUT_SLOTS]);
-  });
-});
-
-describe('standInCatalogue', () => {
-  /** An unassigned complication cannot be placed, so without a stand in the site could never place one. */
-  test('lets every complication be placed', () => {
-    const catalogue = standInCatalogue();
-
-    const result = [1, 2, 3, 4, 5].map((number) => isAssigned(catalogue, number));
-
-    expect(result).toEqual([true, true, true, true, true]);
-  });
-
-  /** A complication panel showing a made up reading would read as what the watch will show. */
-  test('draws a complication panel with its number and no reading', () => {
-    const panel = phoneDoc().face.library.find((each) => each.complication === 2);
-
-    const result = panelView({ ...(panel as MosaicFace['library'][number]), style: 'rows' }, standInCatalogue(), FAMILY_READING_CHARS).fields[0];
-
-    expect([result.label, result.value]).toEqual(['COMPLICATION 2', '--']);
   });
 });

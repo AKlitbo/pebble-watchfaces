@@ -20,6 +20,7 @@ import modulePanels from '../../pkjs/module-panels.ts';
 import type { RawModule } from '../../settings-app/types';
 import type { ProbePalettes } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 import { PICKS, SLOT_COUNT, THEME_MONO_INVERSE } from './roles.ts';
+import { argbByte } from '../../../paf/plugins/thumbnails/masks/probe-file.ts';
 import { PROBE_NAMES, PROBE_THEMES, readPalettes, slotsOf } from './probes.ts';
 
 const CORE = path.resolve(import.meta.dirname, '..', '..');
@@ -28,11 +29,6 @@ const OUT_H = path.join(CORE, 'c', 'dev', 'mask_probes.g.h');
 /** The theme a probe is shot on, for its comment in the header. */
 function themeNote(theme: number): string {
   return 'theme ' + theme + (theme === THEME_MONO_INVERSE ? ', Mono Black on White' : ', the black background');
-}
-
-/** A 6 bit colour as the watch's argb byte, with both alpha bits set. */
-function argbByte(rgb: number): string {
-  return '0x' + (0xc0 | rgb).toString(16).toUpperCase();
 }
 
 /**

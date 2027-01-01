@@ -105,7 +105,7 @@ describe('readLayout', () => {
 
   /** A layout of only plugin panels was told it was not a layout from this face, which it was. */
   test('says a layout of only plugin panels has nothing to take', () => {
-    const plugin = face.data.pluginFirstId as number;
+    const plugin = face.data.pluginFirstId;
 
     const result = readLayout(face, plugin + ',0,0,2,1', 'emery');
 

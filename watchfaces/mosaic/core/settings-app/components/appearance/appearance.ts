@@ -311,8 +311,6 @@ export function useAppearance() {
     defaultsShown: (module: number) => panelColours(face.data, doc, theme, module),
 
     hasPanels: modules.length > 0,
-    // a face with plugin panels has a Plugins page, where they and the complication panels set their look
-    hasPlugins: face.data.pluginFirstId !== null,
     openPlugins: () => dispatch({ type: 'page', page: 'plugins' }),
     layout: name,
     theme,

@@ -42,8 +42,6 @@ export interface PickAt {
  */
 export type Toast = PluginToast<Change>;
 
-export { TOAST_MS, toastLasts } from '../../../paf/plugins/settings/app/store/shell';
-
 /**
  * The state after an undo or a redo, opened on the layout the step changed, with no panel selected on a switch. A
  * step that lands on a layout out of view would look like it did nothing.

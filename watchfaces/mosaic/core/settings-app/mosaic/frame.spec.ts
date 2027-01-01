@@ -16,7 +16,7 @@ import { pageDepth } from '../../../paf/plugins/settings/app/components/page/pag
 import { makeReducer, startState } from '../store/store';
 import type { PageName, State } from '../store/store';
 import { newEditId } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
-import { historyButtons, tabActions, tabsFor } from './frame';
+import { historyButtons, tabActions } from './frame';
 import { docOf, emptyDoc } from '../testing/fixtures';
 
 const reduce = makeReducer(face);
@@ -97,15 +97,6 @@ describe('tabActions', () => {
     const result = tabActions(state, 'settings');
 
     expect(result).toEqual([]);
-  });
-});
-
-describe('tabsFor', () => {
-  /** A Plugins tab on a face with no plugin panels would open an empty page. */
-  test('leaves out Plugins on a face without plugin panels', () => {
-    const result = tabsFor(false).map((tab) => tab.label);
-
-    expect(result).toEqual(['Build', 'Look', 'Settings']);
   });
 });
 

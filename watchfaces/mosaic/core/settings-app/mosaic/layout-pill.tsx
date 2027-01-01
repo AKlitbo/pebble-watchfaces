@@ -2,7 +2,7 @@
 
 import { LibraryPill } from '../../../paf/plugins/settings/app/library/library-pill.tsx';
 import { useStore } from '../store/context';
-import { LAYOUT_NOUN } from '../components/layouts-sheet/layouts-sheet.ts';
+import { LAYOUT_NOUN } from '../layout/library';
 import { pillLabel } from './layout-pill.ts';
 
 /**

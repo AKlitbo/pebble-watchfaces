@@ -1,0 +1,56 @@
+@use 'tokens' as *;
+
+.example-panel {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 188px;
+  max-width: 100%;
+  min-height: 96px;
+  padding-bottom: 4px;
+  background: #000;
+  border: 2px solid;
+  font-family: $mono;
+  overflow: hidden;
+}
+
+// the header as the watch draws it: the name in a solid block, then the accent checker to the edge
+.example-panel-header {
+  display: flex;
+  align-self: stretch;
+  overflow: hidden;
+  font-size: 0.85em;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    flex: 1;
+    min-width: 6px;
+    background: repeating-conic-gradient(var(--example-accent) 0 25%, #000 0 50%) 0 0 / 2px 2px;
+  }
+}
+
+.example-panel-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 1px 5px;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.example-panel-value {
+  margin-top: 4px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.example-panel-sub {
+  font-size: 0.8em;
+}
+
+.example-panel-icon {
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.2;
+}

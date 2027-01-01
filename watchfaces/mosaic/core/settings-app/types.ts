@@ -55,5 +55,3 @@ export type ColorMap = Record<number, ColorRecord>;
 
 /** Module id keyed { size key: true } flag map, one for headerless and one for borderless. */
 export type FlagMap = Record<number, Record<string, boolean>>;
-
-export type { PaletteEntry } from '../../paf/plugins/settings/app/colour/pebble64';

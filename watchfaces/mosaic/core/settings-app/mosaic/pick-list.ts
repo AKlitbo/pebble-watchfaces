@@ -78,25 +78,17 @@ export function pickList(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalo
   const corner = old ? { row: old.row, col: old.col } : { row: at.row, col: at.col };
   const order = face.sizes.map((size) => size.key);
   const same = (size: SizeKey) => Boolean(old) && spanOf(size).w === old?.w && spanOf(size).h === old?.h;
-  let complications: PickRow[] = [];
-  let plugins: PickRow[] = [];
-
-  if (face.data.pluginFirstId !== null) {
-    const rows = panelPickRows({
-      library: doc.library,
-      catalogue,
-      budget,
-      sizes: order,
-      spotFor: (size) => spotFor(face, blocks, corner, size, Boolean(old)),
-      swapped: old,
-      showsComplication: (number) => showsComplication(doc, blocks, number),
-      places: (id) => blocks.some((block) => block.plugin === id),
-      draw: (panel, spot, size) => boxPicture(store, panel, spot, size, theme, bar),
-    });
-
-    complications = rows.complications;
-    plugins = rows.plugins;
-  }
+  const { complications, plugins } = panelPickRows({
+    library: doc.library,
+    catalogue,
+    budget,
+    sizes: order,
+    spotFor: (size) => spotFor(face, blocks, corner, size, Boolean(old)),
+    swapped: old,
+    showsComplication: (number) => showsComplication(doc, blocks, number),
+    places: (id) => blocks.some((block) => block.plugin === id),
+    draw: (panel, spot, size) => boxPicture(store, panel, spot, size, theme, bar),
+  });
 
   const builtIn = PALETTE_GROUPS.map((group) => {
     const rows: PickRow[] = [];

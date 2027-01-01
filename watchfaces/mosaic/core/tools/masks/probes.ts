@@ -18,9 +18,9 @@
  * The palettes are committed in core/data/mask-probes.json, since every mask is shot under them. A palette here
  * is one probe's colours slot by slot, each slot's four picks in the order of PICKS.
  */
-import fs from 'node:fs';
 import path from 'node:path';
-import { hexFromRgb, rgbFromHex } from '../../../paf/plugins/thumbnails/masks/colours.ts';
+import { readPalettes as readProbeFile } from '../../../paf/plugins/thumbnails/masks/probe-file.ts';
+import type { ProbeFileLayout } from '../../../paf/plugins/thumbnails/masks/probe-file.ts';
 import { dropAliases, seededRandom } from '../../../paf/plugins/thumbnails/masks/probes.ts';
 import type { ProbePalettes, ProbeScheme, ProbeShape } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 import {
@@ -33,22 +33,21 @@ import {
   baseLook,
   type Formula,
   type Look,
-  type Pick,
   type SlotColours,
 } from './roles.ts';
 
-/** mask-probes.json: each probe's four slots, with each pick as css hex. */
-export type ProbeFile = Record<ProbeName, Record<Pick, string>[]>;
-
-type ProbeName = 'A' | 'B' | 'C';
-
-export const PROBE_NAMES: ProbeName[] = ['A', 'B', 'C'];
+/** The probes' names, in probe order. */
+export const PROBE_NAMES = ['A', 'B', 'C'];
 
 /** The theme each probe is shot on, A to C: Mono White on Black, then Mono Black on White twice. */
 export const PROBE_THEMES: number[] = [THEME_MONO, THEME_MONO_INVERSE, THEME_MONO_INVERSE];
 
-/** Where the committed palettes are kept. */
-export const PROBES_JSON = path.resolve(import.meta.dirname, '..', '..', 'data', 'mask-probes.json');
+/** mask-probes.json, where the committed palettes are kept: each probe's four slots, a slot to a line, each pick as css hex. */
+export const PROBE_FILE: ProbeFileLayout = {
+  file: path.resolve(import.meta.dirname, '..', '..', 'data', 'mask-probes.json'),
+  probes: PROBE_NAMES,
+  groups: Array.from({ length: SLOT_COUNT }, () => PICKS),
+};
 
 /** How many random looks the alias check paints each formula in, on top of the flat ones. */
 const ALIAS_LOOKS = 3000;
@@ -79,79 +78,12 @@ export function slotsOf(palette: number[]): SlotColours[] {
 }
 
 /**
- * Reads mask-probes.json into palettes, checking each probe has four slots of four picks.
- *
- * @param data The parsed file.
- * @return The palettes in probe order A, B, C.
- */
-export function palettesFromFile(data: ProbeFile): ProbePalettes {
-  return PROBE_NAMES.map((name) => {
-    const slots = data[name];
-
-    if (!Array.isArray(slots) || slots.length !== SLOT_COUNT) {
-      throw new Error('probe ' + name + ' needs ' + SLOT_COUNT + ' slots');
-    }
-
-    return slots.flatMap((slot) => PICKS.map((pick) => rgbFromHex(slot[pick])));
-  });
-}
-
-/**
- * Turns palettes into the readable form mask-probes.json keeps.
- *
- * @param palettes The palettes.
- * @return The file's contents.
- */
-export function palettesToFile(palettes: ProbePalettes): ProbeFile {
-  const file = {} as ProbeFile;
-
-  PROBE_NAMES.forEach((name, probe) => {
-    file[name] = slotsOf(palettes[probe]).map((slot) => {
-      const colours = {} as Record<Pick, string>;
-
-      for (const pick of PICKS) {
-        colours[pick] = hexFromRgb(slot[pick]);
-      }
-
-      return colours;
-    });
-  });
-
-  return file;
-}
-
-/**
- * mask-probes.json's text, one slot to a line, laid out the way Prettier writes it.
- *
- * @param file The palettes in their file form.
- * @return The file's text.
- */
-function probeFileText(file: ProbeFile): string {
-  const probes = PROBE_NAMES.map((name) => {
-    const slots = file[name].map((slot) => '    { ' + PICKS.map((pick) => '"' + pick + '": "' + slot[pick] + '"').join(', ') + ' }');
-
-    return '  "' + name + '": [\n' + slots.join(',\n') + '\n  ]';
-  });
-
-  return '{\n' + probes.join(',\n') + '\n}\n';
-}
-
-/**
- * Writes palettes the probe search found over the committed ones.
- *
- * @param palettes The palettes.
- */
-export function savePalettes(palettes: ProbePalettes): void {
-  fs.writeFileSync(PROBES_JSON, probeFileText(palettesToFile(palettes)));
-}
-
-/**
  * The committed palettes.
  *
  * @return The palettes in probe order A, B, C.
  */
 export function readPalettes(): ProbePalettes {
-  return palettesFromFile(JSON.parse(fs.readFileSync(PROBES_JSON, 'utf8')));
+  return readProbeFile(PROBE_FILE);
 }
 
 /**

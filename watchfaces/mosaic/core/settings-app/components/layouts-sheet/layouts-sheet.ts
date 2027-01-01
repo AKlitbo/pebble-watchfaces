@@ -5,19 +5,15 @@
 
 import { LAYOUT_NOUN, NAME_MAX } from '../../layout/library';
 import { serializeLayout } from '../../layout/wire';
-import { copySource as entryToCopy, switcherOf as entrySwitcher } from '../../../../paf/plugins/settings/app/library/role-library';
-import type { LibraryEntry, SwitcherItem } from '../../../../paf/plugins/settings/app/library/role-library';
-import { libraryNotes, startFresh } from '../../../../paf/plugins/settings/app/library/library-words';
+import { copySource as entryToCopy } from '../../../../paf/plugins/settings/app/library/role-library';
+import type { LibraryEntry } from '../../../../paf/plugins/settings/app/library/role-library';
+import { libraryNotes } from '../../../../paf/plugins/settings/app/library/library-words';
 import type { LibraryView } from '../../../../paf/plugins/settings/app/library/types';
 import { useStore } from '../../store/context';
 import type { MosaicFace, Placed } from '../../store/doc';
 import { isPluginModule, layoutName, placedFrom } from '../../store/doc';
 import type { FaceSetup } from '../../face';
 import { sectionsOf, splitLayoutRows } from '../../mosaic/mosaic-app.ts';
-
-export { jobsOf } from '../../../../paf/plugins/settings/app/library/role-library';
-export type { Job, SwitcherItem } from '../../../../paf/plugins/settings/app/library/role-library';
-export { LAYOUT_NOUN };
 
 /**
  * The layouts as the library sheet reads them: each one's name, or empty for one still called by its number,
@@ -32,17 +28,6 @@ export function entriesOf(doc: MosaicFace): LibraryEntry[] {
 
     return { name: name === LAYOUT_NOUN.one + ' ' + (index + 1) ? '' : name, empty: layout.blocks.length === 0 };
   });
-}
-
-/**
- * The switcher's buttons, one a layout with its number, the name the wearer gave it, and the jobs it does.
- *
- * @param doc The Doc.
- * @param open The layout being edited.
- * @return One item a layout, in order.
- */
-export function switcherOf(doc: MosaicFace, open: number): SwitcherItem[] {
-  return entrySwitcher(doc, entriesOf(doc), LAYOUT_NOUN, open);
 }
 
 /**
@@ -92,9 +77,7 @@ export function useLayoutsSheet(): LibraryView {
     nameMax: NAME_MAX,
     // the page's own Layout rows, such as the night schedule, which sit with the jobs they decide
     rows: splitLayoutRows(sectionsOf(page.sections).layout).rows,
-    // the starters sit under Start Fresh, whose help says the layout keeps its name
-    starters: [],
-    starterGroups: [startFresh(LAYOUT_NOUN, face.starters)],
+    starters: face.starters,
     copyName: source === null ? null : layoutName(doc, source),
     close: () => dispatch({ type: 'sheet', sheet: null }),
     // the sheet stays up, so the wearer can set up each layout in turn

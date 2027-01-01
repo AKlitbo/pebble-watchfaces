@@ -125,11 +125,15 @@ export function picturesOf(meta: Record<string, { slug?: string }>, sizes: strin
   return pictures;
 }
 
-/** The id of the face's first Plugin panel, which the colour editor row carries, or null for a face without them. */
-export function pluginFirstIdOf(config: unknown[]): number | null {
+/** The id of the face's first Plugin panel, which the colour editor row carries. A face without one stops the run. */
+export function pluginFirstIdOf(config: unknown[]): number {
   const editor = rowsOf(config).find((item) => item.type === 'themeBuilder');
 
-  return editor && typeof editor.pluginFirstId === 'number' ? editor.pluginFirstId : null;
+  if (!editor || typeof editor.pluginFirstId !== 'number') {
+    throw new Error('the colour editor row carries no pluginFirstId, so the page cannot number Plugin panels');
+  }
+
+  return editor.pluginFirstId;
 }
 
 /** The bare round face's picture beside the strips. */

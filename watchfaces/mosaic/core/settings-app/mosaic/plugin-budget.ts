@@ -29,7 +29,7 @@ export function mosaicBudget(store: Pick<Store, 'doc' | 'written'>): Budget {
  * @return The complication numbers, the first first.
  */
 export function unplacedPicks(store: Pick<Store, 'face' | 'doc' | 'catalogue'>, layout: number): number[] {
-  return picksNotOn(store.catalogue, store.doc.library, layoutIds(store.doc)[layout], store.face.data.pluginFirstId !== null);
+  return picksNotOn(store.catalogue, store.doc.library, layoutIds(store.doc)[layout]);
 }
 
 /**

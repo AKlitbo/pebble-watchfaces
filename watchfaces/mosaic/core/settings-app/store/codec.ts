@@ -110,24 +110,22 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
   let panels: PanelDef[] = [];
   const firstId = face.data.pluginFirstId;
 
-  if (firstId !== null) {
-    readLibraryState(text('READINGS_PANEL_LIBRARY')).panels.forEach((panel) => {
-      panels.push(panel.id ? panel : { ...panel, id: newPanelId(panels) });
+  readLibraryState(text('READINGS_PANEL_LIBRARY')).panels.forEach((panel) => {
+    panels.push(panel.id ? panel : { ...panel, id: newPanelId(panels) });
+  });
+
+  const keptPanels = panels.length === 0 ? readKeptPanels(text('READINGS_PANELS_KEPT')) : [];
+
+  if (keptPanels.length > 0) {
+    const made: PanelDef[] = [];
+    const sizes = sizesByNumber(library.layouts.map((layout) => face.parse(layout)), firstId);
+
+    panels = panelsFromKept(keptPanels, readReadingsPanels(text('READINGS_PANELS')), sizes, catalogue, () => {
+      const id = newPanelId(made);
+
+      made.push({ id } as PanelDef);
+      return id;
     });
-
-    const keptPanels = panels.length === 0 ? readKeptPanels(text('READINGS_PANELS_KEPT')) : [];
-
-    if (keptPanels.length > 0) {
-      const made: PanelDef[] = [];
-      const sizes = sizesByNumber(library.layouts.map((layout) => face.parse(layout)), firstId);
-
-      panels = panelsFromKept(keptPanels, readReadingsPanels(text('READINGS_PANELS')), sizes, catalogue, () => {
-        const id = newPanelId(made);
-
-        made.push({ id } as PanelDef);
-        return id;
-      });
-    }
   }
 
   const colours = text(COLOURS_KEY);
@@ -178,7 +176,7 @@ function blocksOf(face: FaceSetup, blocks: Block[], library: PanelDef[]): Placed
   const firstId = face.data.pluginFirstId;
 
   return placedFrom(blocks).flatMap((block) => {
-    if (firstId === null || !isPluginModule(face, block.module)) {
+    if (!isPluginModule(face, block.module)) {
       return [block];
     }
 
@@ -221,36 +219,31 @@ export function writeFace(face: FaceSetup, doc: MosaicFace, last: SlotAssignment
   const firstId = face.data.pluginFirstId;
   let numbers: Record<string, number> = {};
   let refused: string | null = null;
-  let readings = 0;
   let assignment: SlotAssignment | null = null;
+  const ids = doc.layouts.map((layout) => layout.blocks.filter((block) => block.plugin).map((block) => block.plugin as string));
+  const watchIds = [doc.day, doc.night, doc.quiet].filter((index) => index !== ROLE_NONE).map((index) => ids[index]);
+  const before: SlotAssignment = { numbers: {}, slots: { ...(last ? last.slots : {}) }, sizes: { ...(last ? last.sizes : {}) }, used: 0, over: false, repacked: false };
 
-  if (firstId !== null) {
-    const ids = doc.layouts.map((layout) => layout.blocks.filter((block) => block.plugin).map((block) => block.plugin as string));
-    const watchIds = [doc.day, doc.night, doc.quiet].filter((index) => index !== ROLE_NONE).map((index) => ids[index]);
-    const before: SlotAssignment = { numbers: {}, slots: { ...(last ? last.slots : {}) }, sizes: { ...(last ? last.sizes : {}) }, used: 0, over: false, repacked: false };
-
-    doc.library.forEach((panel) => {
-      if (panel.id && panel.number !== undefined) {
-        before.numbers[panel.id] = panel.number;
-      }
-    });
-
-    // the last save's numbers are what the watch wears, so they win over the ones the library was read with
-    Object.assign(before.numbers, last ? last.numbers : {});
-
-    const settings = panelSettings(ids, watchIds, doc.library, before);
-
-    readings = settings.assignment.used;
-
-    if (settings.assignment.over) {
-      refused = SAVE_REFUSED;
-    } else {
-      assignment = settings.assignment;
-      numbers = settings.assignment.numbers;
-      values.READINGS_PANELS = settings.readingsPanels;
-      values.READINGS_PANELS_KEPT = settings.kept;
-      values.READINGS_PANEL_LIBRARY = settings.libraryText;
+  doc.library.forEach((panel) => {
+    if (panel.id && panel.number !== undefined) {
+      before.numbers[panel.id] = panel.number;
     }
+  });
+
+  // the last save's numbers are what the watch wears, so they win over the ones the library was read with
+  Object.assign(before.numbers, last ? last.numbers : {});
+
+  const settings = panelSettings(ids, watchIds, doc.library, before);
+  const readings = settings.assignment.used;
+
+  if (settings.assignment.over) {
+    refused = SAVE_REFUSED;
+  } else {
+    assignment = settings.assignment;
+    numbers = settings.assignment.numbers;
+    values.READINGS_PANELS = settings.readingsPanels;
+    values.READINGS_PANELS_KEPT = settings.kept;
+    values.READINGS_PANEL_LIBRARY = settings.libraryText;
   }
 
   // the Look string goes with the layouts or not at all, since the move off the Custom theme works its colours
@@ -295,9 +288,9 @@ export function writeValues(face: FaceSetup, doc: MosaicDoc, last: SlotAssignmen
 }
 
 /** A block as the layout string writes it, a Plugin panel under its watch number. */
-function wireBlock(block: Placed, firstId: number | null, numbers: Record<string, number>): Block {
+function wireBlock(block: Placed, firstId: number, numbers: Record<string, number>): Block {
   const { module, row, col, w, h } = block;
   const number = block.plugin ? numbers[block.plugin] : undefined;
 
-  return { module: firstId !== null && number !== undefined ? firstId + number - 1 : module, row, col, w, h };
+  return { module: number !== undefined ? firstId + number - 1 : module, row, col, w, h };
 }

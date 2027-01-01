@@ -94,10 +94,9 @@ export function defaultChip(store: Pick<Store, 'face' | 'doc' | 'catalogue'>, ch
  * @return The chips.
  */
 export function chipsAt(store: Pick<Store, 'face' | 'offered'>, size: SizeKey): PaletteGroup[] {
-  const plugin = store.face.data.pluginFirstId !== null ? [COMPLICATIONS_GROUP, { name: PLUGIN_GROUP, ...PLUGIN_ICON }] : [];
   const groups = PALETTE_GROUPS.filter((group) => modulesFor(store.offered, size, group.name).length > 0);
 
-  return [...plugin, ...groups, ALL_GROUP];
+  return [COMPLICATIONS_GROUP, { name: PLUGIN_GROUP, ...PLUGIN_ICON }, ...groups, ALL_GROUP];
 }
 
 /** The library's own panels at a size, the ones the Plugins chip offers. */
@@ -132,10 +131,6 @@ export function tilesFor(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalo
     // the watch draws a built-in panel once a layout, so one placed at any size marks every size
     placed: isOnLayout(blocks, module.value),
   }));
-
-  if (face.data.pluginFirstId === null) {
-    return tiles;
-  }
 
   const all = chip === ALL_GROUP.name;
   const budget = mosaicBudget(store);
@@ -190,7 +185,7 @@ export function tilesFor(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalo
 export function tileCount(store: Pick<Store, 'face' | 'offered' | 'doc'>, size: SizeKey): number {
   const builtIn = modulesFor(store.offered, size, ALL_GROUP.name).length;
 
-  return store.face.data.pluginFirstId === null ? builtIn : builtIn + 5 + ownPanelsAt(store.doc.library, size).length;
+  return builtIn + 5 + ownPanelsAt(store.doc.library, size).length;
 }
 
 /**
