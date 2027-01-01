@@ -47,6 +47,9 @@ export function splitLayoutRows(layout: Section | undefined): { notes?: Section;
   return { notes: notes.length > 0 ? { ...layout, rows: notes } : undefined, rows: rows.length > 0 ? { ...layout, rows } : undefined };
 }
 
+/** What useApp hands the shell and the Build page's cards. */
+export type AppState = ReturnType<typeof useApp>;
+
 /**
  * Panel-kit's half of the app: the drag, the watch's size, and the actions the watch and the palette call.
  *

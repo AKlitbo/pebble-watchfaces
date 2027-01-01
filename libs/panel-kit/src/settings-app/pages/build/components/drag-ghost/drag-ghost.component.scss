@@ -2,7 +2,7 @@
 
 // the panel in hand, up off the page in an orange frame, so a finger held still for the hold sees it lift
 // out from under it
-.app-ghost {
+.drag-ghost {
   position: fixed;
   z-index: 60;
   opacity: 0.85;
@@ -10,22 +10,22 @@
   outline: 2px solid $accent;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
   transform: scale(1.04);
-  animation: app-ghost-lift 120ms ease-out;
+  animation: drag-ghost-lift 120ms ease-out;
 }
 
-@keyframes app-ghost-lift {
+@keyframes drag-ghost-lift {
   from {
     transform: scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-ghost {
+  .drag-ghost {
     animation: none;
   }
 }
 
-.app-ghost-hint {
+.drag-ghost-hint {
   position: absolute;
   // the ghost sets the left in px, so the hint stays on the screen near its edges
   left: 0;
