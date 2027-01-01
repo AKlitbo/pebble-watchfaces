@@ -1,0 +1,42 @@
+@use 'tokens' as *;
+
+// three desktops a row on a phone, so the six sit in two rows, and six in one row on a wide screen.
+// the looks go four a row, so VS Code's seven take two rows and the four Desktop Themes one
+.look-cards {
+  display: grid;
+  gap: $space-3 $space-2;
+
+  &.is-desktops {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @include wide {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  // wide, the looks keep the desktops' column width rather than filling the row at a bigger size
+  &.is-themes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    @include wide {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+}
+
+.look-help {
+  @include help;
+
+  margin: $space-3 0 0;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.look-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  margin-top: $space-3;
+}

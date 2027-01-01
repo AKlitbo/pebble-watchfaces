@@ -17,6 +17,7 @@
 
 // --- settings blobs (low band, owned by settings_schema.c) ---
 #define VSCODE_SETTINGS_KEY 1
+#define RUNTIME_ROLES_KEY   2  ///< when night comes and the Night and Quiet Time setups, chained after key 1
 
 // --- store snapshots (high band, handed to each store's init) ---
 // 251 (calendar) and 254 (stock) are left reserved: this face wires neither. 253 belongs to the
@@ -26,7 +27,9 @@
 #define WEATHER_STORE_KEY 255
 
 // a stray edit that lets the two bands meet breaks the build instead of a watch in the field
-_Static_assert(VSCODE_SETTINGS_KEY < HEALTH_STORE_KEY, "settings keys must stay below the store keys");
+_Static_assert(VSCODE_SETTINGS_KEY < HEALTH_STORE_KEY && RUNTIME_ROLES_KEY < HEALTH_STORE_KEY,
+               "settings keys must stay below the store keys");
+_Static_assert(RUNTIME_ROLES_KEY != VSCODE_SETTINGS_KEY, "the two settings blobs need keys of their own");
 
 // the framework saves the weather source choice under its own key and cannot see these, so a store
 // key landing on it would have the two overwrite each other

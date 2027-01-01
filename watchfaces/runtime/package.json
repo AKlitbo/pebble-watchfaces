@@ -11,8 +11,9 @@
     "node": "^22.18.0 || >=24.2.0"
   },
   "scripts": {
-    "gen:page-font": "python tools/page-font.py",
-    "gen:previews": "node tools/embed-previews.mjs",
+    "gen:glyphs": "node tools/glyphs/cut-glyphs.ts",
+    "gen:settings-data": "node tools/settings-data/generate-settings-data.ts",
+    "gen:settings-fonts": "python tools/settings-fonts.py",
     "test": "vitest run --config config/vitest.config.ts --passWithNoTests",
     "test:watch": "vitest --config config/vitest.config.ts",
     "test:coverage": "vitest run --config config/vitest.config.ts --coverage --passWithNoTests"

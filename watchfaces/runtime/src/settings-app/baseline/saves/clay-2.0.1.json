@@ -1,0 +1,56 @@
+{
+  "steps": [
+    {
+      "step": "ready",
+      "sent": [{ "SETTINGS_REQUEST": 2 }, { "WEATHER_TEMPERATURE": 0, "WEATHER_CONDITIONS": "NO GPS", "WEATHER_OK": 0 }]
+    },
+    {
+      "step": "open and save",
+      "sent": [
+        {
+          "SETTINGS_FRESH": 0,
+          "LOCATION_NAME": "",
+          "LOCATION_USE_GPS": 1,
+          "LOCATION_GPS_FALLBACK": 0,
+          "WEATHER_TEMPERATURE_UNIT": "0",
+          "CLOCK_DATE_FORMAT": "%Y-%m-%d",
+          "APPEARANCE_THEME": "5",
+          "CLOCK_TIME_FORMAT": "1",
+          "CONNECTION_BLUETOOTH_ICON": 1,
+          "CONNECTION_VIBE_CONNECT": "1",
+          "BATTERY_DISPLAY": "2",
+          "APPEARANCE_DESKTOP": "4",
+          "APPEARANCE_DESKTOP_THEME": "1",
+          "APPEARANCE_SLOT_1": "0",
+          "APPEARANCE_SLOT_2": "0",
+          "APPEARANCE_SLOT_3": "0",
+          "APPEARANCE_SLOT_4": "0",
+          "WEATHER_WIND_UNIT": "0"
+        }
+      ]
+    },
+    { "step": "connection icon toggled", "sent": [{ "CONNECTION_BLUETOOTH_ICON": 0 }] }
+  ],
+  "stored": {
+    "clay-settings": {
+      "APPEARANCE_DESKTOP": "4",
+      "APPEARANCE_THEME": "5",
+      "APPEARANCE_DESKTOP_THEME": "1",
+      "BATTERY_DISPLAY": "2",
+      "APPEARANCE_SLOT_1": "0",
+      "APPEARANCE_SLOT_2": "0",
+      "APPEARANCE_SLOT_3": "0",
+      "APPEARANCE_SLOT_4": "0",
+      "CONNECTION_BLUETOOTH_ICON": false,
+      "CONNECTION_VIBE_CONNECT": "1",
+      "CLOCK_DATE_FORMAT": "%Y-%m-%d",
+      "CLOCK_TIME_FORMAT": "1",
+      "WEATHER_TEMPERATURE_UNIT": "0",
+      "WEATHER_WIND_UNIT": "0",
+      "LOCATION_USE_GPS": true,
+      "LOCATION_GPS_FALLBACK": false,
+      "LOCATION_NAME": ""
+    },
+    "pluginSource:preferences/units": { "pluginUuid": null, "lastError": "noPlugin", "lastEmpty": false }
+  }
+}

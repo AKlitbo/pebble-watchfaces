@@ -4,7 +4,8 @@
  *
  * The face has only ever added fields to the end, so it stays on version 1 and needs no
  * migration. It keeps its own struct and persist key, so its blob and versioning are
- * independent of any other face.
+ * independent of any other face. When night comes and the Night and Quiet Time setups sit in a
+ * second blob on key 2, chained after it.
  *
  * @ingroup watchface-vscode
  */
@@ -13,10 +14,18 @@
 #include "system/settings/setting_values.h"
 #include "persist_keys.h"
 #include "desktop/desktop.h"
+#include "system/role/role_switch.h"
 
 #include <stddef.h>
 
 #define VSCODE_SETTINGS_VERSION 1
+#define RUNTIME_ROLES_VERSION 1
+
+// a setup code's limits stand in for these enums in a file that needs no SDK
+_Static_assert(LOOK_CODE_DESKTOPS == DESKTOP_COUNT, "a setup code's desktop limit is the desktop count");
+_Static_assert(LOOK_CODE_DESKTOP_THEMES == DESKTOP_THEME_COUNT, "a setup code's Desktop Theme limit is the theme count");
+_Static_assert(LOOK_CODE_READOUTS == READOUT_COUNT, "a setup code's slot limit is the readout count");
+_Static_assert(LOOK_CODE_SLOTS == SLOT_COUNT, "a setup code carries every slot");
 
 /**
  * @addtogroup watchface-vscode
@@ -74,7 +83,7 @@ static VscodeSettings s_settings;
 static const SettingField s_fields[] = {
     KNOWN_TEMPERATURE_UNIT(offsetof(VscodeSettings, temperature_unit)),
     KNOWN_DATE_FORMAT(VscodeSettings, date_format),
-    KNOWN_THEME(offsetof(VscodeSettings, theme), 7),
+    KNOWN_THEME(offsetof(VscodeSettings, theme), LOOK_CODE_THEMES),
     KNOWN_TIME_FORMAT(offsetof(VscodeSettings, time_format)),
     KNOWN_BLUETOOTH_ICON(offsetof(VscodeSettings, bluetooth_icon)),
     KNOWN_BLUETOOTH_VIBE_CONNECT(offsetof(VscodeSettings, vibe_connect)),
@@ -96,6 +105,53 @@ static const SettingField s_fields[] = {
     KNOWN_WIND_UNIT(offsetof(VscodeSettings, wind_unit)),
 };
 
+/**
+ * @brief When night comes and the Night and Quiet Time setups, saved on their own key after the main blob.
+ *
+ * The day look stays on the main blob's own fields, so a watch that never had a setup reads the same
+ * look at every hour. Like the main blob, members may be renamed but only ever appended.
+ */
+typedef struct RuntimeRoleSettings
+{
+    uint8_t      version;                        ///< the roles blob's own version
+    RoleSchedule schedule;                       ///< when night comes
+    char         night_setup[RUNTIME_SETUP_LEN]; ///< the Night setup's code, or "0"
+    char         quiet_setup[RUNTIME_SETUP_LEN]; ///< the Quiet Time setup's code, or "0"
+} RuntimeRoleSettings;
+
+// the roles blob's first size. fields are append-only so this never changes
+#define RUNTIME_ROLES_V1_SIZE 52
+
+// a watch holds these bytes under this exact layout, so a field that moves breaks the build here
+_Static_assert(sizeof(RuntimeRoleSettings) == RUNTIME_ROLES_V1_SIZE, "the roles blob is frozen at 52 bytes (v1)");
+_Static_assert(offsetof(RuntimeRoleSettings, schedule) == 1, "the schedule follows the version");
+_Static_assert(offsetof(RuntimeRoleSettings, night_setup) == 4, "the Night code follows the schedule");
+_Static_assert(offsetof(RuntimeRoleSettings, quiet_setup) == 28, "the Quiet Time code follows the Night code");
+
+static RuntimeRoleSettings s_roles;
+
+// a setup code's field. the codes start on "0" rather than empty, since the loader ignores an empty
+// string sent for a field whose default is not empty
+#define SETUP_FIELD(member, key) \
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_CSTRING, \
+      .offset = offsetof(RuntimeRoleSettings, member), .size = RUNTIME_SETUP_LEN, .default_str = "0" }
+
+// night never comes until the wearer picks when, and 21:00 to 07:00 waits for them if they pick set times
+static const SettingField s_role_fields[] = {
+    ROLE_SCHEDULE_FIELDS(RuntimeRoleSettings, schedule, APPEARANCE_NIGHT_MODE, APPEARANCE_NIGHT_START,
+                         APPEARANCE_NIGHT_END, NIGHT_SCHED_OFF, 42, 14),
+    SETUP_FIELD(night_setup, APPEARANCE_NIGHT_SETUP),
+    SETUP_FIELD(quiet_setup, APPEARANCE_QUIET_SETUP),
+};
+
+static const SettingsSchema s_roles_schema = {
+    .key = RUNTIME_ROLES_KEY,
+    .version = RUNTIME_ROLES_VERSION,
+    SETTINGS_BLOB(s_roles, RUNTIME_ROLES_V1_SIZE),
+    .fields = s_role_fields,
+    .field_count = ARRAY_LENGTH(s_role_fields),
+};
+
 static const SettingsSchema s_schema = {
     .key = VSCODE_SETTINGS_KEY,
     .version = VSCODE_SETTINGS_VERSION,
@@ -103,7 +159,11 @@ static const SettingsSchema s_schema = {
     .fields = s_fields,
     .field_count = ARRAY_LENGTH(s_fields),
     .migrate = NULL,  // every older save is this layout cut short, which the first size already covers
+    .companion = &s_roles_schema,
 };
+
+// the Night or Quiet Time look on show, or NULL while the day look is
+static const RuntimeLook *s_look;
 
 const SettingsSchema *vscode_settings_schema(void)
 {
@@ -112,17 +172,22 @@ const SettingsSchema *vscode_settings_schema(void)
 
 uint8_t vscode_desktop(void)
 {
-    return s_settings.desktop;
+    return s_look ? s_look->desktop : s_settings.desktop;
+}
+
+uint8_t vscode_theme(void)
+{
+    return s_look ? s_look->theme : settings_u8(SETTING_THEME);
 }
 
 uint8_t vscode_desktop_theme(void)
 {
-    return s_settings.desktop_theme;
+    return s_look ? s_look->desktop_theme : s_settings.desktop_theme;
 }
 
 uint8_t vscode_slot(SlotId slot)
 {
-    uint8_t pick = s_settings.slots[slot];
+    uint8_t pick = s_look ? s_look->slots[slot] : s_settings.slots[slot];
     if (pick != READOUT_DEFAULT)
     {
         return pick;
@@ -130,8 +195,9 @@ uint8_t vscode_slot(SlotId slot)
 
     // a watch saved with its steps shown as a distance keeps that until the wearer picks for the slot
     // the old choice lives only here, so a reinstall goes back to steps. sending it through the phone would
-    // take a setting of its own, for a pick the wearer can make again in the slot
-    uint8_t own = desktop_layout(s_settings.desktop)->defaults[slot];
+    // take a setting of its own, for a pick the wearer can make again in the slot. a Night or Quiet Time
+    // slot on Default follows it too, so Default means the same in every setup
+    uint8_t own = desktop_layout(vscode_desktop())->defaults[slot];
     if (own == READOUT_STEPS && s_settings.steps_mode == STEPS_MODE_MILES)
     {
         return READOUT_DISTANCE_MI;
@@ -143,6 +209,31 @@ uint8_t vscode_slot(SlotId slot)
     }
 
     return own;
+}
+
+const RoleSchedule *vscode_role_schedule(void)
+{
+    return &s_roles.schedule;
+}
+
+const char *vscode_night_setup(void)
+{
+    return s_roles.night_setup;
+}
+
+const char *vscode_quiet_setup(void)
+{
+    return s_roles.quiet_setup;
+}
+
+void vscode_set_look(const RuntimeLook *look)
+{
+    s_look = look;
+}
+
+const RuntimeLook *vscode_look(void)
+{
+    return s_look;
 }
 
 /** @} */

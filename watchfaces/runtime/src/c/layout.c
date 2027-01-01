@@ -200,7 +200,7 @@ static void draw_overlays(GContext *ctx, GRect bounds, const void *data)
 void vscode_apply_theme(void)
 {
     uint8_t desktop = vscode_desktop();
-    uint8_t theme = settings_u8(SETTING_THEME);
+    uint8_t theme = vscode_theme();
     const DesktopLayout *table = desktop_layout(desktop);
 
     s_layout = *table;

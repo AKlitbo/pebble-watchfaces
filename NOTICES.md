@@ -40,9 +40,15 @@ One of the header fonts is not under the OFL:
 Runtime's fonts share one [OFL.txt](watchfaces/runtime/resources/fonts/OFL.txt), which carries a copyright notice for each.
 
 - **[Teko](https://fonts.google.com/specimen/Teko)**: Copyright 2023 The Teko Project Authors
-- **[Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono)**: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'. The settings page carries a Latin subset built by `watchfaces/runtime/tools/page-font.py` (along with a subset of VT323) and renamed Runtime Mono, as the licence requires for a modified version under a Reserved Font Name.
+- **[Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono)**: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'. The settings page carries a Latin subset built by `watchfaces/runtime/tools/settings-fonts.py` (along with a subset of VT323) and renamed Runtime Mono, as the licence requires for a modified version under a Reserved Font Name.
 - **[VT323](https://fonts.google.com/specimen/VT323)**: Copyright 2011, The VT323 Project Authors
 - **[Cousine](https://fonts.google.com/specimen/Cousine)**: Copyright 2026 The Cousine Project Authors
+
+One more of Runtime's is not under the OFL:
+
+- **Gothic**, the watch's own system font from [PebbleOS](https://github.com/coredevices/PebbleOS), under the [Apache License 2.0](https://github.com/coredevices/PebbleOS/blob/main/LICENSE). The watch draws Desktop 2000's readouts in it from its own firmware, so the `.pbw` carries none of it. The settings page carries the glyphs those readouts use as bitmaps in `watchfaces/runtime/src/settings-app/data/system-glyphs.g.ts`, cut from PebbleOS's font files so the page draws them as the watch does.
+
+The settings page also cuts a slot's words to fit the way PebbleOS's own text layout does, following its code in `watchfaces/runtime/src/settings-app/glyphs/layout.ts`, under the same [Apache License 2.0](https://github.com/coredevices/PebbleOS/blob/main/LICENSE).
 
 ## Icons
 

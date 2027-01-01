@@ -9,6 +9,8 @@
     "dev": {},
     "code-style": {
       "prettier": true
-    }
+    },
+    "settings": {},
+    "thumbnails": {}
   }
 }

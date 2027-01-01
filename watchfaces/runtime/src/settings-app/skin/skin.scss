@@ -1,0 +1,978 @@
+// the Desktop 95 skin over the settings shell: the app as one grey window on a teal desktop, with each section
+// a raised panel under a flat navy title bar, bevelled buttons that sink when pressed, picks that press in with
+// the 95 dither, checkbox switches, white sunken fields with a drop button, the taskbar as the tab bar, and a
+// yellow tooltip for the toast. VT323 sets the titles and Runtime Mono the rest. it styles only the shell's
+// tokens and its data-part pieces
+
+@use 'tokens' as *;
+
+:root {
+  // the desktop behind the windows, 95's own teal. no words sit on it: the opening line and the strip under
+  // the top bar take the strip's grey, and the save state's solid blocks their own words, so it only has to
+  // hold the navy accent of a pushed page's header at 3 to 1
+  --sa-page: #008080;
+  --sa-strip: #c0c0c0;
+  --sa-on-warn: #ffffe1;
+  --sa-on-danger: #ffffff;
+  --sa-card: #c0c0c0;
+  --sa-panel: #c0c0c0;
+  --sa-inset: #ffffff;
+  --sa-raise: #c0c0c0;
+  --sa-raise-press: #c0c0c0;
+  --sa-line: #808080;
+  // a field's or an outlined button's edge where the skin leaves the shell's own, black like a window's
+  // outer frame. 6.2 to 1 or better on every fill it sits on
+  --sa-line-control: #000000;
+  --sa-ink: #000000;
+  --sa-ink-2: #000000;
+  --sa-ink-muted: #000000;
+  // the words on a control that cannot be used now, darker than 95's grey so they still read at 4.5 to 1,
+  // with the white emboss under them
+  --sa-ink-off: #4a4a4a;
+  --sa-accent: #000080;
+  --sa-accent-press: #0000a8;
+  --sa-accent-ink: #000080;
+  --sa-accent-tint: rgba(0, 0, 128, 0.15);
+  // the card just edited, faint so a greyed Place still reads on it
+  --sa-edited-tint: rgba(0, 0, 128, 0.06);
+  // a select's arrow, black as 95 draws it
+  --sa-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
+  --sa-on-accent: #ffffff;
+  --sa-picked: #000080;
+  --sa-info-line: #000080;
+  --sa-info-tint: rgba(0, 0, 128, 0.08);
+  --sa-danger-line: #800000;
+  // dark enough to read on the grey windows and to carry the desktop's colour as words over it
+  --sa-danger-ink: #500000;
+  // a warning is near black words on the tooltip yellow, as 95 wrote one, since the shell writes the
+  // desktop's colour over this too
+  --sa-warn: #302000;
+  --sa-warn-tint: #ffffe1;
+  // the desktop's dots, a darker teal every 6 px, fixed to the screen so the page under the app and the app
+  // itself line up where they meet
+  --sa-backdrop: radial-gradient(#006a6a 1px, transparent 1.2px) 0 0 / 6px 6px fixed;
+  --sa-font: 'Runtime Mono', 'Share Tech Mono', ui-monospace, Consolas, monospace;
+  // buttons, chips, and tabs keep the body face, as the 95 desktop's do. the titles take VT323 from --rt-title
+  --sa-font-display: var(--sa-font);
+  --sa-mono: 'Runtime Mono', ui-monospace, Consolas, monospace;
+  --sa-radius-card: 0;
+  --sa-radius-control: 0;
+  --sa-radius-chip: 0;
+  // 95 titles keep the case they are written in
+  --sa-head-case: none;
+  // the taskbar: a 55 px row of buttons inside 5 px over it and 4 px under it, with 4 px between them
+  --sa-tab-bar-height: 64px;
+  --sa-tab-gap: 4px;
+
+  // the 95 window colours. the skin spec checks the words drawn on each
+  --rt-face: #c0c0c0;
+  --rt-light: #dfdfdf;
+  --rt-hi: #ffffff;
+  --rt-shadow: #808080;
+  --rt-dark: #000000;
+  --rt-title: #000080;
+  --rt-title-ink: #ffffff;
+  --rt-tip: #ffffe1;
+  // the save state's block when the watch refused a save, white on maroon
+  --rt-refused: #800000;
+  --rt-refused-ink: #ffffff;
+  --rt-title-font: 'VT323', 'Runtime Mono', ui-monospace, monospace;
+}
+
+// a raised edge: white and light grey up and left, black and dark grey down and right
+$raised:
+  inset -1px -1px var(--rt-dark),
+  inset 1px 1px var(--rt-hi),
+  inset -2px -2px var(--rt-shadow),
+  inset 2px 2px var(--rt-light);
+
+// a sunken edge, the raised one turned over, for fields, wells, and a pressed button
+$sunken:
+  inset -1px -1px var(--rt-hi),
+  inset 1px 1px var(--rt-shadow),
+  inset -2px -2px var(--rt-light),
+  inset 2px 2px var(--rt-dark);
+
+// the default button's edge, one black line round a raised edge
+$default:
+  inset 0 0 0 1px var(--rt-dark),
+  inset -2px -2px var(--rt-dark),
+  inset 2px 2px var(--rt-hi),
+  inset -3px -3px var(--rt-shadow),
+  inset 3px 3px var(--rt-light);
+
+// the 95 dither: white and grey pixels in a check, which a pressed in toggle shows
+$dither: repeating-conic-gradient(var(--rt-hi) 0 25%, var(--rt-face) 0 50%) 0 0 / 2px 2px;
+
+// a drop button as a picture, for a select, which has no piece of its own to draw one on. 26 by 40, raised,
+// with the black arrow in its middle
+$drop-button: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='40' viewBox='0 0 26 40' shape-rendering='crispEdges'%3E%3Crect width='26' height='40'/%3E%3Crect width='25' height='39' fill='%23fff'/%3E%3Crect x='1' y='1' width='24' height='38' fill='%23808080'/%3E%3Crect x='1' y='1' width='23' height='37' fill='%23dfdfdf'/%3E%3Crect x='2' y='2' width='22' height='36' fill='%23c0c0c0'/%3E%3Cpath d='M9 18h7v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
+
+// a 95 checkbox's tick, seven pixels square, black
+$tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v3h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-3h1v1h1v1h1v-1h1v-1h1z'/%3E%3C/svg%3E");
+
+// the title bar's little computer, twelve pixels square drawn at double size
+$computer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect width='12' height='9'/%3E%3Crect width='11' height='8' fill='%23fff'/%3E%3Crect x='1' y='1' width='10' height='7' fill='%23c0c0c0'/%3E%3Crect x='2' y='2' width='8' height='5'/%3E%3Crect x='3' y='3' width='6' height='3' fill='%2300a8a8'/%3E%3Crect x='5' y='9' width='2' height='1' fill='%23808080'/%3E%3Crect x='1' y='10' width='10' height='2'/%3E%3Crect x='1' y='10' width='9' height='1' fill='%23c0c0c0'/%3E%3C/svg%3E");
+
+// a raised grey button, sinking while held and showing the words held back in grey with a white emboss
+@mixin bevel-button {
+  border: 0;
+  border-radius: 0;
+  background: var(--rt-face);
+  box-shadow: $raised;
+  color: var(--sa-ink);
+
+  &:active:not(:disabled):not([aria-disabled='true']) {
+    background: var(--rt-face);
+    box-shadow: $sunken;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    background: var(--rt-face);
+    box-shadow: $raised;
+    color: var(--sa-ink-off);
+    text-shadow: 1px 1px 0 var(--rt-hi);
+  }
+
+  // 95's focus is a dotted line just inside the button's edge
+  &:focus-visible {
+    outline: 1px dotted var(--rt-dark);
+    outline-offset: -5px;
+  }
+}
+
+// a toggle that presses in: raised while off, and sunk into the dither while on
+@mixin press-toggle($on) {
+  @include bevel-button;
+
+  &#{$on} {
+    background: $dither;
+    box-shadow: $sunken;
+    color: var(--sa-ink);
+  }
+
+  // a held back pick still shows what is picked
+  &#{$on}:disabled {
+    background: $dither;
+    box-shadow: $sunken;
+  }
+}
+
+// a window's title, VT323 in white on the bar's navy
+@mixin title-words($size) {
+  padding: 0;
+  background: none;
+  color: var(--rt-title-ink);
+  font-family: var(--rt-title-font);
+  font-size: $size;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  text-transform: none;
+}
+
+// a white sunken field
+@mixin field {
+  border: 0;
+  border-radius: 0;
+  background: var(--sa-inset);
+  box-shadow: $sunken;
+  color: var(--sa-ink);
+}
+
+// a 95 property sheet's tab: raised on its top and sides and open along its foot, the picked one a little
+// taller and over the box's edge
+@mixin sheet-tab($picked) {
+  margin-top: 4px;
+  border: 0;
+  border-radius: 0;
+  background: var(--rt-face);
+  box-shadow:
+    inset 1px 1px var(--rt-hi),
+    inset 2px 2px var(--rt-light),
+    inset -1px 0 var(--rt-dark),
+    inset -2px 0 var(--rt-shadow);
+  color: var(--sa-ink);
+
+  &#{$picked} {
+    position: relative;
+    z-index: 1;
+    margin: 0 -2px -2px;
+    padding-bottom: 2px;
+    background: var(--rt-face);
+    box-shadow:
+      inset 1px 1px var(--rt-hi),
+      inset 2px 2px var(--rt-light),
+      inset -1px 0 var(--rt-dark),
+      inset -2px 0 var(--rt-shadow);
+    color: var(--sa-ink);
+  }
+
+  &:active:not(#{$picked}) {
+    background: var(--rt-face);
+  }
+
+  &:focus-visible {
+    outline: 1px dotted var(--rt-dark);
+    outline-offset: -5px;
+  }
+}
+
+// a strip of property sheet tabs along a grey edge
+@mixin sheet-tab-strip {
+  align-items: flex-end;
+  gap: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+// every rule sits under :root, so a skin rule outweighs the shell's own one class rules wherever the bundle
+// puts this stylesheet
+:root {
+  // the whole app is one 95 window on the dotted desktop: the title bar its title, the top bar its toolbar,
+  // the pages its grey face, and the taskbar along its foot. the frame is drawn outside the box, since the
+  // pages and the taskbar are fixed over its edges. on a phone the window fills the width and the frame sits
+  // off the screen
+  [data-part='app'] {
+    background: var(--rt-face);
+    box-shadow:
+      -1px 0 var(--rt-light),
+      1px 0 var(--rt-shadow),
+      -2px 0 var(--rt-hi),
+      2px 0 var(--rt-dark);
+  }
+
+  // a page covers the window's edges where it fills the width, so it wears the same frame. the shell paints
+  // the grounds behind a page's bars and sticky pieces in the page colour, so inside the column that colour is
+  // the window's grey. the page under the column runs the full width, so it keeps the dotted teal either side
+  [data-part='page-column'] {
+    --sa-page: var(--rt-face);
+
+    background: var(--rt-face);
+    box-shadow:
+      -1px 0 var(--rt-light),
+      1px 0 var(--rt-shadow),
+      -2px 0 var(--rt-hi),
+      2px 0 var(--rt-dark);
+  }
+
+  // a pushed page's back button is a raised grey button on its bar, a full 44 px tap
+  [data-part='page-back'] {
+    @include bevel-button;
+
+    width: 44px;
+    min-height: 44px;
+  }
+
+  // a ⋯ that opens a menu is a raised grey button, sinking while its menu is open
+  [data-part='more-button'] {
+    @include bevel-button;
+
+    &[aria-expanded='true'] {
+      box-shadow: $sunken;
+    }
+  }
+
+  // the Setups sheet's five setups press in, as the chips do, the one being edited sunk into the dither
+  [data-part='library-tab'] {
+    @include press-toggle('[aria-pressed="true"]');
+
+    // the shell writes the open setup's number and jobs in the accent's own ink, which the dither drowns
+    &[aria-pressed='true'] * {
+      color: var(--sa-ink);
+    }
+  }
+
+  // the box under any strip of tabs is a raised grey panel, the property sheet the tabs open
+  [data-part='tab-box'] {
+    border: 0;
+    border-radius: 0;
+    background: var(--rt-face);
+    box-shadow: $raised;
+  }
+
+  // the colour picker's colours to edit are property sheet tabs too
+  [data-part='colour-tabs'] {
+    @include sheet-tab-strip;
+  }
+
+  [data-part='colour-tabs-tab'] {
+    @include sheet-tab('[aria-pressed="true"]');
+
+    font-weight: 400;
+  }
+
+  // a backup part's checkbox is 95's: a white sunken square with a black tick, the shell's mark hidden
+  [data-part='tick-box'] {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 0;
+    background: var(--sa-inset);
+    box-shadow: $sunken;
+    color: transparent;
+  }
+
+  [aria-checked='true'] > [data-part='tick-box'] {
+    border: 0;
+    background: $tick center / 14px 14px no-repeat, var(--sa-inset);
+    color: transparent;
+  }
+
+  [data-part='tick']:focus-visible {
+    outline: 1px dotted var(--rt-dark);
+    outline-offset: 2px;
+  }
+
+  // the title strip is a grey window frame round the navy bar
+  [data-part='title-area'] {
+    padding: 3px 3px 0;
+    background: var(--rt-face);
+    box-shadow:
+      inset 1px 1px var(--rt-light),
+      inset 2px 2px var(--rt-hi);
+  }
+
+  [data-part='title-bar'] {
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 0 8px;
+    background: var(--rt-title);
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 24px;
+      height: 24px;
+      background: $computer no-repeat center / 24px 24px;
+      image-rendering: pixelated;
+    }
+  }
+
+  [data-part='title-label'] {
+    @include title-words(20px);
+  }
+
+  [data-part='status-bar'] {
+    gap: 6px;
+    height: auto;
+    min-height: 64px;
+    padding: 8px 8px 10px;
+    border-bottom: 0;
+    background: var(--rt-face);
+    box-shadow:
+      inset 0 -1px var(--rt-shadow),
+      inset 0 -2px var(--rt-dark);
+  }
+
+  // the strip under the bar while a save is refused or the watch is out of reach sits in the same grey, so
+  // its words read on the window's face rather than the desktop
+  [data-part='status-bar'] ~ * {
+    background: var(--rt-face);
+    color: var(--sa-ink);
+  }
+
+  // the open setup's name and jobs in a white sunken box, with a drop button at its end
+  [data-part='library-pill'] {
+    gap: 6px;
+    height: auto;
+    min-height: 52px;
+    padding: 2px 2px 2px 8px;
+    @include field;
+
+    &:active,
+    &[aria-expanded='true'] {
+      box-shadow: $sunken;
+    }
+
+    &:focus-visible {
+      outline: 1px dotted var(--rt-dark);
+      outline-offset: -4px;
+    }
+  }
+
+  [data-part='library-name'] {
+    color: var(--sa-ink);
+    font-family: var(--rt-title-font);
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  [data-part='library-jobs'] {
+    color: var(--sa-picked);
+    font-size: 13px;
+  }
+
+  // Runtime Mono comes in one weight, so anything the shell sets bold would draw a smeared copy of it. these
+  // are the ones the shell sets bold: the jobs line, each setup's number and tag, the sheet's card titles, a
+  // backup part's name, the palette's count line, and a sheet's close cross
+  [data-part='sheet-close'],
+  [data-part='library-pill'] *,
+  [data-part='library-tab'] *,
+  [data-part='sheet'] [data-part='card'] span,
+  [data-part='tick'] > span,
+  [data-part='tab-box'] > :last-child {
+    font-weight: 400;
+  }
+
+  // a location row's picked place, None Picked included, which the shell sets bold too
+  [data-part='picked-place'] {
+    font-weight: 400;
+  }
+
+  // the shell writes its caret as a letter, so the drop button hides it and draws its own arrow
+  [data-part='library-caret'] {
+    position: relative;
+    align-self: stretch;
+    width: 26px;
+    margin-left: auto;
+    padding: 0;
+    background: var(--rt-face);
+    box-shadow: $raised;
+    color: transparent;
+    font-size: 0;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 7px;
+      height: 4px;
+      margin: -2px 0 0 -4px;
+      background: var(--sa-caret) no-repeat center / 7px 4px;
+    }
+  }
+
+  [aria-expanded='true'] > [data-part='library-caret'] {
+    box-shadow: $sunken;
+  }
+
+  [data-part='undo'],
+  [data-part='redo'] {
+    @include bevel-button;
+
+    font-size: 22px;
+  }
+
+  // how the save stands, in a sunken grey box. busy goes navy, an offline save the tooltip yellow, and a
+  // refused one white on maroon. the tone in the selector outweighs the shell's solid block
+  [data-part='save-state'][data-tone] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    margin-left: 0;
+    padding: 0 10px;
+    background: var(--rt-face);
+    box-shadow: $sunken;
+    color: var(--sa-ink);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.2;
+
+    &[data-tone='busy'] {
+      color: var(--sa-picked);
+    }
+
+    &[data-tone='warning'] {
+      background: var(--rt-tip);
+      color: var(--sa-ink);
+    }
+
+    &[data-tone='danger'] {
+      background: var(--rt-refused);
+      color: var(--rt-refused-ink);
+    }
+  }
+
+  // a section is a grey window: a raised frame, then its navy title bar, then the rows on the face
+  [data-part='section'],
+  [data-part='card'] {
+    border: 0;
+    border-radius: 0;
+    background: var(--rt-face);
+    box-shadow: $raised;
+  }
+
+  [data-part='section'] {
+    padding: 3px;
+  }
+
+  [data-part='section-head'] {
+    align-items: center;
+    min-height: 28px;
+    padding: 0 4px 0 8px;
+    background: var(--rt-title);
+  }
+
+  [data-part='section-label'] {
+    @include title-words(20px);
+  }
+
+  // the badge is a small sunken grey box riding the title bar's far end, set in like the save state, since
+  // it only says which setup the section edits and a raised box would read as a button
+  [data-part='section-badge'] {
+    right: 4px;
+    padding: 3px 8px;
+    background: var(--rt-face);
+    box-shadow: $sunken;
+    color: var(--sa-ink);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  [data-part='page-head'] {
+    align-items: center;
+    padding: 2px;
+    background: var(--rt-title);
+  }
+
+  [data-part='page-label'] {
+    @include title-words(24px);
+
+    flex: 1;
+    gap: 10px;
+    padding-right: 8px;
+  }
+
+  // the back arrow is a raised grey button at the bar's start. it has no part of its own, so it is found
+  // as the label's button
+  [data-part='page-label'] > button {
+    @include bevel-button;
+
+    width: 44px;
+    min-height: 44px;
+  }
+
+  [data-part='row-name'] {
+    color: var(--sa-ink);
+    font-weight: 400;
+  }
+
+  // a group's heading in navy VT323 over an etched line
+  [data-part='row-heading'],
+  [data-part='starter-heading'] {
+    color: var(--sa-picked);
+    font-family: var(--rt-title-font);
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
+
+  // Start Fresh sits under the card's own title, so it steps down to stay under it
+  [data-part='starter-heading'] {
+    font-size: 17px;
+  }
+
+  [data-part='row-heading'] {
+    border-bottom: 1px solid var(--rt-shadow);
+    box-shadow: 0 1px 0 var(--rt-hi);
+  }
+
+  [data-part='starter-help'] {
+    color: var(--sa-ink);
+  }
+
+  // the starters two across, so each name keeps to a line or two on a phone. the strip has no part of its own,
+  // so it is found as the help line's neighbour
+  [data-part='starter-help'] + * {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-part='button'],
+  [data-part='reset-button'],
+  [data-part='row-link'],
+  [data-part='toast-button'] {
+    @include bevel-button;
+
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  // the default button wears one black line round its raised edge, as 95's did
+  [data-part='button-primary'],
+  [data-part='search-button'] {
+    @include bevel-button;
+
+    box-shadow: $default;
+    font-weight: 400;
+
+    // the shell darkens a primary button's accent under a hover, which would put the black words on navy. this
+    // matches the shell's hover rule and comes after it, so the button stays grey
+    @include hover {
+      background: var(--rt-face);
+      color: var(--sa-ink);
+    }
+
+    // 95 drops the black line from a default button that cannot be used, so it reads as held back
+    &:disabled,
+    &[aria-disabled='true'] {
+      box-shadow: $raised;
+    }
+  }
+
+  [data-part='chip'] {
+    @include press-toggle('[aria-pressed="true"]');
+
+    font-weight: 400;
+    --pf-icon-cut: var(--rt-face);
+
+    // a chip held back, such as a job on an empty setup, stays a raised button with its words greyed, as 95
+    // drew one. the shell draws a flat outline for it, so this matches the shell's rule and comes after it
+    &:disabled:not([aria-pressed='true']):not([aria-checked='true']) {
+      background: var(--rt-face);
+      box-shadow: $raised;
+      color: var(--sa-ink-off);
+      text-shadow: 1px 1px 0 var(--rt-hi);
+    }
+
+    &[aria-checked='true'] {
+      background: $dither;
+      box-shadow: $sunken;
+      color: var(--sa-ink);
+    }
+
+    &[aria-pressed='true'] {
+      --pf-icon-cut: var(--rt-face);
+    }
+  }
+
+  // a select is a white sunken box with its choice in black and a drop button at its end
+  [data-part='select'] {
+    @include field;
+
+    padding: 0 34px 0 10px;
+    background: var(--sa-inset) $drop-button no-repeat right 2px center / 26px 40px;
+    color: var(--sa-ink);
+    font-weight: 400;
+
+    option {
+      background: var(--sa-inset);
+      color: var(--sa-ink);
+    }
+
+    &:focus-visible {
+      outline: 1px dotted var(--rt-dark);
+      outline-offset: -5px;
+    }
+  }
+
+  [data-part='text-field'] {
+    @include field;
+  }
+
+  // a switch is a 95 checkbox with its On or Off beside it: a white sunken square that shows a tick when on
+  // and greys while held
+  // 64 px at most, so a long name such as Fall Back to Manual Location keeps its switch beside it at 360 px
+  [data-part='switch'] {
+    gap: 6px;
+    width: auto;
+    min-width: 64px;
+    justify-content: flex-start;
+    padding: 0 4px;
+
+    &:focus-visible {
+      outline: 1px dotted var(--rt-dark);
+      outline-offset: -2px;
+    }
+  }
+
+  [data-part='switch-track'],
+  [data-part='flag-track'] {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    background: var(--sa-inset);
+    box-shadow: $sunken;
+
+    // the tick is the 7 px picture at twice its size, so every pixel of it lands on whole pixels
+    &::after {
+      top: 5px;
+      left: 5px;
+      width: 14px;
+      height: 14px;
+      background: none;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  [aria-checked='true'] > [data-part='switch-track'],
+  [aria-pressed='true'] > [data-part='flag-track'] {
+    border: 0;
+    background: var(--sa-inset);
+
+    &::after {
+      background: $tick no-repeat center / 14px 14px;
+      transform: none;
+    }
+  }
+
+  :active > [data-part='switch-track'],
+  :active > [data-part='flag-track'] {
+    background: var(--rt-face);
+  }
+
+  [data-part='switch-word'] {
+    display: block;
+    min-width: 3ch;
+    color: var(--sa-ink);
+    font-size: 16px;
+  }
+
+  // a Header or Border switch is the same checkbox with its name beside it, with no box round the two
+  [data-part='flag'] {
+    border: 0;
+    color: var(--sa-ink);
+    font-size: 14px;
+    font-weight: 400;
+
+    &:focus-visible {
+      outline: 1px dotted var(--rt-dark);
+      outline-offset: -2px;
+    }
+  }
+
+  // a panel's sizes and the Plugins page's two tabs are 95 property sheet tabs
+  [data-part='size-tabs'],
+  [data-part='area-tabs'] {
+    @include sheet-tab-strip;
+  }
+
+  [data-part='size-tabs-tab'] {
+    @include sheet-tab('[aria-selected="true"]');
+
+    font-weight: 400;
+  }
+
+  [data-part='area-tabs-tab'] {
+    @include sheet-tab('[aria-pressed="true"]');
+
+    font-weight: 400;
+  }
+
+  [data-part='size-tabs-mark'],
+  [data-part='size-chip-key'] {
+    color: inherit;
+    font-weight: 400;
+  }
+
+  // the plugin editor's size and header choices press in, as the chips do
+  [data-part='size-chip'],
+  [data-part='header-chip'] {
+    @include press-toggle('[aria-pressed="true"]');
+
+    font-weight: 400;
+  }
+
+  // a tile's name takes the list selection's navy while it is the pick
+  [data-part='tile'] {
+    font-weight: 400;
+  }
+
+  [data-part='tile-name'] {
+    color: var(--sa-ink);
+  }
+
+  [data-part='tile-picked'] {
+    color: var(--sa-picked);
+  }
+
+  [data-part='tile'][aria-pressed='true'] [data-part='tile-name'] {
+    background: var(--rt-title);
+    color: var(--rt-title-ink);
+    outline: 1px dotted var(--rt-dark);
+    outline-offset: 1px;
+  }
+
+  [data-part='tile'][aria-pressed='true'] [data-part='tile-picked'] {
+    color: inherit;
+  }
+
+  // a picture card shows its shot in a sunken black frame, and the picked one's name in the list selection
+  [data-part='picture-card'] {
+    border-radius: 0;
+
+    &[aria-pressed='true'] [data-part='picture-card-shot'] {
+      outline: 0;
+    }
+
+    &[aria-pressed='true'] [data-part='picture-card-name'] {
+      align-self: center;
+      padding: 0 4px;
+      background: var(--rt-title);
+      color: var(--rt-title-ink);
+      outline: 1px dotted var(--rt-dark);
+      outline-offset: 1px;
+    }
+
+    &:focus-visible {
+      outline: 1px dotted var(--rt-dark);
+      outline-offset: -1px;
+    }
+  }
+
+  [data-part='picture-card-shot'] {
+    padding: 2px;
+    border-radius: 0;
+    background: var(--rt-dark);
+    box-shadow: $sunken;
+  }
+
+  [data-part='picture-card-name'] {
+    color: var(--sa-ink);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  // a sheet is a grey window rising from the foot, its title bar flush to the frame and its close a raised
+  // button at the bar's end
+  [data-part='sheet'] {
+    padding: 3px;
+    border: 0;
+    border-radius: 0;
+    background: var(--rt-face);
+    box-shadow: $raised;
+  }
+
+  // tall enough that the close button inside it, 2 px in from each edge, is a full 44 px tap
+  [data-part='sheet-head'] {
+    align-items: center;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 48px 0 8px;
+    background: var(--rt-title);
+  }
+
+  [data-part='sheet-label'] {
+    @include title-words(26px);
+  }
+
+  [data-part='sheet-close'] {
+    @include bevel-button;
+
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    width: 44px;
+    font-size: 20px;
+  }
+
+  // the toast is a yellow tooltip with a hard shadow, and its Undo a grey button
+  [data-part='toast'] {
+    border: 1px solid var(--rt-dark);
+    border-radius: 0;
+    background: var(--rt-tip);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+    color: var(--sa-ink);
+    font-weight: 400;
+  }
+
+  // the taskbar: grey with a light line along its top, and each tab a raised button. the one showing is
+  // pressed in with the dither and its name underlined
+  [data-part='tab-bar'] {
+    padding: 5px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    border-top: 0;
+    background: var(--rt-face);
+    box-shadow:
+      inset 0 1px var(--rt-light),
+      inset 0 2px var(--rt-hi);
+  }
+
+  [data-part='tab'] {
+    @include bevel-button;
+
+    gap: 4px;
+    min-height: 55px;
+    padding: 4px 4px 0;
+    font-size: 14px;
+    font-weight: 400;
+
+    &[aria-current='page'] {
+      background: $dither;
+      box-shadow: $sunken;
+      color: var(--sa-ink);
+      font-weight: 400;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &[aria-current='page'] [data-part='tab-icon'] {
+      color: var(--sa-ink);
+    }
+
+    &:focus-visible {
+      outline-offset: -6px;
+    }
+  }
+
+  [data-part='tab-icon'] {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2;
+  }
+
+  // a tab's count is a small navy box beside its drawing
+  [data-part='tab-badge'] {
+    background: var(--rt-title);
+    color: var(--rt-title-ink);
+    font-weight: 400;
+  }
+}
+
+// the wide rules sit under body, so they outweigh the shell's own wide rules, which carry a class more
+body {
+  // wide, a page stands beside the watch inside the window, so only its right edge is the window's
+  [data-part='page-column'] {
+    @include wide {
+      box-shadow:
+        1px 0 var(--rt-shadow),
+        2px 0 var(--rt-dark);
+    }
+  }
+
+  // a sheet opens as a window in the middle, with the same frame on every side
+  [data-part='sheet'] {
+    @include wide {
+      border: 0;
+      box-shadow:
+        $raised,
+        2px 2px 0 rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  // wide, the taskbar's buttons keep a fixed width from the left, as 95's did, each with its drawing beside
+  // its name
+  [data-part='tab-strip'] {
+    @include wide {
+      display: flex;
+      gap: 4px;
+    }
+  }
+
+  [data-part='tab'] {
+    @include wide {
+      flex: 0 0 200px;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 0 14px;
+      font-size: 16px;
+    }
+  }
+
+  [data-part='tab-badge'] {
+    @include wide {
+      position: static;
+      margin-left: auto;
+    }
+  }
+}

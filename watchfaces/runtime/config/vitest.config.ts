@@ -1,7 +1,7 @@
 /**
  * Vitest config for the unit's own specs.
  *
- * Runs every *.spec.ts the unit holds in node. A spec that needs a DOM opts in to jsdom with a pragma at
+ * Runs every *.spec.ts under src/ and tools/ in node. A spec that needs a DOM opts in to jsdom with a pragma at
  * the top of its file. The framework's specs stay with the framework, so paf/ is never searched.
  *
  * It sits in config/ with the unit's other configs, and sets the unit's root as the one its paths are
@@ -13,7 +13,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   root: path.resolve(import.meta.dirname, '..'),
   test: {
-    include: ['src/**/*.spec.ts'],
+    include: ['src/**/*.spec.ts', 'tools/**/*.spec.ts'],
     exclude: ['**/node_modules/**', 'paf/**', 'targets/**'],
     coverage: {
       provider: 'v8',

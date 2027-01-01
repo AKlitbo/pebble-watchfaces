@@ -1,0 +1,87 @@
+/**
+ * The Build page's Watch section: the watch in the open setup's look, and a button for each of its four
+ * slots under it, two across. A slot is only 21 pixels tall on a phone, so the buttons carry the taps rather
+ * than the picture, and each names what its slot shows.
+ */
+
+import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
+import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
+import type { RuntimeChange, RuntimeFace } from '../model/doc';
+import type { RuntimeLook } from '../model/look';
+import type { OpenAction, OpenState } from '../model/open';
+import { useBuild } from './build.tsx';
+import { SETUPS_SHEET } from './setups';
+import { slotTitle, slotViews } from './slots';
+import { PaintedWatch } from './painted.tsx';
+import './build.scss';
+
+/** What the Watch section says over the watch. */
+export const WATCH_HINT = 'Tap a slot below to pick what it shows.';
+
+/** What the Watch section says for an empty setup. */
+export const EMPTY_SETUP = 'This setup is empty. Start it from a desktop or a copy in the Setups sheet.';
+
+/**
+ * The watch in a look, at the screen's own shape, with the readout each slot shows painted in.
+ *
+ * @param props The look.
+ * @return The picture.
+ */
+export function WatchPicture({ look }: { look: RuntimeLook }) {
+  const shown = slotViews(look).map((view) => view.shown);
+
+  return <PaintedWatch class="rb-watch-shot" look={look} shown={shown} />;
+}
+
+/**
+ * The Watch section, with the open setup's watch and its slots, or a way to start an empty setup.
+ *
+ * @return The section.
+ */
+export function WatchSection() {
+  const build = useBuild();
+  const { dispatch } = useShell<RuntimeFace, RuntimeChange, OpenState, OpenAction>();
+  const { look } = build;
+
+  if (!look) {
+    return (
+      <Section id="watch" title="Watch">
+        <p class="rb-hint">{EMPTY_SETUP}</p>
+        <button type="button" class="rb-start" data-part="button" onClick={() => dispatch({ type: 'sheet', sheet: SETUPS_SHEET })}>
+          Open Setups
+        </button>
+      </Section>
+    );
+  }
+
+  return (
+    <Section id="watch" title="Watch">
+      <p class="rb-hint">{WATCH_HINT}</p>
+      <div class="rb-watch">
+        <WatchPicture look={look} />
+      </div>
+      <div class="rb-slots" role="group" aria-label="Slots">
+        {slotViews(look).map((view) => (
+          <button
+            key={view.slot}
+            type="button"
+            class="rb-slot"
+            data-part="button"
+            aria-label={slotTitle(view.slot) + ': ' + view.name + (view.isDefault ? ', Default' : '')}
+            aria-haspopup="dialog"
+            aria-expanded={build.slot === view.slot}
+            onClick={() => build.openSlot(view.slot)}
+          >
+            <span class="rb-slot-number" aria-hidden="true">
+              {view.slot + 1}
+            </span>
+            <span class="rb-slot-text" aria-hidden="true">
+              <span class="rb-slot-name">{view.name}</span>
+              {view.isDefault && <span class="rb-slot-tag">Default</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+    </Section>
+  );
+}

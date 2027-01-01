@@ -1,0 +1,56 @@
+{
+  "opening": "clay-3.0.0",
+  "phone": null,
+  "steps": [
+    {
+      "step": "open and save",
+      "change": null,
+      "sent": {
+        "APPEARANCE_DESKTOP": { "value": "2" },
+        "APPEARANCE_THEME": { "value": "4" },
+        "APPEARANCE_DESKTOP_THEME": { "value": "2" },
+        "BATTERY_DISPLAY": { "value": "1" },
+        "APPEARANCE_SLOT_1": { "value": "8" },
+        "APPEARANCE_SLOT_2": { "value": "3" },
+        "APPEARANCE_SLOT_3": { "value": "22" },
+        "APPEARANCE_SLOT_4": { "value": "21" },
+        "CONNECTION_BLUETOOTH_ICON": { "value": true },
+        "CONNECTION_VIBE_CONNECT": { "value": "2" },
+        "CLOCK_DATE_FORMAT": { "value": "%d.%m.%Y" },
+        "CLOCK_TIME_FORMAT": { "value": "2" },
+        "WEATHER_TEMPERATURE_UNIT": { "value": "1" },
+        "WEATHER_WIND_UNIT": { "value": "1" },
+        "LOCATION_USE_GPS": { "value": false },
+        "LOCATION_GPS_FALLBACK": { "value": true },
+        "LOCATION_NAME": {
+          "value": "{\"lat\":51.50853,\"lon\":-0.12574,\"label\":\"London, England, United Kingdom\",\"offset\":0,\"tz\":\"Europe/London\"}"
+        }
+      }
+    },
+    {
+      "step": "connection icon toggled",
+      "change": { "toggle": "CONNECTION_BLUETOOTH_ICON" },
+      "sent": {
+        "APPEARANCE_DESKTOP": { "value": "2" },
+        "APPEARANCE_THEME": { "value": "4" },
+        "APPEARANCE_DESKTOP_THEME": { "value": "2" },
+        "BATTERY_DISPLAY": { "value": "1" },
+        "APPEARANCE_SLOT_1": { "value": "8" },
+        "APPEARANCE_SLOT_2": { "value": "3" },
+        "APPEARANCE_SLOT_3": { "value": "22" },
+        "APPEARANCE_SLOT_4": { "value": "21" },
+        "CONNECTION_BLUETOOTH_ICON": { "value": false },
+        "CONNECTION_VIBE_CONNECT": { "value": "2" },
+        "CLOCK_DATE_FORMAT": { "value": "%d.%m.%Y" },
+        "CLOCK_TIME_FORMAT": { "value": "2" },
+        "WEATHER_TEMPERATURE_UNIT": { "value": "1" },
+        "WEATHER_WIND_UNIT": { "value": "1" },
+        "LOCATION_USE_GPS": { "value": false },
+        "LOCATION_GPS_FALLBACK": { "value": true },
+        "LOCATION_NAME": {
+          "value": "{\"lat\":51.50853,\"lon\":-0.12574,\"label\":\"London, England, United Kingdom\",\"offset\":0,\"tz\":\"Europe/London\"}"
+        }
+      }
+    }
+  ]
+}

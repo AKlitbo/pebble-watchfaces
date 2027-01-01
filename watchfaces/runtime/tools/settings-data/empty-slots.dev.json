@@ -1,0 +1,389 @@
+{
+  "clock": "08:00",
+  "date": "2026-06-18",
+  "walk": "empty",
+  "walks": {
+    "empty": {
+      "steps": [
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 0,
+            "APPEARANCE_THEME": 1,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 0,
+            "APPEARANCE_THEME": 2,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 0,
+            "APPEARANCE_THEME": 3,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 0,
+            "APPEARANCE_THEME": 4,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 0,
+            "APPEARANCE_THEME": 5,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 0,
+            "APPEARANCE_THEME": 6,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 1,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 2,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 3,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 2,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 2,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 1,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 2,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 2,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 2,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 3,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 3,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 3,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 1,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 3,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 2,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 3,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 3,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 4,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 4,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 1,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 4,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 2,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 4,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 3,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 5,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 0,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 5,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 1,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 5,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 2,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_DESKTOP": 5,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_DESKTOP_THEME": 3,
+            "CONNECTION_VIBE_CONNECT": 0,
+            "BATTERY_DISPLAY": 0,
+            "CONNECTION_BLUETOOTH_ICON": true,
+            "APPEARANCE_SLOT_1": 21,
+            "APPEARANCE_SLOT_2": 21,
+            "APPEARANCE_SLOT_3": 21,
+            "APPEARANCE_SLOT_4": 21
+          }
+        }
+      ]
+    }
+  }
+}

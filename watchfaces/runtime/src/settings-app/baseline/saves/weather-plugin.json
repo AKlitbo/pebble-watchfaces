@@ -1,0 +1,62 @@
+{
+  "steps": [
+    { "step": "ready", "sent": [{ "SETTINGS_REQUEST": 2 }] },
+    {
+      "step": "open and save",
+      "sent": [
+        {
+          "SETTINGS_FRESH": 0,
+          "LOCATION_NAME": "",
+          "LOCATION_USE_GPS": 0,
+          "LOCATION_GPS_FALLBACK": 1,
+          "WEATHER_PROVIDER": "plugin",
+          "WEATHER_TEMPERATURE_UNIT": "0",
+          "CLOCK_DATE_FORMAT": "%b %d",
+          "APPEARANCE_THEME": "0",
+          "CLOCK_TIME_FORMAT": "0",
+          "CONNECTION_BLUETOOTH_ICON": 1,
+          "CONNECTION_VIBE_CONNECT": "0",
+          "BATTERY_DISPLAY": "0",
+          "APPEARANCE_DESKTOP": "0",
+          "APPEARANCE_DESKTOP_THEME": "0",
+          "APPEARANCE_SLOT_1": "0",
+          "APPEARANCE_SLOT_2": "0",
+          "APPEARANCE_SLOT_3": "0",
+          "APPEARANCE_SLOT_4": "0",
+          "WEATHER_WIND_UNIT": "0"
+        }
+      ]
+    },
+    {
+      "step": "weather from open-meteo",
+      "sent": [
+        { "WEATHER_PROVIDER": "openmeteo" },
+        { "WEATHER_TEMPERATURE": 0, "WEATHER_CONDITIONS": "NO LOCATION", "WEATHER_OK": 0 }
+      ]
+    },
+    { "step": "weather from the pebble app", "sent": [{ "WEATHER_PROVIDER": "plugin" }] }
+  ],
+  "stored": {
+    "clay-settings": {
+      "APPEARANCE_DESKTOP": "0",
+      "APPEARANCE_THEME": "0",
+      "APPEARANCE_DESKTOP_THEME": "0",
+      "BATTERY_DISPLAY": "0",
+      "APPEARANCE_SLOT_1": "0",
+      "APPEARANCE_SLOT_2": "0",
+      "APPEARANCE_SLOT_3": "0",
+      "APPEARANCE_SLOT_4": "0",
+      "CONNECTION_BLUETOOTH_ICON": true,
+      "CONNECTION_VIBE_CONNECT": "0",
+      "CLOCK_DATE_FORMAT": "%b %d",
+      "CLOCK_TIME_FORMAT": "0",
+      "WEATHER_PROVIDER": "plugin",
+      "WEATHER_TEMPERATURE_UNIT": "0",
+      "WEATHER_WIND_UNIT": "0",
+      "LOCATION_USE_GPS": false,
+      "LOCATION_GPS_FALLBACK": true,
+      "LOCATION_NAME": ""
+    },
+    "pluginSource:preferences/units": { "pluginUuid": null, "lastError": "noPlugin", "lastEmpty": false }
+  }
+}

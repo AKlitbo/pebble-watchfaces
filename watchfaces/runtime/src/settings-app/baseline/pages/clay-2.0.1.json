@@ -1,0 +1,52 @@
+{
+  "opening": "clay-2.0.1",
+  "phone": null,
+  "steps": [
+    {
+      "step": "open and save",
+      "change": null,
+      "sent": {
+        "APPEARANCE_DESKTOP": { "value": "4" },
+        "APPEARANCE_THEME": { "value": "5" },
+        "APPEARANCE_DESKTOP_THEME": { "value": "1" },
+        "BATTERY_DISPLAY": { "value": "2" },
+        "APPEARANCE_SLOT_1": { "value": "0" },
+        "APPEARANCE_SLOT_2": { "value": "0" },
+        "APPEARANCE_SLOT_3": { "value": "0" },
+        "APPEARANCE_SLOT_4": { "value": "0" },
+        "CONNECTION_BLUETOOTH_ICON": { "value": true },
+        "CONNECTION_VIBE_CONNECT": { "value": "1" },
+        "CLOCK_DATE_FORMAT": { "value": "%Y-%m-%d" },
+        "CLOCK_TIME_FORMAT": { "value": "1" },
+        "WEATHER_TEMPERATURE_UNIT": { "value": "0" },
+        "WEATHER_WIND_UNIT": { "value": "0" },
+        "LOCATION_USE_GPS": { "value": true },
+        "LOCATION_GPS_FALLBACK": { "value": false },
+        "LOCATION_NAME": { "value": "" }
+      }
+    },
+    {
+      "step": "connection icon toggled",
+      "change": { "toggle": "CONNECTION_BLUETOOTH_ICON" },
+      "sent": {
+        "APPEARANCE_DESKTOP": { "value": "4" },
+        "APPEARANCE_THEME": { "value": "5" },
+        "APPEARANCE_DESKTOP_THEME": { "value": "1" },
+        "BATTERY_DISPLAY": { "value": "2" },
+        "APPEARANCE_SLOT_1": { "value": "0" },
+        "APPEARANCE_SLOT_2": { "value": "0" },
+        "APPEARANCE_SLOT_3": { "value": "0" },
+        "APPEARANCE_SLOT_4": { "value": "0" },
+        "CONNECTION_BLUETOOTH_ICON": { "value": false },
+        "CONNECTION_VIBE_CONNECT": { "value": "1" },
+        "CLOCK_DATE_FORMAT": { "value": "%Y-%m-%d" },
+        "CLOCK_TIME_FORMAT": { "value": "1" },
+        "WEATHER_TEMPERATURE_UNIT": { "value": "0" },
+        "WEATHER_WIND_UNIT": { "value": "0" },
+        "LOCATION_USE_GPS": { "value": true },
+        "LOCATION_GPS_FALLBACK": { "value": false },
+        "LOCATION_NAME": { "value": "" }
+      }
+    }
+  ]
+}

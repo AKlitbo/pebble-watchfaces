@@ -16,6 +16,35 @@
   "capabilities": [
     "health"
   ],
+  "settingsPage": {
+    "entry": "src/settings-app/page.ts",
+    "assets": {
+      "vt323.woff2": "resources/settings/vt323.woff2",
+      "runtime-mono.woff2": "resources/settings/runtime-mono.woff2",
+      "cards": "resources/settings/cards",
+      "watch": "resources/settings/watch",
+      "readout-active.png": "resources/icons/readout-active.png",
+      "readout-alarm.png": "resources/icons/readout-alarm.png",
+      "readout-calendar.png": "resources/icons/readout-calendar.png",
+      "readout-calories.png": "resources/icons/readout-calories.png",
+      "readout-distance.png": "resources/icons/readout-distance.png",
+      "readout-heart.png": "resources/icons/readout-heart.png",
+      "readout-high-low.png": "resources/icons/readout-high-low.png",
+      "readout-humidity.png": "resources/icons/readout-humidity.png",
+      "readout-pressure.png": "resources/icons/readout-pressure.png",
+      "readout-rain.png": "resources/icons/readout-rain.png",
+      "readout-sleep.png": "resources/icons/readout-sleep.png",
+      "readout-steps.png": "resources/icons/readout-steps.png",
+      "readout-sunrise.png": "resources/icons/readout-sunrise.png",
+      "readout-sunset.png": "resources/icons/readout-sunset.png",
+      "readout-temp.png": "resources/icons/readout-temp.png",
+      "readout-uv.png": "resources/icons/readout-uv.png",
+      "readout-wind.png": "resources/icons/readout-wind.png",
+      "weather-now-partly-cloudy.png": "resources/icons/weather-now-partly-cloudy.png"
+    },
+    "plugins": "paf/plugins/settings/page-plugins.ts",
+    "tsconfig": "config/tsconfig.settings.json"
+  },
   "messageKeys": [
     "SETTINGS_REQUEST",
     "SETTINGS_FRESH",
@@ -25,7 +54,6 @@
     "LOCATION_USE_GPS",
     "LOCATION_GPS_FALLBACK",
     "WEATHER_PROVIDER",
-    "WEATHER_API_KEY",
     "WEATHER_TEMPERATURE_UNIT",
     "CLOCK_DATE_FORMAT",
     "APPEARANCE_THEME",
@@ -51,7 +79,13 @@
     "WEATHER_PRECIP_CHANCE",
     "WEATHER_FEELS_LIKE",
     "WEATHER_PRESSURE",
-    "WEATHER_DEW_POINT"
+    "WEATHER_DEW_POINT",
+    "APPEARANCE_NIGHT_MODE",
+    "APPEARANCE_NIGHT_START",
+    "APPEARANCE_NIGHT_END",
+    "APPEARANCE_NIGHT_SETUP",
+    "APPEARANCE_QUIET_SETUP",
+    "APPEARANCE_SETUPS"
   ],
   "resources": {
     "media": [

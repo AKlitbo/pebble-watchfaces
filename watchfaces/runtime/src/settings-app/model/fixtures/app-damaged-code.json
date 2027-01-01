@@ -1,0 +1,17 @@
+{
+  "APPEARANCE_DESKTOP": "2",
+  "APPEARANCE_THEME": "4",
+  "APPEARANCE_DESKTOP_THEME": "2",
+  "APPEARANCE_SLOT_1": "8",
+  "APPEARANCE_SLOT_2": "3",
+  "APPEARANCE_SLOT_3": "22",
+  "APPEARANCE_SLOT_4": "21",
+  "APPEARANCE_NIGHT_MODE": "1",
+  "APPEARANCE_NIGHT_START": "42",
+  "APPEARANCE_NIGHT_END": "14",
+  "APPEARANCE_NIGHT_SETUP": "1,0,3,0,5,24,0",
+  "APPEARANCE_QUIET_SETUP": "0",
+  "APPEARANCE_SETUPS": "{\"v\":2,\"setups\":[{\"name\":\"\",\"code\":\"2,4,2,8,3,22,21\"},{\"name\":\"Broken\",\"code\":\"1,0,3,0,5,24,0\"},null,null,null],\"day\":0,\"night\":1,\"quiet\":-1}",
+  "BATTERY_DISPLAY": "1",
+  "CONNECTION_BLUETOOTH_ICON": true
+}

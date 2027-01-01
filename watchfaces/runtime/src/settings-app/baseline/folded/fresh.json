@@ -1,0 +1,477 @@
+[
+  { "type": "pluginKinds", "defaultValue": "{}" },
+  { "type": "heading", "defaultValue": "Runtime Settings" },
+  {
+    "type": "text",
+    "defaultValue": "Pick a desktop for the watchface, then set up the weather so its readouts have something to show."
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Appearance" },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_DESKTOP",
+        "label": "Desktop",
+        "description": "Which computer the watchface is drawn as. Its look and a picture of it are below.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "VSCode IDE", "value": 0 },
+          { "label": "Desktop 95", "value": 1 },
+          { "label": "Desktop 2000", "value": 2 },
+          { "label": "DOS Norton Commander", "value": 3 },
+          { "label": "DOS Turbo C++ IDE", "value": 4 },
+          { "label": "NetBeans IDE", "value": 5 }
+        ]
+      },
+      {
+        "type": "themePreview",
+        "messageKey": "APPEARANCE_THEME",
+        "visibleWhen": { "key": "APPEARANCE_DESKTOP", "in": [0] },
+        "label": "Editor Theme",
+        "description": "The colours of the VS Code desktop.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Dark", "value": 0 },
+          { "label": "Light", "value": 1 },
+          { "label": "Terminal", "value": 2 },
+          { "label": "Cyberpunk", "value": 3 },
+          { "label": "Synthwave '84", "value": 4 },
+          { "label": "Mono (Black & White)", "value": 5 },
+          { "label": "Amber", "value": 6 }
+        ],
+        "previews": {
+          "0": ["long text, 4090 characters, sha256 d3b080f47464c66b"],
+          "1": ["long text, 4206 characters, sha256 5b4f073a7b6940a4"],
+          "2": ["long text, 4366 characters, sha256 99dc76190413bc4b"],
+          "3": ["long text, 4114 characters, sha256 093f798d39fcb07e"],
+          "4": ["long text, 4094 characters, sha256 a35cc3092726e9cf"],
+          "5": ["long text, 4066 characters, sha256 dfa38bea94b5b91c"],
+          "6": ["long text, 4478 characters, sha256 3ab5d709b7ae081c"]
+        }
+      },
+      {
+        "type": "themePreview",
+        "messageKey": "APPEARANCE_DESKTOP_THEME",
+        "visibleWhen": { "key": "APPEARANCE_DESKTOP", "notIn": [0] },
+        "label": "Desktop Theme",
+        "description": "Classic keeps the desktop's own colours. Dark darkens its chrome and keeps its accents. Terminal draws it in green on black, and Amber in orange on black.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Classic", "value": 0 },
+          { "label": "Dark", "value": 2 },
+          { "label": "Terminal", "value": 1 },
+          { "label": "Amber", "value": 3 }
+        ],
+        "previews": {
+          "1": {
+            "0": ["long text, 4530 characters, sha256 f4d2b230b77e8fd0"],
+            "1": ["long text, 4390 characters, sha256 d6bf80609eea09e4"],
+            "2": ["long text, 4458 characters, sha256 ca60a4cd278fdc90"],
+            "3": ["long text, 4382 characters, sha256 9e6934d92c6f5a0e"]
+          },
+          "2": {
+            "0": ["long text, 4522 characters, sha256 62b6302de18aad60"],
+            "1": ["long text, 4586 characters, sha256 473568f8c393f0a2"],
+            "2": ["long text, 4694 characters, sha256 4275b4db1a98b22a"],
+            "3": ["long text, 4590 characters, sha256 22ad707a472e8ee4"]
+          },
+          "3": {
+            "0": ["long text, 5742 characters, sha256 9c2c2420b8ac77cd"],
+            "1": ["long text, 5434 characters, sha256 74eef2ad8e7d0c85"],
+            "2": ["long text, 5710 characters, sha256 2b4146300b3ac51f"],
+            "3": ["long text, 5426 characters, sha256 9ed0f0a574b82cde"]
+          },
+          "4": {
+            "0": ["long text, 4906 characters, sha256 3c2022d82bd3bef8"],
+            "1": ["long text, 4762 characters, sha256 7e04824f6f46bb83"],
+            "2": ["long text, 4898 characters, sha256 5469acf68c936b19"],
+            "3": ["long text, 4746 characters, sha256 3373e54afe90bae3"]
+          },
+          "5": {
+            "0": ["long text, 5006 characters, sha256 4ec167c5ee0fa760"],
+            "1": ["long text, 4998 characters, sha256 8d7573ce80cb7344"],
+            "2": ["long text, 4910 characters, sha256 c63ebea5a6cd3190"],
+            "3": ["long text, 5026 characters, sha256 7e7c8fa38e763903"]
+          }
+        },
+        "previewsByKey": "APPEARANCE_DESKTOP"
+      },
+      {
+        "type": "select",
+        "messageKey": "BATTERY_DISPLAY",
+        "label": "Battery",
+        "description": "How the battery shows. DOS Norton Commander and DOS Turbo C++ IDE give the percentage a line of its own, so it always shows there.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Icon + Percent", "value": 0 },
+          { "label": "Icon Only", "value": 1 },
+          { "label": "Percent Only", "value": 2 }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Readouts" },
+      {
+        "type": "text",
+        "defaultValue": "What the four readouts show. The slots are numbered left to right, then down, and Default keeps what the desktop starts with there."
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_SLOT_1",
+        "label": "Slot 1",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Default", "value": 0 },
+          {
+            "label": "Weather",
+            "value": [
+              { "label": "Weather", "value": 1 },
+              { "label": "Temperature", "value": 2 },
+              { "label": "High and Low", "value": 5 },
+              { "label": "Feels Like", "value": 6 },
+              { "label": "Humidity", "value": 7 },
+              { "label": "Wind", "value": 8 },
+              { "label": "UV Index", "value": 9 },
+              { "label": "Rain Chance", "value": 10 },
+              { "label": "Pressure", "value": 11 },
+              { "label": "Dew Point", "value": 12 },
+              { "label": "Sunrise", "value": 13 },
+              { "label": "Sunset", "value": 14 }
+            ]
+          },
+          {
+            "label": "Health",
+            "value": [
+              { "label": "Heart Rate", "value": 3 },
+              { "label": "Steps", "value": 4 },
+              { "label": "Distance (Kilometres)", "value": 22 },
+              { "label": "Distance (Miles)", "value": 23 },
+              { "label": "Sleep", "value": 15 },
+              { "label": "Calories", "value": 16 },
+              { "label": "Active Time", "value": 17 }
+            ]
+          },
+          {
+            "label": "Clock",
+            "value": [
+              { "label": "Next Alarm", "value": 18 },
+              { "label": "Week Number", "value": 19 },
+              { "label": "Day of Year", "value": 20 }
+            ]
+          },
+          { "label": "Nothing", "value": 21 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_SLOT_2",
+        "label": "Slot 2",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Default", "value": 0 },
+          {
+            "label": "Weather",
+            "value": [
+              { "label": "Weather", "value": 1 },
+              { "label": "Temperature", "value": 2 },
+              { "label": "High and Low", "value": 5 },
+              { "label": "Feels Like", "value": 6 },
+              { "label": "Humidity", "value": 7 },
+              { "label": "Wind", "value": 8 },
+              { "label": "UV Index", "value": 9 },
+              { "label": "Rain Chance", "value": 10 },
+              { "label": "Pressure", "value": 11 },
+              { "label": "Dew Point", "value": 12 },
+              { "label": "Sunrise", "value": 13 },
+              { "label": "Sunset", "value": 14 }
+            ]
+          },
+          {
+            "label": "Health",
+            "value": [
+              { "label": "Heart Rate", "value": 3 },
+              { "label": "Steps", "value": 4 },
+              { "label": "Distance (Kilometres)", "value": 22 },
+              { "label": "Distance (Miles)", "value": 23 },
+              { "label": "Sleep", "value": 15 },
+              { "label": "Calories", "value": 16 },
+              { "label": "Active Time", "value": 17 }
+            ]
+          },
+          {
+            "label": "Clock",
+            "value": [
+              { "label": "Next Alarm", "value": 18 },
+              { "label": "Week Number", "value": 19 },
+              { "label": "Day of Year", "value": 20 }
+            ]
+          },
+          { "label": "Nothing", "value": 21 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_SLOT_3",
+        "label": "Slot 3",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Default", "value": 0 },
+          {
+            "label": "Weather",
+            "value": [
+              { "label": "Weather", "value": 1 },
+              { "label": "Temperature", "value": 2 },
+              { "label": "High and Low", "value": 5 },
+              { "label": "Feels Like", "value": 6 },
+              { "label": "Humidity", "value": 7 },
+              { "label": "Wind", "value": 8 },
+              { "label": "UV Index", "value": 9 },
+              { "label": "Rain Chance", "value": 10 },
+              { "label": "Pressure", "value": 11 },
+              { "label": "Dew Point", "value": 12 },
+              { "label": "Sunrise", "value": 13 },
+              { "label": "Sunset", "value": 14 }
+            ]
+          },
+          {
+            "label": "Health",
+            "value": [
+              { "label": "Heart Rate", "value": 3 },
+              { "label": "Steps", "value": 4 },
+              { "label": "Distance (Kilometres)", "value": 22 },
+              { "label": "Distance (Miles)", "value": 23 },
+              { "label": "Sleep", "value": 15 },
+              { "label": "Calories", "value": 16 },
+              { "label": "Active Time", "value": 17 }
+            ]
+          },
+          {
+            "label": "Clock",
+            "value": [
+              { "label": "Next Alarm", "value": 18 },
+              { "label": "Week Number", "value": 19 },
+              { "label": "Day of Year", "value": 20 }
+            ]
+          },
+          { "label": "Nothing", "value": 21 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "APPEARANCE_SLOT_4",
+        "label": "Slot 4",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Default", "value": 0 },
+          {
+            "label": "Weather",
+            "value": [
+              { "label": "Weather", "value": 1 },
+              { "label": "Temperature", "value": 2 },
+              { "label": "High and Low", "value": 5 },
+              { "label": "Feels Like", "value": 6 },
+              { "label": "Humidity", "value": 7 },
+              { "label": "Wind", "value": 8 },
+              { "label": "UV Index", "value": 9 },
+              { "label": "Rain Chance", "value": 10 },
+              { "label": "Pressure", "value": 11 },
+              { "label": "Dew Point", "value": 12 },
+              { "label": "Sunrise", "value": 13 },
+              { "label": "Sunset", "value": 14 }
+            ]
+          },
+          {
+            "label": "Health",
+            "value": [
+              { "label": "Heart Rate", "value": 3 },
+              { "label": "Steps", "value": 4 },
+              { "label": "Distance (Kilometres)", "value": 22 },
+              { "label": "Distance (Miles)", "value": 23 },
+              { "label": "Sleep", "value": 15 },
+              { "label": "Calories", "value": 16 },
+              { "label": "Active Time", "value": 17 }
+            ]
+          },
+          {
+            "label": "Clock",
+            "value": [
+              { "label": "Next Alarm", "value": 18 },
+              { "label": "Week Number", "value": 19 },
+              { "label": "Day of Year", "value": 20 }
+            ]
+          },
+          { "label": "Nothing", "value": 21 }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Bluetooth" },
+      {
+        "type": "toggle",
+        "messageKey": "CONNECTION_BLUETOOTH_ICON",
+        "label": "Show Connection Icon",
+        "description": "Show when the phone is out of reach, the way each desktop would. VSCode IDE counts an error, the 95 and 2000 trays cross out their network, the DOS ones say DOWN, and NetBeans IDE fails its build.",
+        "defaultValue": true
+      },
+      {
+        "type": "select",
+        "messageKey": "CONNECTION_VIBE_CONNECT",
+        "label": "Vibrate on Connect",
+        "description": "Buzz the watch when the phone reconnects.",
+        "defaultValue": 0,
+        "options": [
+          { "label": "None", "value": 0 },
+          { "label": "Short", "value": 1 },
+          { "label": "Long", "value": 2 },
+          { "label": "Double", "value": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Clock" },
+      {
+        "type": "select",
+        "messageKey": "CLOCK_DATE_FORMAT",
+        "label": "Date Format",
+        "description": "How the date line is written.",
+        "defaultValue": "%b %d",
+        "options": [
+          { "label": "2026.0618 (yyyy.mmdd)", "value": "%Y.%m%d" },
+          { "label": "2026.06.18 (yyyy.mm.dd)", "value": "%Y.%m.%d" },
+          { "label": "06.18.2026 (mm.dd.yyyy)", "value": "%m.%d.%Y" },
+          { "label": "18.06.2026 (dd.mm.yyyy)", "value": "%d.%m.%Y" },
+          { "label": "2026-06-18 (yyyy-mm-dd)", "value": "%Y-%m-%d" },
+          { "label": "06-18-2026 (mm-dd-yyyy)", "value": "%m-%d-%Y" },
+          { "label": "18-06-2026 (dd-mm-yyyy)", "value": "%d-%m-%Y" },
+          { "label": "2026/06/18 (yyyy/mm/dd)", "value": "%Y/%m/%d" },
+          { "label": "06/18/2026 (mm/dd/yyyy)", "value": "%m/%d/%Y" },
+          { "label": "18/06/2026 (dd/mm/yyyy)", "value": "%d/%m/%Y" },
+          { "label": "JUN 18 (mmm dd)", "value": "%b %d" },
+          { "label": "JUN 18 2026 (mmm dd yyyy)", "value": "%b %d %Y" },
+          { "label": "18 JUN 2026 (dd mmm yyyy)", "value": "%d %b %Y" },
+          { "label": "THU JUN 18 (ddd mmm dd)", "value": "%a %b %d" },
+          { "label": "THU 18 JUN (ddd dd mmm)", "value": "%a %d %b" },
+          { "label": "2026.169 (yyyy.dayofyear)", "value": "%Y.%j" },
+          { "label": "2026-169 (yyyy-dayofyear)", "value": "%Y-%j" }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "CLOCK_TIME_FORMAT",
+        "label": "Time Format",
+        "description": "How the main time is shown. .beats is Swatch Internet Time (Biel Mean Time).",
+        "defaultValue": 0,
+        "options": [
+          { "label": "System Default", "value": 0 },
+          { "label": "12-hour (08:30)", "value": 1 },
+          { "label": "12-hour (8:30)", "value": 4 },
+          { "label": "24-hour (20:30)", "value": 2 },
+          { "label": ".beats (Swatch Internet Time)", "value": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Weather" },
+      {
+        "type": "select",
+        "messageKey": "WEATHER_TEMPERATURE_UNIT",
+        "label": "Temperature Unit",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Celsius (°C)", "value": 0 },
+          { "label": "Fahrenheit (°F)", "value": 1 }
+        ]
+      },
+      {
+        "type": "select",
+        "messageKey": "WEATHER_WIND_UNIT",
+        "label": "Wind Speed Unit",
+        "defaultValue": 0,
+        "options": [
+          { "label": "Kilometres/hour (km/h)", "value": 0 },
+          { "label": "Miles/hour (mph)", "value": 1 },
+          { "label": "Knots (kts)", "value": 2 },
+          { "label": "Metres/second (m/s)", "value": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Location Settings" },
+      {
+        "type": "toggle",
+        "messageKey": "LOCATION_USE_GPS",
+        "label": "Enable Phone GPS",
+        "description": "Automatically fetch weather for your current location.",
+        "defaultValue": false
+      },
+      {
+        "type": "toggle",
+        "messageKey": "LOCATION_GPS_FALLBACK",
+        "label": "Fallback to Manual Location",
+        "description": "If GPS is on but cannot find you, use the city picked below.",
+        "defaultValue": true
+      },
+      {
+        "type": "locationsearch",
+        "messageKey": "LOCATION_NAME",
+        "label": "Manual Location",
+        "attributes": { "placeholder": "Search a city, e.g. Phoenix" }
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      {
+        "type": "pluginPanel",
+        "panel": {
+          "title": "Plugins This Face Supports",
+          "intro": "This face can read from these Pebble app plugins. Choose which one it uses under Preferred Sources in the Pebble app. The versions beside each plugin have been tested with this face, and may not include its newest.",
+          "off": "The Pebble app is not offering any plugins right now. Update the Pebble app, or open its plugins from its Apps list and tap Enable on the ones this face needs.",
+          "kinds": [
+            {
+              "category": "weather",
+              "item": "location",
+              "label": "Weather",
+              "entries": [
+                { "name": "Weather", "tag": "Built Into the Pebble App, Off", "listing": "" },
+                {
+                  "name": "MET Norway Weather",
+                  "tag": "v1.0.5",
+                  "listing": "https://apps.repebble.com/met-norway-weather_6972cb1f33e343d69e5b788e"
+                },
+                {
+                  "name": "Weather+",
+                  "tag": "v1.0.0",
+                  "listing": "https://apps.repebble.com/weather_48e0d519c06b49e284612dc5"
+                },
+                {
+                  "name": "Weather Enhanced",
+                  "tag": "v1.0.0 to v1.1.1",
+                  "listing": "https://apps.repebble.com/weather-enhanced_f62c8e74dd3c4157abf09a49"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  { "type": "submit", "defaultValue": "Save & Apply to Watch" }
+]

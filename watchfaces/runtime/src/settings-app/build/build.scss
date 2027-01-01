@@ -1,0 +1,217 @@
+// the Build page's own pieces: the watch, its four slot buttons two across, and the readout sheet. the skin
+// styles the buttons and chips through their data-part, so this only lays them out
+
+@use 'tokens' as *;
+@use 'card' as *;
+
+.rb-slot,
+.rb-swap,
+.rb-put,
+.rb-start {
+  font-family: $font-display;
+}
+
+.rb-hint,
+.rb-help {
+  @include help;
+
+  margin: 0;
+}
+
+.rb-hint {
+  margin-bottom: $space-3;
+}
+
+// the watch at one and a half times keeps each watch pixel a whole number of phone pixels on most phones,
+// and the card's width brings it down on a narrow one
+.rb-watch {
+  display: flex;
+  justify-content: center;
+  margin-bottom: $space-3;
+}
+
+.rb-watch-shot {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+
+  canvas,
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+}
+
+.rb-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-2;
+}
+
+.rb-slot {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  min-width: 0;
+  min-height: $target + 12px;
+  padding: $space-1 $space-2;
+  text-align: left;
+}
+
+.rb-slot-number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: $accent;
+  color: $on-accent;
+  font-size: $text-body;
+}
+
+.rb-slot-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rb-slot-name {
+  overflow: hidden;
+  font-size: $text-help;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rb-slot-tag,
+.rb-now-tag {
+  font-size: $text-small;
+}
+
+.rb-start {
+  min-height: $target;
+  margin-top: $space-3;
+  padding: 0 $space-4;
+}
+
+.rb-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.rb-now {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+
+  .rb-tile-stand-in {
+    flex: none;
+    width: 150px;
+  }
+
+  .rb-tile-shot {
+    flex: none;
+  }
+}
+
+.rb-now-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rb-now-name {
+  font-size: $text-body;
+}
+
+// a readout's name on the slot's black, in white, while its screen could not be read back to paint over
+.rb-tile-stand-in {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 78 / 24;
+  padding: 0 $space-2;
+  overflow: hidden;
+  background: #000000;
+  color: #ffffff;
+  font-family: $mono;
+  font-size: $text-small;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rb-tile-shot {
+  display: block;
+  width: 100%;
+
+  canvas,
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+}
+
+.rb-group {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.rb-group-title {
+  @include set-in-title;
+
+  // Runtime Mono comes in one weight, so a bold title would draw a smeared copy of it
+  font-weight: 400;
+}
+
+// Swap With is three buttons across, each with the slot's tile over its number and short name
+.rb-swaps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $space-2;
+}
+
+.rb-swap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: $space-1;
+  min-width: 0;
+  min-height: $target;
+  padding: 6px $space-1;
+  text-align: center;
+
+  .rb-tile-stand-in {
+    width: 100%;
+  }
+
+  // a tile at its own size, centred, or as wide as the button where its own size will not fit
+  .rb-tile-shot {
+    align-self: center;
+  }
+}
+
+.rb-swap-name {
+  overflow: hidden;
+  font-size: $text-help;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rb-put-back {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-2;
+}
+
+.rb-put {
+  min-height: $target;
+}

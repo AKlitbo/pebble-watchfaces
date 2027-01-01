@@ -1,0 +1,18 @@
+// typechecks the settings app's Preact pages in src/settings-app, which run in the phone's web view, on the
+// settings plugin's compiler options
+{
+  "extends": "../paf/plugins/settings/tsconfig.settings.json",
+  "include": [
+    "../src/settings-app/**/*.ts",
+    "../src/settings-app/**/*.tsx",
+    "../paf/ts/pkjs/pebble.d.ts",
+    "../paf/plugins/settings/app/styles/styles.d.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../targets",
+    "../**/*.spec.ts",
+    "../src/settings-app/**/testing/**",
+    "../src/settings-app/baseline/**"
+  ]
+}
