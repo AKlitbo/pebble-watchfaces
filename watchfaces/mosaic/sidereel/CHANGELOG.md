@@ -23,15 +23,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Fixed the Date panel putting the month first in the narrow corners on Pebble Round 2 when your date format is all numbers with the day first, such as 18.06.2026.
 - Fixed the settings page wearing Gridlock's orange. It is now red, black, and white to match the hour pointer.
-- Fixed Synced and Offline looking like loose text beside the buttons on the settings page. They now sit in a solid block.
 - Fixed the weather units and location vanishing without a word when Pebble App is the data source. A line now says the weather follows the Pebble app's weather settings.
 - Fixed a long Plugin panel reading, such as a Bitcoin price, being cut off with dots on a small panel. It now steps down a size to fit, and drops its unit if it still runs long.
+- Fixed the Plugin panel editor offering the Pebble app's Preferences plugin, whose units and weather places only repeat your own settings. A panel already made from it keeps its reading.
 - Fixed a panel with its border off and a background colour looking like it had a border in that colour. The background now stops where the border would be, on the watch and on the settings page.
 - Fixed the ⋯ menu on a low Plugin panel card opening under the bottom bar or behind an Undo message.
 - Fixed the settings page on a phone turned on its side, where the pinned watch, sheets, and panel editor left too little room.
 - Fixed Back from a new Plugin panel saving it without a word. A message now says so, with Undo, and an old message no longer covers a sheet as it opens.
 - Fixed a long picked city pushing Clear onto a line of its own. The city now sits under the row's name, with Clear beside it.
-- Fixed the top bar's buttons sitting too close together on the settings page, and a lone filter chip stretching across its row.
+- Tidied the settings page's spacing, from the top bar's buttons and the Synced block to a lone filter chip stretching across its row.
 - Fixed layout names losing their second word on the Layouts sheet, and a new Plugin panel offering Save & Place with no free spot.
 
 ## [3.0.1] - 2026-12-27

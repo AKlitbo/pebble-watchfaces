@@ -27,12 +27,12 @@ A film-reel watchface for the Pebble Time 2 and Pebble Round 2 where minutes scr
 Requires **Pebble Time 2 (Emery)** or **Pebble Round 2 (Gabbro)** on firmware **4.44.3** or later.
 
 1. **Install Sidereel.** Download `sidereel-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
-2. **Check Plugins (If Needed).** Phone Battery, Watch & Phone Battery, plugin-based weather, and Plugin panels use Pebble app plugins (Pebble app 2.0.0 or later). Built-in plugins cover everything except stocks and crypto. If a panel stays empty, check that its plugin is enabled in the Pebble app's **Apps** list and that Sidereel has permission to use it. Everything else works without plugins.
+2. **Check Plugins (If Needed).** Phone Battery, Watch & Phone Battery, plugin weather, and custom plugin panels use Pebble app plugins (Pebble app 2.0.0 or later). Built-in plugins cover weather and phone battery. If a panel stays empty, check that its plugin is enabled in the Pebble app's **Apps** list and that Sidereel has permission to use it. Everything else works without plugins.
 3. **Build Your Layout.** Open Sidereel's settings in the Pebble app, then pick a starter preset or drag panels into place. Changes sync to the watch live as you make them.
 
 ## Configuration
 
-Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar along the bottom opens **Plugins**, **Look**, and **Settings**. Undo and redo sit in the top bar.
+Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar along the bottom opens **Plugins**, **Look**, and **Settings**. Undo and Redo sit in the top bar.
 
 ### Build
 
@@ -50,29 +50,23 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 
 | Setting | What It Does |
 | :-- | :-- |
-| Complications | Complications 1 to 5 show what you assign in the Pebble app under **Settings → Plugins → Complications**. Each lists every size where it is placed. Tap a size to customize its look, or tap **+ Place** to drop an unplaced complication into the first free slot. |
+| Complications | Complications 1 to 5 show what you assign in the Pebble app under **Settings**, **Plugins**, **Complications**. Each lists every size where it is placed. Tap a size to customize its look, or tap **+ Place** to drop an unplaced complication into the first free slot. |
 | Plugin Panels | **New Plugin Panel** builds a panel from any plugin on your phone, with its own reading, size, header, and colours. **Import Panels** and **Export All** share them with others. |
 
 ### Look
 
 | Setting | What It Does |
 | :-- | :-- |
-| Theme | Theme for the open layout (see [Themes](#themes)). Each layout keeps its own, starting on Mono Dark. |
-| Custom Face Colours | Override the hour pointer and minute reel colours across every theme (default: Off). |
-| Pointer Colour, Pointer Text Colour, Reel Colour, and Reel Text Colour | Set your own pointer and reel colours (defaults: red pointer with white text, white reel with black minutes). Tap **Reset Face Colours** to restore defaults. |
-| Header Font | Choose from 8 header fonts (default: Share Tech Mono). |
+| Theme | Theme for the open layout (see [Themes](#themes)), with each button showing the layout in its theme. Each layout keeps its own, starting on Mono Dark. |
+| Header Font | Choose from 8 header fonts (default: Share Tech Mono). The **Style** card shows a sample panel in your font and corners. |
 | Panel Style | Square (default) or Rounded corners. *Pebble Time 2 only, since Round 2 panels follow the circular bezel.* |
+| Custom Face Colours | Override the hour pointer and minute reel colours across every theme (default: Off). Found in the **Face** card. |
+| Pointer Colour, Pointer Text Colour, Reel Colour, and Reel Text Colour | Set your own pointer and reel colours (defaults: red pointer with white text, white reel with black minutes). Tap **Reset Face Colours** to restore defaults. |
 | Show Connection Icon | Shows a Bluetooth icon on the hour pointer, crossed out when your phone disconnects (default: On). |
 | Show Quiet Time Icon | Shows a speaker on the hour pointer, muted during Quiet Time (default: Off). |
-| Panels | Set each panel's colours and background, which show on every layout in every theme, and turn its header and border on or off at each size. The open layout's panels come first, and **Show Every Panel** adds the rest. Plugin and complication panels set their look on the **Plugins** tab. |
+| Panels | Set each panel's colours and background, which show on every layout in every theme, and turn its header and border on or off at each size. The open layout's panels come first, and **Show Every Panel** adds the rest. Set the look of plugin and complication panels on the **Plugins** tab. |
 
 ### Settings
-
-#### Animation
-
-| Setting | What It Does |
-| :-- | :-- |
-| Reduce Motion | Jumps directly to each new minute instead of scrolling the reel (default: Off). |
 
 #### Clock
 
@@ -88,7 +82,7 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 
 | Setting | What It Does |
 | :-- | :-- |
-| Data Source | Choose Open-Meteo or Pebble App: Preferred Source (see [Weather Sources](#weather-sources)). Shown when a weather plugin is available, and defaults to the plugin on fresh installs when one is active. |
+| Data Source | Choose **Open-Meteo** or **Pebble App: Preferred Source** (see [Weather Sources](#weather-sources)). Shown when a weather plugin is available, and defaults to the plugin on a new install when one is active. |
 | Temperature Unit | Celsius (default) or Fahrenheit. |
 | Wind Speed Unit | km/h (default), mph, knots, or m/s. |
 | Wind Direction | Arrow pointing where wind comes from (default), arrow pointing where wind is going, or compass letters such as `NW`. |
@@ -116,6 +110,12 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 | Goal Met Vibration | Vibrates once per day for each step, distance, calorie, or activity goal reached: None (default), Short, Long, Double, Fanfare VII, VIII, X, XII, or XIII, or Custom. |
 | Custom Vibration Pattern | Alternating buzz and pause lengths in milliseconds, comma-separated, starting with a buzz (such as `100,80,100,80,300`). |
 
+#### Animation
+
+| Setting | What It Does |
+| :-- | :-- |
+| Reduce Motion | Jumps directly to each new minute instead of scrolling the reel (default: Off). |
+
 #### Bluetooth
 
 | Setting | What It Does |
@@ -126,22 +126,23 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 
 | Setting | What It Does |
 | :-- | :-- |
-| Export All Settings and Import Settings | Exports every layout, colour, and setting as text and imports a backup back in. Import previews what each section changes so you can pick which parts to apply. |
+| Export All Settings and Import Settings | Exports every layout, colour, and setting as text and restores a backup. Import previews what each section changes so you can pick which parts to apply. |
 
 ## Permissions
 
-- **Location:** Required for Use Phone GPS and weather plugins. Without it, plugin weather displays `No Permission`. Open-Meteo works without Location permission when GPS is off and a Manual Location is set.
-- **Internet (`open-meteo.com`):** Required for Open-Meteo weather and location or time zone search on the settings page.
+- **Location:** Needed for **Use Phone GPS** and weather plugins. Without it, plugin weather displays `No Permission`. Open-Meteo works without Location permission when GPS is off and you set a **Manual Location**.
+- **Internet (`open-meteo.com`):** Needed for Open-Meteo weather and location or time zone search on the settings page.
+- **Health:** Needed for heart rate, steps, distance, calories, sleep, activity, and daily goal panels.
 
 Phone Battery panels need no extra permissions.
 
 ## Panels
 
-Panels sit on the left half of the watch, two rows above the hour pointer and two rows below. Sizes are **rows × columns**, and both are half the screen wide. Because Sidereel displays time on the reel, it has no clock panels. Calendar, Stocks, Forecasts, Month Grid, HRV, Now Playing, Connection, Quiet Time, and Status panels are exclusive to [Gridlock](../gridlock/). Panels marked **\*** require a Pebble app plugin (see [Phone Battery](#phone-battery)). Heart rate panels are available on Pebble Time 2 only.
+Panels sit on the left half of the watch, two rows above the hour pointer and two rows below. Sizes are **rows × columns**, and both `1×2` and `2×2` are half the screen wide. Because Sidereel shows the time on the reel, it has no clock panels. Calendar, Stocks, Forecasts, Month Grid, HRV, Now Playing, Connection, Quiet Time, and Status panels are in [Gridlock](../gridlock/) instead. Panels marked **\*** need a Pebble app plugin (see [Phone Battery](#phone-battery)). Heart rate panels are available on Pebble Time 2 only.
 
 ### Starter Layouts
 
-The settings page includes these presets to start from, shown in the Vibrant theme. Any panel can be swapped or removed.
+The settings page includes these presets to start from, shown in the Vibrant theme. You can swap or remove any panel.
 
 **Pebble Time 2**
 
@@ -192,17 +193,15 @@ More layouts and colour styles built from the panels below:
 
 ## Weather Sources
 
-- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or **Weather Enhanced**. Requires Location permission for Sidereel.
-- **Open-Meteo:** Free weather data with no account or API key required.
+- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or **Weather Enhanced**, and needs Location permission. It follows the Pebble app's first weather location and units, so Sidereel hides its own unit and location rows. The **Pressure** and **Dew Point** panels need a plugin that provides them, such as Weather Enhanced.
+- **Open-Meteo:** Free weather data with no account or API key. Uses your phone's GPS when **Use Phone GPS** is on, or your **Manual Location** otherwise.
 
-Want OpenWeatherMap or WeatherAPI.com? Install the **Weather Enhanced** plugin (linked in the Weather section of the settings page), add your API key in its settings, and select **Pebble App: Preferred Source**.
+To use OpenWeatherMap or WeatherAPI.com, install the **Weather Enhanced** plugin (linked in the **Weather** section of settings), add your API key in its settings, and pick **Pebble App: Preferred Source**.
 
 > [!NOTE]
-> Built-in Open-Meteo weather does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove built-in Open-Meteo support in a later release, at which point weather panels would need a weather plugin as well.
+> Built-in Open-Meteo weather works without plugins for now. I may remove it in a later release so weather panels use a Pebble app weather plugin instead.
 
-- **Plugin Weather:** Follows the Pebble app's first weather location and units, so Sidereel hides its own unit and location rows. The **Pressure** and **Dew Point** panels require a plugin that provides them, such as Weather Enhanced.
-- **Open-Meteo:** Uses your phone's GPS when **Use Phone GPS** is enabled, or your **Manual Location** otherwise.
-- **Refresh Schedule:** Updates every 30 minutes and immediately when you save a weather setting. If a fetch fails, the watch keeps the last good reading.
+The watch updates the weather every 30 minutes, and right away when you save a weather setting. If an update fails, it keeps the last good reading.
 
 ## Phone Battery
 
