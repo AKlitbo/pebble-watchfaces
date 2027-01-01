@@ -4,12 +4,34 @@
  * layouts' placed panels.
  */
 
-import type { PanelSize } from '../../../paf/ts/readings/plugin-panels';
-import { roomFor } from '../model/grid';
-import { budgetOf, unplacedPicks as picksNotOn } from '../../../paf/plugins/settings/app/plugins/budget';
+import { firstSpot } from '../model/grid';
+import { budgetOf } from '../../../paf/plugins/settings/app/plugins/budget';
 import type { Budget } from '../../../paf/plugins/settings/app/plugins/model';
+import { waitingPicks as picksWaiting } from '../../../paf/plugins/settings/app/plugins/tabs';
+import type { PluginPorts } from '../../../paf/plugins/settings/app/plugins/ports';
+import type { FaceSetup } from '../face';
 import type { Store } from '../store/context';
 import { layoutIds } from '../store/doc';
+import type { MosaicFace } from '../store/doc';
+import type { Spot } from '../store/store';
+
+/** The ports that say where a layout has room and what it places, which the budget and the plugin pages share. */
+export type SpotPorts = Pick<PluginPorts<MosaicFace, unknown, Spot, unknown>, 'sizes' | 'firstSpot' | 'library' | 'layouts'>;
+
+/**
+ * Mosaic's answers for the face's sizes, a layout's first free spot at a size, and the panels each layout places.
+ *
+ * @param face The face, for its grid rule and its sizes.
+ * @return The ports.
+ */
+export function spotPorts(face: FaceSetup): SpotPorts {
+  return {
+    sizes: face.sizes,
+    firstSpot: (doc, layout, size) => firstSpot(face, doc.layouts[layout].blocks, size),
+    library: (doc) => doc.library,
+    layouts: layoutIds,
+  };
+}
 
 /**
  * The readings budget a palette tile or a picker row checks against, for mosaic's part as it stands.
@@ -22,27 +44,12 @@ export function mosaicBudget(store: Pick<Store, 'doc' | 'written'>): Budget {
 }
 
 /**
- * The complications picked in the Pebble app that no panel on a layout follows yet, at any size.
- *
- * @param store The face, the Doc, and the catalogue naming what each complication is.
- * @param layout The layout.
- * @return The complication numbers, the first first.
- */
-export function unplacedPicks(store: Pick<Store, 'face' | 'doc' | 'catalogue'>, layout: number): number[] {
-  return picksNotOn(store.catalogue, store.doc.library, layoutIds(store.doc)[layout]);
-}
-
-/**
  * The picked complications the Plugins tab counts: the ones a layout lacks, while it has room for one of them.
- * A complication goes on at any of the face's sizes, so a layout with no free spot at any size takes none of
- * them, and the count waits until a panel comes off rather than asking for what the page would refuse.
  *
  * @param store The face, the Doc, and the catalogue naming what each complication is.
  * @param layout The layout.
  * @return The complication numbers, the first first, or none while the layout is full.
  */
 export function waitingPicks(store: Pick<Store, 'face' | 'doc' | 'catalogue'>, layout: number): number[] {
-  const sizes: PanelSize[] = store.face.sizes.map((size) => size.key);
-
-  return roomFor(store.face, store.doc.layouts[layout].blocks, sizes) ? unplacedPicks(store, layout) : [];
+  return picksWaiting(spotPorts(store.face), store.doc, layout, store.catalogue);
 }

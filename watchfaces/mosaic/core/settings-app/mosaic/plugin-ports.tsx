@@ -10,7 +10,7 @@ import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { FAMILY_READING_CHARS } from '../../pkjs/reading-chars';
 import type { ModuleData } from '../data';
 import type { FaceSetup } from '../face';
-import { SIZE_PX, firstSpot, spotFor } from '../model/grid';
+import { SIZE_PX, spotFor } from '../model/grid';
 import type { WatchShape } from '../model/shape';
 import { fitBox } from '../../../paf/plugins/settings/app/plugins/fit-box';
 import { spanOf } from '../../../paf/plugins/settings/app/plugins/model';
@@ -21,10 +21,11 @@ import { boxCaption, boxColours, pluginPicture } from '../components/panel-pictu
 import { writeFace } from '../store/codec';
 import { useStore } from '../store/context';
 import type { Store } from '../store/context';
-import { applyChange, layoutIds, layoutName, noRoomText, sizeNote } from '../store/doc';
+import { applyChange, layoutName, noRoomText, sizeNote } from '../store/doc';
 import type { Change, MosaicFace } from '../store/doc';
 import type { PickAt, Spot } from '../store/store';
 import { newHereSpot, pickChange, pickList, startSize } from './pick-list';
+import { spotPorts } from './plugin-budget';
 import type { PickRow } from './pick-list';
 
 /** Mosaic's answers, as the plugin pages type them. */
@@ -61,15 +62,12 @@ function MosaicPreview({ panel, width, height }: { panel: PanelDef; width: numbe
  */
 export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleData[]): MosaicPorts {
   return {
-    sizes: face.sizes,
+    ...spotPorts(face),
     round: shape.round !== null,
     chars: FAMILY_READING_CHARS,
     panelPx: (size) => SIZE_PX[size],
-    library: (doc) => doc.library,
-    layouts: layoutIds,
     layoutName,
     jobs: (doc) => ({ day: doc.day, night: doc.night, quiet: doc.quiet }),
-    firstSpot: (doc, layout, size) => firstSpot(face, doc.layouts[layout].blocks, size),
     spotFor: (doc, layout, at, size) => spotFor(face, doc.layouts[layout].blocks, at, size),
     noRoom: (size) => noRoomText(face, size),
     sizeNote: (doc, panel) => sizeNote(face, doc, panel),

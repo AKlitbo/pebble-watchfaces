@@ -69,6 +69,20 @@ describe('parseLibrary', () => {
     expect(result.night).toBe(ROLE_NONE);
   });
 
+  /** A fractional assignment passed the range check and named no layout, so the save sent undefined as one. */
+  test('reads a fractional assignment as none', () => {
+    const result = parseLibrary(JSON.stringify({ layouts: ['2,0,0,2,2', '3,0,0,2,2'], day: 0.5, night: 1.5, quiet: 1.5 }));
+
+    expect([result.day, result.night, result.quiet]).toEqual([0, ROLE_NONE, ROLE_NONE]);
+  });
+
+  /** A fractional theme passed the range check, and the watch reads a theme by its digits alone. */
+  test('reads a fractional theme as never saved', () => {
+    const result = parseLibrary(JSON.stringify({ layouts: ['2,0,0,2,2'], themes: [1.5] }));
+
+    expect(result.themes[0]).toBe(THEME_UNKNOWN);
+  });
+
   /** A theme past the watch's own would send a number it reads as the day's, under a blank name in the picker. */
   test('drops a name that is not text and a theme the watch does not have', () => {
     const result = parseLibrary(JSON.stringify({ layouts: ['2,0,0,2,2', '3,0,0,2,2'], names: [7, '  Night at the Opera House  '], themes: [9, 2] }));

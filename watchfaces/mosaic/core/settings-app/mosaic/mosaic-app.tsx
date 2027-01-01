@@ -16,9 +16,7 @@ import { AppFrame } from '../../../paf/plugins/settings/app/app.tsx';
 import type { PageDef } from '../../../paf/plugins/settings/app/app.tsx';
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
 import { Appearance } from '../components/appearance/appearance.tsx';
-import { BackupCard } from '../../../paf/plugins/settings/app/backup/backup-card.tsx';
-import { BACKUP_BYTES_MAX } from '../../../paf/plugins/settings/app/backup/backup';
-import { backupApp } from '../store/backup';
+import { backupApp } from '../../../paf/plugins/settings/app/backup/backup';
 import { LayoutsSheet } from '../components/layouts-sheet/layouts-sheet.tsx';
 import { Palette } from '../components/palette/palette.tsx';
 import { PanelEditor } from '../components/panel-editor/panel-editor.tsx';
@@ -27,8 +25,7 @@ import { headerBar, placedPicture } from '../components/panel-picture/panel-pict
 import type { Picture } from '../components/panel-picture/panel-picture.ts';
 import { PickSheet } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.tsx';
 import { pluginEditorCover, pluginsPage } from '../../../paf/plugins/settings/app/plugins/plugins-page.tsx';
-import { SettingsRows } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
-import { rowsShown } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
+import { SettingsPage } from '../../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
 import { ShareSheet } from '../components/share-sheet/share-sheet.tsx';
 import { WatchPin, WatchPreview } from '../components/watch-preview/watch-preview.tsx';
 import { MosaicPlugins } from './plugin-ports.tsx';
@@ -67,7 +64,7 @@ export function App() {
   const pages: PageDef[] = [
     pluginsPage(app.notes),
     { id: 'appearance', title: 'Look', view: <Appearance section={app.sections.appearance} /> },
-    { id: 'settings', title: 'Settings', view: <SettingsPage sections={app.sections.rest} /> },
+    { id: 'settings', title: 'Settings', view: <MosaicSettings sections={app.sections.rest} /> },
   ];
   // the editor covers its page, or stands in the page's place when it opened from the builder
   const cover = pluginEditorCover(state, doc.library, app.leave);
@@ -112,42 +109,14 @@ export function App() {
 }
 
 /**
- * The Settings page's cards, each of the page's remaining sections with its rows, then the Backup card. The
- * page stays mounted under Build once opened, so a drag on the builder never redraws it.
+ * The Settings page, the page's remaining sections in page order and then the Backup card with mosaic's groups.
+ * The page stays mounted under Build once opened, so a drag on the builder never redraws it.
  */
-const SettingsPage = memo(function SettingsPageView({ sections }: { sections: PageSection[] }) {
-  return (
-    <>
-      {sections.map((section) => (
-        <SettingsCard key={section.id} section={section} />
-      ))}
-      <MosaicBackupCard />
-    </>
-  );
-});
-
-/** The Backup card with mosaic's groups. */
-function MosaicBackupCard() {
+const MosaicSettings = memo(function MosaicSettingsView({ sections }: { sections: PageSection[] }) {
   const { face, backup } = useStore();
 
-  return <BackupCard app={backupApp(face)} backup={backup} most={BACKUP_BYTES_MAX} />;
-}
-
-/** One section's card, drawn only while a row in it shows, so a card never stands with its header over nothing. */
-function SettingsCard({ section }: { section: PageSection }) {
-  const { written } = useStore();
-
-  // the rows read the values the next save writes, the layouts' own keys included, as the rows inside do
-  if (rowsShown(section, written.values).length === 0) {
-    return null;
-  }
-
-  return (
-    <Section id={section.id} title={section.title}>
-      <SettingsRows section={section} />
-    </Section>
-  );
-}
+  return <SettingsPage sections={sections} backup={{ app: backupApp(face.name, face.uuid), backup }} />;
+});
 
 /** How far the ghost's hint keeps from the edge of the screen, in px. */
 const HINT_EDGE = 8;

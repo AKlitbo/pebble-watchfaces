@@ -19,13 +19,12 @@ import { KEPT_TYPES } from '../mosaic/sections';
 import { writeValues } from './codec';
 import { applySetting, isShellChange } from '../../../paf/plugins/settings/app/store/doc';
 import type { ShellChange } from '../../../paf/plugins/settings/app/store/doc';
-import { BACKUP_BYTES_MAX, applyImport, backupWith, exportBackup, planImport, readBackup } from '../../../paf/plugins/settings/app/backup/backup';
+import { BACKUP_BYTES_MAX, applyImport, backupApp, backupWith, exportBackup, planImport, readBackup } from '../../../paf/plugins/settings/app/backup/backup';
 import type { BackupFile, FullBackup } from '../../../paf/plugins/settings/app/backup/backup';
 import type { FaceSetup } from '../face';
 import { mosaicModel } from '../mosaic/model';
 import { applyChange } from './doc';
 import type { Change, MosaicDoc, MosaicFace } from './doc';
-import { backupApp } from './backup';
 import { readDoc } from '../testing/fixtures';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
@@ -73,12 +72,12 @@ function valuesOf(doc: MosaicDoc): Record<string, string | number | boolean> {
 
 /** Exports a Doc's values as a backup's text. */
 function exported(values: Record<string, string | number | boolean>): string {
-  return exportBackup(BACKUP, { app: backupApp(face), page, platform: 'emery', values });
+  return exportBackup(BACKUP, { app: backupApp(face.name, face.uuid), page, platform: 'emery', values });
 }
 
 /** Reads a backup's text, as the Backup card does. */
 function read(text: string) {
-  return readBackup(BACKUP, text, backupApp(face), BACKUP_BYTES_MAX);
+  return readBackup(BACKUP, text, backupApp(face.name, face.uuid), BACKUP_BYTES_MAX);
 }
 
 /** Exports a Doc and reads the text back, as a wearer copying and pasting it would. */
@@ -235,10 +234,10 @@ describe('what a backup brings to this face and this watch', () => {
     const doc = readDoc(sidereel, sidereelPage, {});
     const values = writeValues(sidereel, doc).values;
     const backup = backupOf(sidereel);
-    const file = JSON.parse(exportBackup(backup, { app: backupApp(sidereel), page: sidereelPage, platform: 'emery', values }));
+    const file = JSON.parse(exportBackup(backup, { app: backupApp(sidereel.name, sidereel.uuid), page: sidereelPage, platform: 'emery', values }));
 
     file.groups.layouts.READINGS_PANEL_LIBRARY = JSON.stringify({ format: 'pebble-plugin-panels', version: 1, panels: [{ ...HOME, id: 'p2', name: 'Wide One', size: '2x4' }, HOME] });
-    const taken = readBackup(backup, JSON.stringify(file), backupApp(sidereel), BACKUP_BYTES_MAX);
+    const taken = readBackup(backup, JSON.stringify(file), backupApp(sidereel.name, sidereel.uuid), BACKUP_BYTES_MAX);
 
     const result = planImport(backup, { page: sidereelPage, platform: 'emery', doc, values }, taken.file as BackupFile);
 

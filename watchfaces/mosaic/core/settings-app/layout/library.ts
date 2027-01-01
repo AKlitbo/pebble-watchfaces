@@ -63,11 +63,11 @@ export interface LayoutLibrary {
   quiet: number;
 }
 
-/** A theme the watch has, or the fallback. */
+/** A theme the watch has, or the fallback. A fractional number is not one, since the watch reads digits alone. */
 function themeOr(value: unknown, fallback: number): number {
   const theme = typeof value === 'number' ? value : parseInt(String(value), 10);
 
-  return !isNaN(theme) && theme >= 0 && theme < THEME_COUNT ? theme : fallback;
+  return Number.isInteger(theme) && theme >= 0 && theme < THEME_COUNT ? theme : fallback;
 }
 
 /**

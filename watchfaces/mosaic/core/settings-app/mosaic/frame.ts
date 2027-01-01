@@ -5,6 +5,7 @@
 import { waitingPicks } from './plugin-budget';
 import { historyButtons as shellHistoryButtons } from '../../../paf/plugins/settings/app/components/status-bar/status-bar.ts';
 import type { Tab } from '../../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
+import { pluginTabActions, withPluginsBadge } from '../../../paf/plugins/settings/app/plugins/tabs';
 import type { Store } from '../store/context';
 import type { Action, PageName, State } from '../store/store';
 
@@ -24,43 +25,21 @@ const TABS: Tab[] = [
  * @return The tabs.
  */
 export function tabsNow(store: Store): Tab[] {
-  const unplaced = waitingPicks(store, store.state.open).length;
-
-  return TABS.map((tab) => (tab.page === 'plugins' ? { ...tab, badge: { count: unplaced, words: unplaced + (unplaced === 1 ? ' complication' : ' complications') + ' to place' } } : tab));
+  return withPluginsBadge(TABS, waitingPicks(store, store.state.open).length);
 }
 
 /**
- * What a tap on a tab of the bottom bar does. A sheet or a placed panel's sheet closes first. The plugin
- * editor closes, so Plugins lands on its list, and any other tab opens its page in the editor's place. A tap
- * on the tab already showing does nothing. The editor's leave check runs before any of this, in the app.
+ * What a tap on a tab of the bottom bar does. A placed panel's sheet closes first, then the plugin pages' own
+ * closing and opening follow.
  *
  * @param state Where the wearer is.
  * @param to The tab's page, or null for Build.
  * @return The actions to send, in order.
  */
 export function tabActions(state: Pick<State, 'page' | 'editing' | 'editFrom' | 'sheet' | 'selected'>, to: PageName): Action[] {
-  const actions: Action[] = [];
+  const own: Action[] = state.selected ? [{ type: 'select', id: null }] : [];
 
-  if (state.sheet) {
-    actions.push({ type: 'sheet', sheet: null });
-  }
-
-  if (state.selected) {
-    actions.push({ type: 'select', id: null });
-  }
-
-  if (state.editing !== null && to === 'plugins') {
-    actions.push({ type: 'edit', id: null });
-
-    // the editor from the builder closes back to it, so the Plugins page has to open after it
-    if (state.editFrom === 'builder') {
-      actions.push({ type: 'page', page: 'plugins' });
-    }
-  } else if (state.editing !== null || state.page !== to) {
-    actions.push({ type: 'page', page: to });
-  }
-
-  return actions;
+  return [...own, ...(pluginTabActions(state, to) as Action[])];
 }
 
 /**

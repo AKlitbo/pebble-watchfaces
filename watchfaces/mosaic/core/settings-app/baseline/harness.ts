@@ -21,8 +21,8 @@ import type { PanelCatalogue } from '../../../paf/ts/readings/plugin-panels';
 import { browserHost, storageKey } from '../../../paf/plugins/settings/app/host/browser-host';
 import type { KeptStorage } from '../../../paf/plugins/settings/app/host/browser-host';
 import { BackupCard } from '../../../paf/plugins/settings/app/backup/backup-card.tsx';
-import { BACKUP_BYTES_MAX } from '../../../paf/plugins/settings/app/backup/backup';
-import { backupApp, mosaicBackup } from '../store/backup';
+import { backupApp } from '../../../paf/plugins/settings/app/backup/backup';
+import { mosaicBackup } from '../store/backup';
 import { LayoutsSheet } from '../components/layouts-sheet/layouts-sheet.tsx';
 import { editorKey, usePluginEditor } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
 import { SettingsRows } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
@@ -278,7 +278,7 @@ export async function runScene(scene: Scene): Promise<SceneRecord> {
           notKept: opened.notKept,
           assignment: read.handout || FRESH_HANDOUT,
           catalogue,
-          children: h(MosaicPlugins, { children: [h(Probe, { key: 'probe' }), h(Sheets, { key: 'sheets' }), ...sections, h('div', { key: 'backup', 'data-section': 'backup' }, h(BackupCard, { app: backupApp(face), backup: mosaicBackup(face), most: BACKUP_BYTES_MAX }))] }),
+          children: h(MosaicPlugins, { children: [h(Probe, { key: 'probe' }), h(Sheets, { key: 'sheets' }), ...sections, h('div', { key: 'backup', 'data-section': 'backup' }, h(BackupCard, { app: backupApp(face.name, face.uuid), backup: mosaicBackup(face) }))] }),
         }),
         root
       );

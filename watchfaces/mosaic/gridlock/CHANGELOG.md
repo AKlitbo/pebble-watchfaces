@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Fixed the Date panel putting the month first in the narrow corners on Pebble Round 2 when your date format is all numbers with the day first, such as 18.06.2026.
 - Fixed Synced and Offline looking like loose text beside the buttons on the settings page. They now sit in a solid block.
+- Fixed the weather units and location vanishing without a word when Pebble App is the data source. A line now says the weather follows the Pebble app's weather settings.
 
 ## [3.0.1] - 2026-12-27
 

@@ -1,23 +1,18 @@
 /**
- * Specs for reading pasted colours onto Look, pasted panels and layouts.
+ * Specs for reading pasted colours onto Look and pasted layouts.
  *
  * An export from a released page keeps a colour group's colours on the group's head, and every panel in the
  * group wore them. Look keeps each panel's own, so an import that took the string as it reads would colour the
  * head alone and leave the rest of the group plain.
  *
- * A pasted layout or set of panels can come from another face or the other watch. What it keeps has to be what
- * this face can place, or the watch is sent overlapping panels and the library holds panels with nowhere to go.
+ * A pasted layout can come from another face or the other watch. What it keeps has to be what this face can
+ * place, or the watch is sent overlapping panels.
  */
 
 import { describe, expect, test } from 'vitest';
 import { face } from '../../../../gridlock/src/settings-app/main';
 import { face as sidereel } from '../../../../sidereel/src/settings-app/main';
-import { BACKUP_NOT_PANELS, readColourImport, readImport, readLayout } from './share-sheet.ts';
-
-/** A panel as an export writes it, at a size. */
-function panelAt(name: string, size: string) {
-  return { name, size, style: 'big', header: 'name', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme' }, complication: 2 };
-}
+import { readColourImport, readLayout } from './share-sheet.ts';
 
 /** Red on the accent and the rest left unset, as the appearance string keeps it. */
 const RED = { accent: 0xf0, value: null, icon: null, subtitle: null };
@@ -58,36 +53,6 @@ describe('readColourImport', () => {
     const result = readColourImport(face, text);
 
     expect(result).toBeNull();
-  });
-});
-
-describe('readImport', () => {
-  /** A paste whose every panel was refused read "Took 0 panels." before the reasons, as if something had gone in. */
-  test('leads a full refusal with taking no panels', () => {
-    const bad = { name: 'Bad Bg', size: '1x2', style: 'big', header: 'name', ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'pink' }, complication: 2 };
-    const text = JSON.stringify({ format: 'pebble-plugin-panels', version: 1, panels: [bad] });
-
-    const result = readImport(face, [], text);
-
-    expect(result).toEqual({ library: null, words: 'Took no panels. Bad Bg: Each colour is theme or one of the 64 Pebble colours.' });
-  });
-
-  /** Sidereel has no Big Wide, so a panel at that size sat in its library with + Place greyed on an empty watch. */
-  test('refuses a panel at a size the face does not take, naming the ones it does', () => {
-    const text = JSON.stringify({ format: 'pebble-plugin-panels', version: 1, panels: [panelAt('Wide One', '2x4')] });
-
-    const result = readImport(sidereel, [], text);
-
-    expect(result).toEqual({ library: null, words: 'Took no panels. Wide One: Sidereel takes Small and Big only.' });
-  });
-
-  /** A backup pasted here was told it was not panels, with no word of where it does go. */
-  test('points a settings backup to the Settings page', () => {
-    const text = JSON.stringify({ format: 'pebble-settings-backup', version: 1, groups: {} });
-
-    const result = readImport(face, [], text);
-
-    expect(result).toEqual({ library: null, words: BACKUP_NOT_PANELS });
   });
 });
 

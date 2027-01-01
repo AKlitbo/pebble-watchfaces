@@ -19,22 +19,12 @@ import { fitBlocks, fitNote, sizesLine, takesSize } from '../layout/fit';
 import { LAYOUT_NOUN } from '../layout/library';
 import { LAYOUT_SECTION, LOOK_SECTION } from '../mosaic/sections';
 import * as shell from '../../../paf/plugins/settings/app/backup/backup';
-import type { BackupApp, BackupModel } from '../../../paf/plugins/settings/app/backup/backup';
+import type { BackupModel } from '../../../paf/plugins/settings/app/backup/backup';
 import type { SettingValue } from '../../../paf/plugins/settings/app/store/values';
 import { joinNames } from '../../../paf/plugins/settings/app/words';
 import { looksLikeAppearance, savedTag } from '../theme/codec';
 import { openDoc } from './codec';
 import type { MosaicDoc, MosaicFace } from './doc';
-
-/**
- * The app a face's backups carry.
- *
- * @param face The face.
- * @return Its uuid and name.
- */
-export function backupApp(face: Pick<FaceSetup, 'name' | 'uuid'>): BackupApp {
-  return { uuid: face.uuid, name: face.name };
-}
 
 /** The layout library and the Plugin panel library, which the save writes as JSON text. */
 const LAYOUTS_KEY = 'LAYOUT_SLOTS';

@@ -33,10 +33,9 @@ import { applyChange } from './doc';
 import type { Change, MosaicDoc, MosaicFace } from './doc';
 import { readDoc } from '../testing/fixtures';
 import { makeReducer, startState } from './store';
-import { BACKUP_BYTES_MAX, applyImport, backupWith, exportBackup, planImport, readBackup } from '../../../paf/plugins/settings/app/backup/backup';
+import { BACKUP_BYTES_MAX, applyImport, backupApp, backupWith, exportBackup, planImport, readBackup } from '../../../paf/plugins/settings/app/backup/backup';
 import type { BackupFile } from '../../../paf/plugins/settings/app/backup/backup';
 import { mosaicModel } from '../mosaic/model';
-import { backupApp } from './backup';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
 
@@ -350,7 +349,7 @@ describe('a box the phone keeps nothing for', () => {
     const values = { ...writeValues(face, opening).values, LOCATION_NAME: '{"name":"Lisbon","lat":38.72,"lon":-9.14}', CLOCK_TIMEZONE_1: '0,Lisbon' };
     const model = mosaicModel(face);
     const backup = backupWith(model.backup, model);
-    const read = readBackup(backup, exportBackup(backup, { app: backupApp(face), page, platform: 'emery', values }), backupApp(face), BACKUP_BYTES_MAX);
+    const read = readBackup(backup, exportBackup(backup, { app: backupApp(face.name, face.uuid), page, platform: 'emery', values }), backupApp(face.name, face.uuid), BACKUP_BYTES_MAX);
     const plan = planImport(backup, { page, platform: 'emery', doc: opening, values: writeValues(face, opening).values }, read.file as BackupFile);
     const imported = reduce(startState(opening), { type: 'importBackup', doc: applyImport(backup, page, opening, plan, ['settings']), note: 'Imported Settings', fresh: false });
 
