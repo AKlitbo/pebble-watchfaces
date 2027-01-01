@@ -110,8 +110,9 @@ export function slotViews(look: RuntimeLook, library: readonly LibraryPanel[]): 
 }
 
 /**
- * The change a tap on a readout makes, putting it in the slot. Nothing names the readout it takes out, so the
- * page can say what went and offer it back.
+ * The change a tap on a readout makes, putting it in the slot. Nothing names the readout it takes out, and a
+ * reading that takes another's place names itself, so the page can say what changed and offer the old one back.
+ * Default puts the desktop's own readout back and stays quiet, as Swap With does.
  *
  * @param open The open setup.
  * @param slot The slot the sheet is open on.
@@ -124,7 +125,16 @@ export function slotViews(look: RuntimeLook, library: readonly LibraryPanel[]): 
 export function pickChange(open: number, slot: number, pick: number, shown: number = READOUT_NOTHING, shownName: string = readoutName(shown)): RuntimeChange {
   const change: RuntimeChange = { type: 'slot', setup: open, slot, pick };
 
-  return pick === READOUT_NOTHING && shown !== READOUT_NOTHING ? { ...change, removed: shownName } : change;
+  if (shown === READOUT_NOTHING) {
+    return change;
+  }
+
+  if (pick === READOUT_NOTHING) {
+    return { ...change, removed: shownName };
+  }
+
+  // a reading the slot already shows from Default draws the same, so only a different one says so
+  return pick !== READOUT_DEFAULT && pick !== shown ? { ...change, swapped: readoutName(pick) } : change;
 }
 
 /**

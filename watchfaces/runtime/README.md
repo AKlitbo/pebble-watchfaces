@@ -20,8 +20,8 @@ A Pebble Time 2 watchface styled after six classic and modern computer screens, 
 Runs on **Pebble Time 2 (Emery)** with watch firmware **4.44.3** or later.
 
 1. **Install Runtime.** Download `runtime-emery-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone.
-2. **Allow Permissions** when the Pebble app asks (see [Permissions](#permissions)).
-3. **Set Up Weather.** Phone GPS is off by default on a fresh install, so enter a **Manual Location** or turn **Use Phone GPS** on for weather to appear.
+2. **Allow Permissions.** Allow what you use when the Pebble app asks (see [Permissions](#permissions)).
+3. **Set Up Weather.** **Use Phone GPS** is on by default, so weather appears once you allow Location. For a fixed city instead, turn it off and enter a **Manual Location**.
 4. **Check Plugins (If Needed).** Plugin weather and plugin readouts use Pebble app plugins (Pebble app 2.0.0 or later). If a readout stays empty, check that its plugin is enabled in the Pebble app's **Apps** list and that Runtime has permission to use it. Everything else works without plugins.
 
 ## Configuration
@@ -70,7 +70,7 @@ Tap the setup pill in the top bar to switch between your 5 setups. Look and Buil
 | Weather | Data Source | **Open-Meteo** (default) or **Pebble App: Preferred Source** (see [Weather Sources](#weather-sources)). A new install starts on **Pebble App: Preferred Source** when a weather plugin is active. |
 | Weather | Temperature Unit | Celsius (default) or Fahrenheit. |
 | Weather | Wind Speed Unit | km/h (default), mph, knots, or m/s. |
-| Weather Location | Use Phone GPS | Uses your phone's GPS for local weather (default: Off). |
+| Weather Location | Use Phone GPS | Uses your phone's GPS for local weather (default: On). |
 | Weather Location | Fall Back to Manual Location | Uses the manual city below if GPS is unavailable (default: On). |
 | Weather Location | Manual Location | City used for weather when GPS is off or unavailable. |
 | Bluetooth | Vibrate on Connect | Short, Long, or Double vibration when your phone reconnects (default: None). For hourly or disconnect vibrations, turn on **Hourly Notice** or **On Disconnect** in your watch's **Settings**, **Sounds & Haptics** (or **Vibrations**). |

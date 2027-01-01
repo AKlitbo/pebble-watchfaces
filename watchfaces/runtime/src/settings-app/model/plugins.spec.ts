@@ -44,6 +44,20 @@ describe('placing a plugin readout', () => {
     expect(result).toEqual([PICK_2, 2]);
   });
 
+  /** A panel placed over a reading loses that reading, so the page names what came in and offers the old one back. */
+  test('over a slot showing something names the panel that came in', () => {
+    const result = applyChange(placed(), { type: 'placePanel', setup: 0, slot: 1, tile: { kind: 'plugin', panel: 'p2' } }).note;
+
+    expect(result).toBe('Swapped in Kettle');
+  });
+
+  /** A slot on Nothing loses nothing, so a line would only repeat what the page's own watch shows. */
+  test('into a slot on Nothing stays silent', () => {
+    const result = applyChange(placed(), { type: 'placePanel', setup: 0, slot: 3, tile: { kind: 'plugin', panel: 'p2' } }).note;
+
+    expect(result).toBeUndefined();
+  });
+
   /** The same reading twice on one setup only wastes a slot, so the page turns it away and says why. */
   test('turns away a panel the setup already shows', () => {
     const face = placed();

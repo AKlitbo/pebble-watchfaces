@@ -26,7 +26,7 @@ export const WATCH_HINT = 'Tap a slot under Add Readouts to pick what it shows.'
 export const WATCH_SAMPLE = "Your readings show on your watch. The picture keeps a standard sample of Runtime's own readouts.";
 
 /** What the Watch section says for an empty setup. */
-export const EMPTY_SETUP = 'This setup is empty. Start it from a desktop or a copy in the Setups sheet.';
+export const EMPTY_SETUP = 'This setup is empty. Pick what it starts from in Setups.';
 
 /**
  * The watch in a look, at the screen's own shape, with the readout each slot shows set in.

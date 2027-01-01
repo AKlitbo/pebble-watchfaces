@@ -446,7 +446,7 @@
         "messageKey": "LOCATION_USE_GPS",
         "label": "Enable Phone GPS",
         "description": "Automatically fetch weather for your current location.",
-        "defaultValue": false,
+        "defaultValue": true,
         "visibleWhen": [{ "key": "WEATHER_PROVIDER", "in": ["openmeteo"] }]
       },
       {

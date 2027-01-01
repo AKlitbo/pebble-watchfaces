@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { ALL, chipFor, showAllText, tilesFor } from './palette';
+import { ALL, COMPLICATIONS, chipFor, countText, showAllText, tilesFor } from './palette';
 
 describe('chipFor', () => {
   /** A sheet opening on Complications with none waiting would greet the wearer with tiles they never asked for. */
@@ -63,5 +63,14 @@ describe('showAllText', () => {
     const result = showAllText(ALL);
 
     expect(result).toBeNull();
+  });
+});
+
+describe('countText', () => {
+  /** The Complications chip counts its tiles as readouts like every other chip, so an unassigned one still counts. */
+  test('counts the five complications as readouts in Complications', () => {
+    const result = countText(COMPLICATIONS, 5);
+
+    expect(result).toBe('5 readouts in Complications');
   });
 });

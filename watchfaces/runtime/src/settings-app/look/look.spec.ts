@@ -124,11 +124,14 @@ describe('DATA_PICTURES', () => {
 });
 
 describe('styleRows', () => {
-  /** Battery is one setting for the whole face, so it has to reach the Look page from the folded page. */
-  test('finds Battery on the folded page', () => {
+  /**
+   * Battery and Show Connection Icon are each one setting for the whole face, so both have to reach the Look page
+   * from the folded page, Show Connection Icon out of the framework's Bluetooth section.
+   */
+  test('finds Battery and Show Connection Icon on the folded page', () => {
     const result = styleRows(readPage(config, 'emery'), 0).map((row) => row.key);
 
-    expect(result).toEqual(['BATTERY_DISPLAY']);
+    expect(result).toEqual(['BATTERY_DISPLAY', 'CONNECTION_BLUETOOTH_ICON']);
   });
 
   /**
@@ -136,9 +139,9 @@ describe('styleRows', () => {
    * there and a row for it would promise a change the watch never makes.
    */
   test('leaves Battery out on DOS Turbo C++ IDE', () => {
-    const result = styleRows(readPage(config, 'emery'), 4);
+    const result = styleRows(readPage(config, 'emery'), 4).map((row) => row.key);
 
-    expect(result).toEqual([]);
+    expect(result).toEqual(['CONNECTION_BLUETOOTH_ICON']);
   });
 
   /** Each desktop's line has to say what the setting changes there, or a wearer picks a choice that does nothing. */
@@ -153,10 +156,12 @@ describe('styleRows', () => {
   });
 
   /** A Style row left on the Settings page as well would draw the same setting twice. */
-  test('takes Battery off the Settings page’s sections', () => {
-    const result = withoutStyleRows(readPage(config, 'emery').sections).flatMap((section) => section.rows.map((row) => row.key));
+  test('takes Battery and Show Connection Icon off the Settings page’s sections', () => {
+    const keys = withoutStyleRows(readPage(config, 'emery').sections).flatMap((section) => section.rows.map((row) => row.key));
 
-    expect(result).not.toContain('BATTERY_DISPLAY');
+    const result = [keys.includes('BATTERY_DISPLAY'), keys.includes('CONNECTION_BLUETOOTH_ICON'), keys.includes('CONNECTION_VIBE_CONNECT')];
+
+    expect(result).toEqual([false, false, true]);
   });
 });
 

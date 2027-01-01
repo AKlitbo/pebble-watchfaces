@@ -35,8 +35,8 @@ export interface ThemeCards {
   cards: LookCard[];
 }
 
-/** The Style rows the page draws from the folded page, in the order they show. */
-export const STYLE_KEYS = ['BATTERY_DISPLAY'];
+/** The Style rows the page draws from the folded page, in the order they show: Battery, then Show Connection Icon. */
+export const STYLE_KEYS = ['BATTERY_DISPLAY', 'CONNECTION_BLUETOOTH_ICON'];
 
 /** The Battery row's key. */
 const BATTERY_KEY = 'BATTERY_DISPLAY';

@@ -418,7 +418,7 @@
         "messageKey": "LOCATION_USE_GPS",
         "label": "Enable Phone GPS",
         "description": "Automatically fetch weather for your current location.",
-        "defaultValue": false
+        "defaultValue": true
       },
       {
         "type": "toggle",

@@ -2,10 +2,10 @@
  * Where Runtime's rows sit on the folded page, and which of them the Settings page draws.
  *
  * The page's Appearance and Readouts sections hold only rows the model writes itself, which the Build and Look
- * pages draw for the open setup. Style holds Battery, which the Look page draws once for every setup. Saved
- * Setups holds the night schedule, which the Setups sheet draws under Use For with the jobs it decides. Plugin
- * Readouts holds the plugin readout stores and the phone's readings notes, which the Plugins tab shows. Every
- * other section is the Settings page's.
+ * pages draw for the open setup. The Look page draws Battery from Style and Show Connection Icon from Bluetooth
+ * once for every setup. Saved Setups holds the night schedule, which the Setups sheet draws under Use For with the
+ * jobs it decides. Plugin Readouts holds the plugin readout stores and the phone's readings notes, which the
+ * Plugins tab shows. Every other section is the Settings page's.
  */
 
 import { SETUPS_SECTION } from '../../paf/plugins/settings/app/library/setups';

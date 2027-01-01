@@ -4,7 +4,7 @@
  *
  * A setup with no name of its own goes by its desktop's short name, such as Desktop 95, which fits the pill on
  * a narrow phone. The Copy button and its toast spell the look out too, such as Desktop 2000 Dark, so two
- * unnamed setups on one desktop read apart. The pill adds the look the setup wears after its jobs.
+ * unnamed setups on one desktop read apart. The pill shows only the jobs under the name, as on every face.
  *
  * A code that leaves the phone has its plugin readouts put back to Default, since their numbers name this phone's
  * library, and so does a code pasted in from another phone.
@@ -13,7 +13,7 @@
 import { displayName } from '../../../pebble.appinfo.json';
 import type { SetupRules } from '../../../paf/plugins/settings/app/library/setups';
 import { SETUP_CODES, decodeLook, encodeLook } from './codec';
-import { DESKTOP_SHORT_NAMES, STARTERS, copyLook, lookName, starterLook, themeName } from './look';
+import { DESKTOP_SHORT_NAMES, STARTERS, copyLook, lookName, starterLook } from './look';
 import type { RuntimeLook } from './look';
 import { PANELS } from './plugins';
 
@@ -31,7 +31,6 @@ export const SETUP_RULES: SetupRules<RuntimeLook> = {
   copyLook,
   nameOf: (look) => DESKTOP_SHORT_NAMES[look.desktop],
   fullNameOf: lookName,
-  pillWords: themeName,
   readPasted: (code) => {
     const look = decodeLook(code);
 

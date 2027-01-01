@@ -42,8 +42,8 @@ export const LookPage = memo(function Look({ open, pictures, openSetups }: Props
   const style = useMemo(() => ({ id: 'look-style-rows', title: 'Style', rows: styleRows(page, desktop) }), [page, desktop]);
   const styleSection = style.rows.length > 0 && (
     <Section id="look-style" title="Style" status="Every Setup">
-      {/* the pictures are painted with the standard battery, so the line says only the watch shows the pick */}
-      <p class="look-help">The battery shows on your watch. The pictures here keep the standard battery.</p>
+      {/* the pictures are painted with the standard battery and connection icon, so the line says only the watch shows the picks */}
+      <p class="look-help">Your watch shows what you pick here. The pictures keep the standard battery and connection icon.</p>
       <SettingsRows section={style} />
     </Section>
   );

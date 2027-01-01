@@ -36,8 +36,8 @@ function isPanelChange(change: RuntimeChange): change is PanelChange {
 
 /**
  * The changes that take something away, whose line carries Undo. A slot change only has one when Nothing takes a
- * readout out, and a swap only when a tile on the readout sheet moves a readout over from another slot. Placing
- * a plugin readout takes whatever the slot showed before.
+ * readout out or a reading takes another's place, and a swap only when a tile on the readout sheet moves a
+ * readout over from another slot. Placing a plugin readout takes whatever the slot showed before.
  */
 export const TAKES_AWAY: readonly RuntimeChange['type'][] = [...SETUP_TAKES_AWAY, 'slot', 'swap', 'placePanel', 'addPanel', 'takeOff', 'savePlace', 'deletePanel', 'library'];
 
@@ -220,8 +220,15 @@ function withPageNumber(library: readonly LibraryPanel[], panel: LibraryPanel): 
 /** Makes one change to the plugin readout library or a plugin readout in a slot. */
 function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<RuntimeFace> {
   switch (change.type) {
-    case 'placePanel':
-      return placeTile(face, change.setup, change.tile, change.slot);
+    // a slot on Default always shows a reading, so only a slot on Nothing takes the panel quietly
+    case 'placePanel': {
+      const setup = setupAt(face, change.setup);
+      const placed = placeTile(face, change.setup, change.tile, change.slot);
+      const panel = placed.face.library.find((each) => each.id === placed.placed);
+      const filled = setup !== null && setup.look.slots[change.slot] !== READOUT_NOTHING;
+
+      return placed.face !== face && panel && filled ? { ...placed, note: NOTES.swapped(panel.name) } : placed;
+    }
 
     case 'addPanel': {
       const setup = setupAt(face, change.setup);
@@ -320,10 +327,15 @@ export function applyChange(face: RuntimeFace, change: RuntimeChange): FaceOutco
 
   const next = withLook(face, change.setup, setup, look);
 
-  // only Nothing taking a readout out of a slot, and a swap made from a tile, say so with Undo
+  // only Nothing taking a readout out of a slot, a reading taking another's place, and a swap made from a tile,
+  // say so with Undo
   if (change.type === 'swap' && change.note) {
     return { face: next, note: change.note };
   }
 
-  return change.type === 'slot' && change.removed ? { face: next, note: NOTES.removed(change.removed) } : { face: next };
+  if (change.type === 'slot' && change.removed) {
+    return { face: next, note: NOTES.removed(change.removed) };
+  }
+
+  return change.type === 'slot' && change.swapped ? { face: next, note: NOTES.swapped(change.swapped) } : { face: next };
 }

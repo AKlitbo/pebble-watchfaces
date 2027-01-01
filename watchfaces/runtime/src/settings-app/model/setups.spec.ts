@@ -90,20 +90,20 @@ describe('sharing', () => {
 
 describe('the pill and the name box', () => {
   /**
-   * A setup with no name goes by its desktop's short name, which fits the pill on a 360 px phone, and the look
-   * it wears follows its jobs on the line under it, so the pill still says which of the desktop's looks it is.
+   * A setup with no name goes by its desktop's short name, which fits the pill on a 360 px phone, and the line under
+   * it holds only its jobs, as every face's pill does.
    */
-  test('names an unnamed setup by its desktop, with its jobs and then its look', () => {
+  test('names an unnamed setup by its desktop, with only its jobs under it', () => {
     const result = pillWords(SETUP_RULES, faceOf(startStore('app-five-full')), 0);
 
-    expect(result).toEqual({ name: 'Desktop 2000', roles: 'Day, Dark' });
+    expect(result).toEqual({ name: 'Desktop 2000', roles: 'Day' });
   });
 
-  /** A spare setup has no jobs, so its line shows the look alone rather than nothing. */
-  test('shows a spare setup’s look on its own', () => {
+  /** A spare setup has no jobs, so its line stays empty rather than naming a look the other faces' pills never show. */
+  test('leaves a spare setup’s line empty', () => {
     const result = pillWords(SETUP_RULES, faceOf(startStore('app-five-full')), 3);
 
-    expect(result).toEqual({ name: 'Desktop 95', roles: 'Classic' });
+    expect(result).toEqual({ name: 'Desktop 95', roles: '' });
   });
 
   /** The Name box shows the desktop's name while the wearer has given none, so it never reads Setup 1 over a real look. */

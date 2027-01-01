@@ -1,6 +1,8 @@
 /**
  * The readout sheet a slot's button opens: what the slot shows now, Swap With for the other three slots three
- * across, Put Back for Default and Nothing, then the readouts to pick from with their chips. Swap With and Put
+ * across, Put Back for Default and Nothing, then the readouts to pick from with their chips. A slot showing a
+ * complication or a plugin readout says what it follows or where it is set, with the way into the plugin editor,
+ * between what it shows and Swap With, as Gridlock's and LCARS's panel sheets lead with them. Swap With and Put
  * Back sit over the palette, so they are never buried under its tiles, and they stay compact, so the first
  * tiles still show on a phone without scrolling. A tap on a swap, a Put Back, or a tile makes one change on the
  * open setup and closes the sheet.
@@ -17,6 +19,7 @@ import { TilePalette } from '../../../paf/plugins/settings/app/components/tile-p
 import type { PaletteTileView } from '../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
 import { newEditId } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
 import { IN_SPOT, isOnLayoutRow, newHereOf } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.ts';
+import { complicationIs } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { usePlugins } from '../../../paf/plugins/settings/app/plugins/ports';
 import { waitingPicks } from '../../../paf/plugins/settings/app/plugins/tabs';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
@@ -142,6 +145,14 @@ export function SlotSheet() {
     build.closeSlot();
     plugins.dispatch({ type: 'edit', id: newEditId(SLOT_SIZE), at: slot });
   };
+  const panel = here.panel;
+  const complication = panel ? panel.complication : undefined;
+  const edit = () => {
+    if (panel && panel.id) {
+      build.closeSlot();
+      plugins.dispatch({ type: 'edit', id: panel.id });
+    }
+  };
 
   return (
     <Sheet title={slotTitle(slot)} onClose={build.closeSlot}>
@@ -153,6 +164,26 @@ export function SlotSheet() {
             {here.isDefault && <span class="rb-now-tag">Default</span>}
           </span>
         </div>
+
+        {panel && (
+          <div class="rb-card" data-part="card">
+            {complication !== undefined ? (
+              <>
+                <p class="rb-card-line">
+                  Follows Complication {complication} · {complicationIs(plugins.catalogue, complication)}
+                </p>
+                <p class="rb-help">Pick what it shows in the Pebble app, under Settings, Plugins, Complications.</p>
+              </>
+            ) : (
+              <p class="rb-card-line">A plugin readout. Its reading and label are set in the plugin editor.</p>
+            )}
+            {panel.id && (
+              <button type="button" class="rb-edit" data-part="button-primary" onClick={edit}>
+                {complication !== undefined ? 'Edit Complication' : 'Edit This Plugin Readout'}
+              </button>
+            )}
+          </div>
+        )}
 
         <div class="rb-group" role="group" aria-label="Swap with">
           <span class="rb-group-title">Swap With</span>
@@ -189,7 +220,7 @@ export function SlotSheet() {
           chips={chipsWith(waiting)}
           chip={chip}
           pickChip={build.pickChip}
-          action={newHere && !newHere.reason ? { label: 'New Plugin Readout', onClick: startNew } : undefined}
+          action={newHere && !newHere.reason ? { label: '+ New Plugin Readout', onClick: startNew } : undefined}
           noRoom={null}
           wide={false}
           aspect={tileAspect(look.desktop, slot)}

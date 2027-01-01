@@ -179,6 +179,25 @@
   width: 100%;
 }
 
+// a complication's or a plugin readout's line, with the way into its editor under it, as Gridlock's panel sheet
+// sets its card
+.rb-card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-2 $space-3;
+}
+
+.rb-card-line {
+  margin: 0;
+  font-size: $text-body;
+}
+
+.rb-edit {
+  min-height: $target;
+  font-family: $font-display;
+}
+
 .rb-group {
   display: flex;
   flex-direction: column;

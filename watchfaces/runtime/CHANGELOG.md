@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Changed the settings page to a new one in the style of Desktop 95. It saves as you go, shows each change on the watch as you make it, and has Undo and Redo.
 - Moved Data Source to the top of the Weather settings, above the units it hides.
 - Renamed Location Settings to Weather Location and Enable Phone GPS to Use Phone GPS. Fall Back to Manual Location now shows only while Use Phone GPS is on.
+- Changed Use Phone GPS to start on for a new install. A switch you already saved keeps its setting.
 - Dropped the list of supported plugins from the foot of the settings page.
 
 ### Fixed

@@ -108,7 +108,7 @@ export function emptyText(chip: string, phonePlugins: boolean = false): string {
   }
 
   if (chip === PLUGINS) {
-    return phonePlugins ? 'No plugin readouts yet. New Plugin Readout makes one from a plugin on your phone.' : 'No plugin readouts yet. Install a plugin on your phone to show its readings here.';
+    return phonePlugins ? 'No plugin readouts yet.' : 'No plugin readouts yet. Install a plugin on your phone to show its readings here.';
   }
 
   return 'Nothing here.';
@@ -125,17 +125,14 @@ export function showAllText(chip: string): string | null {
 }
 
 /**
- * The count line along the palette's foot.
+ * The count line along the palette's foot, which counts the tiles as readouts under every chip, an unassigned
+ * complication's greyed tile included.
  *
  * @param chip The chip.
  * @param count How many tiles it shows.
- * @return The line.
+ * @return The line, such as 5 readouts in Complications.
  */
 export function countText(chip: string, count: number): string {
-  if (chip === COMPLICATIONS) {
-    return count + (count === 1 ? ' complication' : ' complications');
-  }
-
   const readouts = count + (count === 1 ? ' readout' : ' readouts');
 
   return chip === ALL ? readouts : readouts + ' in ' + chip;

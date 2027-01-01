@@ -137,13 +137,14 @@ describe('the line a change shows', () => {
     ['Clear', { type: 'clearSetup', setup: 1 }, 'Cleared the setup'],
     ['Import', { type: 'importSetup', setup: 1, code: '1,0,3,0,5,23,0' }, 'Took the setup'],
     ['Nothing in a slot', { type: 'slot', setup: 0, slot: 0, pick: 21, removed: 'Wind' }, 'Removed Wind'],
+    ['a reading over another', { type: 'slot', setup: 0, slot: 0, pick: 9, swapped: 'UV Index' }, 'Swapped in UV Index'],
   ])('after %s names what changed', (_name, change, line) => {
     const result = applyChange(full(), change).note;
 
     expect(result).toBe(line);
   });
 
-  /** A readout picked into a slot shows on the page's own watch, so a line for it would only repeat what the wearer sees. */
+  /** A readout picked into a slot on Nothing shows on the page's own watch, so a line for it would only repeat what the wearer sees. */
   test('stays out of a plain readout pick', () => {
     const result = applyChange(full(), { type: 'slot', setup: 0, slot: 0, pick: 9 }).note;
 

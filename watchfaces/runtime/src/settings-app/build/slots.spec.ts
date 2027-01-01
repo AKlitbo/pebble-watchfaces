@@ -68,12 +68,41 @@ describe('Put Back', () => {
 
     expect(result.toast).toEqual({ text: 'Removed Wind', undo: true });
   });
+});
 
-  /** A pick shows on the page's own watch, so a line for it would only repeat what the wearer sees. */
-  test('leaves a readout picked into a slot silent', () => {
+describe('a pick over what a slot shows', () => {
+  /** A reading that takes another's place loses the old one, so the page has to say so and offer it back, as Swap Panel does on every face. */
+  test('names the reading that came in, with Undo', () => {
     const state = startStore('app-five-full');
 
     const result = run(state, { type: 'change', change: pickChange(0, 0, 9, 8) });
+
+    expect(result.toast).toEqual({ text: 'Swapped in UV Index', undo: true });
+  });
+
+  /** A slot on Nothing loses nothing, so a line would only repeat what the page's own watch shows. */
+  test('stays silent into a slot on Nothing', () => {
+    const state = startStore('app-five-full');
+
+    const result = run(state, { type: 'change', change: pickChange(0, 3, 9, READOUT_NOTHING) });
+
+    expect(result.toast).toBeNull();
+  });
+
+  /** Picking the reading a slot on Default already shows draws the same slot, so a line would name a change the wearer cannot see. */
+  test('stays silent for the reading a slot on Default already shows', () => {
+    const state = startStore('fresh');
+
+    const result = run(state, { type: 'change', change: pickChange(0, 0, 1, 1) });
+
+    expect([faceOf(result).setups[0]?.look.slots[0], result.toast]).toEqual([1, null]);
+  });
+
+  /** Default puts the desktop's own readout back, and stays silent as Swap With does. */
+  test('stays silent for Default', () => {
+    const state = startStore('app-five-full');
+
+    const result = run(state, { type: 'change', change: pickChange(0, 0, 0, 8) });
 
     expect(result.toast).toBeNull();
   });

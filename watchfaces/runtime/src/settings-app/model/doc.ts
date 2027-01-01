@@ -46,9 +46,10 @@ export type RuntimeChange =
   | { type: 'desktopTheme'; setup: number; desktopTheme: number }
   /**
    * Picks a readout for one slot. With `removed`, the name of the readout that Nothing takes out of the slot,
-   * the change says so in a line that offers Undo.
+   * the change says so in a line that offers Undo. With `swapped`, the name of a readout that takes another's
+   * place, it does the same.
    */
-  | { type: 'slot'; setup: number; slot: number; pick: number; removed?: string }
+  | { type: 'slot'; setup: number; slot: number; pick: number; removed?: string; swapped?: string }
   /**
    * Swaps two slots. With `shown`, the pick each slot hands the other, it trades those, so a slot on Default
    * hands over the desktop's own readout rather than the word Default, which would show something else in the
@@ -56,7 +57,10 @@ export type RuntimeChange =
    * Undo.
    */
   | { type: 'swap'; setup: number; from: number; to: number; shown?: [number, number]; note?: string }
-  /** Puts a plugin readout or a complication in a slot, making the complication's panel when there is none. */
+  /**
+   * Puts a plugin readout or a complication in a slot, making the complication's panel when there is none. Over a
+   * slot showing something, it says so in a line that offers Undo.
+   */
   | { type: 'placePanel'; setup: number; tile: PanelTile; slot: number }
   /**
    * Puts a plugin readout or a complication in the first slot on Nothing. Its line names that slot, so `note`, the

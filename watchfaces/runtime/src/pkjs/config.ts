@@ -159,7 +159,7 @@ const config = buildConfig({
     disconnectVibe: false,
     description: 'Show when the phone is out of reach, the way each desktop would. VSCode IDE counts an error, the 95 and 2000 trays cross out their network, the DOS ones say DOWN, and NetBeans IDE fails its build.',
   },
-  location: { gpsDefault: false },
+  location: { gpsDefault: true },
   weather: { description: WEATHER_HELP },
   temperature: {},
   wind: {},

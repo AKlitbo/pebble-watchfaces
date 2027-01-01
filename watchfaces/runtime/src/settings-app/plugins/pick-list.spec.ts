@@ -9,6 +9,7 @@
 
 import { describe, expect, test } from 'vitest';
 import { IN_SPOT } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.ts';
+import { ASSIGN_IT } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { READOUT_NOTHING } from '../build/readouts';
 import type { RuntimeFace } from '../model/doc';
 import { loadOpening, openFace } from '../model/testing/fixtures';
@@ -37,6 +38,9 @@ describe('pickList', () => {
     expect(result).toEqual([
       { title: 'Complication 1', reason: ON_SETUP },
       { title: 'Complication 2', reason: undefined },
+      { title: 'Complication 3', reason: ASSIGN_IT },
+      { title: 'Complication 4', reason: ASSIGN_IT },
+      { title: 'Complication 5', reason: ASSIGN_IT },
       { title: 'Garage', reason: IN_SPOT },
       { title: 'Kettle', reason: undefined },
     ]);
@@ -49,10 +53,13 @@ describe('pickList', () => {
     expect(result).toEqual({ title: 'Garage', reason: ON_SETUP });
   });
 
-  /** An unassigned complication would put an empty readout in the slot, so it gets no tile. */
-  test('offers no tile for a complication with nothing picked', () => {
-    const result = tilesAt(placed(), 3).some((tile) => tile.title === 'Complication 3');
+  /**
+   * An unassigned complication would put an empty readout in the slot, so its tile is greyed with where to assign
+   * it. Leaving the tile out would have the sheet count four complications where the Pebble app shows five.
+   */
+  test('greys a complication with nothing picked and places nothing from it', () => {
+    const result = pickList({ face: placed(), catalogue: CATALOGUE, written: { values: {}, refused: null, readings: 2, assignment: null }, readingsOf: () => 1 }, 0, { slot: 3 }).sections[0].rows[2];
 
-    expect(result).toBe(false);
+    expect(result).toMatchObject({ title: 'Complication 3', line: 'Unassigned', tile: null, reason: ASSIGN_IT });
   });
 });
