@@ -12,9 +12,12 @@
 import { EMPTY_LAYOUT } from './wire';
 import { THEME_COUNT } from '../model/colours';
 import { ROLE_NONE, cleanName as cleanEntryName, readRoles } from '../../../paf/plugins/settings/app/library/role-library';
-import type { Role } from '../../../paf/plugins/settings/app/library/role-library';
+import type { Noun, Role } from '../../../paf/plugins/settings/app/library/role-library';
 
 export { ROLE_NONE };
+
+/** What mosaic calls an entry of its library. */
+export const LAYOUT_NOUN: Noun = { one: 'Layout', many: 'Layouts' };
 
 /** How many layouts the library holds. Some get used. The rest are somewhere to keep a design. */
 export const LAYOUT_COUNT = 5;

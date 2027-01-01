@@ -8,7 +8,22 @@
 import configBuilder from '../../paf/ts/pkjs/config-builder';
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
 import { heading, select, VIBE_OPTIONS } from '../../paf/ts/pkjs/config-rows';
-import { timeZoneItem } from './location-section';
+
+/**
+ * The alternate time zone row, searched the same way as the weather's manual location. It sits in the Clock
+ * section, since the clock reads it whatever the weather source.
+ *
+ * @return The time zone search that sets the Time Zone 1 panel.
+ */
+export function timeZoneItem(): ClayConfigItem {
+  return {
+    type: 'locationsearch',
+    messageKey: 'CLOCK_TIMEZONE_1',
+    timeZone: true,
+    label: 'Alternate Time Zone',
+    description: 'Shown on the Time Zone 1 panel. Search a city or a zone such as Europe/London, or type an offset such as UTC+05:30.',
+  };
+}
 
 /**
  * The whole section, ready to drop into the page.

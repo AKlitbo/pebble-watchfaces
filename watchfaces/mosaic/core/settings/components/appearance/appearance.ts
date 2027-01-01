@@ -21,6 +21,7 @@ import { fitBox } from '../../../../paf/plugins/settings/app/plugins/fit-box';
 import { panelColours } from '../../model/colours';
 import { byteCss, entryByCss } from '../../../../paf/plugins/settings/app/colour/pebble64';
 import { isPluginModule, layoutName } from '../../store/doc';
+import { joinNames } from '../../../../paf/plugins/settings/app/words';
 import { sizeKey } from '../../layout/grid';
 import { innerOf, pictureOf } from '../../model/catalogue';
 import { writeLook } from '../../store/codec';
@@ -122,9 +123,7 @@ export function insideLine(modules: ModuleData[], module: ModuleData): string | 
     return 'The part inside takes ' + names[0] + '’s colours.';
   }
 
-  const listed = names.length === 2 ? names.join(' and ') : names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1];
-
-  return 'The parts inside take the colours of ' + listed + '.';
+  return 'The parts inside take the colours of ' + joinNames(names) + '.';
 }
 
 /**
@@ -238,8 +237,6 @@ export function placedRows(module: LookPanel, blocks: Placed[]): number[] {
 
 /** One of a card's size tabs. */
 export interface SizeTab {
-  /** The size it shows, by its place in the panel's list. */
-  row: number;
   /** The face's name for the size, such as Small, as the palette's size tabs say it. */
   label: string;
   /** The size as the grid it takes, such as 1×2. */
@@ -257,7 +254,7 @@ export interface SizeTab {
  * @return The tabs.
  */
 export function sizeTabs(face: Pick<FaceSetup, 'sizes'>, module: LookPanel, placed: number[]): SizeTab[] {
-  return module.sizes.map((size, index) => ({ row: index, label: sizeLabel(face, size), grid: sizeText(size), onWatch: placed.includes(index) }));
+  return module.sizes.map((size, index) => ({ label: sizeLabel(face, size), grid: sizeText(size), onWatch: placed.includes(index) }));
 }
 
 /**

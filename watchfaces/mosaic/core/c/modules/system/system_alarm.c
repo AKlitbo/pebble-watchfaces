@@ -14,6 +14,7 @@
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/icons.h"
 #include "io/stores/system_store.h"
+#include "io/stores/time_store.h"
 #include "clock/duration.h"
 #include "settings_schema.h"
 
@@ -39,7 +40,13 @@ static void system_alarm_body(GridCtx *gctx)
         struct tm lt = *localtime(&alarm);
         ampm = mosaic_format_clock(val, sizeof(val), lt.tm_hour, lt.tm_min);
 
+#if DEV_MODE
+        // a dev build pins the clock and seeds the alarm from it, so the countdown reads the same on every run
+        const struct tm *pinned = time_store_tm();
+        long remaining = (long)(alarm - time_store_day_at(pinned, pinned->tm_hour, pinned->tm_min));
+#else
         long remaining = (long)(alarm - time(NULL));
+#endif
         if (remaining < 0)
         {
             remaining = 0;

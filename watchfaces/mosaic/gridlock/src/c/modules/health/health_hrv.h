@@ -2,7 +2,7 @@
  * @file health_hrv.h
  * @brief The heart rate variability panels: the reading, its trend, heart rate beside it, last
  * night, the last two hours, still against walking, today by the hour, and the tuning numbers.
- * @ingroup mosaic_mod_health
+ * @ingroup gridlock_mod_health
  */
 #pragma once
 #include "mosaic/engine/catalog.h"

@@ -80,12 +80,6 @@ void sidereel_set_layout(const char *layout);
 // --- what the shared panel bodies ask their face for ---
 // declared under the names those files already call, so a panel from core needs no edit
 /**
- * @brief Which HRV bursts count. Sidereel has no HRV, so there is no setting behind it.
- *
- * @return Always 0, which is HRV_COUNT_NOT_WALKING.
- */
-uint8_t gridlock_hrv_count(void);
-/**
  * @brief How the weather panels show the wind's direction.
  *
  * @return A WindShow.

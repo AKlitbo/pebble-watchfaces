@@ -10,6 +10,7 @@ import { BLOCK_SIZES, POINTER_ROW, ROUND_RING, SQUARE_FIELD, canPlace, ownCell, 
 import { parseLayoutString } from '../../../core/settings/layout/wire';
 import { LAYOUT_PRESETS, ROUND_PRESETS, STARTERS } from './layout/presets';
 import type { FaceSetup } from '../../../core/settings/face';
+import './skin.scss';
 
 export const face: FaceSetup = {
   name: 'Sidereel',

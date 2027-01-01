@@ -13,6 +13,8 @@ import type { Placed } from '../../store/doc';
 import type { FaceSetup } from '../../face';
 import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import { useStore } from '../../store/context';
+import { LAYOUT_NOUN } from '../../layout/library';
+import { libraryNotes } from '../../../../paf/plugins/settings/app/library/library-words';
 import type { Taken } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.ts';
 
 /** The words for a settings backup pasted where panels go. */
@@ -160,7 +162,7 @@ export function useMosaicShare() {
         const read = readLayout(face, text, platform);
 
         if (read.blocks) {
-          change({ type: 'importLayout', layout: state.open, blocks: read.blocks, note: read.words ? 'Took the layout. ' + read.words : undefined });
+          change({ type: 'importLayout', layout: state.open, blocks: read.blocks, note: read.words ? libraryNotes(LAYOUT_NOUN).took + '. ' + read.words : undefined });
         }
 
         return { words: read.words, done: Boolean(read.blocks) };

@@ -6,14 +6,15 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { locationSection } from '../../pkjs/location-section';
+import { locationSection } from '../../../paf/ts/pkjs/config-builder';
+import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page.ts';
 import { rowsShown } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
 
 describe('rowsShown', () => {
   /** The Weather Location section as the app reads it, after the intro section the page leads with. */
   function locationCard() {
-    return readPage([locationSection()], 'emery').sections[0];
+    return readPage([locationSection({ location: { gpsDefault: true }, ownPage: true }) as ClayConfigItem], 'emery').sections[0];
   }
 
   /** A card the Settings page draws with no row showing stands as a Weather Location header over nothing. */

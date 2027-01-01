@@ -1,0 +1,31 @@
+// Sidereel's colours over the mosaic skin: the red and white of its hour pointer on plain black, in place of
+// the family's orange. it sets only the shared variables, and :root twice over wins whichever sheet loads last
+
+:root:root {
+  --sa-page: #0d0c0c;
+  --sa-card: #171616;
+  --sa-panel: #1e1c1c;
+  --sa-inset: #110f0f;
+  --sa-raise: #2b2828;
+  --sa-raise-press: #383434;
+  --sa-line: #3e3939;
+  --sa-line-control: #837b7b;
+  --sa-ink-2: #d4cece;
+  --sa-ink-muted: #bfb8b8;
+  --sa-ink-off: #989090;
+  // the pointer's red, a step darker so the white words on it clear 4.5:1
+  --sa-accent: #e00000;
+  --sa-accent-press: #b80000;
+  --sa-accent-ink: #ff5c5c;
+  --mo-accent-on-white: #e00000;
+  --sa-accent-tint: rgba(224, 0, 0, 0.24);
+  --sa-edited-tint: rgba(224, 0, 0, 0.1);
+  --sa-on-accent: #ffffff;
+  --sa-picked: #ffc9c9;
+  // the accent and the danger colours are both red here, so a note that only informs is grey, and a spot a
+  // panel cannot drop on is striped
+  --sa-info-line: #bfb8b8;
+  --sa-info-tint: rgba(255, 255, 255, 0.07);
+  --mo-blocked: repeating-linear-gradient(135deg, rgba(255, 154, 142, 0.6) 0 3px, rgba(0, 0, 0, 0.55) 3px 9px);
+  --sa-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23ff5c5c'/%3E%3C/svg%3E");
+}

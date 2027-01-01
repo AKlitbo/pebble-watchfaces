@@ -3,10 +3,11 @@
  * starters, its noun, and the layout's own sharing.
  */
 
-import { NAME_MAX } from '../../layout/library';
+import { LAYOUT_NOUN, NAME_MAX } from '../../layout/library';
 import { serializeLayout } from '../../layout/wire';
 import { copySource as entryToCopy, switcherOf as entrySwitcher } from '../../../../paf/plugins/settings/app/library/role-library';
-import type { LibraryEntry, Noun, SwitcherItem } from '../../../../paf/plugins/settings/app/library/role-library';
+import type { LibraryEntry, SwitcherItem } from '../../../../paf/plugins/settings/app/library/role-library';
+import { libraryNotes, startFresh } from '../../../../paf/plugins/settings/app/library/library-words';
 import type { LibraryView } from '../../../../paf/plugins/settings/app/library/types';
 import { useStore } from '../../store/context';
 import type { MosaicFace, Placed } from '../../store/doc';
@@ -16,9 +17,7 @@ import { sectionsOf, splitLayoutRows } from '../../mosaic/mosaic-app.ts';
 
 export { jobsOf } from '../../../../paf/plugins/settings/app/library/role-library';
 export type { Job, SwitcherItem } from '../../../../paf/plugins/settings/app/library/role-library';
-
-/** What mosaic calls an entry of its library. */
-export const LAYOUT_NOUN: Noun = { one: 'Layout', many: 'Layouts' };
+export { LAYOUT_NOUN };
 
 /**
  * The layouts as the library sheet reads them: each one's name, or empty for one still called by its number,
@@ -93,7 +92,9 @@ export function useLayoutsSheet(): LibraryView {
     nameMax: NAME_MAX,
     // the page's own Layout rows, such as the night schedule, which sit with the jobs they decide
     rows: splitLayoutRows(sectionsOf(page.sections).layout).rows,
-    starters: face.starters,
+    // the starters sit under Start Fresh, whose help says the layout keeps its name
+    starters: [],
+    starterGroups: [startFresh(LAYOUT_NOUN, face.starters)],
     copyName: source === null ? null : layoutName(doc, source),
     close: () => dispatch({ type: 'sheet', sheet: null }),
     // the sheet stays up, so the wearer can set up each layout in turn
@@ -104,7 +105,7 @@ export function useLayoutsSheet(): LibraryView {
     // fresh ids, so a panel picked on one layout never also picks its copy on the other
     copy: () => {
       if (source !== null) {
-        change({ type: 'importLayout', layout: index, blocks: placedFrom(doc.layouts[source].blocks), note: 'Copied from ' + layoutName(doc, source) });
+        change({ type: 'importLayout', layout: index, blocks: placedFrom(doc.layouts[source].blocks), note: libraryNotes(LAYOUT_NOUN).copied(layoutName(doc, source)) });
       }
     },
     clear: () => change({ type: 'clear', layout: index }),

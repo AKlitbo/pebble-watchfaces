@@ -155,7 +155,7 @@ static void fill_wrapped(GContext *ctx, int from, int to)
     fill_span(ctx, from, to);
 }
 
-void band_draw(GContext *ctx, GRect bounds, const Chrome *chrome)
+void band_draw(GContext *ctx, const Chrome *chrome)
 {
     TimeBand band = timeband_full_day();
 

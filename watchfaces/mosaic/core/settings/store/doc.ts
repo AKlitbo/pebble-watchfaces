@@ -8,7 +8,8 @@
 
 import type { Block, SizeKey } from '../../pkjs/types';
 import type { ColorMap, ColorRecord, FlagMap } from '../types';
-import { ROLE_NONE, cleanName } from '../layout/library';
+import { LAYOUT_NOUN, ROLE_NONE, cleanName } from '../layout/library';
+import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
 import { sizesLine, takesSize } from '../layout/fit';
 import type { LayoutRole } from '../layout/library';
 import { setFlag } from '../theme/codec';
@@ -27,6 +28,9 @@ import { THEME_MONO } from '../model/colours';
 import { placedPanels } from '../../../paf/plugins/settings/app/plugins/budget';
 
 export type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+
+/** The toast lines for the library's changes, worded the way every face's are. */
+const NOTES = libraryNotes(LAYOUT_NOUN);
 
 /** A panel on a layout. A Plugin panel also names the library panel it shows. */
 export interface Placed extends Block {
@@ -533,7 +537,7 @@ export function applyChange(face: FaceSetup, doc: MosaicFace, change: Change): O
 
       const swapped = blocks.map((each) => (each.id === change.id ? made.block : each));
 
-      return { doc: withLayout({ ...doc, library: made.library }, change.layout, { blocks: swapped }), placed: made.block.id, note: 'Swapped in ' + blockName(face, made.library, made.block) };
+      return { doc: withLayout({ ...doc, library: made.library }, change.layout, { blocks: swapped }), placed: made.block.id, note: NOTES.swapped(blockName(face, made.library, made.block)) };
     }
 
     case 'move': {
@@ -591,7 +595,7 @@ export function applyChange(face: FaceSetup, doc: MosaicFace, change: Change): O
         return { doc };
       }
 
-      return { doc: withLayout(doc, change.layout, { blocks: blocks.filter((each) => each.id !== change.id) }), note: 'Removed ' + blockName(face, doc.library, gone) };
+      return { doc: withLayout(doc, change.layout, { blocks: blocks.filter((each) => each.id !== change.id) }), note: NOTES.removed(blockName(face, doc.library, gone)) };
     }
 
     case 'start': {
@@ -605,11 +609,11 @@ export function applyChange(face: FaceSetup, doc: MosaicFace, change: Change): O
       const blocks = placedFrom(face.parse(preset).filter((block) => !isPluginModule(face, block.module)));
       const name = (face.starters.find((each) => each.id === change.starter) || { name: 'the starter' }).name;
 
-      return { doc: withLayout(doc, change.layout, { blocks }), note: 'Started from ' + name };
+      return { doc: withLayout(doc, change.layout, { blocks }), note: NOTES.started(name) };
     }
 
     case 'clear':
-      return { doc: withLayout(doc, change.layout, { blocks: [] }), note: 'Cleared the layout' };
+      return { doc: withLayout(doc, change.layout, { blocks: [] }), note: NOTES.cleared };
 
     case 'rename': {
       const name = cleanName(change.name);
@@ -662,7 +666,7 @@ export function applyChange(face: FaceSetup, doc: MosaicFace, change: Change): O
     }
 
     case 'importLayout':
-      return { doc: withLayout(doc, change.layout, { blocks: change.blocks }), note: change.note || 'Took the layout' };
+      return { doc: withLayout(doc, change.layout, { blocks: change.blocks }), note: change.note || NOTES.took };
 
     case 'flag': {
       const key = change.flag === 'header' ? 'headerless' : 'borderless';
@@ -736,6 +740,6 @@ export function applyChange(face: FaceSetup, doc: MosaicFace, change: Change): O
 export function isPluginModule(face: FaceSetup, module: number): boolean {
   const firstId = face.data.pluginFirstId;
 
-  return firstId !== null && module >= firstId && module < firstId + 16;
+  return firstId !== null && module >= firstId && module < firstId + PANEL_NUMBERS;
 }
 

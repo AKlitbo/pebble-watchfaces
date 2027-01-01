@@ -1,10 +1,10 @@
 import moduleMeta, { thumbnailSizes } from './clay/module-meta';
 import vibrantByType from './clay/vibrant.g';
 import layoutPresets from '../data/layout-presets.json';
-import type { ClayOption } from '../../../paf/ts/clay/types';
+import type { ClayConfigItem, ClayOption } from '../../../paf/ts/clay/types';
 import { select, heading } from '../../../paf/ts/pkjs/config-rows';
 import { healthSection } from '../../../core/pkjs/health-section';
-import { locationSection } from '../../../core/pkjs/location-section';
+import { locationSection } from '../../../paf/ts/pkjs/config-builder';
 import { weatherSection } from '../../../core/pkjs/weather-section';
 import { clockSection } from '../../../core/pkjs/clock-section';
 import { layoutSection } from '../../../core/pkjs/layout-section';
@@ -35,14 +35,14 @@ const CALENDAR_VIBE_MODE_OPTIONS: ClayOption[] = [
 // clock, then make each kind of panel work. the panels that need a plugin come ahead of Health, whose
 // defaults work untouched
 const config = [
-  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, pluginPanels: true }),
+  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS }),
   // --- Appearance ---
   {
     type: 'section',
     items: [
       heading('Appearance'),
       // the Plugin panels pick their own colours on the Plugins page
-      panelColoursItem(MODULE_OPTIONS, PLUGIN_FIRST_ID),
+      panelColoursItem(PLUGIN_FIRST_ID),
       headerFontItem(),
       panelStyleItem(),
       // the Pebble Round 2 has one dial, whose marks follow the panel's edges
@@ -65,7 +65,8 @@ const config = [
   }),
   weatherSection(),
   // straight under Weather, so the plugin choice folds this card away right below the select that hides it
-  locationSection(),
+  // GPS starts on, so a fresh watch has weather wherever the wearer is
+  locationSection({ location: { gpsDefault: true }, ownPage: true }) as ClayConfigItem,
   // --- Calendar ---
   {
     type: 'section',

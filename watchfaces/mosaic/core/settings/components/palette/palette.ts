@@ -11,6 +11,7 @@ import { useEffect } from 'preact/hooks';
 import type { SizeKey } from '../../../pkjs/types';
 import { complicationPanel, complicationReason, newComplicationPanel, tileReason } from '../../../../paf/plugins/settings/app/plugins/model';
 import { PALETTE_GROUPS, PLUGIN_ICON } from '../../layout/palette-groups';
+import { GROUP_ICONS } from '../../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import type { PaletteGroup } from '../../../../paf/ts/clay/builder/ts/shared/palette';
 import { mosaicBudget, waitingPicks } from '../../mosaic/plugin-budget';
@@ -25,13 +26,8 @@ import { defaultPaint, squarePicture } from '../panel-picture/panel-picture.ts';
 import type { Picture } from '../panel-picture/panel-picture.ts';
 import type { ModuleData } from '../../data';
 
-// a star drawn on blocks like the group icons, in the gold the Pebble app's complications wear
-const COMPLICATIONS_GROUP: PaletteGroup = {
-  name: COMPLICATIONS_CHIP,
-  icon: '★',
-  iconColor: '#ffaa00',
-  iconSvg: '<path fill="currentColor" d="M10 2h4v6h8v4h-4v4h2v6h-5v-6h-6v6H4v-6h2v-4H2V8h8z"/>',
-};
+// the shared star, in the gold the Pebble app's complications wear
+const COMPLICATIONS_GROUP: PaletteGroup = { name: COMPLICATIONS_CHIP, ...GROUP_ICONS.Complications };
 
 /** One tile: what it places, what it says, its picture, and why it cannot be placed when it cannot. */
 export interface PaletteTile {

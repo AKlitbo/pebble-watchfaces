@@ -14,6 +14,7 @@ import type { PageModule } from './page-keys';
 import { HEART_PANELS } from '../../settings/layout/watch';
 import { serializeAppearance } from '../../settings/theme/codec';
 import type { ColorMap } from '../../settings/types';
+import { parseModuleOrder } from '../../tools/vibrant/generate-vibrant';
 
 /** One panel as the watch's C defines it. */
 export interface WatchPanel {
@@ -32,20 +33,6 @@ export interface WatchCatalogue {
   defs: Map<string, string>;
   /** Each def the face builds, by its name. */
   panels: Map<string, WatchPanel>;
-}
-
-/** The ModuleType names in declared order. */
-function watchModuleIds(core: string): string[] {
-  const header = fs.readFileSync(path.join(core, 'engine', 'catalog.h'), 'utf8');
-  const block = /typedef enum\s*\{([\s\S]*?)\}\s*ModuleType\s*;/.exec(header);
-
-  expect(block).not.toBeNull();
-
-  return (block as RegExpExecArray)[1]
-    .split('\n')
-    .map((line) => /\bMOD_[A-Z0-9_]+\b/.exec(line.replace(/\/\/.*$/, '')))
-    .filter((match): match is RegExpExecArray => match !== null && match[0] !== 'MOD_TYPE_COUNT')
-    .map((match) => match[0]);
 }
 
 /** Which def each ModuleType resolves to in the face's catalogue table. */
@@ -166,7 +153,7 @@ function innerIds(source: string, ids: string[]): number[] {
 export function readWatchCatalogue(faceDir: string): WatchCatalogue {
   const faceC = path.join(faceDir, 'src', 'c');
   const core = path.resolve(faceDir, '..', 'core', 'c');
-  const ids = watchModuleIds(core);
+  const ids = parseModuleOrder(fs.readFileSync(path.join(core, 'engine', 'catalog.h'), 'utf8'));
   const macros = defMacros(core);
   const panels = new Map<string, WatchPanel>();
 

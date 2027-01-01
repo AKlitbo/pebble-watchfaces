@@ -27,9 +27,8 @@
  * @brief Paint the day track: the night ground, the daylight over it, and the now marker.
  *
  * @param ctx The graphics context.
- * @param bounds The slot bounds (the full window).
  * @param chrome The face colours to paint from.
  */
-void band_draw(GContext *ctx, GRect bounds, const Chrome *chrome);
+void band_draw(GContext *ctx, const Chrome *chrome);
 
 /** @} */

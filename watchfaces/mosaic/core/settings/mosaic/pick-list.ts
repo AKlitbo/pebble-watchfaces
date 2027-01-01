@@ -70,8 +70,7 @@ export function pickList(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalo
   }
 
   // a swap frees what the old panel alone held, a reading or a watch number, so the budget is the one the
-  // layout has with it gone. the readings are counted from the plain write, as the Plugins page does, and
-  // moved by the difference so the count keeps the slots the last save handed out
+  // layout has with it gone
   const budget = old ? budgetWithout(store, layout, old.id) : budgetOf(doc.library, layoutIds(doc), store.written.readings);
 
   const blocks = old ? all.filter((block) => block.id !== old.id) : all;
@@ -144,9 +143,8 @@ export function pickList(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalo
 function budgetWithout(store: Pick<Store, 'face' | 'doc' | 'written'>, layout: number, id: string) {
   const { face, doc } = store;
   const without = { ...doc, layouts: doc.layouts.map((each, index) => (index === layout ? { ...each, blocks: each.blocks.filter((block) => block.id !== id) } : each)) };
-  const readings = store.written.readings + writeFace(face, without).readings - writeFace(face, doc).readings;
 
-  return budgetOf(without.library, layoutIds(without), readings);
+  return budgetOf(without.library, layoutIds(without), writeFace(face, without).readings);
 }
 
 /**

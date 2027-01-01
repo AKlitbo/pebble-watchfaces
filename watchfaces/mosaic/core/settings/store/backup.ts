@@ -12,22 +12,22 @@
  */
 
 import { PAGE_KEYS_FIELD } from '../../../paf/ts/pkjs/provider-keys';
-import { byteLength } from '../../../paf/ts/pkjs/wire';
-import { IMPORT_BYTES_MAX, IMPORT_PANELS_MAX, LIBRARY_MAX, PANELS_FORMAT, PANELS_VERSION } from '../../../paf/ts/readings/plugin-panels';
+import { PANELS_FORMAT } from '../../../paf/ts/readings/plugin-panels';
 import type { SlotAssignment } from '../../../paf/ts/readings/plugin-panels';
-import { readLibraryState } from '../../../paf/ts/readings/panel-records';
 import type { FaceSetup } from '../face';
 import { fitBlocks, fitNote, sizesLine, takesSize } from '../layout/fit';
+import { LAYOUT_NOUN } from '../layout/library';
 import { LAYOUT_SECTION, LOOK_SECTION } from '../mosaic/sections';
 import * as shell from '../../../paf/plugins/settings/app/backup/backup';
 import type { BackupApp, BackupFile, BackupFrom, BackupModel, ImportPlan as ShellPlan, PlanInput as ShellPlanInput } from '../../../paf/plugins/settings/app/backup/backup';
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
 import type { SettingValue } from '../../../paf/plugins/settings/app/store/values';
+import { joinNames } from '../../../paf/plugins/settings/app/words';
 import { looksLikeAppearance, savedTag } from '../theme/codec';
 import { openDoc, writeValues } from './codec';
 import type { MosaicDoc, MosaicFace } from './doc';
 
-export { BACKUP_FORMAT, BACKUP_VERSION, NOT_A_BACKUP } from '../../../paf/plugins/settings/app/backup/backup';
+export { BACKUP_BYTES_MAX, BACKUP_FORMAT, BACKUP_VERSION, LIBRARY_BYTES_MAX, NOT_A_BACKUP, PANELS_NOT_A_BACKUP } from '../../../paf/plugins/settings/app/backup/backup';
 export type { BackupApp, BackupFile, BackupFrom, GroupSummary, ReadResult } from '../../../paf/plugins/settings/app/backup/backup';
 
 /** Mosaic's groups, then Settings. */
@@ -59,23 +59,6 @@ const LOOK_KEY = 'APPEARANCE_CUSTOM_COLORS';
  * the save works them out of the layout library again.
  */
 export const LOCAL_KEYS = ['LAYOUT_PIN', 'READINGS_PANELS', 'READINGS_PANELS_KEPT', PAGE_KEYS_FIELD, 'LAYOUT', 'LAYOUT_NIGHT', 'LAYOUT_QUIET', 'APPEARANCE_THEME', 'LAYOUT_NIGHT_THEME', 'LAYOUT_QUIET_THEME'];
-
-/** The words for plugin panels pasted where a backup goes. */
-export const PANELS_NOT_A_BACKUP = 'This is plugin panels, not a settings backup. Import them with Import Panels on the Plugins page.';
-
-/**
- * The most bytes a backup's Plugin panel library can run to. A backup replaces the whole library, so it takes
- * the panels a library holds, at the panel import's allowance of bytes for each. That allowance is past what
- * the biggest panel the page lets a wearer make takes, so a full library of the biggest panels still fits.
- */
-export const LIBRARY_BYTES_MAX = (IMPORT_BYTES_MAX / IMPORT_PANELS_MAX) * LIBRARY_MAX;
-
-/**
- * The most bytes a pasted backup can run to, checked before it is read. The library is the biggest part by far,
- * and as text inside the file each of its quotes takes a backslash, so it counts twice. The layouts, the Look
- * string, and the settings run to a few KB between them, and the rest is headroom.
- */
-export const BACKUP_BYTES_MAX = 2 * LIBRARY_BYTES_MAX + 32 * 1024;
 
 /** The library text with each panel's pick stamp taken off, since the pick belongs to the phone it was made on. */
 function withoutStamps(text: string): string {
@@ -109,8 +92,6 @@ function withoutStamps(text: string): string {
  * On a face with Plugin panels the two go together, since the layouts name their panels by watch number.
  */
 function libraryError(face: FaceSetup, layouts: Record<string, SettingValue>): string | null {
-  const name = face.name;
-
   if (layouts[LAYOUTS_KEY] !== undefined) {
     let parsed: unknown;
 
@@ -125,49 +106,13 @@ function libraryError(face: FaceSetup, layouts: Record<string, SettingValue>): s
     }
   }
 
-  if (layouts[LIBRARY_KEY] === undefined) {
-    return layouts[LAYOUTS_KEY] !== undefined && face.data.pluginFirstId !== null ? 'The layouts in this backup came without their plugin panels, so nothing was imported. Export a fresh backup and paste that.' : null;
-  }
+  const looks = face.data.pluginFirstId !== null ? { noun: LAYOUT_NOUN, held: layouts[LAYOUTS_KEY] !== undefined } : undefined;
 
-  const text = String(layouts[LIBRARY_KEY]);
-
-  if (byteLength(text) > LIBRARY_BYTES_MAX) {
-    return 'The plugin panels in this backup run past ' + LIBRARY_BYTES_MAX / 1024 + ' KB, more than a library holds, so nothing was imported.';
-  }
-
-  if (!readLibraryState(text).parsed) {
-    return 'The plugin panels in this backup do not read, so nothing was imported. Export a fresh backup and paste that.';
-  }
-
-  const parsed = JSON.parse(text) as { format?: unknown; version?: unknown; panels: unknown[] };
-
-  if (parsed.panels.length > LIBRARY_MAX) {
-    return 'This backup has ' + parsed.panels.length + ' plugin panels, but the library holds up to ' + LIBRARY_MAX + ', so nothing was imported.';
-  }
-
-  if (parsed.format !== PANELS_FORMAT || typeof parsed.version !== 'number') {
-    return 'The plugin panels in this backup do not read, so nothing was imported. Export a fresh backup and paste that.';
-  }
-
-  if (parsed.version > PANELS_VERSION) {
-    return 'The plugin panels in this backup come from a newer ' + name + '. Update ' + name + ' on your phone, then import it again.';
-  }
-
-  // a layout finds its panel by id, so two panels under one id would be placed, edited, and deleted as one
-  const ids = parsed.panels.map((panel) => (panel && typeof panel === 'object' ? (panel as { id?: unknown }).id : undefined)).filter((id) => typeof id === 'string' && id !== '');
-
-  if (new Set(ids).size < ids.length) {
-    return 'Two plugin panels in this backup share an id, so nothing was imported. Export a fresh backup and paste that.';
-  }
-
-  return null;
+  return shell.libraryError({ name: face.name, library: layouts[LIBRARY_KEY], looks });
 }
 
 /** A count with its noun, as "no panels", "1 panel", or "3 panels". */
 const count = shell.count;
-
-/** Names in a sentence, as "Clock, Weather, and Health". */
-const listed = shell.listed;
 
 /** The Layouts group's line: what it replaces, and how much the backup holds. */
 function layoutsLine(face: FaceSetup, read: MosaicFace): string {
@@ -177,10 +122,7 @@ function layoutsLine(face: FaceSetup, read: MosaicFace): string {
   return (
     'Replaces all five layouts with their roles and themes' +
     (plugins ? ', and the plugin panel library. ' : '. ') +
-    'The backup has ' +
-    count(used, 'layout') +
-    ' in use' +
-    (plugins ? ' and ' + count(read.library.filter((panel) => panel.complication === undefined).length, 'plugin panel') + '.' : '.')
+    shell.backupHas(LAYOUT_NOUN, used, plugins ? read.library : undefined)
   );
 }
 
@@ -218,7 +160,7 @@ function fitImport(face: FaceSetup, doc: MosaicDoc, platform: string): { doc: Mo
 
     return fit.blocks.length === layout.blocks.length ? layout : { ...layout, blocks: fit.blocks };
   });
-  const sizeNote = sized.length === 0 ? '' : listed(sized.map((panel) => panel.name)) + (sized.length === 1 ? ' was' : ' were') + ' left out, since ' + sizesLine(face).replace(/\.$/, '') + '.';
+  const sizeNote = sized.length === 0 ? '' : joinNames(sized.map((panel) => panel.name)) + (sized.length === 1 ? ' was' : ' were') + ' left out, since ' + sizesLine(face).replace(/\.$/, '') + '.';
 
   return { doc: { ...doc, face: { ...doc.face, layouts, library } }, note: [fitNote(left, platform), sizeNote].filter(Boolean).join(' ') };
 }
@@ -258,7 +200,7 @@ export function mosaicBackup(face: FaceSetup): BackupModel<MosaicFace> {
     local: LOCAL_KEYS,
     holds: 'every layout, colour, and setting',
     waits: 'Export waits until your layouts can save.',
-    otherFormat: plugins ? { format: PANELS_FORMAT, words: PANELS_NOT_A_BACKUP } : undefined,
+    otherFormat: plugins ? { format: PANELS_FORMAT, words: shell.PANELS_NOT_A_BACKUP } : undefined,
     refuse: (group, values) => (group === 'layouts' ? libraryError(face, values) : null),
     exportValue: (key, value) => (key === LIBRARY_KEY ? withoutStamps(String(value)) : value),
     // a Look string has to be the empty table or tagged and whole records, since the read takes an untagged one,
@@ -328,7 +270,7 @@ export function exportBackup(input: ExportInput): string {
  * @return The file, or why it was refused.
  */
 export function readBackup(text: string, face: FaceSetup): shell.ReadResult {
-  return shell.readBackup(mosaicBackup(face), text, backupApp(face), BACKUP_BYTES_MAX);
+  return shell.readBackup(mosaicBackup(face), text, backupApp(face), shell.BACKUP_BYTES_MAX);
 }
 
 /** What a backup would change, worked out before anything changes. */

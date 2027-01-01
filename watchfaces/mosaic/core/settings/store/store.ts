@@ -11,6 +11,7 @@ import { mosaicModel } from '../mosaic/model';
 import { makeShellReducer, startShell } from '../../../paf/plugins/settings/app/store/shell';
 import type { ShellAction, ShellState } from '../../../paf/plugins/settings/app/store/shell';
 import type { ShellChange } from '../../../paf/plugins/settings/app/store/doc';
+import { stepEntry } from '../../../paf/plugins/settings/app/library/open-setup';
 import { editorGone, isPluginPageAction, pluginCanStep, pluginPageAfter, reducePluginPage, startPluginPage } from '../../../paf/plugins/settings/app/plugins/page-state';
 import type { PluginPageAction, PluginPageState, PluginRules, PluginToast } from '../../../paf/plugins/settings/app/plugins/page-state';
 import type { Change, MosaicDoc, MosaicFace } from './doc';
@@ -44,28 +45,11 @@ export type Toast = PluginToast<Change>;
 export { TOAST_MS, toastLasts } from '../../../paf/plugins/settings/app/store/shell';
 
 /**
- * The layout an undo or a redo opens: the open one when the step changes it or changes no layout at all,
- * and otherwise the first layout it does change. A step that lands on a layout out of view would look like it
- * did nothing.
- *
- * @param before Mosaic's part before the step.
- * @param after Mosaic's part after it.
- * @param open The layout open now.
- * @return The layout to open.
+ * The state after an undo or a redo, opened on the layout the step changed, with no panel selected on a switch. A
+ * step that lands on a layout out of view would look like it did nothing.
  */
-export function stepLayout(before: MosaicFace, after: MosaicFace, open: number): number {
-  if (before.layouts[open] !== after.layouts[open]) {
-    return open;
-  }
-
-  const changed = after.layouts.findIndex((layout, index) => layout !== before.layouts[index]);
-
-  return changed < 0 ? open : changed;
-}
-
-/** The state after an undo or a redo, opened on the layout the step changed, with no panel selected on a switch. */
 function onStep(state: State, before: MosaicFace, after: MosaicFace): Pick<State, 'open' | 'selected'> {
-  const open = stepLayout(before, after, state.open);
+  const open = stepEntry(before.layouts, after.layouts, state.open);
 
   return { open, selected: open === state.open ? state.selected : null };
 }

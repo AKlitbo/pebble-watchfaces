@@ -5,6 +5,7 @@
  */
 #include "engine/grid_engine.h"
 #include "health_steps_graph.h"
+#include "health_charts.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "io/stores/health_store.h"
 #include "math/scale.h"
@@ -55,15 +56,7 @@ static void steps_draw_bars(GridCtx *gctx, GRect area, const uint16_t *hourly, i
 // today's total, or dashes before the first reading
 static void steps_total(char *out, size_t n)
 {
-    int total = health_store_steps();
-    if (total >= 0)
-    {
-        number_group(out, n, total);
-    }
-    else
-    {
-        snprintf(out, n, "--");
-    }
+    health_fmt_total(out, n, health_store_steps());
 }
 
 // the step goal as a caption, so the bars read as progress toward it

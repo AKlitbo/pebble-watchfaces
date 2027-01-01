@@ -1,10 +1,10 @@
 /**
  * @file health_hrv.c
  * @brief The heart rate variability panels, drawn from the health store's readings and its HRV log.
- * @ingroup mosaic_mod_health
+ * @ingroup gridlock_mod_health
  */
 #include "health_hrv.h"
-#include "health_charts.h"
+#include "mosaic/modules/health/health_charts.h"
 #include "engine/grid_engine.h"
 #include "mosaic/draw/stat_panel.h"
 #include "mosaic/draw/grid_helpers.h"

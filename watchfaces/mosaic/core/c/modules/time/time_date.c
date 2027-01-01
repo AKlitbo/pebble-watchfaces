@@ -37,9 +37,7 @@ static void time_date_round(GridCtx *gctx, const char *val)
     if (gctx->narrow && !date_fits(val, fonts_get(FONT_TEKO_22), gctx->body.size.w - PANEL_PAD))
     {
         // the day stays on the side of the month the wearer's format has it
-        int day = mosaic_date_field_at('d');
-        bool day_first = day >= 0 && day < mosaic_date_field_at('b');
-        strftime(day_month, sizeof(day_month), day_first ? "%d %b" : "%b %d", time_store_tm());
+        strftime(day_month, sizeof(day_month), mosaic_date_day_first() ? "%d %b" : "%b %d", time_store_tm());
         text_to_upper(day_month);
         val = day_month;
     }
