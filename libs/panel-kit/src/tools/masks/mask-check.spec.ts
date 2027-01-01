@@ -17,13 +17,13 @@ import type { Mask } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 import { readPicture } from '../../../paf/plugins/thumbnails/masks/shots.ts';
 import { panelKitScheme } from './scheme.ts';
 
-for (const [face, folder] of ['gridlock', 'sidereel'].flatMap((name) => [[name, 'thumbnails'], [name, 'round']])) {
+for (const [face, folder] of ['gridlock', 'sidereel'].flatMap((name) => [[name, 'emery'], [name, 'gabbro']])) {
   const thumbs = path.join(faceDir(face), 'resources', folder);
   const index: MaskIndex = JSON.parse(fs.readFileSync(path.join(thumbs, 'masks.json'), 'utf8'));
 
   describe(`${face} ${folder} masks`, () => {
     const files = Object.keys(index.files);
-    const scheme = panelKitScheme(face, folder === 'round');
+    const scheme = panelKitScheme(face, folder === 'gabbro');
 
     /** A mask painted wrong in a reference look paints a wearer's colours wrong on the settings page. */
     test.each(files)('%s paints its reference shots', async (name) => {

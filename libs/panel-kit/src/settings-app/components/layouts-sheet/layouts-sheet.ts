@@ -8,7 +8,7 @@ import { serializeLayout } from '../../services/codec/layout-wire';
 import { copySource as entryToCopy } from '../../../../paf/plugins/settings/app/library/role-library';
 import type { LibraryEntry } from '../../../../paf/plugins/settings/app/library/role-library';
 import { libraryNotes } from '../../../../paf/plugins/settings/app/library/library-words';
-import type { LibraryView } from '../../../../paf/plugins/settings/app/library/types';
+import type { LibraryView } from '../../../../paf/plugins/settings/app/library/library.models';
 import { useStore } from '../../services/store/store.context';
 import type { PanelKitFace, Placed } from '../../services/store/doc';
 import { isPluginModule, layoutName, placedFrom } from '../../services/store/doc';

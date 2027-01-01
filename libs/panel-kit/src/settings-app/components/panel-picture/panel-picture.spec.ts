@@ -48,7 +48,7 @@ describe('roundPicture', () => {
 
     const result = roundPicture(gridlock.data, GRID, block, { theme: THEME_VIBRANT, slots: [WHITE], border: true, header: true });
 
-    expect(result).toMatchObject({ kind: 'mask', src: 'round-mask/battery-1x2.png', area: { x: 132, y: 56, width: 128, height: 42 } });
+    expect(result).toMatchObject({ kind: 'mask', src: 'gabbro-mask/battery-1x2.png', area: { x: 132, y: 56, width: 128, height: 42 } });
   });
 
   /** A strip whose mask failed its check has no mask to paint, so asking for one would show its name in place of the picture. */
@@ -57,7 +57,7 @@ describe('roundPicture', () => {
 
     const result = roundPicture(plainData('beats-1x2.png'), GRID, block, { theme: THEME_MONO, slots: [WHITE], border: true, header: true });
 
-    expect(result).toEqual({ kind: 'strip', src: 'round-mono-white-beats-1x2.png', x: 132, y: 56, width: 128, filter: 'none' });
+    expect(result).toEqual({ kind: 'strip', src: 'gabbro-mono-white-beats-1x2.png', x: 132, y: 56, width: 128, filter: 'none' });
   });
 
   /** A heart rate panel saved on the square watch has no round picture, so it shows its name rather than a broken image. */
@@ -77,7 +77,7 @@ describe('squarePicture', () => {
   test('keeps the shot of a panel listed as plain, served under its own name', () => {
     const result = squarePicture(plainData('alarm-1x2.png'), 'alarm-1x2.png', 'Alarm', { theme: THEME_MONO, slots: [WHITE], border: true, header: true });
 
-    expect(result).toEqual({ kind: 'shot', src: 'thumbs-mono-white-alarm-1x2.png', filter: 'none' });
+    expect(result).toEqual({ kind: 'shot', src: 'emery-mono-white-alarm-1x2.png', filter: 'none' });
   });
 });
 
@@ -116,30 +116,30 @@ describe('themedShot', () => {
 
   /** A grey toned Vibrant shot loses the panel's real Mono look, such as which parts the watch fills in white. */
   test('shows the white on black shot under Mono Dark', () => {
-    const result = themedShot('thumbs', 'steps-1x2.png', THEME_MONO, MONO);
+    const result = themedShot('emery', 'steps-1x2.png', THEME_MONO, MONO);
 
-    expect(result).toEqual({ src: 'thumbs-mono-white-steps-1x2.png', filter: 'none' });
+    expect(result).toEqual({ src: 'emery-mono-white-steps-1x2.png', filter: 'none' });
   });
 
   /** The black on white shot is its own picture, so filtering it again would turn it back over to white on black. */
   test('shows the black on white shot under Mono Light with no filter', () => {
-    const result = themedShot('round', 'sleep-1x2.png', THEME_MONO_INVERSE, MONO);
+    const result = themedShot('gabbro', 'sleep-1x2.png', THEME_MONO_INVERSE, MONO);
 
-    expect(result).toEqual({ src: 'round-mono-black-sleep-1x2.png', filter: 'none' });
+    expect(result).toEqual({ src: 'gabbro-mono-black-sleep-1x2.png', filter: 'none' });
   });
 
   /** A panel shot in Vibrant only would show a broken image if the page asked for a Mono file that is not there. */
   test('tones the Vibrant shot when the theme has no shot of the panel', () => {
-    const result = themedShot('thumbs', 'sleep-1x2.png', THEME_MONO, MONO);
+    const result = themedShot('emery', 'sleep-1x2.png', THEME_MONO, MONO);
 
-    expect(result).toEqual({ src: 'thumbs-sleep-1x2.png', filter: 'grayscale(1) brightness(1.2)' });
+    expect(result).toEqual({ src: 'emery-sleep-1x2.png', filter: 'grayscale(1) brightness(1.2)' });
   });
 
   /** A Vibrant layout showing a Mono shot would lose every panel's colours. */
   test('keeps the Vibrant shot under Vibrant', () => {
-    const result = themedShot('thumbs', 'steps-1x2.png', THEME_VIBRANT, MONO);
+    const result = themedShot('emery', 'steps-1x2.png', THEME_VIBRANT, MONO);
 
-    expect(result).toEqual({ src: 'thumbs-steps-1x2.png', filter: 'none' });
+    expect(result).toEqual({ src: 'emery-steps-1x2.png', filter: 'none' });
   });
 });
 

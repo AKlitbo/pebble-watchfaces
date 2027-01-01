@@ -7,17 +7,17 @@
   "settingsPage": {
     "entry": "src/settings-app/page.ts",
     "assets": {
-      "thumbs-mask": "resources/thumbnails/mask",
-      "thumbs-mask-bare": "resources/thumbnails/mask-bare",
-      "round-mask": "resources/round/mask",
-      "round-face.png": "resources/round/face.png",
-      "round-battery-battery-1x2.png": "resources/round/battery-battery-1x2.png",
-      "round-mono-white-battery-battery-1x2.png": "resources/round/mono-white/battery-battery-1x2.png",
-      "round-mono-black-battery-battery-1x2.png": "resources/round/mono-black/battery-battery-1x2.png",
-      "round-hilo-1x2.png": "resources/round/hilo-1x2.png",
-      "round-mono-white-hilo-1x2.png": "resources/round/mono-white/hilo-1x2.png",
-      "round-mono-black-hilo-1x2.png": "resources/round/mono-black/hilo-1x2.png",
-      "face-square.png": "resources/face-square.png"
+      "emery-mask": "resources/emery/mask",
+      "emery-mask-bare": "resources/emery/mask-bare",
+      "gabbro-mask": "resources/gabbro/mask",
+      "gabbro-face.png": "resources/gabbro/face.png",
+      "gabbro-battery-battery-1x2.png": "resources/gabbro/vibrant/battery-battery-1x2.png",
+      "gabbro-mono-white-battery-battery-1x2.png": "resources/gabbro/mono-white/battery-battery-1x2.png",
+      "gabbro-mono-black-battery-battery-1x2.png": "resources/gabbro/mono-black/battery-battery-1x2.png",
+      "gabbro-hilo-1x2.png": "resources/gabbro/vibrant/hilo-1x2.png",
+      "gabbro-mono-white-hilo-1x2.png": "resources/gabbro/mono-white/hilo-1x2.png",
+      "gabbro-mono-black-hilo-1x2.png": "resources/gabbro/mono-black/hilo-1x2.png",
+      "emery-face.png": "resources/emery/face.png"
     },
     "tsconfig": "../../libs/panel-kit/paf/plugins/settings/tsconfig.settings.json"
   },
@@ -343,7 +343,7 @@
       {
         "type": "raw",
         "name": "ICONS_WIND_SM",
-        "file": "icons/wind-sm.g.bin",
+        "file": "data/wind-sm.g.bin",
         "targetPlatforms": [
           "gabbro"
         ]
@@ -368,7 +368,7 @@
       {
         "type": "raw",
         "name": "ICONS_MOONS_SM",
-        "file": "icons/moons-sm.g.bin",
+        "file": "data/moons-sm.g.bin",
         "targetPlatforms": [
           "gabbro"
         ]

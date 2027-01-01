@@ -30,7 +30,7 @@ export const face: FaceSetup = {
   ownCell,
   // the field starts as far down from the top as it sits in from the left
   field: { ...SQUARE_FIELD, top: SQUARE_FIELD.edge },
-  picture: 'face-square.png',
+  picture: 'emery-face.png',
   // the reel and pointer colours and the pointer's icons, named after Custom Face Colours
   lookCard: 'Face',
 };

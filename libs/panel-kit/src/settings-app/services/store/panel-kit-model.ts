@@ -7,7 +7,7 @@
  */
 
 import type { FaceSetup } from '../../models/face.models';
-import type { FaceModel } from '../../../../paf/plugins/settings/app/types';
+import type { FaceModel } from '../../../../paf/plugins/settings/app/app.models';
 import type { BackupModel } from '../../../../paf/plugins/settings/app/backup/backup';
 import { openDoc, readAssignment, writeFace } from '../codec/settings-codec';
 import { applyChange } from './doc';

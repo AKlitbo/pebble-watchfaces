@@ -1138,6 +1138,7 @@
         }
       },
       "panels": {
+        "pictures": "resources/emery/vibrant",
         "include": ["panel-kit/engine/catalog.h", "panel-kit/dev/mask_shot.h"],
         "sizes": {
           "1x2": { "id": "MSIZE_1x2", "crop": { "left": 4, "top": 94, "width": 94, "height": 40 } },
@@ -1377,6 +1378,7 @@
         }
       },
       "panels": {
+        "pictures": "resources/emery/vibrant",
         "leftOut": { "gabbro": ["heartrate", "hrgraph"] },
         "include": ["panel-kit/engine/catalog.h", "panel-kit/dev/mask_shot.h"],
         "sizes": {

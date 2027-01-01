@@ -173,7 +173,7 @@ describe('cropMask', () => {
 
   /** Gridlock's round Battery strip, read back the way the page reads a mask, each index the red channel. */
   async function batteryStrip(): Promise<{ width: number; height: number; indices: Uint8Array }> {
-    const file = path.resolve(import.meta.dirname, '../../../../../../watchfaces/gridlock/resources/round/mask/battery-1x2.png');
+    const file = path.resolve(import.meta.dirname, '../../../../../../watchfaces/gridlock/resources/gabbro/mask/battery-1x2.png');
     const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 
     return { width: info.width, height: info.height, indices: Uint8Array.from({ length: info.width * info.height }, (_unused, pixel) => data[pixel * 3]) };

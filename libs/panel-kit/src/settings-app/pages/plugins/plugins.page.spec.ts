@@ -17,7 +17,7 @@ import config from '../../../../../../watchfaces/gridlock/src/pkjs/config';
 import type { ClayConfigItem } from '../../../../paf/ts/clay/types';
 import { assignmentFrom, pickOptions } from '../../../../paf/ts/readings/plugin-panels';
 import type { PanelCatalogue, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
-import type { Host } from '../../../../paf/plugins/settings/app/host/host';
+import type { Host } from '../../../../paf/plugins/settings/app/host/host.models';
 import { readPage } from '../../../../paf/plugins/settings/app/rows/page';
 import { complicationRows, placeComplication, placePanel, warningOf } from '../../../../paf/plugins/settings/app/plugins/area/plugin-area.ts';
 import { draftFor, editorKey, newEditId, savePlaceOf, usePluginEditor } from '../../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';

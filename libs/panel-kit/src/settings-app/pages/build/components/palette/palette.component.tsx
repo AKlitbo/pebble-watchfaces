@@ -13,7 +13,7 @@ import { PanelPicture } from '../../../../components/panel-picture/panel-picture
 import { pluginPicture } from '../../../../components/panel-picture/panel-picture.ts';
 import { tileTap, usePalette } from './palette.ts';
 import type { PaletteTile } from './palette.ts';
-import { TilePalette } from '../../../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
+import { TilePalette } from '../../../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.component.tsx';
 import type { SizeKey } from '../../../../models/panel.models';
 
 interface Props {

@@ -12,7 +12,7 @@
  * --out=<folder>` crops each variant into a folder of its own. `paf tool <face> masks --crops=<folder>` decodes
  * each panel's mask from that folder, paints it in Vibrant and both Mono themes, and keeps it only when every
  * pixel matches the shots. A panel that fails either way is listed as plain and keeps its shots. Then it writes
- * into resources/thumbnails:
+ * into resources/emery:
  *
  *   mask/<panel>-<size>.png        the mask with the header on
  *   mask-bare/<panel>-<size>.png   the mask with the header off, for a size the watch can head
@@ -27,7 +27,8 @@
  * shoots, on either watch, by running `pebble emu-set-time` every second or so.
  *
  * With --round the crops are the round watch's strips, one folder a variant as well, cut from the round mask runs.
- * They go to resources/round, headed only, and their rim words are read as nine sample mixes.
+ * They go to resources/gabbro, headed only, with the Vibrant shots in its vibrant folder, and their rim words are
+ * read as nine sample mixes.
  *
  * `paf tool <face> masks --search` looks for new probe palettes and writes them to src/data/mask-probes.json.
  * Run `paf gen <face> mask-probes` after it, and shoot every mask again.
@@ -49,8 +50,11 @@ const MASK_SETS: Record<string, MaskSet> = {
   'mask-bare': { shots: ['bare-probe-a', 'bare-probe-b', 'bare-probe-c', 'bare-mono-black'], toggle: { ...BORDER, shot: 'bare-probe-a-no-border' }, checks: ['bare'] },
 };
 
-/** Where each reference variant's shots go, inside resources/thumbnails. */
-const REFERENCES: Record<string, string> = { vibrant: '.', 'mono-white': 'mono-white', 'mono-black': 'mono-black', bare: 'bare' };
+/** Where each reference variant's shots go, inside resources/emery. */
+const REFERENCES: Record<string, string> = { vibrant: 'vibrant', 'mono-white': 'mono-white', 'mono-black': 'mono-black', bare: 'bare' };
+
+/** Where each reference variant's strips go on the round watch, inside resources/gabbro. It has no bare set. */
+const ROUND_REFERENCES: Record<string, string> = { vibrant: 'vibrant', 'mono-white': 'mono-white', 'mono-black': 'mono-black' };
 
 /**
  * Every blend of two different formulas the panel shows solid, and on the round watch every rim mix of them, with
@@ -92,7 +96,7 @@ export function panelKitScheme(face: string, round = false): MaskScheme<Formula,
     mixes: (shown) => blendsOf(shown, round),
     palettes: readPalettes,
     sets: round ? { mask: MASK_SETS.mask } : MASK_SETS,
-    references: round ? Object.fromEntries(Object.entries(REFERENCES).filter(([variant]) => variant !== 'bare')) : REFERENCES,
+    references: round ? ROUND_REFERENCES : REFERENCES,
     referenceLooks(picture) {
       ids ??= panelIds(face);
 
@@ -113,9 +117,9 @@ export function panelKitScheme(face: string, round = false): MaskScheme<Formula,
  * What `paf tool <face> masks` runs with for a panel-kit face.
  *
  * @param run The face, and whether the crops are the round watch's.
- * @return The scheme, the face's resources/thumbnails or resources/round folder, and where a search keeps its
+ * @return The scheme, the face's resources/emery or resources/gabbro folder, and where a search keeps its
  *   palettes.
  */
 export default function panelKitMasks({ face, round }: MaskRun): FaceMasks<Formula, Look> {
-  return { scheme: panelKitScheme(face, round), out: path.join(faceDir(face), 'resources', round ? 'round' : 'thumbnails'), savePalettes: (palettes) => savePalettes(PROBE_FILE, palettes) };
+  return { scheme: panelKitScheme(face, round), out: path.join(faceDir(face), 'resources', round ? 'gabbro' : 'emery'), savePalettes: (palettes) => savePalettes(PROBE_FILE, palettes) };
 }

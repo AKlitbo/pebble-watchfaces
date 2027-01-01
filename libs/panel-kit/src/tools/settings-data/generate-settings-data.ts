@@ -6,14 +6,14 @@
  * It reads the panels off the face's own settings page, the layout builder's row in config.ts. It keeps:
  *
  *   modules   each panel the face has, with its sizes, palette group, colours, and appearance rows
- *   pictures  the thumbnail file for each panel at each size, from resources/thumbnails
- *   mono      the thumbnails shot in each Mono theme, from the mono-white and mono-black folders inside
- *             resources/thumbnails, each named like the Vibrant picture it stands in for, kept only for
+ *   pictures  the thumbnail file for each panel at each size, from resources/emery/vibrant
+ *   mono      the thumbnails shot in each Mono theme, from the mono-white and mono-black folders in
+ *             resources/emery, each named like the Vibrant picture it stands in for, kept only for
  *             pictures with no mask
- *   masks     the square panel masks from resources/thumbnails/masks.json, headed and bare
- *   round     the round watch's strip for each panel at each size, from resources/round, the strips
- *             shot in each Mono theme from the same folders inside it, kept only for strips with no mask,
- *             the round masks from its masks.json, and the bare face under them
+ *   masks     the square panel masks from resources/emery/masks.json, headed and bare
+ *   round     the round watch's strip for each panel at each size, from resources/gabbro/vibrant, the strips
+ *             shot in each Mono theme from the mono-white and mono-black folders beside it, kept only for strips
+ *             with no mask, the round masks from resources/gabbro/masks.json, and the bare face under them
  *             for a face that draws more than its panels
  *   headerFonts  the letters of the Look page's sample line in each Header Font, read out of the font files
  *             the watch draws its headers with
@@ -116,7 +116,7 @@ export function modulesOf(config: unknown[]): Record<string, unknown>[] {
  *
  * @param meta The face's module meta, whose slug names each file.
  * @param sizes The sizes the face has room for.
- * @param files The file names in resources/thumbnails.
+ * @param files The file names in resources/emery/vibrant.
  * @return The file for each label and size.
  */
 export function picturesOf(meta: Record<string, { slug?: string }>, sizes: string[], files: string[]): Record<string, Record<string, string>> {
@@ -155,7 +155,7 @@ const ROUND_FACE = 'face.png';
  * The name the settings page asset serves the bare round face under. An asset name holds no slash, so the face
  * gets one of its own rather than coming in with the whole round folder and every strip in it.
  */
-const ROUND_FACE_ASSET = 'round-face.png';
+const ROUND_FACE_ASSET = 'gabbro-face.png';
 
 /** The file names in a folder, sorted, or none for a folder the face does not have. */
 function filesIn(dir: string): string[] {
@@ -184,7 +184,7 @@ export function monoOf(dir: string, pictures: Record<string, Record<string, stri
  * The face's panel masks on one watch. A face needs its masks shot before its settings data can be made, since
  * the page paints every masked picture.
  *
- * @param dir The face's resources/thumbnails or resources/round.
+ * @param dir The face's resources/emery or resources/gabbro.
  * @return The formulas, and each mask's index table, headed and bare on the square watch.
  */
 export function masksOf(dir: string): PanelMasks {
@@ -304,10 +304,10 @@ export function headerFontsOf(face: string, config: unknown[]): HeaderFontSample
  */
 export async function generate(face: string): Promise<string> {
   const { config, meta, sizes } = await loadFace(face);
-  const thumbs = path.join(faceDir(face), 'resources', 'thumbnails');
-  const round = path.join(faceDir(face), 'resources', 'round');
-  const strips = filesIn(round);
-  const pictures = picturesOf(meta, sizes, filesIn(thumbs));
+  const thumbs = path.join(faceDir(face), 'resources', 'emery');
+  const round = path.join(faceDir(face), 'resources', 'gabbro');
+  const strips = filesIn(path.join(round, 'vibrant'));
+  const pictures = picturesOf(meta, sizes, filesIn(path.join(thumbs, 'vibrant')));
   const masks = masksOf(thumbs);
   const roundPictures = picturesOf(meta, sizes, strips);
   const roundMasks = masksOf(round);
@@ -321,7 +321,7 @@ export async function generate(face: string): Promise<string> {
       pictures: roundPictures,
       mono: unmaskedMono(monoOf(round, roundPictures), roundMasks),
       masks: roundMasks,
-      face: strips.includes(ROUND_FACE) ? ROUND_FACE_ASSET : null,
+      face: fs.existsSync(path.join(round, ROUND_FACE)) ? ROUND_FACE_ASSET : null,
     },
     headerFonts: headerFontsOf(face, config),
   };

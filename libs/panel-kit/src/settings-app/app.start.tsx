@@ -6,8 +6,8 @@
 import { App } from './app.component.tsx';
 import { faceFor } from './models/face.models';
 import type { FaceSetup } from './models/face.models';
-import type { Host } from '../../paf/plugins/settings/app/host/host';
-import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
+import type { Host } from '../../paf/plugins/settings/app/host/host.models';
+import type { SettingsEntry } from '../../paf/plugins/settings/app/app.models';
 import { panelKitModel } from './services/store/panel-kit-model';
 import { KEPT_TYPES } from './app.sections';
 import { startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';

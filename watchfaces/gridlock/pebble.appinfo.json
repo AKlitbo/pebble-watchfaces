@@ -5,25 +5,25 @@
   "settingsPage": {
     "entry": "src/settings-app/page.ts",
     "assets": {
-      "thumbs-mask": "resources/thumbnails/mask",
-      "thumbs-mask-bare": "resources/thumbnails/mask-bare",
-      "thumbs-stacked-clock-2x2.png": "resources/thumbnails/stacked-clock-2x2.png",
-      "round-mask": "resources/round/mask",
-      "round-alarm-2x2.png": "resources/round/alarm-2x2.png",
-      "round-mono-white-alarm-2x2.png": "resources/round/mono-white/alarm-2x2.png",
-      "round-mono-black-alarm-2x2.png": "resources/round/mono-black/alarm-2x2.png",
-      "round-datetime-2x2.png": "resources/round/datetime-2x2.png",
-      "round-mono-white-datetime-2x2.png": "resources/round/mono-white/datetime-2x2.png",
-      "round-mono-black-datetime-2x2.png": "resources/round/mono-black/datetime-2x2.png",
-      "round-hilo-1x2.png": "resources/round/hilo-1x2.png",
-      "round-mono-white-hilo-1x2.png": "resources/round/mono-white/hilo-1x2.png",
-      "round-mono-black-hilo-1x2.png": "resources/round/mono-black/hilo-1x2.png",
-      "round-next-event-2x2.png": "resources/round/next-event-2x2.png",
-      "round-mono-white-next-event-2x2.png": "resources/round/mono-white/next-event-2x2.png",
-      "round-mono-black-next-event-2x2.png": "resources/round/mono-black/next-event-2x2.png",
-      "round-stacked-clock-2x2.png": "resources/round/stacked-clock-2x2.png",
-      "round-mono-white-stacked-clock-2x2.png": "resources/round/mono-white/stacked-clock-2x2.png",
-      "round-mono-black-stacked-clock-2x2.png": "resources/round/mono-black/stacked-clock-2x2.png"
+      "emery-mask": "resources/emery/mask",
+      "emery-mask-bare": "resources/emery/mask-bare",
+      "emery-stacked-clock-2x2.png": "resources/emery/vibrant/stacked-clock-2x2.png",
+      "gabbro-mask": "resources/gabbro/mask",
+      "gabbro-alarm-2x2.png": "resources/gabbro/vibrant/alarm-2x2.png",
+      "gabbro-mono-white-alarm-2x2.png": "resources/gabbro/mono-white/alarm-2x2.png",
+      "gabbro-mono-black-alarm-2x2.png": "resources/gabbro/mono-black/alarm-2x2.png",
+      "gabbro-datetime-2x2.png": "resources/gabbro/vibrant/datetime-2x2.png",
+      "gabbro-mono-white-datetime-2x2.png": "resources/gabbro/mono-white/datetime-2x2.png",
+      "gabbro-mono-black-datetime-2x2.png": "resources/gabbro/mono-black/datetime-2x2.png",
+      "gabbro-hilo-1x2.png": "resources/gabbro/vibrant/hilo-1x2.png",
+      "gabbro-mono-white-hilo-1x2.png": "resources/gabbro/mono-white/hilo-1x2.png",
+      "gabbro-mono-black-hilo-1x2.png": "resources/gabbro/mono-black/hilo-1x2.png",
+      "gabbro-next-event-2x2.png": "resources/gabbro/vibrant/next-event-2x2.png",
+      "gabbro-mono-white-next-event-2x2.png": "resources/gabbro/mono-white/next-event-2x2.png",
+      "gabbro-mono-black-next-event-2x2.png": "resources/gabbro/mono-black/next-event-2x2.png",
+      "gabbro-stacked-clock-2x2.png": "resources/gabbro/vibrant/stacked-clock-2x2.png",
+      "gabbro-mono-white-stacked-clock-2x2.png": "resources/gabbro/mono-white/stacked-clock-2x2.png",
+      "gabbro-mono-black-stacked-clock-2x2.png": "resources/gabbro/mono-black/stacked-clock-2x2.png"
     },
     "tsconfig": "../../libs/panel-kit/paf/plugins/settings/tsconfig.settings.json"
   },
@@ -298,7 +298,7 @@
       {
         "type": "raw",
         "name": "ICONS_WIND_SM",
-        "file": "icons/wind-sm.g.bin",
+        "file": "data/wind-sm.g.bin",
         "targetPlatforms": [
           "gabbro"
         ]
@@ -367,7 +367,7 @@
       {
         "type": "raw",
         "name": "ICONS_MOONS_SM",
-        "file": "icons/moons-sm.g.bin",
+        "file": "data/moons-sm.g.bin",
         "targetPlatforms": [
           "gabbro"
         ]

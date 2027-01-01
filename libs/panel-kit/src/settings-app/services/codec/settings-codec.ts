@@ -21,7 +21,7 @@ import type { FaceSetup } from '../../models/face.models';
 import type { SettingValue } from '../../models/settings-data.models';
 import type { Page } from '../../../../paf/plugins/settings/app/rows/page';
 import { keptText, keptValue, readSettings } from '../../../../paf/plugins/settings/app/store/values';
-import type { Written } from '../../../../paf/plugins/settings/app/types';
+import type { Written } from '../../../../paf/plugins/settings/app/app.models';
 import { isPluginModule, placedFrom } from '../store/doc';
 import type { PanelKitDoc, PanelKitFace, Placed } from '../store/doc';
 import { migrateLook } from './look-migrate';

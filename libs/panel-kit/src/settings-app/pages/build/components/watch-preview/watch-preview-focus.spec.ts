@@ -14,7 +14,7 @@ import { face } from '../../../../../../../../watchfaces/gridlock/src/settings-a
 import { assignmentFrom } from '../../../../../../paf/ts/readings/plugin-panels';
 import { StoreProvider } from '../../../../services/store/store.context';
 import { placedFrom } from '../../../../services/store/doc';
-import type { Host } from '../../../../../../paf/plugins/settings/app/host/host';
+import type { Host } from '../../../../../../paf/plugins/settings/app/host/host.models';
 import { docOf, emptyDoc } from '../../../../testing/fixtures';
 import { WatchPreview } from './watch-preview.component.tsx';
 

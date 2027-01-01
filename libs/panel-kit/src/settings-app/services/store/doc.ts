@@ -21,7 +21,7 @@ import type { LibraryPanel, PanelTile } from '../../../../paf/plugins/settings/a
 import type { LibraryChange } from '../../../../paf/plugins/settings/app/plugins/ports';
 import type { FaceSetup } from '../../models/face.models';
 import type { Doc } from '../../../../paf/plugins/settings/app/store/doc';
-import type { FaceOutcome } from '../../../../paf/plugins/settings/app/types';
+import type { FaceOutcome } from '../../../../paf/plugins/settings/app/app.models';
 import { firstSpot } from '../../models/grid-spots';
 import { sizeKey } from '../../models/grid';
 import { moduleOf } from '../../models/catalogue';

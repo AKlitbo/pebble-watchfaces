@@ -4,7 +4,8 @@
   "faces": ["../../watchfaces/gridlock", "../../watchfaces/sidereel"],
   "plugins": {
     "icons": {
-      "sources": "../../vendor"
+      "sources": "../../vendor",
+      "packs": "data"
     },
     "thumbnails": {
       "masks": "src/tools/masks/scheme.ts"

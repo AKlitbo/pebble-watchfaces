@@ -1,11 +1,11 @@
 /** Panel-kit's share sheets: plugin panels, a layout, and the panel colours, each with its own words, and the shell's backup export. */
 
 import { useStore } from '../../services/store/store.context';
-import { ShareSheet as ShellShareSheet } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.tsx';
-import { BackupShareSheet } from '../../../../paf/plugins/settings/app/backup/backup-share.tsx';
+import { ShareSheet as ShellShareSheet } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.component.tsx';
+import { BackupShareSheet } from '../../../../paf/plugins/settings/app/backup/backup-share.component.tsx';
 import { entryShareWords } from '../../../../paf/plugins/settings/app/library/library-words';
-import { panelShareWords } from '../../../../paf/plugins/settings/app/plugins/panel-share.tsx';
-import type { ShareWords } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.tsx';
+import { panelShareWords } from '../../../../paf/plugins/settings/app/plugins/panel-share.component.tsx';
+import type { ShareWords } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.component.tsx';
 import { LAYOUT_NOUN } from '../../services/library/layout-library';
 import { usePanelKitShare } from './share-sheet.ts';
 

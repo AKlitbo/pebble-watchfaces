@@ -1,7 +1,7 @@
 /**
  * The panels this face has, keyed by label as panel-kit's module-panels.ts names them. A panel with no
  * row here is not on the page. Each row's slug is the name its pictures start with, as in
- * resources/thumbnails/<slug>-<size>.png, which the settings data generator reads.
+ * resources/emery/vibrant/<slug>-<size>.png, which the settings data generator reads.
  */
 
 import type { ModuleMeta } from '../../../../libs/panel-kit/src/pkjs/types';

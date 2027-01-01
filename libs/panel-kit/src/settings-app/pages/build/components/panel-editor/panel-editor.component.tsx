@@ -13,12 +13,12 @@
 
 import { sizeText } from '../../../../../../paf/plugins/settings/app/plugins/model';
 import { useStore } from '../../../../services/store/store.context';
-import { Sheet } from '../../../../../../paf/plugins/settings/app/components/sheet/sheet.tsx';
-import { Flag } from '../../../../../../paf/plugins/settings/app/components/flag/flag.tsx';
+import { Sheet } from '../../../../../../paf/plugins/settings/app/components/sheet/sheet.component.tsx';
+import { Flag } from '../../../../../../paf/plugins/settings/app/components/flag/flag.component.tsx';
 import { ModuleColourPicker } from '../../../look/look.page.tsx';
 import { FlagNote } from '../../../../components/flag-note/flag-note.component.tsx';
-import { PanelColourPicker } from '../../../../../../paf/plugins/settings/app/plugins/editor/panel-colours.tsx';
-import { FollowsCard, editWords } from '../../../../../../paf/plugins/settings/app/plugins/follows-card/follows-card.tsx';
+import { PanelColourPicker } from '../../../../../../paf/plugins/settings/app/plugins/editor/panel-colours.component.tsx';
+import { FollowsCard, editWords } from '../../../../../../paf/plugins/settings/app/plugins/follows-card/follows-card.component.tsx';
 import { sheetBox } from '../../../look/look.ts';
 import { usePinnable, useWide } from '../../../../../../paf/plugins/settings/app/wide';
 import { useLiftPanel, usePanelEditor } from './panel-editor.ts';

@@ -3,7 +3,7 @@
  */
 
 import { waitingPicks } from './pages/plugins/plugin-budget';
-import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
+import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.models.ts';
 import { pluginTabActions, withPluginsBadge } from '../../paf/plugins/settings/app/plugins/tabs';
 import type { Store } from './services/store/store.context';
 import type { Action, PageName, State } from './services/store/store';

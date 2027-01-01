@@ -384,7 +384,7 @@ function monoSetFor(theme: number): MonoSet | null {
  * Clock on the Look page, and the filter it takes. Under a Mono theme the face's own Mono shot of the panel
  * stands in for the Vibrant one, and a panel with no Mono shot shows the Vibrant one toned to the theme. The
  * phone serves those shots one file at a time, under a name with no slash, so the folder and the file are
- * joined by a dash, as in `thumbs-mono-white-alarm-1x2.png` or `round-alarm-1x2.png`.
+ * joined by a dash, as in `emery-mono-white-alarm-1x2.png` or `gabbro-alarm-1x2.png`.
  *
  * @param folder The folder the Vibrant pictures are served from, such as `thumbs`.
  * @param file The Vibrant picture's file name.
@@ -428,11 +428,11 @@ export function boxColours(colours: PanelColours, theme: number): BoxColours {
 
 /**
  * The folders each watch's pictures are served from. A mask's name goes after its folder and a dash, so
- * `mask/battery-1x2.png` comes from the appinfo's `thumbs-mask` folder on the square watch and `round-mask` on
- * the round one, and `mask-bare/battery-1x2.png` from `thumbs-mask-bare`.
+ * `mask/battery-1x2.png` comes from the appinfo's `emery-mask` folder on the square watch and `gabbro-mask` on
+ * the round one, and `mask-bare/battery-1x2.png` from `emery-mask-bare`.
  */
-const SQUARE_FOLDER = 'thumbs';
-const ROUND_FOLDER = 'round';
+const SQUARE_FOLDER = 'emery';
+const ROUND_FOLDER = 'gabbro';
 
 /**
  * The mask file a square picture paints from: the one shot with the header off when the panel draws without

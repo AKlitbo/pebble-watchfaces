@@ -6,7 +6,7 @@
 import { LAYOUT_COUNT, ROLE_NONE } from '../services/library/layout-library';
 import { openDoc, writeFace } from '../services/codec/settings-codec';
 import type { PanelKitDoc, PanelKitFace } from '../services/store/doc';
-import type { Settings, Written } from '../../../paf/plugins/settings/app/types';
+import type { Settings, Written } from '../../../paf/plugins/settings/app/app.models';
 import type { FaceSetup } from '../models/face.models';
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
 import type { PanelCatalogue, SlotAssignment } from '../../../paf/ts/readings/plugin-panels';

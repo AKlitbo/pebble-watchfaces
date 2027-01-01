@@ -7,11 +7,11 @@
 import type { Picture } from '../../../../components/panel-picture/panel-picture.ts';
 import { PanelPicture } from '../../../../components/panel-picture/panel-picture.component.tsx';
 import { ColoursRow } from '../colours-row/colours-row.component.tsx';
-import type { StripSwatch } from '../../../../../../paf/plugins/settings/app/colour/swatch-strip/swatch-strip.tsx';
-import { Flag } from '../../../../../../paf/plugins/settings/app/components/flag/flag.tsx';
+import type { StripSwatch } from '../../../../../../paf/plugins/settings/app/colour/swatch-strip/swatch-strip.component.tsx';
+import { Flag } from '../../../../../../paf/plugins/settings/app/components/flag/flag.component.tsx';
 import { FlagNote } from '../../../../components/flag-note/flag-note.component.tsx';
-import { SizeTabs } from '../../../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.tsx';
-import type { SizeTab } from '../../../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.tsx';
+import { SizeTabs } from '../../../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.component.tsx';
+import type { SizeTab } from '../../../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.component.tsx';
 import './look-card.component.scss';
 
 /** A switch on the card, or null for a size the watch never heads. */

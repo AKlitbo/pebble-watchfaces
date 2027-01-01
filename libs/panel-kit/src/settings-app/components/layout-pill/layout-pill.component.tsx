@@ -1,6 +1,6 @@
 /** The pill at the start of the top bar that names the open layout and its jobs, and opens the Layouts sheet. */
 
-import { LibraryPill } from '../../../../paf/plugins/settings/app/library/library-pill.tsx';
+import { LibraryPill } from '../../../../paf/plugins/settings/app/library/library-pill.component.tsx';
 import { useStore } from '../../services/store/store.context';
 import { LAYOUT_NOUN } from '../../services/library/layout-library';
 import { pillLabel } from './layout-pill.ts';

@@ -3,8 +3,8 @@
  * A tap opens the colour picker, which has a tab for each channel.
  */
 
-import { colourName } from '../../../../../../paf/plugins/settings/app/colour/swatch-strip/swatch-strip.tsx';
-import type { StripSwatch } from '../../../../../../paf/plugins/settings/app/colour/swatch-strip/swatch-strip.tsx';
+import { colourName } from '../../../../../../paf/plugins/settings/app/colour/swatch-strip/swatch-strip.component.tsx';
+import type { StripSwatch } from '../../../../../../paf/plugins/settings/app/colour/swatch-strip/swatch-strip.component.tsx';
 import './colours-row.component.scss';
 
 interface Props {
