@@ -5185,6 +5185,1663 @@
           }
         }
       ]
+    },
+    "spots": {
+      "steps": [
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 6,
+            "STATS_SPOT_3": 8
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 7,
+            "STATS_SPOT_2": 9,
+            "STATS_SPOT_3": 10
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 7,
+            "STATS_SPOT_2": 10,
+            "STATS_SPOT_3": 0
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 0,
+            "STATS_SPOT_2": 9,
+            "STATS_SPOT_3": 0
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 8,
+            "STATS_SPOT_2": 0,
+            "STATS_SPOT_3": 10
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 0,
+            "STATS_SPOT_2": 0,
+            "STATS_SPOT_3": 0
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 10,
+            "STATS_SPOT_3": 9
+          },
+          "stores": {
+            "readings": [
+              {
+                "kind": "number",
+                "name": "PHONE",
+                "label": "BATTERY LEVEL",
+                "value": "74",
+                "unit": "%",
+                "gauge": 74
+              },
+              {
+                "kind": "number",
+                "name": "WEATHER",
+                "label": "PRESSURE",
+                "value": "1013",
+                "unit": "HPA"
+              },
+              {
+                "kind": "time",
+                "name": "CALENDAR",
+                "label": "STARTS AT",
+                "at": "18:40",
+                "inDays": 0
+              },
+              {
+                "kind": "empty"
+              },
+              {
+                "kind": "waiting"
+              }
+            ]
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 0,
+            "STATS_SPOT_2": 10,
+            "STATS_SPOT_3": 0
+          },
+          "stores": {
+            "readings": [
+              {
+                "kind": "number",
+                "name": "PHONE",
+                "label": "BATTERY LEVEL",
+                "value": "74",
+                "unit": "%",
+                "gauge": 74
+              },
+              {
+                "kind": "number",
+                "name": "WEATHER",
+                "label": "PRESSURE",
+                "value": "1013",
+                "unit": "HPA"
+              },
+              {
+                "kind": "time",
+                "name": "CALENDAR",
+                "label": "STARTS AT",
+                "at": "18:40",
+                "inDays": 0
+              },
+              {
+                "kind": "empty"
+              },
+              {
+                "kind": "waiting"
+              }
+            ]
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 1,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 2,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 3,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 4,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 5,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 6,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 7,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 8,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 9,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_SCENE": 10,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "STATS_SPOT_1": 9,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3
+          }
+        }
+      ]
+    },
+    "readouts": {
+      "clock": "10:42",
+      "date": "2027-01-01",
+      "stores": {
+        "weather": {
+          "temp": 9,
+          "cond": "PCLDY",
+          "humidity": 87,
+          "windKmh": 12,
+          "uv": 3,
+          "tempMax": 14,
+          "tempMin": 3,
+          "precipChance": 40,
+          "feelsLike": 7,
+          "pressure": 1013,
+          "dewPoint": 4,
+          "sunrise": "07:42",
+          "sunset": "17:15"
+        },
+        "health": {
+          "hr": 70,
+          "steps": 5012,
+          "calories": 1834,
+          "sleepMin": 431,
+          "activeMin": 65,
+          "distanceM": 3600
+        },
+        "system": {
+          "battery": 80,
+          "alarmIn": 1248
+        }
+      },
+      "steps": [
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 11,
+            "STATS_SPOT_2": 12,
+            "STATS_SPOT_3": 13
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 1,
+            "STATS_SPOT_1": 12,
+            "STATS_SPOT_2": 13,
+            "STATS_SPOT_3": 14
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 2,
+            "STATS_SPOT_1": 13,
+            "STATS_SPOT_2": 14,
+            "STATS_SPOT_3": 15
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 3,
+            "STATS_SPOT_1": 14,
+            "STATS_SPOT_2": 15,
+            "STATS_SPOT_3": 16
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 4,
+            "STATS_SPOT_1": 15,
+            "STATS_SPOT_2": 16,
+            "STATS_SPOT_3": 17
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 5,
+            "STATS_SPOT_1": 16,
+            "STATS_SPOT_2": 17,
+            "STATS_SPOT_3": 18
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 6,
+            "STATS_SPOT_1": 17,
+            "STATS_SPOT_2": 18,
+            "STATS_SPOT_3": 19
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 7,
+            "STATS_SPOT_1": 18,
+            "STATS_SPOT_2": 19,
+            "STATS_SPOT_3": 20
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 8,
+            "STATS_SPOT_1": 19,
+            "STATS_SPOT_2": 20,
+            "STATS_SPOT_3": 21
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 9,
+            "STATS_SPOT_1": 20,
+            "STATS_SPOT_2": 21,
+            "STATS_SPOT_3": 22
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 10,
+            "STATS_SPOT_1": 21,
+            "STATS_SPOT_2": 22,
+            "STATS_SPOT_3": 23
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 22,
+            "STATS_SPOT_2": 23,
+            "STATS_SPOT_3": 24
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 1,
+            "STATS_SPOT_1": 23,
+            "STATS_SPOT_2": 24,
+            "STATS_SPOT_3": 25
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 2,
+            "STATS_SPOT_1": 24,
+            "STATS_SPOT_2": 25,
+            "STATS_SPOT_3": 26
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 3,
+            "STATS_SPOT_1": 25,
+            "STATS_SPOT_2": 26,
+            "STATS_SPOT_3": 27
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 4,
+            "STATS_SPOT_1": 26,
+            "STATS_SPOT_2": 27,
+            "STATS_SPOT_3": 11
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 5,
+            "STATS_SPOT_1": 27,
+            "STATS_SPOT_2": 11,
+            "STATS_SPOT_3": 12
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 15,
+            "STATS_SPOT_2": 0,
+            "STATS_SPOT_3": 18
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 0,
+            "STATS_SPOT_2": 22,
+            "STATS_SPOT_3": 0
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 12,
+            "STATS_SPOT_2": 15,
+            "STATS_SPOT_3": 24
+          },
+          "stores": {
+            "weather": {
+              "temp": 9,
+              "cond": "PCLDY",
+              "humidity": 87,
+              "windKmh": 108,
+              "uv": 3,
+              "tempMax": -3,
+              "tempMin": -11,
+              "precipChance": 40,
+              "feelsLike": 7,
+              "pressure": 1013,
+              "dewPoint": 4,
+              "sunrise": "07:42",
+              "sunset": "17:15"
+            },
+            "health": {
+              "hr": 70,
+              "steps": 5012,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 645,
+              "distanceM": 3600
+            },
+            "system": {
+              "battery": 80,
+              "alarmIn": 1248
+            }
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 7,
+            "STATS_SPOT_1": 12,
+            "STATS_SPOT_2": 15,
+            "STATS_SPOT_3": 24
+          },
+          "stores": {
+            "weather": {
+              "temp": 9,
+              "cond": "PCLDY",
+              "humidity": 87,
+              "windKmh": 108,
+              "uv": 3,
+              "tempMax": -3,
+              "tempMin": -11,
+              "precipChance": 40,
+              "feelsLike": 7,
+              "pressure": 1013,
+              "dewPoint": 4,
+              "sunrise": "07:42",
+              "sunset": "17:15"
+            },
+            "health": {
+              "hr": 70,
+              "steps": 5012,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 645,
+              "distanceM": 3600
+            },
+            "system": {
+              "battery": 80,
+              "alarmIn": 1248
+            }
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 22,
+            "STATS_SPOT_2": 15,
+            "STATS_SPOT_3": 24
+          },
+          "stores": {
+            "weather": {
+              "temp": 9,
+              "cond": "PCLDY",
+              "humidity": 87,
+              "windKmh": 108,
+              "uv": 3,
+              "tempMax": 14,
+              "tempMin": 3,
+              "precipChance": 40,
+              "feelsLike": 7,
+              "pressure": 1013,
+              "dewPoint": 4,
+              "sunrise": "07:42",
+              "sunset": "17:15"
+            },
+            "health": {
+              "hr": 70,
+              "steps": 5012,
+              "calories": 1834,
+              "sleepMin": 645,
+              "activeMin": 645,
+              "distanceM": 3600
+            },
+            "system": {
+              "battery": 80,
+              "alarmIn": 1248
+            }
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 1,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 15,
+            "STATS_SPOT_2": 0,
+            "STATS_SPOT_3": 0
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 2,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 15,
+            "STATS_SPOT_2": 16,
+            "STATS_SPOT_3": 25
+          }
+        },
+        {
+          "settings": {
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "APPEARANCE_SCENE": 0,
+            "STATS_SPOT_1": 16,
+            "STATS_SPOT_2": 17,
+            "STATS_SPOT_3": 25
+          },
+          "stores": {
+            "weather": {
+              "temp": 9,
+              "cond": "PCLDY",
+              "sunrise": "07:42",
+              "sunset": "17:15"
+            },
+            "health": {
+              "hr": 70,
+              "steps": 5012,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 3600
+            },
+            "system": {
+              "battery": 80
+            }
+          }
+        }
+      ]
+    },
+    "setups": {
+      "steps": [
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "4,6,0,1,0,3,0,0",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "4,6,0,1,0,3,0,0",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 4,
+            "APPEARANCE_THEME": 3,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 2,
+            "APPEARANCE_NIGHT_PALETTE_ON": true,
+            "APPEARANCE_NIGHT_PALETTE": 7,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "-",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 4,
+            "APPEARANCE_THEME": 3,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 2,
+            "APPEARANCE_NIGHT_PALETTE_ON": true,
+            "APPEARANCE_NIGHT_PALETTE": 7,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "-",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "0,2,0,0,22,23,24,0",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "3,1,0,0,15,1,2,0",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 1,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "3,1,0,0,15,1,2,0",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 2,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 0,
+            "APPEARANCE_NIGHT_SETUP": "3,1,0,0,15,1,2,0",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "7,5,0,2,1,2,3,0",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        }
+      ]
+    },
+    "quickview": {
+      "steps": [
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 0,
+            "APPEARANCE_NIGHT_SETUP": "-",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 1,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 0,
+            "APPEARANCE_NIGHT_SETUP": "-",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 0,
+            "APPEARANCE_NIGHT_SETUP": "-",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 1,
+            "APPEARANCE_QUICK_VIEW": 1,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 0,
+            "APPEARANCE_NIGHT_SETUP": "-",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 0,
+            "APPEARANCE_NIGHT_SETUP": "-",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 2,
+            "APPEARANCE_QUICK_VIEW": 1,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 0,
+            "APPEARANCE_NIGHT_SETUP": "-",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "4,6,0,0,1,2,3,1",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 1,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "4,6,0,1,1,2,3,0",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "13:17",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "4,6,0,0,1,2,3,1",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        },
+        {
+          "clock": "22:18",
+          "date": "2026-07-29",
+          "settings": {
+            "APPEARANCE_SCENE": 0,
+            "APPEARANCE_THEME": 0,
+            "APPEARANCE_LAYOUT": 0,
+            "APPEARANCE_QUICK_VIEW": 0,
+            "CLOCK_TIME_FORMAT": 2,
+            "CLOCK_DATE_FORMAT": "%b %d %Y",
+            "APPEARANCE_PALETTE_MODE": 0,
+            "APPEARANCE_NIGHT_PALETTE_ON": false,
+            "APPEARANCE_NIGHT_PALETTE": 0,
+            "APPEARANCE_QUIET_PALETTE_ON": false,
+            "APPEARANCE_QUIET_PALETTE": 0,
+            "APPEARANCE_NIGHT_MODE": 1,
+            "APPEARANCE_NIGHT_SETUP": "4,6,0,0,1,2,3,1",
+            "APPEARANCE_QUIET_SETUP": "-",
+            "HEALTH_STEPS_MODE": 0,
+            "WEATHER_WIND_UNIT": 0,
+            "STATS_SPOT_1": 1,
+            "STATS_SPOT_2": 2,
+            "STATS_SPOT_3": 3,
+            "APPEARANCE_QUIET_TIME_ICON": false
+          },
+          "stores": {
+            "weather": {
+              "temp": 14,
+              "cond": "PCLDY",
+              "windKmh": 30,
+              "sunrise": "05:50",
+              "sunset": "20:30"
+            },
+            "health": {
+              "hr": 72,
+              "steps": 6120,
+              "calories": 1834,
+              "sleepMin": 431,
+              "activeMin": 65,
+              "distanceM": 4400
+            },
+            "system": {
+              "battery": 70,
+              "bluetooth": true
+            }
+          }
+        }
+      ]
     }
+  },
+  "stores": {
+    "readings": [
+      {
+        "kind": "number",
+        "name": "PHONE",
+        "label": "BATTERY LEVEL",
+        "value": "74",
+        "unit": "%",
+        "gauge": 74
+      },
+      {
+        "kind": "number",
+        "name": "WEATHER",
+        "label": "PRESSURE",
+        "value": "1013",
+        "unit": "HPA"
+      },
+      {
+        "kind": "time",
+        "name": "CALENDAR",
+        "label": "STARTS AT",
+        "at": "18:40",
+        "inDays": 0
+      },
+      {
+        "kind": "text",
+        "name": "MUSIC",
+        "label": "TITLE",
+        "value": "UNDER PRESSURE"
+      },
+      {
+        "kind": "text",
+        "name": "FINANCE",
+        "label": "PRICE",
+        "value": "254.10"
+      }
+    ]
   }
 }
