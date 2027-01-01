@@ -52,9 +52,9 @@ One more Runtime font is not under the OFL:
 
 This repository does not hold the SVG sources for the icons. I fetch them locally to regenerate the icons, and each face bundles only the rendered PNGs.
 
-Which of these a face bundles depends on what it draws. See each face's `resources/icons.json`. Sketchbook Horizon draws its weather into the scene, so it bundles the Bluetooth, speaker, and health glyphs.
+Which of these a face bundles depends on what it draws. See each face's `resources/icons.json`. Sketchbook Horizon draws its weather into the scene, so it bundles the Bluetooth, speaker, and health glyphs, plus a mark for each stats spot reading.
 
-- **[Weather Icons by Erik Flowers](https://github.com/erikflowers/weather-icons)**: SIL Open Font License 1.1 for the font, MIT for the code. Rendered PNGs bundled by Gridlock and Sidereel.
+- **[Weather Icons by Erik Flowers](https://github.com/erikflowers/weather-icons)**: SIL Open Font License 1.1 for the font, MIT for the code. Rendered PNGs bundled by Gridlock, Sidereel, and Sketchbook Horizon.
 - **[UXWing](https://uxwing.com)** (the health, weather, time, and system glyphs): The [UXWing licence](https://uxwing.com/license/) allows use without attribution, but does not allow redistributing the icons themselves. I fetch the SVG sources locally, and Runtime, Sketchbook Horizon, Gridlock, and Sidereel bundle only the rendered PNGs.
 - **[SVG Repo](https://www.svgrepo.com)** (the Bluetooth glyphs): [CC Attribution](https://www.svgrepo.com/page/licensing/#CC%20Attribution). SVG sources fetched into `vendor/svgrepo/`, rendered PNGs bundled by every face but Runtime, which shows no Bluetooth glyph.
 
