@@ -7,10 +7,10 @@
 
 import { describe, expect, test } from 'vitest';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
-import type { FaceSetup } from '../../settings/face';
-import { sizeKey } from '../../settings/layout/grid';
-import { panelsFor } from '../../settings/layout/watch';
-import { serializeLayout } from '../../settings/layout/wire';
+import type { FaceSetup } from '../../settings-app/face';
+import { sizeKey } from '../../settings-app/layout/grid';
+import { panelsFor } from '../../settings-app/layout/watch';
+import { serializeLayout } from '../../settings-app/layout/wire';
 import { layoutModules } from './page-keys';
 
 /** A face's starters and the rules its settings app places panels by. */

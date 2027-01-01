@@ -3,8 +3,8 @@
   "extends": "../paf/tsconfig.tools.json",
   "include": [
     "../core/tools/**/*.ts",
-    "../core/settings/baseline/shots.ts",
-    "../core/settings/baseline/compare.ts",
+    "../core/settings-app/baseline/shots.ts",
+    "../core/settings-app/baseline/compare.ts",
     "*.config.ts"
   ],
   "exclude": ["../node_modules", "../targets", "../**/*.spec.ts"]

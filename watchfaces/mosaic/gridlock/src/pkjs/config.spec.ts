@@ -31,8 +31,8 @@ import { checkHeartPanels, checkPanelColours, readWatchCatalogue } from '../../.
 import type { WatchPanel } from '../../../core/pkjs/testing/watch-catalogue';
 import { layoutModules, sectionHolding } from '../../../core/pkjs/testing/page-keys';
 import type { PageModule } from '../../../core/pkjs/testing/page-keys';
-import { serializeAppearance, setFlag } from '../../../core/settings/theme/codec';
-import type { FlagMap } from '../../../core/settings/types';
+import { serializeAppearance, setFlag } from '../../../core/settings-app/theme/codec';
+import type { FlagMap } from '../../../core/settings-app/types';
 import { pluginSourcePage } from '../../../paf/ts/plugin-sources/page';
 import { WEATHER_STANDARD } from '../../../paf/ts/plugin-sources/standard';
 import { allItems, conditionsOf, ruleNames } from '../../../paf/ts/clay/rows';

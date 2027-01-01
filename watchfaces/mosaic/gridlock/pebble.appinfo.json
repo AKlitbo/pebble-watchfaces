@@ -3,7 +3,7 @@
   "version": "3.0.1",
   "uuid": "85ee3144-1c42-486a-b2a4-a74a1efaeb69",
   "settingsPage": {
-    "entry": "src/settings/page.ts",
+    "entry": "src/settings-app/page.ts",
     "assets": {
       "thumbs-mask": "resources/thumbnails/mask",
       "thumbs-mask-bare": "resources/thumbnails/mask-bare",

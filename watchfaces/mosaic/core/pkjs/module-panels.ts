@@ -14,7 +14,7 @@
  * the panels its own module-meta.ts names, at the sizes it lists there, which module-options.ts sorts out.
  */
 
-import type { RawModule } from '../settings/types';
+import type { RawModule } from '../settings-app/types';
 
 const modulePanels: RawModule[] = [
   { label: 'Empty', value: 0, sizes: [] },

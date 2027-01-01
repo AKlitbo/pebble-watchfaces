@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isMainScript } from '../../../paf/tools/shared/entry.ts';
 import modulePanels from '../../pkjs/module-panels.ts';
-import type { RawModule } from '../../settings/types';
+import type { RawModule } from '../../settings-app/types';
 import type { ProbePalettes } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 import { PICKS, SLOT_COUNT, THEME_MONO_INVERSE } from './roles.ts';
 import { PROBE_NAMES, PROBE_THEMES, readPalettes, slotsOf } from './probes.ts';

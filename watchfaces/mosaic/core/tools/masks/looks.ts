@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import modulePanels from '../../pkjs/module-panels.ts';
-import type { RawModule } from '../../settings/types';
+import type { RawModule } from '../../settings-app/types';
 import { PEBBLE_COLORS_CSV, buildPalette } from '../../../paf/plugins/settings/app/colour/pebble64.ts';
 import { CATALOG_H, SOURCE_JSON, parseModuleOrder, resolveColors } from '../vibrant/generate-vibrant.ts';
 import { SLOT_COUNT, THEME_VIBRANT, baseLook, type Look, type Pick } from './roles.ts';

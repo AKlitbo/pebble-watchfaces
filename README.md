@@ -80,7 +80,7 @@ Each standalone watchface and each family under `watchfaces/` is a [paf](https:/
 
 A watchface is any folder holding a `pebble.appinfo.json`, either at `watchfaces/<face>/` or inside a family at `watchfaces/<family>/<face>/`.
 
-* **`watchfaces/<face>/`:** One watchface, containing `pebble.appinfo.json` (UUID, version, message keys, resources), `src/c/` (watch firmware), `src/pkjs/` (phone-side JS and Clay config), `resources/` (fonts and PNGs), `README.md` (user docs), and `CHANGELOG.md` (release history). Some faces also include `src/settings/` (entry point for the [Mosaic settings app](watchfaces/mosaic/core/settings/)), `frame/` (HTML templates used to bake backgrounds), or `tools/` and `src/tools/` (face-specific generators).
+* **`watchfaces/<face>/`:** One watchface, containing `pebble.appinfo.json` (UUID, version, message keys, resources), `src/c/` (watch firmware), `src/pkjs/` (phone-side JS and Clay config), `resources/` (fonts and PNGs), `README.md` (user docs), and `CHANGELOG.md` (release history). Some faces also include `src/settings-app/` (entry point for the [Mosaic settings app](watchfaces/mosaic/core/settings-app/)), `frame/` (HTML templates used to bake backgrounds), or `tools/` and `src/tools/` (face-specific generators).
 * **`watchfaces/<family>/core/`:** Shared code for a watchface family, staged into each member's build and imported as `<family>/...`.
 * **`paf.config.json` and `package.json`:** Per-unit framework tag, enabled plugins, and npm scripts.
 * **`config/`:** Per-unit test and TypeScript configs (`vitest.config.ts` and `tsconfig*.json`). Linting comes from the framework's `code-style` plugin.
@@ -111,7 +111,7 @@ Before building, the workflow checks that the tag matches `version` in `pebble.a
 
 ## The Settings Site
 
-A copy of each supported watchface's settings page runs at [aklitbo.github.io/pebble-watchface-configuration](https://aklitbo.github.io/pebble-watchface-configuration/), with each face at its own path (such as `/pebble-watchface-configuration/gridlock/`). Faces appear on the site once they move from Clay to the [Mosaic settings app](watchfaces/mosaic/core/settings/).
+A copy of each supported watchface's settings page runs at [aklitbo.github.io/pebble-watchface-configuration](https://aklitbo.github.io/pebble-watchface-configuration/), with each face at its own path (such as `/pebble-watchface-configuration/gridlock/`). Faces appear on the site once they move from Clay to the [Mosaic settings app](watchfaces/mosaic/core/settings-app/).
 
 The site lives in [pebble-watchface-configuration](https://github.com/AKlitbo/pebble-watchface-configuration), which builds each face from its latest published release using the unit's `settings:site` script, then writes the home page and publishes it. The release workflow here dispatches a rebuild whenever a release is published, and the site also rebuilds weekly. That dispatch requires a `CONFIGURATION_DISPATCH_TOKEN` secret in this repo (a fine-grained token with Contents read/write on `pebble-watchface-configuration` only). Without it, releases skip the dispatch and the site picks up new versions on its weekly run.
 

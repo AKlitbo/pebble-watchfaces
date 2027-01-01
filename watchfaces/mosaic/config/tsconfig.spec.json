@@ -13,8 +13,8 @@
   "include": [
     "../**/*.spec.ts",
     "../**/testing/**/*.ts",
-    "../core/settings/baseline/harness.ts",
-    "../core/settings/baseline/scenes.ts"
+    "../core/settings-app/baseline/harness.ts",
+    "../core/settings-app/baseline/scenes.ts"
   ],
   "exclude": ["../node_modules", "../targets", "../paf", "../paf.paf-*"]
 }

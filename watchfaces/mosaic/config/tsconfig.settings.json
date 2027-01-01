@@ -1,18 +1,18 @@
-// typechecks the settings app in core/settings and each face's src/settings, which run in the phone's
+// typechecks the settings app in core/settings-app and each face's src/settings-app, which run in the phone's
 // web view as Preact, on the settings plugin's compiler options
 {
   "extends": "../paf/plugins/settings/tsconfig.settings.json",
   "include": [
-    "../core/settings/**/*.ts",
-    "../core/settings/**/*.tsx",
-    "../*/src/settings/**/*.ts",
+    "../core/settings-app/**/*.ts",
+    "../core/settings-app/**/*.tsx",
+    "../*/src/settings-app/**/*.ts",
     "../paf/ts/pkjs/pebble.d.ts"
   ],
   "exclude": [
     "../node_modules",
     "../targets",
     "../**/*.spec.ts",
-    "../core/settings/testing/**",
-    "../core/settings/baseline/**"
+    "../core/settings-app/testing/**",
+    "../core/settings-app/baseline/**"
   ]
 }

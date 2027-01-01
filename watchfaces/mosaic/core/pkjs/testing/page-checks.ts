@@ -22,7 +22,7 @@ import { describe, expect, test } from 'vitest';
 import { allItems } from '../../../paf/ts/clay/rows';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
 import { messageKeysFrom } from '../../../paf/tools/pkjs/settings-page.ts';
-import { PALETTE_GROUPS } from '../../settings/layout/palette-groups';
+import { PALETTE_GROUPS } from '../../settings-app/layout/palette-groups';
 import { layoutModules, pageKeys, sectionHolding } from './page-keys';
 
 /** A face's settings page and the files it has to agree with. */

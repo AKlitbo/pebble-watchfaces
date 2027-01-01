@@ -11,9 +11,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { layoutModules } from './page-keys';
 import type { PageModule } from './page-keys';
-import { HEART_PANELS } from '../../settings/layout/watch';
-import { serializeAppearance } from '../../settings/theme/codec';
-import type { ColorMap } from '../../settings/types';
+import { HEART_PANELS } from '../../settings-app/layout/watch';
+import { serializeAppearance } from '../../settings-app/theme/codec';
+import type { ColorMap } from '../../settings-app/types';
 import { parseModuleOrder } from '../../tools/vibrant/generate-vibrant';
 
 /** One panel as the watch's C defines it. */
