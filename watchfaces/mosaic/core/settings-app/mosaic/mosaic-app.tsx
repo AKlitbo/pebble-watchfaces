@@ -26,7 +26,10 @@ import { headerBar, placedPicture } from '../components/panel-picture/panel-pict
 import type { Picture } from '../components/panel-picture/panel-picture.ts';
 import { PickSheet } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.tsx';
 import { pluginEditorCover, pluginsPage } from '../../../paf/plugins/settings/app/plugins/plugins-page.tsx';
-import { SettingsPage } from '../../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
+import { SettingsCard } from '../../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
+import { inSettingsOrder } from '../../../paf/plugins/settings/app/rows/settings-page/settings-order.ts';
+import { BackupCard } from '../../../paf/plugins/settings/app/backup/backup-card.tsx';
+import { FaceRows, holdsFlipped } from './face-rows.tsx';
 import { ShareSheet } from '../components/share-sheet/share-sheet.tsx';
 import { WatchPin, WatchPreview } from '../components/watch-preview/watch-preview.tsx';
 import { MosaicPlugins } from './plugin-ports.tsx';
@@ -106,13 +109,27 @@ export function App() {
 }
 
 /**
- * The Settings page, the page's remaining sections in page order and then the Backup card with mosaic's groups.
- * The page stays mounted under Build once opened, so a drag on the builder never redraws it.
+ * The Settings page, the page's remaining sections in the shell's Settings order and then the Backup card with
+ * mosaic's groups. A section with a flipped switch gets mosaic's own card, and the rest the shell's. The page
+ * stays mounted under Build once opened, so a drag on the builder never redraws it.
  */
 const MosaicSettings = memo(function MosaicSettingsView({ sections }: { sections: PageSection[] }) {
   const { face, backup } = useStore();
 
-  return <SettingsPage sections={sections} backup={{ app: backupApp(face.name, face.uuid), backup }} />;
+  return (
+    <>
+      {inSettingsOrder(sections).map((section) =>
+        holdsFlipped(face, section) ? (
+          <Section key={section.id} id={section.id} title={section.title}>
+            <FaceRows section={section} />
+          </Section>
+        ) : (
+          <SettingsCard key={section.id} section={section} />
+        )
+      )}
+      <BackupCard app={backupApp(face.name, face.uuid)} backup={backup} />
+    </>
+  );
 });
 
 /** How far the ghost's hint keeps from the edge of the screen, in px. */

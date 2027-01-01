@@ -25,7 +25,7 @@ import { backupApp } from '../../../paf/plugins/settings/app/backup/backup';
 import { mosaicBackup } from '../store/backup';
 import { LayoutsSheet } from '../components/layouts-sheet/layouts-sheet.tsx';
 import { editorKey, usePluginEditor } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
-import { SettingsRows } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
+import { FaceRows } from '../mosaic/face-rows.tsx';
 import type { SettingValue } from '../data';
 import { devFixture } from '../../../paf/plugins/settings/dev/fixture';
 import { faceFor } from '../face';
@@ -261,7 +261,7 @@ export async function runScene(scene: Scene): Promise<SceneRecord> {
   }
 
   const root = document.createElement('div');
-  const sections = page.sections.map((section) => h('div', { key: section.id, 'data-section': section.id }, h(SettingsRows, { section })));
+  const sections = page.sections.map((section) => h('div', { key: section.id, 'data-section': section.id }, h(FaceRows, { section })));
 
   // a scene that fails still takes its page down, so the next scene never finds this one's sheets
   try {

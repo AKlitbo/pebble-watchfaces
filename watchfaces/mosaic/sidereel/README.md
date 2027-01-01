@@ -19,7 +19,7 @@ A film-reel watchface for the Pebble Time 2 and Pebble Round 2 where minutes scr
 - **Health and Goals:** Heart rate, steps, distance, calories, sleep, and active minutes, with daily goals and goal-met vibrations. *(Heart rate panels are Pebble Time 2 only.)*
 - **Plugin Panels:** Build custom panels from any plugin on your phone or your Pebble app complications, in either size, with gauges and goals, and share them with others.
 - **System and Status:** Watch battery, phone battery, and next alarm, plus built-in Bluetooth and Quiet Time icons right on the hour pointer.
-- **Full Styling:** 3 themes, custom pointer and reel colours, your own colours for each panel, header or border toggles, 8 header fonts, square or rounded corners, and a Reduce Motion option.
+- **Custom Styling:** 3 themes, custom pointer and reel colours, your own colours for each panel, header or border toggles, 8 header fonts, square or rounded corners, and a switch to turn the reel's animation off.
 - **Alerts:** Optional vibrations on the hour and when your phone connects or disconnects.
 
 ## Installation
@@ -110,11 +110,11 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 | Goal Met Vibration | Vibrates once per day for each step, distance, calorie, or activity goal reached: None (default), Short, Long, Double, Fanfare VII, VIII, X, XII, or XIII, or Custom. |
 | Custom Vibration Pattern | Alternating buzz and pause lengths in milliseconds, comma-separated, starting with a buzz (such as `100,80,100,80,300`). |
 
-#### Animation
+#### Animations
 
 | Setting | What It Does |
 | :-- | :-- |
-| Reduce Motion | Jumps directly to each new minute instead of scrolling the reel (default: Off). |
+| Animations | Scrolls the reel to each new minute. Turned off, the reel jumps straight there (default: On). |
 
 #### Bluetooth
 

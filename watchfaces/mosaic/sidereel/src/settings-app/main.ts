@@ -33,4 +33,6 @@ export const face: FaceSetup = {
   picture: 'face-square.png',
   // the reel and pointer colours and the pointer's icons, named after Custom Face Colours
   lookCard: 'Face',
+  // the Animations switch saves Reduce Motion, which a released watch reads as on for a still reel
+  flippedSwitches: ['APPEARANCE_REDUCE_MOTION'],
 };

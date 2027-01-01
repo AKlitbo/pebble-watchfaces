@@ -50,6 +50,11 @@ export interface FaceSetup {
    */
   lookCard?: string;
   /**
+   * The keys of switches the page shows the other way round, so a switch reads on while its saved value is off.
+   * A released setting can take a new name this way and keep the key and value the watch reads.
+   */
+  flippedSwitches?: string[];
+  /**
    * The face on a round watch: the ring its panels follow, its starters by the same ids, and the row every
    * middle row header turns to face on a layout, or -1 for none, as the watch's round_header_below takes it.
    */

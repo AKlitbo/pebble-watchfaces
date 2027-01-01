@@ -17,7 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Moved Custom Face Colours and the hour pointer's icon switches to a Face card of their own on the Look page.
 - Put the layout starters on the settings page under a Start Fresh heading, which says a starter keeps the layout's name.
 - Put Replace With first on an empty layout in the Layouts sheet, ahead of Name and Use For.
-- Moved the Animation card on the Settings page to between Health and Bluetooth.
+- Moved the Animations card on the Settings page to between Health and Bluetooth.
+- Renamed Reduce Motion to Animations, a switch that is on while the reel scrolls. Your choice carries over.
 
 ### Fixed
 

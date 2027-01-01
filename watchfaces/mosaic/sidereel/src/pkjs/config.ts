@@ -74,9 +74,10 @@ const config = [
   {
     type: 'section',
     items: [
-      heading('Animation'),
-      toggle('APPEARANCE_REDUCE_MOTION', 'Reduce Motion',
-        'Jumps straight to each new minute instead of scrolling the reel.', false),
+      heading('Animations'),
+      // the settings app shows this switch the other way round, so it reads on while Reduce Motion is off
+      toggle('APPEARANCE_REDUCE_MOTION', 'Animations',
+        'Scrolls the reel to each new minute. Turned off, the reel jumps straight there.', false),
     ],
   },
   clockSection({ dateFormat: '%b %d', weekStartHelp: 'The first day of the week for the Weekday Dots panel.' }),
