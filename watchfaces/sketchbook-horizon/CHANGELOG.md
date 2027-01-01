@@ -6,9 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Dropped OpenWeatherMap and WeatherAPI.com as weather sources. The Weather Enhanced plugin offers both.
+- Changed the Weather section of the settings page to open on Data Source, and renamed Location Settings to Weather Location.
+
 ### Fixed
 
 - Fixed the settings page pointing to a plugins switch the Pebble app no longer has. It now says to update the Pebble app, or to enable the weather plugin from its page in the Pebble app. A Preferred Source with no plugin to serve it now reads Not Offered.
+
+### Notes
+
+- If your weather came from OpenWeatherMap or WeatherAPI.com, it comes from Open-Meteo after this update, with nothing to do. To keep your source, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source as the Data Source. The key saved in the watchface is cleared the next time you save your settings.
 
 ## [1.2.1] - 2026-12-16
 

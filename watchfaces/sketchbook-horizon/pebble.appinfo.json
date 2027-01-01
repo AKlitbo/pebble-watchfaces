@@ -14,7 +14,7 @@
     "PLUGIN_WEATHER": 1
   },
   "providers": {
-    "weather": ["plugin", "openmeteo", "owm", "weatherapi"]
+    "weather": ["plugin", "openmeteo"]
   },
   "capabilities": [
     "health"
@@ -28,7 +28,6 @@
     "LOCATION_USE_GPS",
     "LOCATION_GPS_FALLBACK",
     "WEATHER_PROVIDER",
-    "WEATHER_API_KEY",
     "WEATHER_TEMPERATURE_UNIT",
     "WEATHER_HUMIDITY",
     "WEATHER_WIND_SPEED",

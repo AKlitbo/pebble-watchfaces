@@ -28,6 +28,7 @@
 #include "draw/fonts.h"
 #include "ui/readouts.h"
 #include "ui/icon_cache.h"
+#include "ui/screen_copy.h"
 #include "sky/sky.h"
 #include "fx/fx.h"
 #include "anim/anim.h"
@@ -63,13 +64,11 @@ static uint8_t s_theme;
  */
 typedef struct
 {
-    uint8_t *pixels;        ///< Every visible pixel, row after row, or NULL when nothing is held
+    ScreenCopy copy;        ///< The held picture, and whether the heap had room for it this burst
     const SceneDef *scene;  ///< The scene it was painted for
     const void *ground;     ///< The ground row, which with the theme pins down the palette
     uint8_t theme;          ///< The theme the palette was put together from
     WxCond cond;            ///< The condition it was painted in
-    size_t size;            ///< How many bytes the visible pixels take, worked out on the first copy
-    bool no_room;           ///< The heap had no room for the copy, so this burst paints in full
 } StillCache;
 
 static StillCache s_still;
@@ -117,11 +116,7 @@ static void apply_theme_colors(void)
 
 void sketchbook_still_drop(void)
 {
-    if (s_still.pixels)
-    {
-        free(s_still.pixels);
-        s_still.pixels = NULL;
-    }
+    screen_copy_drop(&s_still.copy);
 }
 
 /**
@@ -139,41 +134,8 @@ static bool still_behind(const SceneFrame *frame)
 }
 
 /**
- * @brief Copy every visible pixel between the framebuffer and the held copy, one way or the other.
- *
- * A round screen's framebuffer only stores the pixels inside the circle, so it goes row by row and
- * takes each row's own span. That keeps the copy at the visible pixels rather than the whole run
- * from the first to the last.
- *
- * @param fb The captured framebuffer.
- * @param keep True to copy out of the framebuffer, false to put the copy back.
- */
-static void still_copy(GBitmap *fb, bool keep)
-{
-    GRect bounds = gbitmap_get_bounds(fb);
-    uint8_t *at = s_still.pixels;
-
-    for (int y = 0; y < bounds.size.h; y++)
-    {
-        GBitmapDataRowInfo row = gbitmap_get_data_row_info(fb, y);
-        int width = row.max_x - row.min_x + 1;
-
-        if (keep)
-        {
-            memcpy(at, row.data + row.min_x, width);
-        }
-        else
-        {
-            memcpy(row.data + row.min_x, at, width);
-        }
-
-        at += width;
-    }
-}
-
-/**
  * @brief Copy the sky, the clouds and the ground just painted out of the framebuffer, for the
- * burst's later frames.
+ * burst's later frames, along with what they were painted under.
  *
  * With too little heap for the copy it keeps nothing, and every frame to the end of the burst paints
  * in full rather than asking again.
@@ -183,40 +145,20 @@ static void still_copy(GBitmap *fb, bool keep)
  */
 static void still_keep(GContext *ctx, const SceneFrame *frame)
 {
-    GBitmap *fb = graphics_capture_frame_buffer(ctx);
-    if (!fb)
+    if (screen_copy_keep(&s_still.copy, ctx))
     {
-        return;
-    }
-
-    // the framebuffer never changes shape, so its size is only counted once
-    if (!s_still.size)
-    {
-        GRect bounds = gbitmap_get_bounds(fb);
-        for (int y = 0; y < bounds.size.h; y++)
-        {
-            GBitmapDataRowInfo row = gbitmap_get_data_row_info(fb, y);
-            s_still.size += row.max_x - row.min_x + 1;
-        }
-    }
-
-    s_still.pixels = malloc(s_still.size);
-    s_still.no_room = !s_still.pixels;
-    if (s_still.pixels)
-    {
-        still_copy(fb, true);
         s_still.scene = s_scene;
         s_still.ground = s_ground;
         s_still.theme = s_theme;
         s_still.cond = frame->cond;
     }
-
-    graphics_release_frame_buffer(ctx, fb);
 }
 
 /**
  * @brief Put the held sky, clouds and ground back into the framebuffer, if they were painted under
  * what this frame is.
+ *
+ * A copy painted under anything else is let go, so this frame paints in full and keeps a fresh one.
  *
  * @param ctx The graphics context.
  * @param frame This frame's reading.
@@ -224,27 +166,13 @@ static void still_keep(GContext *ctx, const SceneFrame *frame)
  */
 static bool still_restore(GContext *ctx, const SceneFrame *frame)
 {
-    if (!s_still.pixels)
-    {
-        return false;
-    }
-
-    if (s_still.scene != s_scene || s_still.ground != s_ground || s_still.theme != s_theme ||
-        s_still.cond != frame->cond)
+    if (s_still.copy.runs && (s_still.scene != s_scene || s_still.ground != s_ground ||
+                                 s_still.theme != s_theme || s_still.cond != frame->cond))
     {
         sketchbook_still_drop();
-        return false;
     }
 
-    GBitmap *fb = graphics_capture_frame_buffer(ctx);
-    if (!fb)
-    {
-        return false;
-    }
-
-    still_copy(fb, false);
-    graphics_release_frame_buffer(ctx, fb);
-    return true;
+    return screen_copy_restore(&s_still.copy, ctx);
 }
 
 /**
@@ -292,7 +220,6 @@ static void draw_scene(GContext *ctx, GRect bounds, const void *data)
     if (frame.anim.tick == 0)
     {
         sketchbook_still_drop();
-        s_still.no_room = false;
     }
 
     graphics_context_set_antialiased(ctx, true);
@@ -313,7 +240,7 @@ static void draw_scene(GContext *ctx, GRect bounds, const void *data)
 
         s_scene->ground(ctx, bounds, &frame);
 
-        if (still && !s_still.pixels && !s_still.no_room)
+        if (still)
         {
             still_keep(ctx, &frame);
         }

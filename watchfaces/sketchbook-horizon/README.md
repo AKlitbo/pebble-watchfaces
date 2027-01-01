@@ -14,14 +14,14 @@ A hand-drawn landscape watchface for the Pebble Time 2 and Pebble Round 2 whose 
 
 - **Scenes:** 4 landscapes (Ridgeline, Shoreline, Skyline, Treeline) and 7 landmarks (Mount Fuji, Giza, Half Dome, Uluru, Niagara Falls, Table Mountain, Monument Valley).
 - **Live Sky and Weather:** Follows local sunrise, sunset, and moon phase, with live weather woven into the artwork, including snow on mountain peaks, choppy seas, and cabin smoke drifting with the wind.
-- **Day and Night Palettes:** 8 palettes, each with a day and night look, with Fixed, Shuffle, or automatic Day / Night / Quiet Time switching.
+- **Day and Night Palettes:** 8 palettes, each with a day and night look. Keep one fixed, shuffle them, or switch automatically for Night and Quiet Time.
 - **Time and Date:** 12-hour (with optional AM/PM), 24-hour, or Swatch Internet Time (.beats), plus configurable date formats.
 - **Weather and Health Stats:** Temperature, heart rate, and steps or walking distance along the bottom on Pebble Time 2.
 - **Status and Alerts:** Battery gauge, Bluetooth icon, optional Quiet Time icon, and optional hourly and connection vibrations.
 
 ### Night Palettes
 
-Each palette shifts to a night look after local sunset:
+Each palette shifts to a night look at local sunset and back at sunrise, and the moon appears after dark. After sunset, Skyline's windows and lamps, Table Mountain's city lights, and Treeline's cabin window all light up, while climbers' headlamps glow on Half Dome.
 
 **Pebble Time 2**
 
@@ -36,9 +36,9 @@ Each palette shifts to a night look after local sunset:
 Runs on **Pebble Time 2 (Emery)** and **Pebble Round 2 (Gabbro)** with watch firmware **4.44.3** or later.
 
 1. **Install Sketchbook Horizon.** Download `sketchbook-horizon-<version>.pbw` from [Releases](https://github.com/AKlitbo/pebble-watchfaces/releases) and open it with the Pebble app on your phone. One file installs on both Pebble Time 2 and Pebble Round 2.
-2. **Allow Permissions** when the Pebble app asks (see [Permissions](#permissions)).
-3. **Pick a Weather Source** under Weather in settings. Open-Meteo works out of the box with no setup.
-4. **Use a Weather Plugin (Optional).** Pick **Pebble App: Preferred Source** under Data Source (shown once a weather plugin is active in the Pebble app).
+2. **Allow Permissions.** Allow what you use when the Pebble app asks (see [Permissions](#permissions)).
+3. **Pick a Weather Source.** Open **Weather** in settings. **Open-Meteo** works right away with no setup.
+4. **Use a Weather Plugin (Optional).** Under **Data Source**, pick **Pebble App: Preferred Source** (shown once a weather plugin is active in the Pebble app). See [Weather Sources](#weather-sources).
 
 ## Configuration
 
@@ -58,47 +58,39 @@ Open Sketchbook Horizon's settings in the Pebble app.
 | Appearance | Raise Delay | How long to hold your wrist raised before the Raise to Look animation triggers: Short, Medium (default), or Long. |
 | Bluetooth | Show Connection Icon | Shows a Bluetooth icon in the top bar, crossed out when your phone disconnects (default: On). |
 | Bluetooth | Vibrate on Connect and Vibrate on Disconnect | Short, Long, or Double vibration when your phone connects or disconnects (default: None). |
-| Clock | Date Format | Choose from formats such as `THU 18 JUN` (default) or `2026.0618`. The `.beat` formats append .beats to the date. |
+| Clock | Date Format | Choose from formats such as `THU 18 JUN` (default) or `2026.0618`. The `.beat` formats add .beats after the date. |
 | Clock | Time Format | System Default (default), 12-hour, 24-hour, or .beats. |
 | Clock | Show AM/PM | Displays the AM/PM indicator in 12-hour mode (default: On). |
 | Clock | Hourly Vibration | Short, Long, or Double vibration on the hour (default: None). Muted during Quiet Time. |
 | Health | Tracks Readout | Steps (default), or walking distance in miles or kilometres. *Pebble Time 2 only.* |
+| Weather | Data Source | **Open-Meteo** (default) or **Pebble App: Preferred Source** (see [Weather Sources](#weather-sources)). A new install starts on **Pebble App: Preferred Source** when a weather plugin is active. |
 | Weather | Temperature Unit | Celsius (default) or Fahrenheit. |
-| Weather | Data Source | Open-Meteo (default), OpenWeatherMap, WeatherAPI.com, or Pebble App: Preferred Source (see [Weather Sources](#weather-sources)). Defaults to the plugin on fresh installs when one is active. |
-| Weather | API Key | Your OpenWeatherMap or WeatherAPI.com key (stored separately per provider). |
-| Location Settings | Enable Phone GPS | Uses your phone's GPS for local weather (default: On). |
-| Location Settings | Fallback to Manual Location | Uses the manual city below if GPS is unavailable (default: On). |
-| Location Settings | Manual Location | City used for weather when GPS is off or unavailable. |
+| Weather Location | Use Phone GPS | Uses your phone's GPS for local weather (default: On). |
+| Weather Location | Fall Back to Manual Location | Uses the manual city below if GPS is unavailable (default: On). Shown while **Use Phone GPS** is on. |
+| Weather Location | Manual Location | City used for weather when GPS is off or unavailable. |
 
 **Plugins This Face Supports:** An expandable section at the bottom of the settings page lists tested weather plugins and marks which ones are installed on your phone.
 
 ## Permissions
 
-The Pebble app asks for each permission only when needed. All permissions are optional—allow only what you use. After an update that asks for new permissions, affected readouts stay blank until you allow them:
+The Pebble app asks for each permission when needed. All permissions are optional, so allow only what you use:
 
-- **Location:** Needed for Enable Phone GPS and weather plugins.
+- **Location:** Needed for **Use Phone GPS** and weather plugins.
 - **Health:** Needed for steps and heart rate readouts.
-- **Internet (`open-meteo.com`):** Needed for Open-Meteo weather and Manual Location search.
-- **Internet (`openweathermap.org` and `weatherapi.com`):** Needed only while that provider is your Data Source.
+- **Internet (`open-meteo.com`):** Needed for Open-Meteo weather and **Manual Location** search.
 
 ## Weather Sources
 
-- **Open-Meteo:** Free weather data with no account or API key required.
-- **OpenWeatherMap and WeatherAPI.com:** Free tiers available, each requiring an account and API key.
-- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or a store plugin. Shown once a weather plugin is active.
+- **Open-Meteo:** Free, with no account or API key. Uses your phone's GPS when **Use Phone GPS** is on, or your **Manual Location** otherwise.
+- **Pebble App: Preferred Source:** Uses your preferred weather plugin in the Pebble app, such as the built-in Weather plugin or a store plugin. Shown once a weather plugin is active. It follows the Pebble app's first weather location and units, so Sketchbook Horizon hides its own unit and location rows.
 
-> [!NOTE]
-> Sketchbook Horizon does not need plugins today. Now that plugins are on for everyone in the Pebble app, I may remove its built-in weather sources in a later release, at which point weather would need a plugin.
+To use OpenWeatherMap or WeatherAPI.com, install the [Weather Enhanced](https://apps.repebble.com/weather-enhanced_f62c8e74dd3c4157abf09a49) plugin, enter your API key in its settings, and pick **Pebble App: Preferred Source**.
 
-## How It Works
-
-- **Location and Units:** Uses GPS when **Enable Phone GPS** is on, or **Manual Location** otherwise. Plugin weather follows the Pebble app's first weather location and units, so Sketchbook Horizon hides its own unit and location rows.
-- **Refresh Schedule:** Updates every 30 minutes and immediately when you save a weather setting. If a fetch fails, the watch keeps the last good reading.
-- **Day and Night Transitions:** Palettes swap at local sunrise and sunset, and the moon appears after dark. After sunset, Skyline's windows and lamps, Table Mountain's city lights, and Treeline's cabin window all light up, while climbers' headlamps glow on Half Dome.
+The watch updates weather every 30 minutes and right away when you save a weather setting. If an update fails, it keeps the last good reading.
 
 ## Known Limitations
 
-- On Pebble Round 2, only temperature is drawn into the scene. The Round 2 has no heart rate sensor, and the round layout has no room for the step counter.
+- On Pebble Round 2, the scene shows temperature only. The Round 2 has no heart rate sensor, and the round layout has no room for the step counter.
 - Before weather data brings local sunrise and sunset times, the sky uses a default 6:00 AM to 6:00 PM day cycle.
 
 ## Credits
@@ -106,7 +98,7 @@ The Pebble app asks for each permission only when needed. All permissions are op
 - **Typography:** [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) on both the watchface and the settings page.
 - **Icons:** Heart, step, thermometer, and speaker icons from [UXWing](https://uxwing.com).
 - **Bluetooth Icons:** Bluetooth connected and disconnected icons from [SVG Repo](https://www.svgrepo.com).
-- **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather data © [OpenWeather](https://openweathermap.org). Powered by [WeatherAPI.com](https://www.weatherapi.com).
+- **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).
 
 Full licence details are in [NOTICES](../../NOTICES.md).
