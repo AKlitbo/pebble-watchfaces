@@ -13,6 +13,7 @@
   "scripts": {
     "gen:settings-data": "node tools/settings-data/generate-settings-data.ts",
     "gen:settings-fonts": "python tools/settings-fonts.py",
+    "settings:site": "paf tool runtime settings-site",
     "test": "vitest run --config config/vitest.config.ts --passWithNoTests",
     "test:watch": "vitest --config config/vitest.config.ts",
     "test:coverage": "vitest run --config config/vitest.config.ts --coverage --passWithNoTests"
