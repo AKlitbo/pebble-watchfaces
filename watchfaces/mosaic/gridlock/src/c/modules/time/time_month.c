@@ -10,6 +10,8 @@
 #include "io/stores/time_store.h"
 #include "settings_schema.h"
 #include "mosaic/theme.h"
+#include "system/settings/settings.h"
+#include "system/settings/setting_values.h"
 #include "clock/date.h"
 #include "clock/weekday.h"
 #include "text/text_case.h"

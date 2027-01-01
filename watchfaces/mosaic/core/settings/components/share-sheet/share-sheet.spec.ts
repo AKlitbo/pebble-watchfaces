@@ -1,5 +1,5 @@
 /**
- * Specs for reading pasted colours onto Look, pasted panels and layouts, and for the export's copy.
+ * Specs for reading pasted colours onto Look, pasted panels and layouts.
  *
  * An export from a released page keeps a colour group's colours on the group's head, and every panel in the
  * group wore them. Look keeps each panel's own, so an import that took the string as it reads would colour the
@@ -7,15 +7,12 @@
  *
  * A pasted layout or set of panels can come from another face or the other watch. What it keeps has to be what
  * this face can place, or the watch is sent overlapping panels and the library holds panels with nowhere to go.
- *
- * The copy matters because a settings page inside the Pebble app often has no clipboard, or one that refuses.
- * A Copy that did nothing there would leave the wearer thinking their backup was saved.
  */
 
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { face } from '../../../../gridlock/src/settings/main';
 import { face as sidereel } from '../../../../sidereel/src/settings/main';
-import { BACKUP_NOT_PANELS, copyText, readColourImport, readImport, readLayout } from './share-sheet.ts';
+import { BACKUP_NOT_PANELS, readColourImport, readImport, readLayout } from './share-sheet.ts';
 
 /** A panel as an export writes it, at a size. */
 function panelAt(name: string, size: string) {
@@ -128,45 +125,5 @@ describe('readLayout', () => {
 
     expect(result.blocks?.map((block) => block.module)).toEqual([2]);
     expect(result.words).toBe("Heart Rate isn't on the round watch, so it was left out.");
-  });
-});
-
-describe('copyText', () => {
-  /** WebKit only copies inside the tap, so waiting on the clipboard first left the select and copy too late to work. */
-  test('copies by selecting without waiting on the clipboard', async () => {
-    const clipboard = { writeText: vi.fn(() => Promise.resolve()) };
-
-    const result = await copyText('~6abc', { clipboard, selectAndCopy: () => true });
-
-    expect([result, clipboard.writeText.mock.calls.length]).toEqual(['copied', 0]);
-  });
-
-  /** A select and copy the page refuses would leave the Copy button doing nothing while a clipboard was there. */
-  test('tries the clipboard when the select and copy fails', async () => {
-    const clipboard = { writeText: () => Promise.resolve() };
-
-    const result = await copyText('~6abc', { clipboard, selectAndCopy: () => false });
-
-    expect(result).toBe('copied');
-  });
-
-  /** When both fail the wearer has to be told to copy by hand, rather than shown Copied. */
-  test('leaves the text selected when both ways fail', async () => {
-    const clipboard = { writeText: () => Promise.reject(new Error('not allowed')) };
-
-    const result = await copyText('~6abc', { clipboard, selectAndCopy: () => false });
-
-    expect(result).toBe('selected');
-  });
-
-  /** A select and copy that throws on a page with no clipboard would break the button, so it counts as a failed copy. */
-  test('leaves the text selected when the select and copy throws and there is no clipboard', async () => {
-    const selectAndCopy = () => {
-      throw new Error('execCommand is gone');
-    };
-
-    const result = await copyText('~6abc', { selectAndCopy });
-
-    expect(result).toBe('selected');
   });
 });

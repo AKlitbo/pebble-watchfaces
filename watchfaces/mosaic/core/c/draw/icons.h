@@ -58,6 +58,13 @@ typedef struct
 void icon_lend(const GBitmap *bmp, bool tint);
 
 /**
+ * @brief The picture for a resource id, or the lent one for ICON_LENT.
+ * @param res The resource id.
+ * @return The picture, or NULL for none.
+ */
+GBitmap *icon_get_any(uint32_t res);
+
+/**
  * @brief The size of a resource id's picture, or of the lent one for ICON_LENT.
  * @param res The resource id.
  * @return The size, or 0 by 0 for none.
@@ -98,6 +105,7 @@ extern const IconSpec ICON_GLOBE;
 extern const IconSpec ICON_HUMIDITY;
 extern const IconSpec ICON_SUNRISE;
 extern const IconSpec ICON_SUNSET;
+extern const IconSpec ICON_WIND;
 extern const IconSpec ICON_BLUETOOTH;
 extern const IconSpec ICON_BLUETOOTH_SLASH;
 
@@ -143,6 +151,14 @@ void icon_draw_rect(GridCtx *gctx, uint32_t res, GRect dst);
  * @return The size, or 0 by 0 for an icon that could not load.
  */
 GSize icon_art(uint32_t res);
+
+/**
+ * @brief Visible width of an icon: its art minus the transparent margins on each side.
+ *
+ * @param res The resource id.
+ * @return The opaque width in pixels.
+ */
+int icon_visible_width(uint32_t res);
 
 /**
  * @brief What shows a wind's direction in an icon's place: an arrow, or its compass letters. With no

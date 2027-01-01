@@ -1,0 +1,177 @@
+{
+  "steps": [
+    { "step": "open", "toast": "1 panel had Custom colours your watch never showed. [Bring Back]", "sent": [] },
+    {
+      "step": "pick a colour on Look",
+      "toast": "Reset colours on Battery [Undo]",
+      "sent": [
+        {
+          "LAYOUT_NIGHT_MODE": "0",
+          "LAYOUT_NIGHT_START": "42",
+          "LAYOUT_NIGHT_END": "14",
+          "APPEARANCE_HEADER_FONT": "0",
+          "APPEARANCE_PANEL_STYLE": "0",
+          "APPEARANCE_ANALOG_STYLE": "0",
+          "CLOCK_TIME_FORMAT": "1",
+          "CLOCK_DATE_FORMAT": "%a %b %d",
+          "CLOCK_WEEK_START": "0",
+          "CLOCK_TIMEZONE_1": "",
+          "CLOCK_HOURLY_VIBE": "0",
+          "WEATHER_PROVIDER": "openmeteo",
+          "WEATHER_TEMPERATURE_UNIT": "1",
+          "WEATHER_WIND_UNIT": "0",
+          "WEATHER_WIND_DIRECTION": "0",
+          "LOCATION_USE_GPS": true,
+          "LOCATION_GPS_FALLBACK": true,
+          "LOCATION_NAME": "",
+          "CALENDAR_VIBE_MODE": "0",
+          "CALENDAR_VIBE_15MIN": "1",
+          "CALENDAR_VIBE_5MIN": "3",
+          "CALENDAR_VIBE_START": "2",
+          "HEALTH_GOAL_STEPS": "2",
+          "HEALTH_STEPS_MODE": "0",
+          "HEALTH_GOAL_DISTANCE": "2",
+          "HEALTH_DISTANCE_UNIT": "0",
+          "HEALTH_GOAL_CALORIES": "3",
+          "HEALTH_GOAL_ACTIVE": "1",
+          "HEALTH_GOAL_SLEEP": "2",
+          "HEALTH_GOAL_HR": "3",
+          "HEALTH_HRV_COUNT": "0",
+          "HEALTH_HRV_STILL": "3",
+          "HEALTH_HRV_WALK": "1",
+          "HEALTH_HRV_SETTLE": "3",
+          "HEALTH_GOAL_VIBE": "",
+          "HEALTH_GOAL_VIBE_CUSTOM": "",
+          "CONNECTION_VIBE_CONNECT": "0",
+          "CONNECTION_VIBE_DISCONNECT": "0",
+          "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2;7,3,2,2,2\",\"17,0,0,2,1;28,0,2,2,2;18,1,0,2,1;25,2,0,4,1;22,3,0,2,1;21,3,2,2,1;11,4,0,2,1;23,4,2,2,1\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "LAYOUT": "2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2;7,3,2,2,2",
+          "LAYOUT_NIGHT": "17,0,0,2,1;28,0,2,2,2;18,1,0,2,1;25,2,0,4,1;22,3,0,2,1;21,3,2,2,1;11,4,0,2,1;23,4,2,2,1",
+          "LAYOUT_QUIET": "0",
+          "APPEARANCE_THEME": "2",
+          "LAYOUT_NIGHT_THEME": "1",
+          "LAYOUT_QUIET_THEME": "31",
+          "APPEARANCE_CUSTOM_COLORS": "~6CM...SM._.0w8.D!Mw8.D|CD.SQB",
+          "LAYOUT_PIN": "0"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": "1 panel had Custom colours your watch never showed. [Bring Back]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Cw8.DSM._.0w8.D!Mw8.D|CD.SQB" }]
+    },
+    {
+      "step": "tap Bring Back",
+      "toast": "Brought back colours on 1 panel [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Cw8.DRDww.SM._.0w8.D!Mw8.D|CD.SQB" }]
+    },
+    {
+      "step": "undo",
+      "toast": "1 panel had Custom colours your watch never showed. [Bring Back]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Cw8.DSM._.0w8.D!Mw8.D|CD.SQB" }]
+    },
+    { "step": "redo", "toast": null, "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Cw8.DRDww.SM._.0w8.D!Mw8.D|CD.SQB" }] },
+    {
+      "step": "pick a theme for the Custom layout",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2;7,3,2,2,2\",\"17,0,0,2,1;28,0,2,2,2;18,1,0,2,1;25,2,0,4,1;22,3,0,2,1;21,3,2,2,1;11,4,0,2,1;23,4,2,2,1\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[1,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "APPEARANCE_THEME": "1"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2;7,3,2,2,2\",\"17,0,0,2,1;28,0,2,2,2;18,1,0,2,1;25,2,0,4,1;22,3,0,2,1;21,3,2,2,1;11,4,0,2,1;23,4,2,2,1\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "APPEARANCE_THEME": "2"
+        }
+      ]
+    },
+    {
+      "step": "turn a panel border off",
+      "toast": "Turned border off for Battery at 1×2 [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Cw8.DRDww.SM._.0w8.D!Mw8.D|CT.SQB" }]
+    },
+    { "step": "pick another time format", "toast": null, "sent": [{ "CLOCK_TIME_FORMAT": "4" }] },
+    {
+      "step": "remove the last panel",
+      "toast": "Removed Calories [Undo]",
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2\",\"17,0,0,2,1;28,0,2,2,2;18,1,0,2,1;25,2,0,4,1;22,3,0,2,1;21,3,2,2,1;11,4,0,2,1;23,4,2,2,1\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "LAYOUT": "2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2;7,3,2,2,2\",\"17,0,0,2,1;28,0,2,2,2;18,1,0,2,1;25,2,0,4,1;22,3,0,2,1;21,3,2,2,1;11,4,0,2,1;23,4,2,2,1\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "LAYOUT": "2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2;7,3,2,2,2"
+        }
+      ]
+    }
+  ],
+  "stored": {
+    "LAYOUT_NIGHT_MODE": "0",
+    "LAYOUT_NIGHT_START": "42",
+    "LAYOUT_NIGHT_END": "14",
+    "APPEARANCE_HEADER_FONT": "0",
+    "APPEARANCE_PANEL_STYLE": "0",
+    "APPEARANCE_ANALOG_STYLE": "0",
+    "CLOCK_TIME_FORMAT": "4",
+    "CLOCK_DATE_FORMAT": "%a %b %d",
+    "CLOCK_WEEK_START": "0",
+    "CLOCK_TIMEZONE_1": "",
+    "CLOCK_HOURLY_VIBE": "0",
+    "WEATHER_PROVIDER": "openmeteo",
+    "WEATHER_TEMPERATURE_UNIT": "1",
+    "WEATHER_WIND_UNIT": "0",
+    "WEATHER_WIND_DIRECTION": "0",
+    "LOCATION_USE_GPS": true,
+    "LOCATION_GPS_FALLBACK": true,
+    "LOCATION_NAME": "",
+    "CALENDAR_VIBE_MODE": "0",
+    "CALENDAR_VIBE_15MIN": "1",
+    "CALENDAR_VIBE_5MIN": "3",
+    "CALENDAR_VIBE_START": "2",
+    "HEALTH_GOAL_STEPS": "2",
+    "HEALTH_STEPS_MODE": "0",
+    "HEALTH_GOAL_DISTANCE": "2",
+    "HEALTH_DISTANCE_UNIT": "0",
+    "HEALTH_GOAL_CALORIES": "3",
+    "HEALTH_GOAL_ACTIVE": "1",
+    "HEALTH_GOAL_SLEEP": "2",
+    "HEALTH_GOAL_HR": "3",
+    "HEALTH_HRV_COUNT": "0",
+    "HEALTH_HRV_STILL": "3",
+    "HEALTH_HRV_WALK": "1",
+    "HEALTH_HRV_SETTLE": "3",
+    "HEALTH_GOAL_VIBE": "",
+    "HEALTH_GOAL_VIBE_CUSTOM": "",
+    "CONNECTION_VIBE_CONNECT": "0",
+    "CONNECTION_VIBE_DISCONNECT": "0",
+    "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2;7,3,2,2,2\",\"17,0,0,2,1;28,0,2,2,2;18,1,0,2,1;25,2,0,4,1;22,3,0,2,1;21,3,2,2,1;11,4,0,2,1;23,4,2,2,1\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+    "LAYOUT": "2,0,0,2,1;18,0,2,2,1;5,1,0,2,2;6,1,2,2,2;9,3,0,2,2;7,3,2,2,2",
+    "LAYOUT_NIGHT": "17,0,0,2,1;28,0,2,2,2;18,1,0,2,1;25,2,0,4,1;22,3,0,2,1;21,3,2,2,1;11,4,0,2,1;23,4,2,2,1",
+    "LAYOUT_QUIET": "0",
+    "APPEARANCE_THEME": "2",
+    "LAYOUT_NIGHT_THEME": "1",
+    "LAYOUT_QUIET_THEME": "31",
+    "APPEARANCE_CUSTOM_COLORS": "~6Cw8.DRDww.SM._.0w8.D!Mw8.D|CT.SQB",
+    "LAYOUT_PIN": "0",
+    "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+    "READINGS_PANELS_KEPT": "",
+    "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}"
+  }
+}

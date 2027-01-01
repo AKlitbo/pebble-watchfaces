@@ -9,28 +9,26 @@ import { GRID_COLS, GRID_ROWS, sizeKey } from '../../layout/grid';
 import { ROUND_WATCH, pictureAt, ringReach, roundHeaderBelow, roundRect } from '../../layout/round';
 import type { RoundGrid } from '../../layout/round';
 import type { PanelCatalogue, PanelColours, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
-import { THEME_MONO_INVERSE, THEME_MONO, cssByName, panelSlots } from '../../model/colours';
+import { THEME_MONO_INVERSE, THEME_MONO, panelSlots } from '../../model/colours';
+import { cssByName } from '../../../../paf/plugins/settings/app/colour/pebble64';
 import { moduleOf, pictureOf } from '../../model/catalogue';
 import { SIZE_PX } from '../../model/grid';
 import { flagOn } from '../../theme/codec';
 import { maskLook } from './paint.ts';
-import type { MaskArea, MaskLook, PanelPaint, RingClip } from './paint.ts';
+import type { MaskLook, PanelPaint, RingClip } from './paint.ts';
+import type { IndexedArea } from '../../../../paf/plugins/settings/app/pictures/indexed';
 import { baseLook } from '../../../tools/masks/roles.ts';
-import { panelView } from '../../model/plugin-view';
-import type { PanelView } from '../../model/plugin-view';
+import { panelView } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
+import type { BoxColours } from '../../../../paf/plugins/settings/app/plugins/ports';
+import { FAMILY_READING_CHARS } from '../../../pkjs/reading-chars';
+import type { PanelView } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { MonoFiles, MonoSet, SettingsData } from '../../data';
-import type { Doc, Placed } from '../../store/doc';
+import type { MosaicFace, Placed } from '../../store/doc';
 import type { Store } from '../../store/context';
 import type { FaceSetup } from '../../face';
 
 /** A drawn Plugin panel's colours, each channel worked out for the theme. */
-export interface BoxColours {
-  accent: string;
-  value: string;
-  icon: string;
-  sub: string;
-  background: string;
-}
+export type { BoxColours };
 
 /**
  * What the picture draws. A mask is painted in a look, with `formulas` the formula each of its indices stands
@@ -39,7 +37,7 @@ export interface BoxColours {
  * pixels across.
  */
 export type Picture =
-  | { kind: 'mask'; src: string; formulas: string[]; look: MaskLook; label: string; area?: MaskArea }
+  | { kind: 'mask'; src: string; formulas: string[]; look: MaskLook; label: string; area?: IndexedArea }
   | { kind: 'shot'; src: string; filter: string }
   | { kind: 'strip'; src: string; x: number; y: number; width: number; filter: string }
   | { kind: 'box'; view: PanelView; colours: BoxColours; border: boolean; size: SizeKey; tall: boolean; style: 'big' | 'rows'; inset?: Inset; round: boolean }
@@ -492,7 +490,7 @@ export function squarePicture(data: SettingsData, file: string, label: string, p
  * @param watch Where the spot sits on the watch and the ring's radius, so a panel's background stops at the ring.
  * @return The picture.
  */
-export function stripPicture(data: SettingsData, file: string, label: string, paint: PanelPaint, spot: MaskArea, watch: Omit<RingClip, 'background'>): Picture {
+export function stripPicture(data: SettingsData, file: string, label: string, paint: PanelPaint, spot: IndexedArea, watch: Omit<RingClip, 'background'>): Picture {
   const masks = data.round.masks;
   const name = 'mask/' + file;
 
@@ -525,7 +523,7 @@ function modulePicture(data: SettingsData, module: number, size: SizeKey, paint:
  * @param size The size.
  * @return The paint.
  */
-export function defaultPaint(data: SettingsData, doc: Pick<Doc, 'colors' | 'headerless' | 'borderless'>, theme: number, module: number, size: string): PanelPaint {
+export function defaultPaint(data: SettingsData, doc: Pick<MosaicFace, 'colors' | 'headerless' | 'borderless'>, theme: number, module: number, size: string): PanelPaint {
   return { theme, slots: panelSlots(data, doc, theme, module), border: !flagOn(doc.borderless, module, size), header: !flagOn(doc.headerless, module, size) };
 }
 
@@ -539,7 +537,7 @@ export function defaultPaint(data: SettingsData, doc: Pick<Doc, 'colors' | 'head
  * @param block The placed panel.
  * @return The paint.
  */
-export function placedPaint(data: SettingsData, doc: Doc, layout: number, block: Placed): PanelPaint {
+export function placedPaint(data: SettingsData, doc: MosaicFace, layout: number, block: Placed): PanelPaint {
   return defaultPaint(data, doc, doc.layouts[layout].theme, block.module, sizeKey(block.w, block.h));
 }
 
@@ -827,7 +825,7 @@ export function headerFit(picture: Extract<Picture, { kind: 'box' }>, width: num
 export function pluginPicture(panel: PanelDef, catalogue: PanelCatalogue, theme: number, round = false): Picture {
   return {
     kind: 'box',
-    view: panelView(panel, catalogue),
+    view: panelView(panel, catalogue, FAMILY_READING_CHARS),
     colours: boxColours(panel.colours, theme),
     border: panel.border !== false,
     size: panel.size,

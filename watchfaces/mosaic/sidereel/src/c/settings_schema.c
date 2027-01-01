@@ -262,6 +262,11 @@ void sidereel_set_layout(const char *layout)
     s_settings.layout[sizeof(s_settings.layout) - 1] = '\0';
 }
 
+uint8_t gridlock_hrv_count(void)
+{
+    return 0;
+}
+
 uint8_t mosaic_wind_show(void)
 {
     return s_settings.wind_show;

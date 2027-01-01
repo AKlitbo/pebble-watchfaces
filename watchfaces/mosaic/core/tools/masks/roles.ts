@@ -7,9 +7,12 @@
  *
  * The functions copy the C they are named after: theme.c for the base palette, panel_engine.c for the header
  * label, grid_helpers.c for the dimmed, lit, and band colours, rim.c for the round rim's nine sample mix, and
- * PebbleOS for gcolor_legible_over and its two bit alpha blend. The settings page paints masks with these, so a
- * slip here paints a colour the watch never shows. paintMask at the end paints a whole mask with them. It needs
- * no DOM and no node, since the page runs it too.
+ * PebbleOS for gcolor_legible_over. PebbleOS's two bit alpha blend comes from the thumbnails plugin's mask
+ * machinery, which every scheme shares. The settings page paints masks with these, so a slip here paints a
+ * colour the watch never shows. paintMask at the end paints a whole mask with them on the machinery's painter.
+ * It needs no DOM and no node, since the page runs it too.
+ *
+ * This is the formula half of mosaic's mask scheme. scheme.ts hands the machinery the rest.
  *
  * A formula string is one of these, with a slot from 0 to 3 and a pick letter of a (accent), v (value),
  * i (icon), or s (subtitle):
@@ -27,6 +30,9 @@
  *
  * A blend's or a rim's two sides are always one of the plain forms above, never another blend or rim.
  */
+import { blend, channels, mixChannels } from '../../../paf/plugins/thumbnails/masks/colours.ts';
+import { paintMask as paintMachineryMask } from '../../../paf/plugins/thumbnails/masks/paint.ts';
+import type { Mask, MaskFormulas, Picture, Toggle } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 
 /** One of the four colours a slot carries. */
 export type Pick = 'accent' | 'value' | 'icon' | 'sub';
@@ -77,19 +83,6 @@ const PICK_LETTERS: Record<Pick, string> = { accent: 'a', value: 'v', icon: 'i',
 const LETTER_PICKS: Record<string, Pick> = { a: 'accent', v: 'value', i: 'icon', s: 'sub' };
 const WORKED_LETTERS = { dim: 'd', lit: 'l', band: 'n' } as const;
 const LETTER_WORKED: Record<string, 'dim' | 'lit' | 'band'> = { d: 'dim', l: 'lit', n: 'band' };
-
-/** Splits a colour into its red, green, and blue channels, each 0 to 3. */
-function channels(rgb: number): [number, number, number] {
-  return [(rgb >> 4) & 3, (rgb >> 2) & 3, rgb & 3];
-}
-
-/** Mixes two colours one channel at a time. */
-function mixChannels(first: number, second: number, mix: (from: number, to: number) => number): number {
-  const [firstRed, firstGreen, firstBlue] = channels(first);
-  const [secondRed, secondGreen, secondBlue] = channels(second);
-
-  return (mix(firstRed, secondRed) << 4) | (mix(firstGreen, secondGreen) << 2) | mix(firstBlue, secondBlue);
-}
 
 /**
  * The header label colour over an accent, as label_color_for in panel_engine.c. Black over a bright accent,
@@ -159,23 +152,6 @@ export function band(colour: number, background: number): number {
   }
 
   return mixChannels(colour, background, halfway);
-}
-
-/**
- * PebbleOS's two bit alpha blend of one colour over another, rounded to the nearest of the 64. Step 1 lays a
- * third of the top colour on and step 2 two thirds. Each channel is the nearest whole number to the mix, which
- * in integers is (2 * mix + 3) / 6 with mix the weighted sum over three.
- *
- * @param over The colour drawn on top.
- * @param under The colour already there.
- * @param step 1 or 2.
- * @return The blended colour.
- */
-export function blend(over: number, under: number, step: 1 | 2): number {
-  const overWeight = step;
-  const underWeight = 3 - step;
-
-  return mixChannels(over, under, (top, bottom) => Math.floor((2 * (top * overWeight + bottom * underWeight) + 3) / 6));
 }
 
 /** rim.c's mix of an ink over the colour under it, from the number of its nine samples that land on the ink. */
@@ -418,14 +394,14 @@ export function baseFormulas(): PlainFormula[] {
   return formulas;
 }
 
-/** A picture as one 6 bit rgb value a pixel, row by row. */
-export type Picture = { width: number; height: number; rgb: Uint8Array };
-
-/** A mask: each pixel's index, and the formula string each index stands for. */
-export type Mask = { width: number; height: number; formulas: string[]; indices: Uint8Array };
-
 /** The mark after a formula for a pixel the border draws, which paints the background with the border off. */
 export const BORDER_MARK = '!';
+
+/** The border, the part of a panel the wearer can turn off. */
+export const BORDER: Toggle = { mark: BORDER_MARK, part: 'the border', leaves: 'bg', leavesName: 'the background' };
+
+/** How mosaic's formulas read, write, and paint, for the mask machinery. */
+export const MOSAIC_FORMULAS: MaskFormulas<Formula, Look> = { evaluate, format: formatFormula, parse: parseFormula };
 
 /**
  * Paints a mask in a look, as 6 bit rgb a pixel.
@@ -436,11 +412,5 @@ export const BORDER_MARK = '!';
  * @return The painted picture.
  */
 export function paintMask(mask: Mask, look: Look, border: boolean): Picture {
-  const colours = mask.formulas.map((text) => {
-    const marked = text.endsWith(BORDER_MARK);
-
-    return marked && !border ? look.background : evaluate(parseFormula(marked ? text.slice(0, -1) : text), look);
-  });
-
-  return { width: mask.width, height: mask.height, rgb: mask.indices.map((index) => colours[index]) };
+  return paintMachineryMask(MOSAIC_FORMULAS, mask, look, [{ ...BORDER, on: border }]);
 }

@@ -8,7 +8,6 @@
 #include "engine/grid_engine.h"
 #include "stock_watchlist.h"
 #include "mosaic/draw/grid_helpers.h"
-#include "mosaic/draw/ink_text.h"
 #include "text/number_format.h"
 #include "stock_common.h"
 #include "io/stores/stock_store.h"
@@ -86,12 +85,25 @@ static void draw_tile(GridCtx *gctx, GRect box, const StockSlot *slot)
 // borderless watchlist stays clean
 static void draw_dividers(GridCtx *gctx, int half_w, int half_h)
 {
+    if (gctx->borderless)
+    {
+        return;
+    }
+
     GRect b = gctx->body;
+    graphics_context_set_stroke_color(gctx->ctx, gctx->color_accent);
+
     int x_mid = b.origin.x + half_w;
-    ink_dotted(gctx, GPoint(x_mid, b.origin.y + 1), GPoint(x_mid, b.origin.y + b.size.h - 2));
+    for (int y = b.origin.y + 1; y < b.origin.y + b.size.h - 1; y += 2)
+    {
+        graphics_draw_pixel(gctx->ctx, GPoint(x_mid, y));
+    }
 
     int y_mid = b.origin.y + half_h;
-    ink_dotted(gctx, GPoint(b.origin.x + 1, y_mid), GPoint(b.origin.x + b.size.w - 2, y_mid));
+    for (int x = b.origin.x + 1; x < b.origin.x + b.size.w - 1; x += 2)
+    {
+        graphics_draw_pixel(gctx->ctx, GPoint(x, y_mid));
+    }
 }
 
 #if defined(PBL_ROUND)

@@ -1,22 +1,18 @@
 /**
- * Starts a face's settings app: asks the phone for the page and the saved settings, reads them into
- * the Doc, and draws the app.
+ * Starts a mosaic face's settings app through the shell: the face shaped for the watch the page opened
+ * from, its model, and the app under mosaic's store.
  */
 
-import { render } from 'preact';
-import type { PanelCatalogue } from '../../paf/ts/readings/plugin-panels';
-import { App, AppOpening } from './components/app/app.tsx';
+import { App } from './mosaic/mosaic-app.tsx';
 import { faceFor } from './face';
 import type { FaceSetup } from './face';
-import type { Host } from './host';
-import { readPage } from './model/page';
-import { openSettings } from './open-settings';
-import { openDoc, readAssignment } from './store/codec';
-import { openingToast } from './store/migrate';
+import type { Host } from '../../paf/plugins/settings/app/host/host';
+import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
+import { mosaicModel } from './mosaic/model';
+import { KEPT_TYPES } from './mosaic/sections';
+import { startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
 import { StoreProvider } from './store/context';
-import { followWide } from './wide';
-
-const EMPTY_CATALOGUE: PanelCatalogue = { plugins: [], copy: {}, complications: [] };
+import type { Toast } from './store/store';
 
 /**
  * Draws the app into an element once the phone has answered.
@@ -26,45 +22,36 @@ const EMPTY_CATALOGUE: PanelCatalogue = { plugins: [], copy: {}, complications: 
  * @param root Where the app goes.
  * @return Resolves once the app is on the page.
  */
-export async function startSettings(face: FaceSetup, host: Host, root: HTMLElement): Promise<void> {
-  // the title bar and a line saying the settings are on their way, while the phone answers
-  // textContent rather than replaceChildren, which a web view before Chrome 86 lacks
-  root.textContent = '';
-  // the wide layout's class goes on before anything draws, so the opening already sits in the wide frame
-  followWide();
-  render(<AppOpening name={face.name} />, root);
+export function startSettings(face: FaceSetup, host: Host, root: HTMLElement): Promise<void> {
+  let shaped = face;
 
-  const opened = await openSettings(host, () => waitForWatch(root, face.name));
-  const shaped = faceFor(face, opened.platform);
-  const page = readPage(opened.page, opened.platform);
-  const catalogue = face.data.pluginFirstId !== null ? await host.readCatalogue() : EMPTY_CATALOGUE;
-  const moved = openDoc(shaped, page, opened.values, catalogue);
-  const doc = moved.doc;
+  return startSettingsApp(
+    {
+      name: face.name,
+      keptTypes: KEPT_TYPES,
+      plugins: face.data.pluginFirstId !== null,
+      model: (platform) => {
+        shaped = faceFor(face, platform);
 
-  if (page.unknown.length > 0) {
-    console.warn('settings: the page has rows the app cannot draw: ' + page.unknown.join(', '));
-  }
-
-  document.title = face.name + ' Settings';
-  render(
-    <StoreProvider face={shaped} page={page} host={host} platform={opened.platform} doc={doc} toast={openingToast(moved)} notKept={opened.notKept} assignment={readAssignment(doc, page, opened.values)} catalogue={catalogue}>
-      <App />
-    </StoreProvider>,
-    root,
+        return mosaicModel(shaped);
+      },
+      draw: (opened) => (
+        <StoreProvider face={shaped} page={opened.page} host={host} platform={opened.platform} doc={opened.doc} toast={opened.toast as Toast | null} notKept={opened.notKept} assignment={opened.handout} catalogue={opened.catalogue}>
+          <App />
+        </StoreProvider>
+      ),
+    },
+    host,
+    root
   );
 }
 
 /**
- * Says the watch has not sent its settings in a card under the title bar, and waits for the wearer to try
- * again. No setting can be changed meanwhile, since the app is not drawn.
+ * A mosaic face's app as the settings plugin's dev page and site build start it.
+ *
+ * @param face The face.
+ * @return Its name, its uuid, and the start.
  */
-function waitForWatch(root: HTMLElement, name: string): Promise<void> {
-  return new Promise((resolve) => {
-    const retry = () => {
-      render(<AppOpening name={name} />, root);
-      resolve();
-    };
-
-    render(<AppOpening name={name} onRetry={retry} />, root);
-  });
+export function settingsEntry(face: FaceSetup): SettingsEntry {
+  return { name: face.name, uuid: face.uuid, start: (host, root) => startSettings(face, host, root) };
 }

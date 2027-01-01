@@ -14,12 +14,13 @@ import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 import { face } from '../../../../gridlock/src/settings/main';
 import { placedFrom } from '../../store/doc';
-import type { Doc, Placed } from '../../store/doc';
+import type { MosaicFace, Placed } from '../../store/doc';
 import type { ColorRecord } from '../../types';
 import { THEME_MONO } from '../../model/colours';
 import { roundGrid } from '../../layout/round';
 import { placedPaint, roundPicture } from './panel-picture.ts';
-import { cropMask, maskLook, paintPanel } from './paint.ts';
+import { maskLook, paintPanel } from './paint.ts';
+import { cropIndexed as cropMask } from '../../../../paf/plugins/settings/app/pictures/indexed';
 import { emptyDoc } from '../../testing/fixtures';
 
 const WHITE = [0xff, 0xff, 0xff, 255];
@@ -29,7 +30,7 @@ const RED = [0xe3, 0x54, 0x62, 255];
 const BLUE = [0x00, 0x68, 0xca, 255];
 
 /** Watch & Phone Battery, which draws the Phone Battery inside it, alone on a Mono layout. */
-function batteryDoc(): Doc {
+function batteryDoc(): MosaicFace {
   const doc = emptyDoc();
 
   doc.layouts[0] = { ...doc.layouts[0], theme: THEME_MONO, blocks: placedFrom(face.parse('76,0,0,2,1')) };
@@ -40,12 +41,12 @@ function batteryDoc(): Doc {
 const RED_RECORD: ColorRecord = { accent: 0xf0, value: null, icon: null, subtitle: null };
 
 /** The Doc with Look colours on a panel. */
-function coloured(doc: Doc, module: number, record: ColorRecord): Doc {
+function coloured(doc: MosaicFace, module: number, record: ColorRecord): MosaicFace {
   return { ...doc, colors: { ...doc.colors, [module]: record } };
 }
 
 /** A row of pixels, one formula each, painted for a placed panel. */
-function paintRow(doc: Doc, block: Placed, formulas: string[]): number[] | null {
+function paintRow(doc: MosaicFace, block: Placed, formulas: string[]): number[] | null {
   const look = maskLook(placedPaint(face.data, doc, 0, block));
   const pixels = { width: formulas.length, height: 1, indices: Uint8Array.from(formulas, (_formula, index) => index) };
   const painted = paintPanel(pixels, formulas, look);
@@ -140,38 +141,14 @@ describe('paintPanel', () => {
 });
 
 describe('cropMask', () => {
-  // a 3 by 3 mask whose indices count along each line, so a crop's indices say where they came from
-  const TINY = { width: 3, height: 3, indices: Uint8Array.from([0, 1, 2, 3, 4, 5, 6, 7, 8]) };
-
   /** Battery alone in a spot on the round watch, given as `row,col`, on a Mono layout. */
-  function roundBatteryDoc(spot: string): Doc {
+  function roundBatteryDoc(spot: string): MosaicFace {
     const doc = emptyDoc();
 
     doc.layouts[0] = { ...doc.layouts[0], theme: THEME_MONO, blocks: placedFrom(face.parse('2,' + spot + ',2,1')) };
 
     return doc;
   }
-
-  /** A crop that takes the wrong lines or columns shows the panel as it looks in a neighbouring spot. */
-  test('takes the box\'s own pixels from inside the mask', () => {
-    const result = cropMask(TINY, { x: 1, y: 1, width: 2, height: 2 });
-
-    expect(result).toEqual({ width: 2, height: 2, indices: Uint8Array.from([4, 5, 7, 8]) });
-  });
-
-  /** A strip shot shorter than the spots it serves would otherwise show the panel's name where it has most of the picture. */
-  test('stops a box that runs past the bottom at the mask\'s last line', () => {
-    const result = cropMask(TINY, { x: 0, y: 2, width: 2, height: 3 });
-
-    expect(result).toEqual({ width: 2, height: 1, indices: Uint8Array.from([6, 7]) });
-  });
-
-  /** A box that starts below the mask has nothing of the panel to show, so painting it would draw an empty spot in place of its name. */
-  test('refuses a box that starts below the mask', () => {
-    const result = cropMask(TINY, { x: 0, y: 3, width: 2, height: 1 });
-
-    expect(result).toBeNull();
-  });
 
   /** Gridlock's round Battery strip, read back the way the page reads a mask, each index the red channel. */
   async function batteryStrip(): Promise<{ width: number; height: number; indices: Uint8Array }> {

@@ -12,13 +12,14 @@
 import app from '../../../paf/ts/pkjs/app';
 import weather from '../../../paf/ts/weather/feature';
 import phone from '../../../paf/ts/phone/feature';
-import { phoneOnlyKeys } from '../../../core/pkjs/phone-only-keys';
+import { phoneOnlyKeys } from '../../../paf/ts/pkjs/phone-only-keys';
+import { BUILDER_KEYS } from '../../../core/pkjs/phone-only-keys';
 import { FAMILY_PLUGIN_TEXTS } from '../../../core/pkjs/plugin-texts';
 import { familyReadings } from '../../../core/pkjs/plugin-readings';
 import settingsConfig from './config';
 
 app.startPebbleApp({
   settingsConfig,
-  features: [weather, phone, familyReadings(), phoneOnlyKeys()],
+  features: [weather, phone, familyReadings(), phoneOnlyKeys(BUILDER_KEYS)],
   pluginTexts: FAMILY_PLUGIN_TEXTS,
 });

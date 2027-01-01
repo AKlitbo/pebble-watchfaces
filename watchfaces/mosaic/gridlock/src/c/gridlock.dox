@@ -58,7 +58,7 @@
  * @defgroup gridlock_mod_health Health
  * @ingroup gridlock_modules
  *
- * The Daily Goals and HRV panels. The other single readings and goals are shared with Sidereel.
+ * The Daily Goals panel. The single readings and goals are shared with Sidereel.
  */
 
 /**

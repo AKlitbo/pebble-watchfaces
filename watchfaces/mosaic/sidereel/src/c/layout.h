@@ -246,6 +246,11 @@ void sidereel_setup(void);
 uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds);
 
 /**
+ * @brief Re-pull the palette. Follow with engine_rebuild so every slot picks up the new colours.
+ */
+void sidereel_apply_theme(void);
+
+/**
  * @brief Tear down the fonts and every cached bitmap.
  */
 void sidereel_teardown(void);

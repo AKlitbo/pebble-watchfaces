@@ -21,12 +21,12 @@ import type { SettingsData } from '../data';
 import { colourGroupOf, innerOf } from '../model/catalogue';
 import type { ColorMap } from '../types';
 import { isPluginModule } from './doc';
-import type { Doc, LayoutDoc } from './doc';
+import type { LayoutDoc, MosaicDoc } from './doc';
 import type { Toast } from './store';
 
 /** What the move did: the Doc, the colours it left off, and what the page says about it once. */
 export interface Moved {
-  doc: Doc;
+  doc: MosaicDoc;
   /** The colours left off, by panel id, which the opening toast's Bring Back puts on Look. */
   leftOff: ColorMap;
   /** The opening toast's line, or null when the move changed nothing the wearer sees. */
@@ -81,16 +81,16 @@ export const BRING_BACK = 'Bring Back';
  * @param leaveOff Whether colours no Custom layout showed come off, which an import the wearer picked skips.
  * @return The Doc on each panel's own colours, what was left off, and the opening toast's line.
  */
-export function migrateLook(face: FaceSetup, doc: Doc, tag: string, leaveOff = true): Moved {
-  const split = splitGroups(face.data, doc.colors);
+export function migrateLook(face: FaceSetup, doc: MosaicDoc, tag: string, leaveOff = true): Moved {
+  const split = splitGroups(face.data, doc.face.colors);
 
   // a ~5 string's colours already showed on every layout, so splitting them changes nothing on screen. an
   // import keeps every colour too, since bringing the backup in is the wearer's own choice
   if ((tag !== '3' && tag !== '4') || !leaveOff) {
-    return { doc: { ...doc, colors: split }, leftOff: {}, note: null };
+    return { doc: { ...doc, face: { ...doc.face, colors: split } }, leftOff: {}, note: null };
   }
 
-  const drawnOn = (custom: boolean) => new Set(doc.layouts.filter((layout) => Boolean(layout.fromCustom) === custom).flatMap((layout) => panelsDrawn(face, layout)));
+  const drawnOn = (custom: boolean) => new Set(doc.face.layouts.filter((layout) => Boolean(layout.fromCustom) === custom).flatMap((layout) => panelsDrawn(face, layout)));
   const custom = drawnOn(true);
   const other = drawnOn(false);
   const colors: ColorMap = {};
@@ -112,7 +112,7 @@ export function migrateLook(face: FaceSetup, doc: Doc, tag: string, leaveOff = t
   const count = Object.keys(leftOff).length;
   const note = count > 0 ? leftOffNote(count) : spread ? SPREAD_NOTE : null;
 
-  return { doc: { ...doc, colors }, leftOff, note };
+  return { doc: { ...doc, face: { ...doc.face, colors } }, leftOff, note };
 }
 
 /**

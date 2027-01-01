@@ -35,14 +35,14 @@ const CALENDAR_VIBE_MODE_OPTIONS: ClayOption[] = [
 // clock, then make each kind of panel work. the panels that need a plugin come ahead of Health, whose
 // defaults work untouched
 const config = [
-  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS }),
+  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, pluginPanels: true }),
   // --- Appearance ---
   {
     type: 'section',
     items: [
       heading('Appearance'),
       // the Plugin panels pick their own colours on the Plugins page
-      panelColoursItem(PLUGIN_FIRST_ID),
+      panelColoursItem(MODULE_OPTIONS, PLUGIN_FIRST_ID),
       headerFontItem(),
       panelStyleItem(),
       // the Pebble Round 2 has one dial, whose marks follow the panel's edges

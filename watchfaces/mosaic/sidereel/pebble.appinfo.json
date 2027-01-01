@@ -19,8 +19,8 @@
       "round-mono-black-hilo-1x2.png": "resources/round/mono-black/hilo-1x2.png",
       "face-square.png": "resources/face-square.png"
     },
-    "plugins": "../core/tools/settings-page/page-plugins.ts",
-    "tsconfig": "../config/tsconfig.settings.json"
+    "plugins": "../paf/plugins/settings/page-plugins.ts",
+    "tsconfig": "../paf/plugins/settings/tsconfig.settings.json"
   },
   "targetPlatforms": [
     "emery",
@@ -68,6 +68,7 @@
     "LOCATION_NAME",
     "LOCATION_USE_GPS",
     "LOCATION_GPS_FALLBACK",
+    "WEATHER_PROVIDER",
     "WEATHER_TEMPERATURE_UNIT",
     "WEATHER_CONDITION_LABEL",
     "WEATHER_HUMIDITY",

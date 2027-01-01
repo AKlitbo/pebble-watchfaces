@@ -16,4 +16,4 @@
  * @param level How full the bar should be from 0 to 100.
  * @param icon_w The width of the icon sharing the row so the bar leaves room for it.
  */
-void gh_body_progress_bar(GridCtx *gctx, int level, int icon_w);
+void draw_progress_bar(GridCtx *gctx, int level, int icon_w);

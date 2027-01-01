@@ -18,7 +18,7 @@
  *   { "alias": "MOD_OTHER" }                         same family: inherit MOD_OTHER's resolved colour
  *
  * Palette names are validated against the official Pebble-64 list in
- * core/settings/theme/palette.ts, so a typo fails the build
+ * paf/plugins/settings/app/colour/pebble64.ts, so a typo fails the build
  * instead of rendering a box.
  *
  * Re-run after editing the manifest:
@@ -26,7 +26,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { PEBBLE_COLORS_CSV, buildPalette } from '../../settings/theme/palette.ts';
+import { PEBBLE_COLORS_CSV, buildPalette } from '../../../paf/plugins/settings/app/colour/pebble64.ts';
 import { faceDir } from '../../../paf/tools/shared/faces.ts';
 import { isMainScript } from '../../../paf/tools/shared/entry.ts';
 

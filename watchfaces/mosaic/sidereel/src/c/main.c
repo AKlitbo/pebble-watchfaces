@@ -41,6 +41,23 @@
 static Window *s_window;
 
 /**
+ * @brief The time-store rules.
+ *
+ * The reel scrolls on the minute whatever the time format says, so unlike the shell faces the
+ * minute tick never turns off. .beats carries no hour for the pennant, so it is not run here.
+ *
+ * @return The config to start or reconfigure the time store with.
+ */
+static TimeConfig time_cfg(void)
+{
+    return (TimeConfig){
+        .live = true,
+        .minute_tick = true,
+        .beats = false,
+    };
+}
+
+/**
  * @brief Settles what a settings change moves outside the cells: which layout wins, the face colours, and the
  * header font. The dev walks run it after each step, before they rebuild.
  */
@@ -69,6 +86,7 @@ static void on_settings_changed(bool time_or_date_changed)
     apply_look();
     engine_rebuild();
 
+    time_store_reconfigure(time_cfg());
     // a phone battery panel may have been placed or taken off, which starts or stops the phone's
     // updates for it
     phone_gate_settings_changed();
@@ -138,9 +156,7 @@ static void init(void)
                                          .hr_history = HEART_PART(HEALTH_HR_HISTORY), .step_history = HEALTH_STEP_HISTORY, .distance = true,
                                          .persist_key = HEALTH_STORE_KEY}, NULL);
         mosaic_apply_health_shown();
-        // the reel scrolls on the minute whatever the time format says, so the minute tick always runs. .beats
-        // carries no hour for the pennant, so it is left off
-        time_store_init((TimeConfig){.live = true, .minute_tick = true, .beats = false}, NULL);
+        time_store_init(time_cfg(), NULL);
         // the health store reads its totals without calling back, so the goal buzz takes its first
         // look here. it waits for the time store, since it files each goal under the day
         vibe_goal();

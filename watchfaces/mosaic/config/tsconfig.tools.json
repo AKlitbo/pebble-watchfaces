@@ -1,11 +1,10 @@
-// typechecks what runs under node: the family's own tools, the settings app's dev page and site builds, and the unit's test config
+// typechecks what runs under node: the family's own tools, the settings app's baseline shots, and the unit's test config
 {
   "extends": "../paf/tsconfig.tools.json",
   "include": [
     "../core/tools/**/*.ts",
-    "../core/settings/dev/build-dev.ts",
-    "../core/settings/dev/build-site.ts",
-    "../core/settings/dev/site-pages.ts",
+    "../core/settings/baseline/shots.ts",
+    "../core/settings/baseline/compare.ts",
     "*.config.ts"
   ],
   "exclude": ["../node_modules", "../targets", "../**/*.spec.ts"]

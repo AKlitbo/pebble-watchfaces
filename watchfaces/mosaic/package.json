@@ -14,8 +14,8 @@
     "test": "vitest run --config config/vitest.config.ts",
     "test:watch": "vitest --config config/vitest.config.ts",
     "test:coverage": "vitest run --config config/vitest.config.ts --coverage",
-    "settings:dev": "node core/settings/dev/build-dev.ts",
-    "settings:site": "node core/settings/dev/build-site.ts"
+    "settings:dev": "node paf/plugins/settings/dev/build-dev.ts",
+    "settings:site": "node paf/plugins/settings/dev/build-site.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

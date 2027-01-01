@@ -10,7 +10,6 @@
 #include "mosaic/draw/metrics.h"
 #include "text/number_format.h"
 
-#include <stdio.h>
 #include <time.h>
 
 void health_draw_line(GridCtx *gctx, GRect area, const uint8_t history[HEALTH_LINE_MINUTES], int floor, int top, int width)
@@ -101,15 +100,4 @@ void health_day_bars(GridCtx *gctx, GRect area, const int heights[HEALTH_DAY_HOU
         graphics_context_set_fill_color(gctx->ctx, hour == hour_now ? gctx->color_icon : gctx->color_value);
         graphics_fill_rect(gctx->ctx, bar, 0, GCornerNone);
     }
-}
-
-void health_fmt_total(char *out, size_t n, int total)
-{
-    if (total < 0)
-    {
-        snprintf(out, n, "--");
-        return;
-    }
-
-    number_group(out, n, total);
 }

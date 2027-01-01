@@ -1,26 +1,30 @@
 /**
- * Turns the settings the phone keeps into the Doc the app edits, and the Doc back into those settings.
+ * Turns the settings the phone keeps into the Doc the app edits, and mosaic's part back into those settings.
  *
  * Every key keeps the value form the Clay page writes, so a wearer moving from the Clay page to the app
- * finds their layouts, panels, theme, and settings as they left them. The readers and writers of the layout
- * library, the appearance string, and the Plugin panel stores live in layout/, theme/, and plugin/, and this
- * file calls them.
+ * finds their layouts, panels, theme, and settings as they left them. The shell reads the settings rows, and
+ * this file reads mosaic's part. The readers and writers of the layout library, the appearance string, and
+ * the Plugin panel stores live in layout/, theme/, and plugins/, and this file calls them.
  */
 
 import { serializeLayout } from '../layout/wire';
 import { ROLE_NONE, parseLibrary, seedLibrary, watchValues } from '../layout/library';
 import { ownTag, parseAppearance, savedTag, serializeAppearance } from '../theme/codec';
 import { THEME_CUSTOM, THEME_MONO } from '../model/colours';
-import { SAVE_REFUSED, newPanelId, sizesByNumber } from '../plugin/model';
-import { assignmentFrom, panelSettings, panelsFromKept, readKeptPanels, readLibraryState } from '../../../paf/ts/readings/plugin-panels';
-import type { PanelCatalogue, PanelDef, SlotAssignment } from '../../../paf/ts/readings/plugin-panels';
+import { PANEL_NUMBERS, newPanelId } from '../../../paf/plugins/settings/app/plugins/model';
+import { PANEL_FIELDS, assignmentFrom, panelSettings, panelsFromKept, readKeptPanels, readLibraryState } from '../../../paf/ts/readings/plugin-panels';
+import type { PanelCatalogue, PanelDef, PanelSize, SlotAssignment } from '../../../paf/ts/readings/plugin-panels';
+import { sizeKey } from '../layout/grid';
 import { readReadingsPanels } from '../../../paf/ts/pkjs/wire';
 import type { Block } from '../../pkjs/types';
 import type { FaceSetup } from '../face';
 import type { SettingValue } from '../data';
-import type { Page } from '../model/page';
+import type { Page } from '../../../paf/plugins/settings/app/rows/page';
+import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
+import { keptText, keptValue, readSettings } from '../../../paf/plugins/settings/app/store/values';
+import type { Written } from '../../../paf/plugins/settings/app/types';
 import { isPluginModule, placedFrom } from './doc';
-import type { Doc, Placed } from './doc';
+import type { MosaicDoc, MosaicFace, Placed } from './doc';
 import { migrateLook } from './migrate';
 import type { Moved } from './migrate';
 import { moduleOf } from '../model/catalogue';
@@ -29,35 +33,42 @@ import { moduleOf } from '../model/catalogue';
 const COLOURS_KEY = 'APPEARANCE_CUSTOM_COLORS';
 
 /**
- * A setting as the phone keeps it, or the page's default for a key the phone has nothing for, as text.
- *
- * @param page The page as the phone folded it, for its defaults.
- * @param kept The settings by key, as the host hands them over.
- * @param key The key.
- * @return The value as text, or empty for none.
+ * A placed Plugin panel is a block whose module is a watch number's id, `firstId` for number 1 and the next
+ * fifteen after it.
  */
-function keptText(page: Page, kept: Record<string, unknown>, key: string): string {
-  const value = unwrap(kept[key]);
-  const found = value !== undefined ? value : page.defaults[key];
 
-  return found === undefined ? '' : String(found);
+/** The watch number a block's module names, 1 to `PANEL_NUMBERS`, or 0 for a panel of the face's own. */
+function numberOf(module: number, firstId: number): number {
+  const number = module - firstId + 1;
+
+  return number >= 1 && number <= PANEL_NUMBERS ? number : 0;
 }
 
 /**
- * The rows a Doc holds empty while the phone keeps nothing for them and the page has no default, which is what
- * Clay writes for an empty box. The save writes only keys the Doc holds and the hosts lay them over what they
- * keep, so a box left out of the opening Doc would keep a pattern or a place typed later, even once an undo
- * goes back to that Doc. A toggle or a select with no default is left out, since the watch can read a missing
- * one as something other than off or empty.
+ * Each placed panel's size, by watch number, as the layouts place it, for rebuilding the library from
+ * what the watch kept.
+ *
+ * @param layouts The blocks of each layout.
+ * @param firstId The id of watch number 1.
+ * @return The sizes, the first layout to place a number deciding its size.
  */
-const EMPTY_TEXT_ROWS = ['input', 'locationsearch'];
+export function sizesByNumber(layouts: readonly (readonly Block[])[], firstId: number): Record<number, PanelSize> {
+  const sizes: Record<number, PanelSize> = {};
 
-/** A kept value unwrapped from Clay's `{ value }` form, or undefined for one that is not a setting. */
-function unwrap(raw: unknown): SettingValue | undefined {
-  const value = raw && typeof raw === 'object' && 'value' in raw ? (raw as { value: unknown }).value : raw;
+  layouts.forEach(function (blocks) {
+    blocks.forEach(function (block) {
+      const number = numberOf(block.module, firstId);
+      const key = sizeKey(block.w, block.h);
 
-  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? value : undefined;
+      if (number && sizes[number] === undefined && Object.prototype.hasOwnProperty.call(PANEL_FIELDS, key)) {
+        sizes[number] = key as PanelSize;
+      }
+    });
+  });
+
+  return sizes;
 }
+
 
 /**
  * The Doc for the settings the phone keeps. A key the phone has nothing for reads as the page's default,
@@ -83,11 +94,7 @@ function unwrap(raw: unknown): SettingValue | undefined {
  * @return The Doc, the colours the move left off, and the line the page opens with, or null for none.
  */
 export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknown>, catalogue: PanelCatalogue | null = null, leaveOff = true): Moved {
-  const get = (key: string): SettingValue | undefined => {
-    const value = unwrap(kept[key]);
-
-    return value !== undefined ? value : page.defaults[key];
-  };
+  const get = (key: string): SettingValue | undefined => keptValue(page, kept, key);
   const text = (key: string): string => keptText(page, kept, key);
 
   const library = seedLibrary(parseLibrary(text('LAYOUT_SLOTS')), {
@@ -126,39 +133,27 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
   const colours = text(COLOURS_KEY);
   const tag = savedTag(colours);
   const appearance = parseAppearance(tag === null ? '' : colours);
-  const settings: Record<string, SettingValue> = {};
-
-  page.sections.forEach((section) => {
-    section.rows.forEach((row) => {
-      const value = row.key ? get(row.key) : undefined;
-
-      if (row.key && value !== undefined) {
-        settings[row.key] = value;
-      } else if (row.key && EMPTY_TEXT_ROWS.includes(row.type)) {
-        settings[row.key] = '';
-      }
-    });
-  });
-
-  const doc: Doc = {
-    layouts: library.layouts.map((layout, index) => ({
-      blocks: blocksOf(face, face.parse(layout), panels),
-      name: library.names[index],
-      ...(library.themes[index] === THEME_CUSTOM ? { theme: THEME_MONO, fromCustom: true } : { theme: library.themes[index] }),
-    })),
-    day: library.day,
-    night: library.night,
-    quiet: library.quiet,
-    library: panels,
-    colors: appearance.colors,
-    headerless: appearance.headerless,
-    borderless: appearance.borderless,
-    settings,
-    pin: text('LAYOUT_PIN') === '1',
+  const doc: MosaicDoc = {
+    settings: readSettings(page, kept),
+    face: {
+      layouts: library.layouts.map((layout, index) => ({
+        blocks: blocksOf(face, face.parse(layout), panels),
+        name: library.names[index],
+        ...(library.themes[index] === THEME_CUSTOM ? { theme: THEME_MONO, fromCustom: true } : { theme: library.themes[index] }),
+      })),
+      day: library.day,
+      night: library.night,
+      quiet: library.quiet,
+      library: panels,
+      colors: appearance.colors,
+      headerless: appearance.headerless,
+      borderless: appearance.borderless,
+      pin: text('LAYOUT_PIN') === '1',
+    },
   };
 
   // only a string keyed by colour group has any to move
-  return tag !== null && !ownTag(tag) && Object.keys(doc.colors).length > 0 ? migrateLook(face, doc, tag, leaveOff) : { doc, leftOff: {}, note: null };
+  return tag !== null && !ownTag(tag) && Object.keys(doc.face.colors).length > 0 ? migrateLook(face, doc, tag, leaveOff) : { doc, leftOff: {}, note: null };
 }
 
 /**
@@ -170,7 +165,7 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
  * @param doc The Doc, for its colours and switches.
  * @return The string, tagged ~6, or ~7 once a panel has a background, or 0 when nothing is set.
  */
-export function writeLook(face: FaceSetup, doc: Pick<Doc, 'colors' | 'headerless' | 'borderless'>): string {
+export function writeLook(face: FaceSetup, doc: Pick<MosaicFace, 'colors' | 'headerless' | 'borderless'>): string {
   return serializeAppearance(doc.colors, doc.headerless, doc.borderless, (id) => isPluginModule(face, id) || id === 0 || moduleOf(face.data, id) === undefined);
 }
 
@@ -197,49 +192,18 @@ function blocksOf(face: FaceSetup, blocks: Block[], library: PanelDef[]): Placed
  * Where the watch reads each placed Plugin panel from, as the last save left it, which the next save
  * hands out from so a reading keeps its slot.
  *
- * @param doc The Doc as read.
+ * @param doc Mosaic's part as read.
  * @param page The page as the phone folded it, for its defaults.
  * @param kept The settings by key, as the host hands them over.
  * @return The assignment the phone's `READINGS_PANELS` describes.
  */
-export function readAssignment(doc: Doc, page: Page, kept: Record<string, unknown>): SlotAssignment {
+export function readAssignment(doc: MosaicFace, page: Page, kept: Record<string, unknown>): SlotAssignment {
   return assignmentFrom(doc.library, readReadingsPanels(keptText(page, kept, 'READINGS_PANELS')));
 }
 
 /**
- * The assignment the next save hands out from, after a save that went in. A reading taken off the
- * layouts keeps its old run in memory, so putting it back lands it on the same slots, as the Clay builder
- * does.
- *
- * @param before What the last save handed out from.
- * @param after What this save handed out.
- * @return The two together, this save's numbers and runs winning.
- */
-export function carryAssignment(before: SlotAssignment, after: SlotAssignment): SlotAssignment {
-  return {
-    numbers: after.numbers,
-    slots: { ...before.slots, ...after.slots },
-    sizes: { ...before.sizes, ...after.sizes },
-    used: after.used,
-    over: false,
-    repacked: false,
-  };
-}
-
-/** What one save writes, or why it cannot. */
-export interface Written {
-  values: Record<string, SettingValue>;
-  /** Why the layouts and panels were left out of the save, or null when everything went in. */
-  refused: string | null;
-  /** How many of the watch's readings the placed Plugin panels take. */
-  readings: number;
-  /** Where this save put each reading, or null for a save that refused or a face without Plugin panels. */
-  assignment: SlotAssignment | null;
-}
-
-/**
- * Every setting the Doc stands for, in the form the Clay page writes them. Only keys the app holds go
- * out, and the phone lays them over what it keeps, so a key the app has no row for stays as it was.
+ * Every key mosaic's part stands for, in the form the Clay page writes them. The shell lays them over the
+ * settings rows.
  *
  * Plugin panels take their watch numbers here, from the slot handout that also writes their three
  * stores, so a layout and the stores always agree on which number is which panel. The handout starts from
@@ -248,12 +212,12 @@ export interface Written {
  * and the Look string are left out, so the watch keeps the last ones that fit.
  *
  * @param face The face.
- * @param doc The Doc.
+ * @param doc Mosaic's part.
  * @param last What the last save handed out, or null to start from the library's own numbers.
  * @return The values by key, and whether the layouts were left out.
  */
-export function writeValues(face: FaceSetup, doc: Doc, last: SlotAssignment | null = null): Written {
-  const values: Record<string, SettingValue> = { ...doc.settings };
+export function writeFace(face: FaceSetup, doc: MosaicFace, last: SlotAssignment | null = null): Written {
+  const values: Record<string, SettingValue> = {};
   const firstId = face.data.pluginFirstId;
   let numbers: Record<string, number> = {};
   let refused: string | null = null;
@@ -279,7 +243,7 @@ export function writeValues(face: FaceSetup, doc: Doc, last: SlotAssignment | nu
     readings = settings.assignment.used;
 
     if (settings.assignment.over) {
-      refused = SAVE_REFUSED;
+      refused = 'Too many readings to save. Remove a reading or a plugin panel.';
     } else {
       assignment = settings.assignment;
       numbers = settings.assignment.numbers;
@@ -315,6 +279,19 @@ export function writeValues(face: FaceSetup, doc: Doc, last: SlotAssignment | nu
   values.LAYOUT_PIN = doc.pin ? '1' : '0';
 
   return { values, refused, readings, assignment };
+}
+
+/**
+ * Every setting the whole Doc stands for, the settings rows with mosaic's own keys laid over them, as a save
+ * sends them.
+ *
+ * @param face The face.
+ * @param doc The Doc.
+ * @param last What the last save handed out, or null to start from the library's own numbers.
+ * @return The values by key, and whether the layouts were left out.
+ */
+export function writeValues(face: FaceSetup, doc: MosaicDoc, last: SlotAssignment | null = null): Written {
+  return writeDoc({ write: (part: MosaicFace, _settings, handout) => writeFace(face, part, handout) }, doc, last);
 }
 
 /** A block as the layout string writes it, a Plugin panel under its watch number. */

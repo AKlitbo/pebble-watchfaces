@@ -22,14 +22,26 @@ function store(messageKey: string, defaultValue: string): ClayConfigItem {
  *
  * @param options.startLayout The layout a new watch starts on.
  * @param options.panels The face's panels, from moduleOptions.
+ * @param options.pluginPanels Whether the builder offers Plugin panels, which brings their stores and the catalogue.
  * @return The Layout section.
  */
-export function layoutSection(options: { startLayout: string; panels: object[] }): ClayConfigItem {
+export function layoutSection(options: { startLayout: string; panels: object[]; pluginPanels?: boolean }): ClayConfigItem {
+  // the Plugin panel stores, for a face that offers Plugin panels
+  const panelRows = options.pluginPanels ? pluginPanelRows() : [];
+  // the readings notes, where the phone's plugins stand and how to get one, land under this marked row
+  const panelNotes: ClayConfigItem[] = options.pluginPanels
+    ? [{ type: 'text', defaultValue: 'Plugin panels show any reading from a plugin on your phone, and the readings you picked in the Pebble app under Watch Settings, Complications.', pluginSourceRows: 'readings' }]
+    : [];
+
   return {
     type: 'section',
     items: [
       heading('Layout'),
-      ...pluginPanelRows(),
+      {
+        type: 'text',
+        defaultValue: 'Create up to five layouts, each with its own theme, and assign them to Day, Night, or Quiet Time.',
+      },
+      ...panelRows,
       // the library holds every layout and which one has each job. the watch never reads it
       store(LIBRARY_KEY, ''),
       // whether the builder keeps the watch in view, which the save keeps off the watch. off until the wearer
@@ -50,9 +62,7 @@ export function layoutSection(options: { startLayout: string; panels: object[] }
         defaultValue: options.startLayout,
         moduleOptions: options.panels,
       },
-      // the readings notes, where the phone's plugins stand and how to get one, land under this marked row. the
-      // page shows the notes and leaves this row's own text out
-      { type: 'text', defaultValue: 'Plugin panels show any reading from a plugin on your phone, and the readings you picked in the Pebble app under Watch Settings, Complications.', pluginSourceRows: 'readings' },
+      ...panelNotes,
       ...nightScheduleItems(),
     ],
   };

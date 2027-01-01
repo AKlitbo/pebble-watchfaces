@@ -1,0 +1,122 @@
+{
+  "LAYOUT_NIGHT_MODE": {
+    "value": "0"
+  },
+  "LAYOUT_NIGHT_START": {
+    "value": "42"
+  },
+  "LAYOUT_NIGHT_END": {
+    "value": "14"
+  },
+  "APPEARANCE_HEADER_FONT": {
+    "value": "0"
+  },
+  "CLOCK_TIME_FORMAT": {
+    "value": "1"
+  },
+  "CLOCK_DATE_FORMAT": {
+    "value": "%a %b %d"
+  },
+  "CLOCK_WEEK_START": {
+    "value": "0"
+  },
+  "CLOCK_TIMEZONE_1": {
+    "value": ""
+  },
+  "CLOCK_HOURLY_VIBE": {
+    "value": "0"
+  },
+  "WEATHER_PROVIDER": {
+    "value": "openmeteo"
+  },
+  "WEATHER_TEMPERATURE_UNIT": {
+    "value": "1"
+  },
+  "WEATHER_WIND_UNIT": {
+    "value": "0"
+  },
+  "WEATHER_WIND_DIRECTION": {
+    "value": "0"
+  },
+  "LOCATION_USE_GPS": {
+    "value": true
+  },
+  "LOCATION_GPS_FALLBACK": {
+    "value": true
+  },
+  "LOCATION_NAME": {
+    "value": ""
+  },
+  "CALENDAR_VIBE_MODE": {
+    "value": "0"
+  },
+  "CALENDAR_VIBE_15MIN": {
+    "value": "1"
+  },
+  "CALENDAR_VIBE_5MIN": {
+    "value": "3"
+  },
+  "CALENDAR_VIBE_START": {
+    "value": "2"
+  },
+  "HEALTH_GOAL_STEPS": {
+    "value": "2"
+  },
+  "HEALTH_STEPS_MODE": {
+    "value": "0"
+  },
+  "HEALTH_GOAL_DISTANCE": {
+    "value": "2"
+  },
+  "HEALTH_DISTANCE_UNIT": {
+    "value": "0"
+  },
+  "HEALTH_GOAL_CALORIES": {
+    "value": "3"
+  },
+  "HEALTH_GOAL_ACTIVE": {
+    "value": "1"
+  },
+  "HEALTH_GOAL_SLEEP": {
+    "value": "2"
+  },
+  "HEALTH_GOAL_VIBE": {
+    "value": ""
+  },
+  "HEALTH_GOAL_VIBE_CUSTOM": {
+    "value": ""
+  },
+  "CONNECTION_VIBE_CONNECT": {
+    "value": "0"
+  },
+  "CONNECTION_VIBE_DISCONNECT": {
+    "value": "0"
+  },
+  "LAYOUT_SLOTS": {
+    "value": "{\"layouts\":[\"6,0,0,2,2;7,0,2,2,2;1,2,0,4,1;9,3,0,2,2;8,3,2,2,2\",\"1,0,0,2,2;3,0,2,2,2;25,2,0,4,1;15,3,0,2,2;21,3,2,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}"
+  },
+  "LAYOUT": {
+    "value": "6,0,0,2,2;7,0,2,2,2;1,2,0,4,1;9,3,0,2,2;8,3,2,2,2"
+  },
+  "LAYOUT_NIGHT": {
+    "value": "1,0,0,2,2;3,0,2,2,2;25,2,0,4,1;15,3,0,2,2;21,3,2,2,2"
+  },
+  "LAYOUT_QUIET": {
+    "value": "0"
+  },
+  "APPEARANCE_THEME": {
+    "value": "2"
+  },
+  "LAYOUT_NIGHT_THEME": {
+    "value": "1"
+  },
+  "LAYOUT_QUIET_THEME": {
+    "value": "31"
+  },
+  "APPEARANCE_CUSTOM_COLORS": {
+    "value": "~3DDww.Gw8.DHM._.|GD.HQB"
+  },
+  "LAYOUT_PIN": {
+    "value": "0"
+  }
+}

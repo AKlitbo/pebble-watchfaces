@@ -80,6 +80,7 @@ uint8_t mosaic_wind_show(void);
 #define GRIDLOCK_ANALOG_STYLE_COUNT 9
 uint8_t gridlock_analog_style(void); ///< Analog Face Style pick (0 classic round, 1 to 8 the other dials)
 
+uint8_t gridlock_hourly_vibe(void); ///< VibeChoice buzzed at the top of each hour (VIBE_NONE is off)
 uint8_t mosaic_week_start(void); ///< first day of the week for the calendar panels (0 Sunday, 1 Monday)
 
 /**

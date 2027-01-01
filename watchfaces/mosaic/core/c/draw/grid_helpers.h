@@ -138,9 +138,23 @@ void gh_graph_value_top(GridCtx *gctx, const char *text);
 void gh_gauge(GridCtx *gctx, GRect area, int segments, int level);
 
 /**
+ * @brief Puts an icon so its bottom edge matches the visible bottom of a value that
+ * was already drawn, sat 5px in from the right edge. We figure out the value's bottom
+ * from the font's size facts.
+ *
+ * A 1x2 pins its icon to the bottom corner instead.
+ *
+ * @param gctx The grid context.
+ * @param icon The icon to place.
+ * @param value_rect The box the value was drawn in.
+ * @param value_font The font the value used, so we know its cap height.
+ */
+void gh_icon_bottom_of(GridCtx *gctx, const IconSpec *icon, GRect value_rect, FontId value_font);
+
+/**
  * @brief Places the icon of a 1x2 whose value is centred in the body.
  *
- * A headed one pins the icon to the bottom corner. A headerless
+ * A headed one pins the icon to the bottom corner, as gh_icon_bottom_of does. A headerless
  * one centres it top to bottom, as gh_icon_y_middle does, so it sits level with the value.
  * A panel whose value sits at the top, such as a 1x2 with a bar under it, keeps the corner
  * pin, since a centred icon would land between the value and the bar.
@@ -183,6 +197,7 @@ void gh_format_hhmm(char *out, size_t n, int minutes);
 typedef enum
 {
     GH_ROW_VALUE, ///< the big reading, as large as the panel leaves room for
+    GH_ROW_CLOCK, ///< a clock, Teko 46 when it fits
     GH_ROW_LINE,  ///< a caption
     GH_ROW_MONO,  ///< a caption in Share Tech Mono 14, such as a date or a ticker
     GH_ROW_SMALL, ///< a second reading, Teko 22
@@ -198,6 +213,7 @@ typedef struct
     int         beside; ///< room the caller needs past its end, such as for a mark it draws there
     const char *under;  ///< a second small line under the unit, so the two stack beside the reading, or NULL
     bool        tall;   ///< a reading with no bar that goes right against the header, and up to the biggest size
+    uint32_t    mark;   ///< an icon drawn at the row's outer end, such as Quiet Time's speaker, or 0
 } GhRow;
 
 /**

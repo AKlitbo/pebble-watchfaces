@@ -1,0 +1,40 @@
+@use 'tokens' as *;
+
+// the panel in hand, up off the page in an orange frame, so a finger held still for the hold sees it lift
+// out from under it
+.app-ghost {
+  position: fixed;
+  z-index: 60;
+  opacity: 0.85;
+  pointer-events: none;
+  outline: 2px solid $accent;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  transform: scale(1.04);
+  animation: app-ghost-lift 120ms ease-out;
+}
+
+@keyframes app-ghost-lift {
+  from {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-ghost {
+    animation: none;
+  }
+}
+
+.app-ghost-hint {
+  position: absolute;
+  // the ghost sets the left in px, so the hint stays on the screen near its edges
+  left: 0;
+  top: 100%;
+  margin-top: 6px;
+  padding: 4px 8px;
+  background: $ink;
+  color: $page;
+  font-size: $text-small;
+  font-weight: 700;
+  white-space: nowrap;
+}

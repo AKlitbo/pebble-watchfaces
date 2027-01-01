@@ -2,9 +2,9 @@
  * Specs for the Doc's changes.
  *
  * The ones worth pinning are where a wearer's layout could end up wrong without a word: a drop on a
- * taken spot, a move that leaves its old spot taken, a deleted plugin panel left on a layout naming a
- * panel the library no longer has, and a complication dragged onto a second layout making a second panel
- * that takes a second watch number. A swap joins them, since it has to keep the old spot and refuse what
+ * taken spot, a move that leaves its old spot taken, and a deleted plugin panel left on a layout naming a
+ * panel the library no longer has. The library edits under them have their own specs in the settings plugin.
+ * A swap joins them, since it has to keep the old spot and refuse what
  * does not fit there. A panel let go where it already sits has to change nothing, or a drag back to where it
  * started leaves an undo step that does nothing. A plugin panel's Header Off then On has to bring back the
  * header it had, and its look toggles must not touch the panels sharing its complication. The toast after a
@@ -15,18 +15,19 @@ import { describe, expect, test } from 'vitest';
 import { face } from '../../../gridlock/src/settings/main';
 import { face as sidereel } from '../../../sidereel/src/settings/main';
 import { COMPLICATION_PLACED, SIZE_ON_WATCH, applyChange, panelSizes, placedFrom, sizeNote } from './doc';
-import type { Doc } from './doc';
+import type { MosaicFace } from './doc';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
-import { headerBack, makeReducer, startState } from './store';
-import { NUMBERS_FULL } from '../plugin/model';
+import { makeReducer, startState } from './store';
+import { headerBack } from '../../../paf/plugins/settings/app/plugins/ports';
+import { NUMBERS_FULL } from '../../../paf/plugins/settings/app/plugins/model';
 import type { State } from './store';
-import { emptyDoc } from '../testing/fixtures';
+import { docOf, emptyDoc } from '../testing/fixtures';
 
 /** A plain plugin panel with nothing picked. */
 const PANEL = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
 
 /** A Doc whose first layout holds these blocks. */
-function docWith(text: string): Doc {
+function docWith(text: string): MosaicFace {
   const doc = emptyDoc();
 
   doc.layouts[0] = { ...doc.layouts[0], blocks: placedFrom(face.parse(text)) };
@@ -108,41 +109,11 @@ describe('plugin panels', () => {
     expect(result.layouts.map((layout) => layout.blocks.length)).toEqual([0, 0, 0, 0, 0]);
   });
 
-  /** Two panels following one complication at one size would take two of the sixteen watch numbers for one reading. */
-  test('reuses the panel following a complication when it goes on a second layout', () => {
-    const doc = emptyDoc();
-    const tile = { kind: 'complication' as const, complication: 2, size: '1x2' as const };
-    const first = applyChange(face, doc, { type: 'place', layout: 0, tile, row: 0, col: 0 }).doc;
+  /** The library store holds 48 panels, so a complication's new variation would be cut off the next time the page reads it back. */
+  test('refuses a complication with no panel yet once the library is full', () => {
+    const full = { ...emptyDoc(), library: Array.from({ length: 48 }, (_, index) => ({ ...PANEL, id: 'p' + index })) };
 
-    const result = applyChange(face, first, { type: 'place', layout: 1, tile, row: 0, col: 0 }).doc;
-
-    expect(result.library).toHaveLength(1);
-  });
-
-  /** A placed panel's blocks are sized to it, so a size change would leave them the wrong shape on the watch. */
-  test('refuses a new size for a panel that is placed', () => {
-    const doc = emptyDoc();
-    const panel = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
-    let next = applyChange(face, doc, { type: 'savePanel', panel }).doc;
-
-    next = applyChange(face, next, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
-
-    const result = applyChange(face, next, { type: 'savePanel', panel: { ...panel, size: '2x2' } });
-
-    expect(result.doc).toBe(next);
-  });
-});
-
-describe('the library cap', () => {
-  /** The library store holds 48 panels, so a 49th would be cut off the next time the page reads it back. */
-  test.each([
-    ['a new panel', (doc: Doc) => applyChange(face, doc, { type: 'savePanel', panel: { ...PANEL, id: 'new' } })],
-    ['a duplicate', (doc: Doc) => applyChange(face, doc, { type: 'duplicatePanel', id: 'p0' })],
-    ['a complication with no panel yet', (doc: Doc) => applyChange(face, doc, { type: 'place', layout: 0, tile: { kind: 'complication', complication: 1, size: '1x2' }, row: 0, col: 0 })],
-  ])('refuses %s once the library is full', (_, act) => {
-    const full = { ...emptyDoc(), library: Array.from({ length: 48 }, (__, index) => ({ ...PANEL, id: 'p' + index })) };
-
-    const result = act(full);
+    const result = applyChange(face, full, { type: 'place', layout: 0, tile: { kind: 'complication', complication: 1, size: '1x2' }, row: 0, col: 0 });
 
     expect([result.doc, result.note]).toEqual([full, 'The library holds up to 48 panels.']);
   });
@@ -186,10 +157,10 @@ describe('swap', () => {
 describe('the toast names the panel', () => {
   /** A toast saying only the panel leaves the wearer checking the watch to see which one a drag caught. */
   test.each([
-    ['a removed built-in panel', (doc: Doc) => applyChange(face, doc, { type: 'remove', layout: 0, id: doc.layouts[0].blocks[0].id }), 'Removed Battery'],
-    ['a swapped in built-in panel', (doc: Doc) => applyChange(face, doc, { type: 'swap', layout: 0, id: doc.layouts[0].blocks[1].id, tile: { kind: 'module', module: 4, size: '1x2' } }), 'Swapped in Temperature'],
-    ['a removed plugin panel', (doc: Doc) => applyChange(face, doc, { type: 'remove', layout: 0, id: doc.layouts[0].blocks[2].id }), 'Removed Home'],
-    ['a deleted plugin panel', (doc: Doc) => applyChange(face, doc, { type: 'deletePanel', id: 'p1' }), 'Deleted Home'],
+    ['a removed built-in panel', (doc: MosaicFace) => applyChange(face, doc, { type: 'remove', layout: 0, id: doc.layouts[0].blocks[0].id }), 'Removed Battery'],
+    ['a swapped in built-in panel', (doc: MosaicFace) => applyChange(face, doc, { type: 'swap', layout: 0, id: doc.layouts[0].blocks[1].id, tile: { kind: 'module', module: 4, size: '1x2' } }), 'Swapped in Temperature'],
+    ['a removed plugin panel', (doc: MosaicFace) => applyChange(face, doc, { type: 'remove', layout: 0, id: doc.layouts[0].blocks[2].id }), 'Removed Home'],
+    ['a deleted plugin panel', (doc: MosaicFace) => applyChange(face, doc, { type: 'deletePanel', id: 'p1' }), 'Deleted Home'],
   ])('for %s', (_, act, expected) => {
     const doc = applyChange(face, { ...docWith('2,0,0,2,1;3,0,2,2,1'), library: [PANEL] }, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 1, col: 0 }).doc;
 
@@ -239,16 +210,16 @@ describe('panelLook', () => {
 
   /** A State whose library holds one panel with this header. */
   function stateWithHeader(header: PanelDef['header']): State {
-    return startState({ ...emptyDoc(), library: [{ ...PANEL, header }] });
+    return startState(docOf({ ...emptyDoc(), library: [{ ...PANEL, header }] }));
   }
 
   /** Header Off then On from the sheet or Look, the way both send it. */
   function offThenOn(state: State): PanelDef['header'] {
     const off = reduce(state, { type: 'change', change: { type: 'panelLook', id: 'p1', look: { header: 'off' } } });
-    const panel = off.history.now.library[0];
+    const panel = off.history.now.face.library[0];
     const on = reduce(off, { type: 'change', change: { type: 'panelLook', id: 'p1', look: { header: headerBack(off, panel) } } });
 
-    return on.history.now.library[0].header;
+    return on.history.now.face.library[0].header;
   }
 
   /** A wearer who turns a complication's field header off and on again has to get the field back, not the panel's name. */
@@ -270,9 +241,9 @@ describe('panelLook', () => {
    * bringing back its name instead would title it Complication 2 on the watch.
    */
   test('gives a complication with nothing kept its field header', () => {
-    const state = startState({ ...emptyDoc(), library: [{ ...PANEL, header: 'off', complication: 2 }] });
+    const state = startState(docOf({ ...emptyDoc(), library: [{ ...PANEL, header: 'off', complication: 2 }] }));
 
-    const result = headerBack(state, state.history.now.library[0]);
+    const result = headerBack(state, state.history.now.face.library[0]);
 
     expect(result).toBe('field');
   });
@@ -294,7 +265,7 @@ describe('panelLook', () => {
 
 describe('one plugin panel a layout', () => {
   /** A layout with the Home plugin panel on it in the top left. */
-  function withPanel(): Doc {
+  function withPanel(): MosaicFace {
     return applyChange(face, { ...emptyDoc(), library: [PANEL] }, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
   }
 
@@ -323,7 +294,7 @@ describe('one plugin panel a layout', () => {
 
 describe('one complication a layout', () => {
   /** A layout with Complication 1 on it at Small, in the top left. */
-  function withComplication(): Doc {
+  function withComplication(): MosaicFace {
     return applyChange(face, emptyDoc(), { type: 'place', layout: 0, tile: { kind: 'complication', complication: 1, size: '1x2' }, row: 0, col: 0 }).doc;
   }
 
@@ -381,14 +352,14 @@ describe('resizing a plugin panel in place', () => {
   const STYLED = { ...PANEL, complication: 1, header: 'field' as const, colours: { accent: '#FF5500', value: 'theme', icon: 'theme', sub: '#AAAAAA', background: 'theme' }, border: false, gauges: [{ mode: 'goal' as const, goal: 10 }], number: 3 };
 
   /** A Doc whose first layout holds the styled complication in the top left, and the library these panels. */
-  function placedWith(library: PanelDef[]): Doc {
+  function placedWith(library: PanelDef[]): MosaicFace {
     const doc = { ...emptyDoc(), library };
 
     return applyChange(face, doc, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: library[0].id as string }, row: 0, col: 0 }).doc;
   }
 
   /** The first layout's first block after a resize, and the library panel it shows. */
-  function resized(doc: Doc, size: '1x2' | '1x4' | '2x2' | '2x4') {
+  function resized(doc: MosaicFace, size: '1x2' | '1x4' | '2x2' | '2x4') {
     const outcome = applyChange(face, doc, { type: 'resize', layout: 0, id: doc.layouts[0].blocks[0].id, size });
     const block = outcome.doc.layouts[0].blocks[0];
 
@@ -467,8 +438,8 @@ describe('resizing a plugin panel in place', () => {
 
   /** The swap and the new variation land as one change, so one Undo has to take both back. */
   test('takes back the block and the new variation with one undo', () => {
-    const state = startState(placedWith([STYLED]));
-    const tapped = reduce(state, { type: 'change', change: { type: 'resize', layout: 0, id: state.history.now.layouts[0].blocks[0].id, size: '2x2' } });
+    const state = startState(docOf(placedWith([STYLED])));
+    const tapped = reduce(state, { type: 'change', change: { type: 'resize', layout: 0, id: state.history.now.face.layouts[0].blocks[0].id, size: '2x2' } });
 
     const result = reduce(tapped, { type: 'undo' });
 
@@ -515,8 +486,8 @@ describe('resizing a plugin panel in place', () => {
 
 describe('colours', () => {
   /** An Apply in the picker that changes nothing made an undo step and closed the opening Bring Back for good. */
-  test('leaves the Doc as it is when the colours match what the panel has', () => {
-    const doc: Doc = { ...emptyDoc(), colors: { 2: { accent: 0xf0, value: null, icon: null, subtitle: null } } };
+  test('leaves the MosaicFace as it is when the colours match what the panel has', () => {
+    const doc: MosaicFace = { ...emptyDoc(), colors: { 2: { accent: 0xf0, value: null, icon: null, subtitle: null } } };
 
     const result = applyChange(face, doc, { type: 'colours', module: 2, record: { accent: 0xf0, value: null, icon: null, subtitle: null } }).doc;
 
@@ -529,7 +500,7 @@ describe('sizeNote', () => {
   const ROWS = { ...PANEL, size: '2x2' as const, style: 'rows' as const, from: { plugin: { uuid: 'u', name: 'Home' }, source: 'sensor/room', instance: { id: '#0', label: 'Lounge' }, fields: ['a', 'b', 'c'] } };
 
   /** A placed panel in one slot, as the editor sees it. */
-  function placedOnce(onFace: typeof face): Doc {
+  function placedOnce(onFace: typeof face): MosaicFace {
     return applyChange(onFace, { ...emptyDoc(), library: [ROWS] }, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
   }
 

@@ -10,7 +10,7 @@
 import { describe, expect, test } from 'vitest';
 import { face } from '../../../../gridlock/src/settings/main';
 import { applyChange, placedFrom } from '../../store/doc';
-import type { Doc } from '../../store/doc';
+import type { MosaicFace } from '../../store/doc';
 import { shapeOf } from '../../model/shape';
 import { chipFor, chipsAt, defaultChip, tileCount, tilesFor, tileTap } from './palette.ts';
 import { emptyDoc } from '../../testing/fixtures';
@@ -29,7 +29,7 @@ const store = { face, offered: face.data.modules, doc: emptyDoc(), catalogue, wr
 const chips = chipsAt(store, '1x2').map((chip) => chip.name);
 
 /** A Doc whose first layout holds these blocks. */
-function docWith(text: string): Doc {
+function docWith(text: string): MosaicFace {
   const doc = emptyDoc();
 
   doc.layouts[0] = { ...doc.layouts[0], blocks: placedFrom(face.parse(text)) };

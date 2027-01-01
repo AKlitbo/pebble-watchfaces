@@ -24,7 +24,7 @@ import { lookPanels } from '../../theme/model';
 import { LOOK_SCALE, cardBlocks, colourRecordOf, insideLine, orderedModules, pickerExample, pickerValuesOf, placedRows, sizeBox } from './appearance.ts';
 import { THEME_MONO } from '../../model/colours';
 import { placedFrom } from '../../store/doc';
-import { UNSET } from '../colour-picker/colour-picker.ts';
+import { UNSET } from '../../../../paf/plugins/settings/app/colour/colour-picker/colour-picker.ts';
 
 // red and white in the Pebble 64, as the argb bytes the appearance string keeps
 const RED = 0xf0;

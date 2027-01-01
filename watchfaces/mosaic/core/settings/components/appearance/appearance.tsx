@@ -11,21 +11,21 @@ import type { ChannelKey } from '../../types';
 import { captionAt, headerlessAt } from '../../theme/model';
 import type { LookPanel } from '../../theme/model';
 import type { ModuleData } from '../../data';
-import type { PanelColours, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
-import type { Section as PageSection } from '../../model/page';
+import type { Section as PageSection } from '../../../../paf/plugins/settings/app/rows/page';
 import { useStore } from '../../store/context';
-import { ColourPicker } from '../colour-picker/colour-picker.tsx';
-import { ExamplePanel } from '../example-panel/example-panel.tsx';
+import { ColourPicker } from '../../../../paf/plugins/settings/app/colour/colour-picker/colour-picker.tsx';
+import { ExamplePanel } from '../../../../paf/plugins/settings/app/plugins/example-panel/example-panel.tsx';
+import { titleOn } from '../../model/colours';
 import { PanelPicture } from '../panel-picture/panel-picture.tsx';
-import { pluginPicture } from '../panel-picture/panel-picture.ts';
-import { Section } from '../section/section.tsx';
-import { SettingsRows } from '../settings-rows/settings-rows.tsx';
-import { LookCard, sizeTab } from '../look-card/look-card.tsx';
-import { CHANNELS, PANEL_CHANNELS, cardId, colourRecordOf, panelColoursOf, panelPickerValues, pickerExample, pickerValuesOf, sheetBox, sizeRowLabel, useAppearance } from './appearance.ts';
+import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
+import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
+import { LookCard } from '../look-card/look-card.tsx';
+import { sizeTab } from '../../../../paf/plugins/settings/app/components/size-tabs/size-tabs.tsx';
+import { CHANNELS, cardId, colourRecordOf, pickerExample, pickerValuesOf, sheetBox, sizeRowLabel, useAppearance } from './appearance.ts';
 import './appearance.scss';
 
 // the editors draw the same header and border switches as a card
-export { Flag, FlagNote } from '../look-card/look-card.tsx';
+export { Flag, FlagNote } from '../../../../paf/plugins/settings/app/components/flag/flag.tsx';
 
 type Look = ReturnType<typeof useAppearance>;
 
@@ -41,7 +41,7 @@ interface Props {
  * @param props The page's own Appearance section, if the face has one.
  * @return The page.
  */
-export const Appearance = memo(function Appearance({ section }: Props) {
+export const Appearance = memo(function AppearanceView({ section }: Props) {
   const look = useAppearance();
   // a card starts again on the size the watch shows whenever that changes, as after a panel is placed at another size
   const card = (module: LookPanel<ModuleData>) => <PanelCard key={module.value + ':' + look.placed(module).join(',')} module={module} look={look} />;
@@ -123,6 +123,7 @@ interface ModulePickerProps {
   module: ModuleData;
   /** The size the example draws the panel at. */
   size: string;
+  first?: ChannelKey;
   onClose: () => void;
 }
 
@@ -131,48 +132,20 @@ interface ModulePickerProps {
  * colours on the open layout's theme, with Theme for a channel left to the theme. A size with no mask draws the
  * stand-in panel in the same colours. Apply saves them.
  *
- * @param props The panel, the size, and what closing does.
+ * @param props The panel, the size, the channel to open on, and what closing does.
  * @return The picker sheet.
  */
-export function ModuleColourPicker({ title, module, size, onClose }: ModulePickerProps) {
+export function ModuleColourPicker({ title, module, size, first = 'accent', onClose }: ModulePickerProps) {
   const { face, doc, state, change } = useStore();
   const theme = doc.layouts[state.open].theme;
   const box = sheetBox(size);
   const example = (staged: Record<ChannelKey, string>) => {
     const { picture, paint } = pickerExample(face.data, doc, theme, module, size, staged);
 
-    return picture ? <PanelPicture picture={picture} width={box.width} height={box.height} /> : <ExamplePanel label={module.label} colours={paint.slots[0]} header={paint.header && !headerlessAt(module, size)} border={paint.border} />;
+    return picture ? <PanelPicture picture={picture} width={box.width} height={box.height} /> : <ExamplePanel label={module.label} colours={paint.slots[0]} ink={titleOn(paint.slots[0].accent)} header={paint.header && !headerlessAt(module, size)} border={paint.border} />;
   };
 
-  return <ColourPicker title={title} channels={CHANNELS} values={pickerValuesOf(doc.colors, module.value)} first="accent" unsetLabel="Theme" example={example} onApply={(values) => change({ type: 'colours', module: module.value, record: colourRecordOf(values) })} onClose={onClose} />;
-}
-
-interface PluginPickerProps {
-  title: string;
-  /** The panel as it stands, a library panel or the plugin editor's draft. */
-  panel: PanelDef;
-  first?: keyof PanelColours;
-  /** The size the example draws at, or the sheet's own size by default. */
-  shown?: { width: number; height: number };
-  onApply: (colours: PanelColours) => void;
-  onClose: () => void;
-}
-
-/**
- * A plugin panel's colour picker, its example the panel as the watch draws it, with Theme for a channel on
- * the theme.
- *
- * @param props The panel, the channel to open on, and what Apply and closing do.
- * @return The picker sheet.
- */
-export function PluginColourPicker({ title, panel, first = 'accent', shown, onApply, onClose }: PluginPickerProps) {
-  const { doc, state, catalogue, shape } = useStore();
-  const theme = doc.layouts[state.open].theme;
-  const size = shown || sheetBox(panel.size);
-
-  return (
-    <ColourPicker title={title} channels={PANEL_CHANNELS} values={panelPickerValues(panel.colours)} first={first} unsetLabel="Theme" example={(staged) => <PanelPicture picture={pluginPicture({ ...panel, colours: panelColoursOf(staged) }, catalogue, theme, shape.round !== null)} width={size.width} height={size.height} />} onApply={(values) => onApply(panelColoursOf(values))} onClose={onClose} />
-  );
+  return <ColourPicker title={title} channels={CHANNELS} values={pickerValuesOf(doc.colors, module.value)} first={first} unsetLabel="Theme" example={example} onApply={(values) => change({ type: 'colours', module: module.value, record: colourRecordOf(values) })} onClose={onClose} />;
 }
 
 /**

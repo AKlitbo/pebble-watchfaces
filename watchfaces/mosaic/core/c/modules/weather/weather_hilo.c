@@ -44,8 +44,8 @@ static void weather_hilo_body(GridCtx *gctx)
     }
 #endif
 
-    int up_w = icon_art(RESOURCE_ID_ICON_WEATHER_HILO_UP).w;
-    int dn_w = icon_art(RESOURCE_ID_ICON_WEATHER_HILO_DOWN).w;
+    int up_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_UP);
+    int dn_w = icon_visible_width(RESOURCE_ID_ICON_WEATHER_HILO_DOWN);
     int hi_w = gh_text_w(hi, HILO_FONT);
     int lo_w = gh_text_w(lo, HILO_FONT);
 

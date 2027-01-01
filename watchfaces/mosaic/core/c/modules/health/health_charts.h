@@ -48,13 +48,4 @@ GRect health_day_area(GridCtx *gctx, const int values[4]);
  */
 void health_day_bars(GridCtx *gctx, GRect area, const int heights[HEALTH_DAY_HOURS]);
 
-/**
- * @brief Writes a day's total with its thousands grouped, or -- before the first reading.
- *
- * @param out Where the text goes.
- * @param n The size of out.
- * @param total The total, or a negative number for no reading.
- */
-void health_fmt_total(char *out, size_t n, int total);
-
 /** @} */

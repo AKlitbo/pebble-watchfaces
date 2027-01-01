@@ -9,7 +9,8 @@
 import { describe, expect, test } from 'vitest';
 import { face as sidereel } from '../../../sidereel/src/settings/main';
 import { face as gridlock } from '../../../gridlock/src/settings/main';
-import { cellAt, cellRect, firstSpot, roomFor, sizeText } from './grid';
+import { cellAt, cellRect, firstSpot, roomFor } from './grid';
+import { sizeText } from '../../../paf/plugins/settings/app/plugins/model';
 
 describe('cellRect and cellAt', () => {
   /** A panel under Sidereel's taller middle row would be drawn over the pointer if the row were taken as 40. */

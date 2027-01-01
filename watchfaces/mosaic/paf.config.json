@@ -5,10 +5,14 @@
     "icons": {
       "sources": "../../vendor"
     },
+    "thumbnails": {
+      "masks": "core/tools/masks/scheme.ts"
+    },
     "dev": {},
     "code-style": {
       "prettier": true
-    }
+    },
+    "settings": {}
   },
   "gen": {
     "vibrant": {

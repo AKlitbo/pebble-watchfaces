@@ -1,7 +1,6 @@
 /** Sharing plugin panels, a layout, or the panel colours: the text an export hands over, and an import that takes what it can. */
 
-import { useRef, useState } from 'preact/hooks';
-import { newPanelId } from '../../plugin/model';
+import { newPanelId } from '../../../../paf/plugins/settings/app/plugins/model';
 import { IMPORT_BYTES_MAX, emptyPluginRecords, importPanels } from '../../../../paf/ts/readings/plugin-panels';
 import { byteLength } from '../../../../paf/ts/pkjs/wire';
 import { BACKUP_FORMAT } from '../../store/backup';
@@ -14,6 +13,7 @@ import type { Placed } from '../../store/doc';
 import type { FaceSetup } from '../../face';
 import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import { useStore } from '../../store/context';
+import type { Taken } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.ts';
 
 /** The words for a settings backup pasted where panels go. */
 export const BACKUP_NOT_PANELS = 'This is a settings backup, not plugin panels. Import it with Backup at the foot of the Settings page.';
@@ -143,135 +143,48 @@ export function readColourImport(face: FaceSetup, text: string): AppearanceMaps 
   return { ...read, colors };
 }
 
-/** Where a copy ended: on the clipboard, or left selected for the wearer to copy by hand. */
-export type CopyEnd = 'copied' | 'selected';
-
-/** The two ways a copy can go, the clipboard and a select and copy, handed in so a spec can fail either. */
-export interface CopyWays {
-  /** The page's clipboard, missing where the page is not allowed one. */
-  clipboard?: { writeText: (text: string) => Promise<void> };
-  /** Selects the text on screen and copies the selection, true when the copy went through. */
-  selectAndCopy: () => boolean;
-}
-
-/** Runs the select and copy, counting one that throws as a copy that failed. */
-function selectedAndCopied(ways: CopyWays): boolean {
-  try {
-    return ways.selectAndCopy();
-  } catch {
-    return false;
-  }
-}
-
 /**
- * Copies a text, trying the selection first and the clipboard after. A settings page opened inside the
- * Pebble app often has no clipboard, or one that refuses. WebKit only lets the select and copy run inside
- * the tap, so it goes first, before anything waits on the clipboard.
+ * What the share sheet the store has open is for, and how mosaic takes a pasted text: a layout onto the open
+ * layout, colours onto Look, or plugin panels into the library.
  *
- * @param text The text to copy.
- * @param ways The select and copy and the clipboard to try.
- * @return Where the copy ended.
+ * @return The kind, and what taking a pasted text does.
  */
-export function copyText(text: string, ways: CopyWays): Promise<CopyEnd> {
-  if (selectedAndCopied(ways)) {
-    return Promise.resolve('copied');
-  }
-
-  if (!ways.clipboard) {
-    return Promise.resolve('selected');
-  }
-
-  try {
-    return ways.clipboard.writeText(text).then(
-      () => 'copied' as const,
-      () => 'selected' as const
-    );
-  } catch {
-    return Promise.resolve('selected');
-  }
-}
-
-/**
- * Selects all of a text box and copies it through execCommand. The selection stays up either way, so the
- * wearer can copy it by hand when the copy fails. It gives false before the box is drawn.
- */
-function selectAndCopy(field: HTMLTextAreaElement | null): boolean {
-  if (!field) {
-    return false;
-  }
-
-  field.focus({ preventScroll: true });
-  field.select();
-  // an iPhone ignores select on a read only box but takes a range
-  field.setSelectionRange(0, field.value.length);
-
-  return document.execCommand('copy');
-}
-
-/**
- * The share sheet on screen, an export's text to copy or an import's field to paste into, and the actions its
- * view calls.
- *
- * @return The sheet's state and actions.
- */
-export function useShareSheet() {
-  const { state, doc, face, platform, dispatch, change } = useStore();
-  const [text, setText] = useState('');
-  const [words, setWords] = useState('');
-  const [copied, setCopied] = useState<CopyEnd | null>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
-  // closing goes back to the sheet that opened this one, if it said to
-  const close = () => dispatch({ type: 'sheet', sheet: state.sheetBack });
+export function useMosaicShare() {
+  const { state, doc, face, platform, change } = useStore();
+  const sheet = state.sheet || '';
 
   return {
-    mode: (state.sheet || '').endsWith('export') ? ('export' as const) : ('import' as const),
-    kind: ((state.sheet || '').startsWith('layout') ? 'layout' : (state.sheet || '').startsWith('colours') ? 'colours' : (state.sheet || '').startsWith('backup') ? 'backup' : 'panels') as ShareKind,
-    exportText: state.exportText,
-    text,
-    words,
-    copied,
-    field,
-    setText,
-    close,
-    copy: () => {
-      copyText(state.exportText, { clipboard: navigator.clipboard, selectAndCopy: () => selectAndCopy(field.current) }).then(setCopied);
-    },
-    take: () => {
-      if ((state.sheet || '').startsWith('layout')) {
+    kind: (sheet.startsWith('layout') ? 'layout' : sheet.startsWith('colours') ? 'colours' : sheet.startsWith('backup') ? 'backup' : 'panels') as ShareKind,
+    take: (text: string): Taken => {
+      if (sheet.startsWith('layout')) {
         const read = readLayout(face, text, platform);
-
-        setWords(read.words);
 
         if (read.blocks) {
           change({ type: 'importLayout', layout: state.open, blocks: read.blocks, note: read.words ? 'Took the layout. ' + read.words : undefined });
-          close();
         }
 
-        return;
+        return { words: read.words, done: Boolean(read.blocks) };
       }
 
-      if ((state.sheet || '').startsWith('colours')) {
+      if (sheet.startsWith('colours')) {
         const read = readColourImport(face, text.trim());
 
         if (!read) {
-          setWords('The text is not colours exported from Look.');
-          return;
+          return { words: 'The text is not colours exported from Look.', done: false };
         }
 
         change({ type: 'appearance', colors: read.colors, headerless: read.headerless, borderless: read.borderless });
-        close();
 
-        return;
+        return { words: '', done: true };
       }
 
       const read = readImport(face, doc.library, text);
 
-      setWords(read.words);
-
       if (read.library) {
         change({ type: 'library', library: read.library, note: read.words });
-        close();
       }
+
+      return { words: read.words, done: Boolean(read.library) };
     },
   };
 }

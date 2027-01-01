@@ -1,13 +1,14 @@
 /**
- * The Docs the mosaic specs start from: a fresh one with every layout blank, and one read from the settings
- * the phone keeps.
+ * The Docs the mosaic specs start from: a fresh mosaic part with every layout blank, and a whole Doc read from
+ * the settings the phone keeps.
  */
 
 import { LAYOUT_COUNT, ROLE_NONE } from '../layout/library';
 import { openDoc } from '../store/codec';
-import type { Doc } from '../store/doc';
+import type { MosaicDoc, MosaicFace } from '../store/doc';
+import type { Settings } from '../../../paf/plugins/settings/app/types';
 import type { FaceSetup } from '../face';
-import type { Page } from '../model/page';
+import type { Page } from '../../../paf/plugins/settings/app/rows/page';
 import type { PanelCatalogue } from '../../../paf/ts/readings/plugin-panels';
 
 /**
@@ -20,16 +21,16 @@ import type { PanelCatalogue } from '../../../paf/ts/readings/plugin-panels';
  * @param catalogue The phone's plugins, which name a rebuilt panel by its plugin's reading.
  * @return The Doc.
  */
-export function readDoc(face: FaceSetup, page: Page, kept: Record<string, unknown>, catalogue: PanelCatalogue | null = null): Doc {
+export function readDoc(face: FaceSetup, page: Page, kept: Record<string, unknown>, catalogue: PanelCatalogue | null = null): MosaicDoc {
   return openDoc(face, page, kept, catalogue).doc;
 }
 
 /**
- * A fresh Doc with every layout blank, for a page that read nothing.
+ * A fresh mosaic part with every layout blank, for a page that read nothing.
  *
- * @return The Doc.
+ * @return The part.
  */
-export function emptyDoc(): Doc {
+export function emptyDoc(): MosaicFace {
   return {
     layouts: Array.from({ length: LAYOUT_COUNT }, () => ({ blocks: [], name: '', theme: 1 })),
     day: 0,
@@ -39,7 +40,17 @@ export function emptyDoc(): Doc {
     colors: {},
     headerless: {},
     borderless: {},
-    settings: {},
     pin: false,
   };
+}
+
+/**
+ * A whole Doc around a mosaic part, for a spec that drives the store.
+ *
+ * @param face The part.
+ * @param settings The settings rows' values.
+ * @return The Doc.
+ */
+export function docOf(face: MosaicFace, settings: Settings = {}): MosaicDoc {
+  return { settings, face };
 }

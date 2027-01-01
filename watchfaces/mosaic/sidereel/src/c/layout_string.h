@@ -22,7 +22,7 @@
 /** @brief One placed panel. */
 typedef struct
 {
-    uint8_t module;  ///< a ModuleType
+    uint8_t module;  ///< a gridlock ModuleType
     uint8_t row;     ///< its top row, 0 to GRID_ROWS-1
     uint8_t height;  ///< 1 for a short panel, 2 for a tall one
 } SidereelBlock;

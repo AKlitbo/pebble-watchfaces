@@ -14,20 +14,20 @@ import { captionAt, lookPanels } from '../../theme/model';
 import type { LookPanel } from '../../theme/model';
 import type { ChannelKey, ColorMap, ColorRecord } from '../../types';
 import type { ModuleData, SettingsData } from '../../data';
-import type { PanelColours } from '../../../../paf/ts/readings/plugin-panels';
 import type { SizeKey } from '../../../pkjs/types';
-import { SIZE_PX, sizeLabel, sizeText } from '../../model/grid';
-import { fitBox } from '../../model/shape';
-import { byteCss, entryByCss, panelColours } from '../../model/colours';
+import { SIZE_PX } from '../../model/grid';
+import { sizeLabel, sizeText } from '../../../../paf/plugins/settings/app/plugins/model';
+import { fitBox } from '../../../../paf/plugins/settings/app/plugins/fit-box';
+import { panelColours } from '../../model/colours';
+import { byteCss, entryByCss } from '../../../../paf/plugins/settings/app/colour/pebble64';
 import { isPluginModule, layoutName } from '../../store/doc';
-import { joinNames } from '../../words';
 import { sizeKey } from '../../layout/grid';
 import { innerOf, pictureOf } from '../../model/catalogue';
 import { writeLook } from '../../store/codec';
 import { useStore } from '../../store/context';
-import type { Doc, Placed } from '../../store/doc';
+import type { MosaicFace, Placed } from '../../store/doc';
 import type { FaceSetup } from '../../face';
-import { UNSET } from '../colour-picker/colour-picker.ts';
+import { UNSET } from '../../../../paf/plugins/settings/app/colour/colour-picker/colour-picker.ts';
 import { defaultPaint, squarePicture } from '../panel-picture/panel-picture.ts';
 import type { Picture } from '../panel-picture/panel-picture.ts';
 import type { PanelPaint } from '../panel-picture/paint.ts';
@@ -122,7 +122,9 @@ export function insideLine(modules: ModuleData[], module: ModuleData): string | 
     return 'The part inside takes ' + names[0] + '’s colours.';
   }
 
-  return 'The parts inside take the colours of ' + joinNames(names) + '.';
+  const listed = names.length === 2 ? names.join(' and ') : names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1];
+
+  return 'The parts inside take the colours of ' + listed + '.';
 }
 
 /**
@@ -201,7 +203,7 @@ export function lookPicture(data: SettingsData, module: ModuleData, size: string
  * @param staged The picker's staged values, each a css hex or UNSET.
  * @return The mask picture, or null for a size with no mask, and the paint the stand-in takes its colours from.
  */
-export function pickerExample(data: SettingsData, doc: Pick<Doc, 'colors' | 'headerless' | 'borderless'>, theme: number, module: ModuleData, size: string, staged: Record<ChannelKey, string>): { picture: Picture | null; paint: PanelPaint } {
+export function pickerExample(data: SettingsData, doc: Pick<MosaicFace, 'colors' | 'headerless' | 'borderless'>, theme: number, module: ModuleData, size: string, staged: Record<ChannelKey, string>): { picture: Picture | null; paint: PanelPaint } {
   const colors = { ...doc.colors, [module.value]: colourRecordOf(staged) };
   const paint = defaultPaint(data, { ...doc, colors }, theme, module.value, size);
   const picture = lookPicture(data, module, size, paint);
@@ -236,6 +238,8 @@ export function placedRows(module: LookPanel, blocks: Placed[]): number[] {
 
 /** One of a card's size tabs. */
 export interface SizeTab {
+  /** The size it shows, by its place in the panel's list. */
+  row: number;
   /** The face's name for the size, such as Small, as the palette's size tabs say it. */
   label: string;
   /** The size as the grid it takes, such as 1×2. */
@@ -253,7 +257,7 @@ export interface SizeTab {
  * @return The tabs.
  */
 export function sizeTabs(face: Pick<FaceSetup, 'sizes'>, module: LookPanel, placed: number[]): SizeTab[] {
-  return module.sizes.map((size, index) => ({ label: sizeLabel(face, size), grid: sizeText(size), onWatch: placed.includes(index) }));
+  return module.sizes.map((size, index) => ({ row: index, label: sizeLabel(face, size), grid: sizeText(size), onWatch: placed.includes(index) }));
 }
 
 /**
@@ -269,39 +273,6 @@ export function hasColours(colors: ColorMap, module: number): boolean {
 
 /** A colour record with every channel back on the theme, which Reset Colours saves. */
 export const NO_COLOURS: ColorRecord = { accent: null, value: null, icon: null, subtitle: null, background: null };
-
-/** A plugin panel's five channels, named as the plugin editor names them. */
-export const PANEL_CHANNELS: { key: keyof PanelColours; label: string }[] = [
-  { key: 'accent', label: 'Accent' },
-  { key: 'value', label: 'Value' },
-  { key: 'icon', label: 'Icon' },
-  { key: 'sub', label: 'Sub' },
-  { key: 'background', label: 'Background' },
-];
-
-/**
- * A plugin panel's colours as the colour picker takes them, with a channel on the theme as UNSET.
- *
- * @param colours The library panel's colours.
- * @return Each channel's css hex in capitals, or UNSET for one that follows the theme.
- */
-export function panelPickerValues(colours: PanelColours): Record<keyof PanelColours, string> {
-  const css = (colour: string) => (colour === 'theme' ? UNSET : colour.toUpperCase());
-
-  return { accent: css(colours.accent), value: css(colours.value), icon: css(colours.icon), sub: css(colours.sub), background: css(colours.background) };
-}
-
-/**
- * The colour picker's values turned back into a plugin panel's colours, the way the plugin editor keeps them.
- *
- * @param values Each channel's css hex, or UNSET for one on the theme.
- * @return The colours, each `theme` or a Pebble colour's hex.
- */
-export function panelColoursOf(values: Record<keyof PanelColours, string>): PanelColours {
-  const colour = (css: string) => (css === UNSET ? 'theme' : css);
-
-  return { accent: colour(values.accent), value: colour(values.value), icon: colour(values.icon), sub: colour(values.sub), background: colour(values.background) };
-}
 
 /**
  * The page id of a panel's card.

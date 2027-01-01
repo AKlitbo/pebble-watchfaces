@@ -430,6 +430,146 @@
           },
           "panels": "all"
         },
+        "mono_white": {
+          "settings": { "APPEARANCE_THEME": 0 },
+          "stores": {
+            "weather": {
+              "temp": 105,
+              "cond": "CLDY",
+              "humidity": 31,
+              "windKmh": 12,
+              "windDir": "NW",
+              "sunrise": "05:30",
+              "sunset": "19:40",
+              "uv": 8,
+              "tempMax": 110,
+              "tempMin": 78,
+              "precipChance": 20,
+              "feelsLike": 112,
+              "pressure": 1008,
+              "dewPoint": 54,
+              "hourly": {
+                "from": 9,
+                "every": 2,
+                "columns": [
+                  ["CLEAR", 90],
+                  ["PCLDY", 104],
+                  ["RAIN", 101],
+                  ["STRM", 95],
+                  ["CLDY", 98],
+                  ["CLEAR", 92],
+                  ["CLEAR_NIGHT", 88],
+                  ["PCLDY_NIGHT", 85]
+                ]
+              },
+              "daily": {
+                "from": "sat",
+                "columns": [
+                  ["CLEAR", 110, 78],
+                  ["PCLDY", 108, 80],
+                  ["CLDY", 99, 74],
+                  ["RAIN", 92, 70],
+                  ["CLEAR", 101, 72],
+                  ["STRM", 97, 71],
+                  ["PCLDY", 105, 79],
+                  ["CLDY", 100, 73]
+                ]
+              }
+            }
+          },
+          "panels": "all"
+        },
+        "mono_black": {
+          "settings": { "APPEARANCE_THEME": 3 },
+          "stores": {
+            "weather": {
+              "temp": 105,
+              "cond": "CLDY",
+              "humidity": 31,
+              "windKmh": 12,
+              "windDir": "NW",
+              "sunrise": "05:30",
+              "sunset": "19:40",
+              "uv": 8,
+              "tempMax": 110,
+              "tempMin": 78,
+              "precipChance": 20,
+              "feelsLike": 112,
+              "pressure": 1008,
+              "dewPoint": 54,
+              "hourly": {
+                "from": 9,
+                "every": 2,
+                "columns": [
+                  ["CLEAR", 90],
+                  ["PCLDY", 104],
+                  ["RAIN", 101],
+                  ["STRM", 95],
+                  ["CLDY", 98],
+                  ["CLEAR", 92],
+                  ["CLEAR_NIGHT", 88],
+                  ["PCLDY_NIGHT", 85]
+                ]
+              },
+              "daily": {
+                "from": "sat",
+                "columns": [
+                  ["CLEAR", 110, 78],
+                  ["PCLDY", 108, 80],
+                  ["CLDY", 99, 74],
+                  ["RAIN", 92, 70],
+                  ["CLEAR", 101, 72],
+                  ["STRM", 97, 71],
+                  ["PCLDY", 105, 79],
+                  ["CLDY", 100, 73]
+                ]
+              }
+            }
+          },
+          "panels": "all"
+        },
+        "mono_white_am": {
+          "clock": "10:09",
+          "settings": { "APPEARANCE_THEME": 0 },
+          "stores": { "health": {} },
+          "panels": {
+            "1x2": ["beats", "day-progress", "epoch", "hour-progress", "sun", "time", "tz1", "year-progress"],
+            "2x2": [
+              "analog",
+              "beats",
+              "big-min",
+              "datetime",
+              "day-progress",
+              "hour-progress",
+              "next-event",
+              "sun",
+              "timeline",
+              "week-progress"
+            ],
+            "1x4": ["clock", "day-progress", "hour-progress", "week-progress"]
+          }
+        },
+        "mono_black_am": {
+          "clock": "10:09",
+          "settings": { "APPEARANCE_THEME": 3 },
+          "stores": { "health": {} },
+          "panels": {
+            "1x2": ["beats", "day-progress", "epoch", "hour-progress", "sun", "time", "tz1", "year-progress"],
+            "2x2": [
+              "analog",
+              "beats",
+              "big-min",
+              "datetime",
+              "day-progress",
+              "hour-progress",
+              "next-event",
+              "sun",
+              "timeline",
+              "week-progress"
+            ],
+            "1x4": ["clock", "day-progress", "hour-progress", "week-progress"]
+          }
+        },
         "masks": {
           "stores": {
             "weather": {

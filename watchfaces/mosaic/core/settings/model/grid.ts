@@ -1,6 +1,6 @@
 /**
- * The grid the settings app draws: the four sizes, the first free spot for a tap, and where each cell
- * sits on the watch in emery's own pixels.
+ * The grid the settings app draws: the first free spot for a tap, and where each cell sits on the watch in
+ * emery's own pixels.
  *
  * Which cells a panel may take is the face's rule, from its builder's geometry.ts, so the app asks the
  * face rather than keeping a second copy of the rule.
@@ -9,41 +9,7 @@
 import type { Block, SizeKey } from '../../pkjs/types';
 import { GRID_ROWS } from '../layout/grid';
 import type { FaceSetup } from '../face';
-
-/**
- * How many columns and rows a size covers.
- *
- * @param size The size key, such as `2x4`.
- * @return Its width in columns and height in rows.
- */
-export function spanOf(size: SizeKey): { w: number; h: number } {
-  const [rows, cols] = size.split('x').map((part) => parseInt(part, 10));
-
-  return { w: cols, h: rows };
-}
-
-/**
- * Writes every size in a line the way the page shows sizes, `1×2` with the times sign, whether it came in
- * as a size key or in the capitals a Clay summary uses. Only a digit, an x, and a digit change, so a word
- * with an x in it stays as it is.
- *
- * @param text The line, such as `Time (1x2)` or `1X2 · 1 field`.
- * @return The line with each size written `1×2`.
- */
-export function sizeText(text: string): string {
-  return text.replace(/(\d)[xX](\d)/g, '$1×$2');
-}
-
-/**
- * The name a face gives a size, such as Small, or the key itself for a size the face does not list.
- *
- * @param face The face, for its sizes.
- * @param key The size key.
- * @return The name.
- */
-export function sizeLabel(face: Pick<FaceSetup, 'sizes'>, key: string): string {
-  return (face.sizes.find((size) => size.key === key) || { label: key }).label;
-}
+import { spanOf } from '../../../paf/plugins/settings/app/plugins/model';
 
 /**
  * The first spot a size fits, reading left to right and top to bottom, which is where a tap places a

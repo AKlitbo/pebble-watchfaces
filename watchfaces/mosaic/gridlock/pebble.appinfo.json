@@ -25,8 +25,8 @@
       "round-mono-white-stacked-clock-2x2.png": "resources/round/mono-white/stacked-clock-2x2.png",
       "round-mono-black-stacked-clock-2x2.png": "resources/round/mono-black/stacked-clock-2x2.png"
     },
-    "plugins": "../core/tools/settings-page/page-plugins.ts",
-    "tsconfig": "../config/tsconfig.settings.json"
+    "plugins": "../paf/plugins/settings/page-plugins.ts",
+    "tsconfig": "../paf/plugins/settings/tsconfig.settings.json"
   },
   "targetPlatforms": [
     "emery",
@@ -96,6 +96,7 @@
     "HEALTH_DISTANCE_UNIT",
     "CLOCK_TIME_FORMAT",
     "CLOCK_HOURLY_VIBE",
+    "CONNECTION_BLUETOOTH_ICON",
     "CONNECTION_VIBE_CONNECT",
     "CONNECTION_VIBE_DISCONNECT",
     "LAYOUT",

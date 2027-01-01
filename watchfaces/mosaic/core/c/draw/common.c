@@ -6,7 +6,7 @@
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/common.h"
 
-void gh_body_progress_bar(GridCtx *gctx, int level, int icon_w)
+void draw_progress_bar(GridCtx *gctx, int level, int icon_w)
 {
     if (level < 0)
     {

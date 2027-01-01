@@ -23,7 +23,7 @@
 #include "mosaic/modules/weather/weather_sun.h"
 #include "mosaic/modules/weather/weather_temperature.h"
 #include "mosaic/modules/health/health_heartrate.h"
-#include "modules/health/health_hrv.h"
+#include "mosaic/modules/health/health_hrv.h"
 #include "mosaic/modules/health/health_steps.h"
 #include "mosaic/modules/health/health_distance.h"
 #include "mosaic/modules/health/health_calories.h"

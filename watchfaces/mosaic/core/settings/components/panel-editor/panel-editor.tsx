@@ -11,11 +11,13 @@
  * back, comes back to the sheet.
  */
 
-import { sizeText } from '../../model/grid';
+import { sizeText } from '../../../../paf/plugins/settings/app/plugins/model';
 import { useStore } from '../../store/context';
-import { Sheet } from '../sheet/sheet.tsx';
-import { Flag, FlagNote, ModuleColourPicker, PluginColourPicker } from '../appearance/appearance.tsx';
-import { useWide } from '../../wide';
+import { Sheet } from '../../../../paf/plugins/settings/app/components/sheet/sheet.tsx';
+import { Flag, FlagNote, ModuleColourPicker } from '../appearance/appearance.tsx';
+import { PanelColourPicker } from '../../../../paf/plugins/settings/app/plugins/editor/panel-colours.tsx';
+import { sheetBox } from '../appearance/appearance.ts';
+import { useWide } from '../../../../paf/plugins/settings/app/wide';
 import { useLiftPanel, usePanelEditor } from './panel-editor.ts';
 import './panel-editor.scss';
 
@@ -41,7 +43,7 @@ export function PanelEditor() {
   const colours = editor.colours;
 
   if (editor.panel && editor.coloursOpen) {
-    return <PluginColourPicker title={sizeText(editor.name)} panel={editor.panel} onApply={editor.setPanelColours} onClose={editor.closeColours} />;
+    return <PanelColourPicker title={sizeText(editor.name)} panel={editor.panel} shown={sheetBox(editor.panel.size)} onApply={editor.setPanelColours} onClose={editor.closeColours} />;
   }
 
   if (colours && editor.coloursOpen) {

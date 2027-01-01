@@ -7,11 +7,14 @@
     "jsxImportSource": "preact",
     "allowImportingTsExtensions": true
   },
+  // the base config's files carry pebble.d.ts, which naming files here would drop, so it is named again
+  // beside the settings plugin's stylesheet declarations, which a spec reaching a component's .scss needs
+  "files": ["../paf/ts/pkjs/pebble.d.ts", "../paf/plugins/settings/app/styles/styles.d.ts"],
   "include": [
     "../**/*.spec.ts",
     "../**/testing/**/*.ts",
-    "../core/settings/styles/styles.d.ts",
-    "../core/settings/dev/face-modules.d.ts"
+    "../core/settings/baseline/harness.ts",
+    "../core/settings/baseline/scenes.ts"
   ],
   "exclude": ["../node_modules", "../targets", "../paf", "../paf.paf-*"]
 }

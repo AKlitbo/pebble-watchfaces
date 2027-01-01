@@ -22,6 +22,7 @@
 #include "ui/icon_cache.h"
 #include "reel/reel.h"
 #include "settings_schema.h"
+#include "system/log.h"
 #include "system/settings/settings.h"
 #include "theme/theme.h"
 #include "ui/fonts.h"
@@ -52,23 +53,46 @@ static GPath *s_pennant;
 // resolved once per build so each slot's data pointer has somewhere stable to point
 static PanelSlot s_cells[PANEL_SLOTS_MAX];
 
+/**
+ * @brief Register one custom font, and in a dev build say so when it does not load.
+ *
+ * fonts_get quietly hands back a system font for a slot that holds nothing, which is the right
+ * behaviour on the screen but hides the cause: the face just renders one line in the wrong
+ * typeface. This face loads up to twelve cuts and they come out of the same heap the bitmaps do, so a
+ * later one failing is a real possibility worth hearing about.
+ *
+ * @param id The slot to register under.
+ * @param res The font resource.
+ */
+static void load_font(FontId id, uint32_t res)
+{
+    GFont handle = fonts_load_custom_font(resource_get_handle(res));
+
+    if (!handle)
+    {
+        LIB_LOG(APP_LOG_LEVEL_ERROR, "font slot %d did not load, falling back to a system font", (int)id);
+    }
+
+    fonts_register(id, handle);
+}
+
 static void load_fonts(void)
 {
-    fonts_load(FONT_CLOCK_56, RESOURCE_ID_FONT_CLOCK_56);
+    load_font(FONT_CLOCK_56, RESOURCE_ID_FONT_CLOCK_56);
 
 #if defined(PBL_ROUND)
     // the sizes a panel's number can take in the corners of a round watch
-    fonts_load(FONT_TEKO_54, RESOURCE_ID_FONT_TEKO_54);
-    fonts_load(FONT_TEKO_46, RESOURCE_ID_FONT_TEKO_46);
-    fonts_load(FONT_TEKO_42, RESOURCE_ID_FONT_TEKO_42);
+    load_font(FONT_TEKO_54, RESOURCE_ID_FONT_TEKO_54);
+    load_font(FONT_TEKO_46, RESOURCE_ID_FONT_TEKO_46);
+    load_font(FONT_TEKO_42, RESOURCE_ID_FONT_TEKO_42);
 #endif
-    fonts_load(FONT_TEKO_18, RESOURCE_ID_FONT_TEKO_18);
-    fonts_load(FONT_TEKO_34, RESOURCE_ID_FONT_TEKO_34);
-    fonts_load(FONT_TEKO_26, RESOURCE_ID_FONT_TEKO_26);
-    fonts_load(FONT_TEKO_24, RESOURCE_ID_FONT_TEKO_24);
-    fonts_load(FONT_TEKO_22, RESOURCE_ID_FONT_TEKO_22);
-    fonts_load(FONT_STM_14, RESOURCE_ID_FONT_STM_14);
-    fonts_load(FONT_STM_12, RESOURCE_ID_FONT_STM_12);
+    load_font(FONT_TEKO_18, RESOURCE_ID_FONT_TEKO_18);
+    load_font(FONT_TEKO_34, RESOURCE_ID_FONT_TEKO_34);
+    load_font(FONT_TEKO_26, RESOURCE_ID_FONT_TEKO_26);
+    load_font(FONT_TEKO_24, RESOURCE_ID_FONT_TEKO_24);
+    load_font(FONT_TEKO_22, RESOURCE_ID_FONT_TEKO_22);
+    load_font(FONT_STM_14, RESOURCE_ID_FONT_STM_14);
+    load_font(FONT_STM_12, RESOURCE_ID_FONT_STM_12);
 
     // FONT_HEADER is the one slot the user picks, so it is loaded through its own swap rather
     // than pinned here. it runs again on every settings push
@@ -101,12 +125,12 @@ static void draw_chrome(GContext *ctx, GRect bounds, const void *data)
  * @brief The day track around the outside.
  *
  * @param ctx The graphics context.
- * @param bounds Unused.
+ * @param bounds The slot bounds (the full window).
  * @param data Unused.
  */
 static void draw_band(GContext *ctx, GRect bounds, const void *data)
 {
-    band_draw(ctx, theme_chrome());
+    band_draw(ctx, bounds, theme_chrome());
 }
 
 /**
@@ -260,8 +284,7 @@ uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds)
     return index > max ? max : index;
 }
 
-// takes the palette again. the caller's rebuild is what puts the new colours on every slot
-static void apply_theme(void)
+void sidereel_apply_theme(void)
 {
     theme_refresh();
 
@@ -273,7 +296,7 @@ void mosaic_before_rebuild(void)
     // the scroll timer marks the reel layer dirty, and the rebuild is about to destroy that layer
     reel_cancel();
     // the new layout can have its own theme, which the reel, the pointer, and the window all take
-    apply_theme();
+    sidereel_apply_theme();
 }
 
 void sidereel_teardown(void)

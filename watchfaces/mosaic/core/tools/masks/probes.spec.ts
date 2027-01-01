@@ -10,14 +10,15 @@
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import modulePanels from '../../pkjs/module-panels.ts';
-import { OUT_H, readPalettes, renderHeader } from './generate-probes.ts';
-import { collisions, dropAliases, palettesToFile, rgbFromHex, searchPalettes } from './probes.ts';
+import { OUT_H, renderHeader } from './generate-probes.ts';
+import { collisions, searchPalettes } from '../../../paf/plugins/thumbnails/masks/probes.ts';
+import { MOSAIC_PROBES, dropMosaicAliases, palettesToFile, readPalettes } from './probes.ts';
 import { formatFormula, parseFormula } from './roles.ts';
 
 describe('the committed palettes', () => {
   /** A pair that reads the same under every probe decodes as whichever comes first, painting the other's pixels in its colour. */
   test('tell every guaranteed formula apart', () => {
-    const result = collisions(readPalettes());
+    const result = collisions(MOSAIC_PROBES, readPalettes());
 
     expect(result).toEqual([]);
   });
@@ -26,22 +27,13 @@ describe('the committed palettes', () => {
 describe('searchPalettes', () => {
   /** A change to the search that finds other palettes would make the next --search shoot every mask wrong without a word. */
   test('finds the committed palettes from the committed seed', () => {
-    const result = palettesToFile(searchPalettes(1).palettes);
+    const result = palettesToFile(searchPalettes(MOSAIC_PROBES, 1).palettes);
 
     expect(result).toEqual(palettesToFile(readPalettes()));
   });
 });
 
-describe('rgbFromHex', () => {
-  /** A hand edit to a colour the watch does not have would be shot as its nearest, and every mask would decode wrong. */
-  test('refuses a colour outside the Pebble 64', () => {
-    const call = () => rgbFromHex('#ff5400');
-
-    expect(call).toThrow('"#ff5400" is not a Pebble 64 colour');
-  });
-});
-
-describe('dropAliases', () => {
+describe('dropMosaicAliases', () => {
   /**
    * The background over itself is the background, and lit then a third over the background is the same as
    * bright a third over it. A band can take its dimmed branch, so it stays apart from the step 1 blend it
@@ -50,7 +42,7 @@ describe('dropAliases', () => {
   test('drops only the formulas that paint the same as an earlier one everywhere', () => {
     const formulas = ['bg', 'a0/bg@1', 'n:a0', 'bg/bg@1', 'B/bg@1', 'l:a0/bg@1'].map(parseFormula);
 
-    const result = dropAliases(formulas).map(formatFormula);
+    const result = dropMosaicAliases(formulas).map(formatFormula);
 
     expect(result).toEqual(['bg', 'a0/bg@1', 'n:a0', 'B/bg@1']);
   });

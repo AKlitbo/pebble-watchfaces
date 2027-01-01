@@ -1,0 +1,28 @@
+// mosaic's skin over the shell: the orange of the watch's own panel headers, the faint grid behind the cards,
+// and the checker that runs from a header's solid block to the right edge, as a panel's header does on the
+// watch
+
+:root {
+  --sa-accent: #ff6a1f;
+  --sa-accent-press: #e85e15;
+  --sa-accent-tint: rgba(255, 106, 31, 0.2);
+  --sa-on-accent: #140903;
+  --sa-picked: #ffb98f;
+  --sa-backdrop:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 22px 22px;
+}
+
+// the checker is four page pixels to a pair, twice the watch's, inside an orange border
+[data-part='title-bar'],
+[data-part='section-head'],
+[data-part='sheet-head'],
+[data-part='page-head'] {
+  &::after {
+    content: '';
+    flex: 1;
+    border: 2px solid var(--sa-accent);
+    border-left: 0;
+    background: repeating-conic-gradient(var(--sa-accent) 0 25%, var(--sa-card) 0 50%) 0 0 / 4px 4px;
+  }
+}

@@ -1,9 +1,9 @@
 /**
- * Everything the wearer edits, as one plain value, and the changes they can make to it.
+ * Mosaic's part of the Doc, which holds the layouts, the Plugin panel library, and the colours, and the
+ * changes the wearer can make to it.
  *
- * The store keeps one Doc and swaps it for a new one on every change, so undo and redo are a list of
- * earlier Docs. Each change here is a plain function of the Doc, which is what lets the specs run
- * them without a page.
+ * The shell keeps the settings by key beside this part and the undo list over both. Each change here is a
+ * plain function of the part, which is what lets the specs run them without a page.
  */
 
 import type { Block, SizeKey } from '../../pkjs/types';
@@ -12,17 +12,21 @@ import { ROLE_NONE, cleanName } from '../layout/library';
 import { sizesLine, takesSize } from '../layout/fit';
 import type { LayoutRole } from '../layout/library';
 import { setFlag } from '../theme/codec';
-import { LIBRARY_FULL, NUMBERS_FULL, PANEL_NUMBERS, complicationPanel, copyName, newComplicationPanel, newPanelId, resized } from '../plugin/model';
-import { LIBRARY_MAX, PANEL_FIELDS, shareComplicationGauge } from '../../../paf/ts/readings/plugin-panels';
+import { LIBRARY_FULL, NUMBERS_FULL, PANEL_NUMBERS, complicationPanel, newPanelId, placedLine as placedOn, resized, sizeLabel, sizeText, spanOf } from '../../../paf/plugins/settings/app/plugins/model';
+import { deletePanel, duplicatePanel, savePanel, savePlace, showsComplication as complicationOn, tileComplication, tilePanel, tileSize as panelTileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
+import { LIBRARY_MAX, PANEL_FIELDS } from '../../../paf/ts/readings/plugin-panels';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
-import type { PickStamp } from '../model/plugin-view';
+import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { FaceSetup } from '../face';
-import type { SettingValue } from '../data';
-import { firstSpot, sizeLabel, sizeText, spanOf } from '../model/grid';
+import type { Doc } from '../../../paf/plugins/settings/app/store/doc';
+import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
+import { firstSpot } from '../model/grid';
 import { sizeKey } from '../layout/grid';
 import { moduleOf } from '../model/catalogue';
 import { THEME_MONO } from '../model/colours';
-import { placedPanels } from '../model/budget';
+import { placedPanels } from '../../../paf/plugins/settings/app/plugins/budget';
+
+export type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 
 /** A panel on a layout. A Plugin panel also names the library panel it shows. */
 export interface Placed extends Block {
@@ -43,16 +47,7 @@ export interface LayoutDoc {
   fromCustom?: boolean;
 }
 
-/**
- * A panel in the Plugin panel library. A complication panel also keeps the pick it was made for, which
- * rides in the library text on the phone and never in the watch's stores or an export.
- */
-export type LibraryPanel = PanelDef & {
-  /** The pick this variation was made or last saved for, which its warning goes by. */
-  madeFor?: PickStamp;
-};
-
-export interface Doc {
+export interface MosaicFace {
   layouts: LayoutDoc[];
   day: number;
   night: number;
@@ -62,23 +57,20 @@ export interface Doc {
   colors: ColorMap;
   headerless: FlagMap;
   borderless: FlagMap;
-  settings: Record<string, SettingValue>;
+  /** Whether the watch stays in view as the page scrolls, which is how the page looks and takes no undo step. */
   pin: boolean;
 }
 
-/** What a palette tile or an Add row places. */
-export type Tile =
-  | { kind: 'module'; module: number; size: SizeKey }
-  | { kind: 'plugin'; panel: string }
-  | { kind: 'complication'; complication: number; size: SizeKey; /** The pick a panel the tile makes is stamped with. */ madeFor?: PickStamp };
+/** The whole Doc a mosaic face edits: the settings by key, and mosaic's part. */
+export type MosaicDoc = Doc<MosaicFace>;
+
+/** What a palette tile or an Add row places: one of the face's own panels, or a plugin panel or a complication. */
+export type Tile = { kind: 'module'; module: number; size: SizeKey } | PanelTile;
 
 /** The part of a library panel's look the placed-panel sheet and the Look page change. */
 export type PanelLook = Partial<Pick<PanelDef, 'header' | 'border' | 'colours'>>;
 
-/** Keeping the watch in view or letting it scroll. The store sets it on every Doc in the history, so undo leaves it alone. */
-export type PinChange = { type: 'pin'; on: boolean };
-
-/** A change to the Doc. Every one of them goes on the undo list. */
+/** A change to mosaic's part. Every one of them goes on the undo list. A settings row's change is the shell's. */
 export type Change =
   | { type: 'place'; layout: number; tile: Tile; row: number; col: number }
   | { type: 'add'; layout: number; tile: Tile; /** The toast's line once it goes on, for a place made away from the watch. */ note?: string }
@@ -91,8 +83,6 @@ export type Change =
   | { type: 'rename'; layout: number; name: string }
   | { type: 'theme'; layout: number; theme: number }
   | { type: 'role'; role: LayoutRole; layout: number }
-  | { type: 'setting'; key: string; value: SettingValue }
-  | { type: 'reset'; values: Record<string, SettingValue>; note: string }
   | { type: 'colours'; module: number; record: ColorRecord }
   | { type: 'appearance'; colors: ColorMap; headerless: FlagMap; borderless: FlagMap }
   /** The colours reading an older Look string left off, put back beside the ones on Look. */
@@ -107,11 +97,31 @@ export type Change =
   | { type: 'deletePanel'; id: string }
   | { type: 'library'; library: LibraryPanel[]; note?: string };
 
-/** What a change did, beside the new Doc: a placed panel to open, or a line for the toast. */
+/** What a change did, beside the new part: a placed panel to open, or a line for the toast. */
 export interface Outcome {
-  doc: Doc;
+  doc: MosaicFace;
   placed?: string;
   note?: string;
+}
+
+/** An outcome as the settings plugin names its fields. */
+function faceOutcome(outcome: Outcome): FaceOutcome<MosaicFace> {
+  return { face: outcome.doc, placed: outcome.placed, note: outcome.note };
+}
+
+/**
+ * Every layout's placed Plugin panels by library id, which the plugin pages and the readings budget count.
+ *
+ * @param doc Mosaic's part.
+ * @return The library ids each layout places, in the layouts' order.
+ */
+export function layoutIds(doc: MosaicFace): string[][] {
+  return doc.layouts.map((layout) => pluginIds(layout.blocks));
+}
+
+/** The library ids a layout's blocks place. */
+function pluginIds(blocks: Placed[]): string[] {
+  return blocks.filter((block) => block.plugin).map((block) => block.plugin as string);
 }
 
 let counter = 0;
@@ -133,27 +143,21 @@ export function placedFrom(blocks: Block[]): Placed[] {
   return blocks.map((block) => ({ ...block, id: placedId() }));
 }
 
-/** A copy of the Doc with one layout swapped for a new one. */
-function withLayout(doc: Doc, index: number, change: Partial<LayoutDoc>): Doc {
+/** A copy of mosaic's part with one layout swapped for a new one. */
+function withLayout(doc: MosaicFace, index: number, change: Partial<LayoutDoc>): MosaicFace {
   return { ...doc, layouts: doc.layouts.map((layout, each) => (each === index ? { ...layout, ...change } : layout)) };
 }
 
 /** The size a tile places at: its own, or the library panel's. */
-function tileSize(doc: Doc, tile: Tile): SizeKey | null {
-  if (tile.kind === 'plugin') {
-    const panel = doc.library.find((each) => each.id === tile.panel);
-
-    return panel ? panel.size : null;
-  }
-
-  return tile.size;
+function tileSize(doc: MosaicFace, tile: Tile): SizeKey | null {
+  return tile.kind === 'module' ? tile.size : panelTileSize(doc.library, tile);
 }
 
 /**
  * The block a tile makes at a spot, and the library as it stands once the tile is placed. A
  * complication tile reuses the library's panel following that complication at that size, or makes one.
  */
-function blockFor(face: FaceSetup, doc: Doc, tile: Tile, row: number, col: number): { block: Placed; library: LibraryPanel[] } | null {
+function blockFor(face: FaceSetup, doc: MosaicFace, tile: Tile, row: number, col: number): { block: Placed; library: LibraryPanel[] } | null {
   const size = tileSize(doc, tile);
 
   if (!size) {
@@ -172,28 +176,9 @@ function blockFor(face: FaceSetup, doc: Doc, tile: Tile, row: number, col: numbe
     return null;
   }
 
-  if (tile.kind === 'plugin') {
-    return { block: { ...block, module: firstId, plugin: tile.panel }, library: doc.library };
-  }
+  const made = tilePanel(doc.library, tile);
 
-  const found = complicationPanel(doc.library, tile.complication, size);
-
-  if (found && found.id) {
-    return { block: { ...block, module: firstId, plugin: found.id }, library: doc.library };
-  }
-
-  // a complication with no panel at this size makes one, which a full library has no room for
-  if (doc.library.length >= LIBRARY_MAX) {
-    return null;
-  }
-
-  const made: LibraryPanel = newComplicationPanel(doc.library, tile.complication, size, newPanelId(doc.library));
-
-  if (tile.madeFor) {
-    made.madeFor = tile.madeFor;
-  }
-
-  return { block: { ...block, module: firstId, plugin: made.id }, library: doc.library.concat([made]) };
+  return 'panel' in made ? { block: { ...block, module: firstId, plugin: made.panel }, library: made.library } : null;
 }
 
 // the watch draws a built-in panel once per layout, so a second copy is refused, as on the Clay page. a
@@ -204,31 +189,17 @@ const ALREADY_PLACED = 'That panel is already on this layout.';
 export const COMPLICATION_PLACED = 'That complication is already on this layout.';
 
 /**
- * The complication a tile's panel follows: its own for a complication tile, and for a plugin tile, the one
- * its library panel follows. A tile that follows none gives undefined.
- */
-function tileComplication(doc: Doc, tile: Tile): number | undefined {
-  if (tile.kind === 'complication') {
-    return tile.complication;
-  }
-
-  const panel = tile.kind === 'plugin' ? doc.library.find((each) => each.id === tile.panel) : undefined;
-
-  return panel ? panel.complication : undefined;
-}
-
-/**
  * Whether a complication already shows on a layout, in any of its variations. Every variation reads the
  * one slot, so a second copy would only show the same reading twice, and a layout takes each complication
  * once the way it takes a built-in panel once.
  *
- * @param doc The Doc, for its library.
+ * @param doc Mosaic's part, for its library.
  * @param blocks The layout's blocks.
  * @param complication The complication, 1 to 5.
  * @return Whether a block on the layout follows it.
  */
-export function showsComplication(doc: Doc, blocks: Placed[], complication: number): boolean {
-  return blocks.some((block) => block.plugin !== undefined && doc.library.some((panel) => panel.id === block.plugin && panel.complication === complication));
+export function showsComplication(doc: MosaicFace, blocks: Placed[], complication: number): boolean {
+  return complicationOn(doc.library, pluginIds(blocks), complication);
 }
 
 /**
@@ -248,8 +219,8 @@ export function alreadyOn(blocks: Placed[], tile: Tile): boolean {
 }
 
 /** Whether a tile would put a second copy of a complication on a layout. */
-function secondCopy(doc: Doc, blocks: Placed[], tile: Tile): boolean {
-  const complication = tileComplication(doc, tile);
+function secondCopy(doc: MosaicFace, blocks: Placed[], tile: Tile): boolean {
+  const complication = tile.kind === 'module' ? undefined : tileComplication(doc.library, tile);
 
   return complication !== undefined && showsComplication(doc, blocks, complication);
 }
@@ -280,24 +251,24 @@ export function noRoomText(face: Pick<FaceSetup, 'name' | 'sizes'>, size: SizeKe
 /**
  * What a layout is called, its own name or its number, as the Clay page names it.
  *
- * @param doc The Doc.
+ * @param doc Mosaic's part.
  * @param index The layout.
  * @return The name.
  */
-export function layoutName(doc: Doc, index: number): string {
+export function layoutName(doc: MosaicFace, index: number): string {
   return doc.layouts[index].name || 'Layout ' + (index + 1);
 }
 
 /**
  * The toast's line for a panel placed away from the watch, where the wearer cannot see it land.
  *
- * @param doc The Doc, for the layout's name.
+ * @param doc Mosaic's part, for the layout's name.
  * @param layout The layout it went on.
  * @param name What the panel is called, such as `Complication 2`.
  * @return The line, such as `Placed Complication 2 on Day`.
  */
-export function placedLine(doc: Doc, layout: number, name: string): string {
-  return 'Placed ' + name + ' on ' + layoutName(doc, layout);
+export function placedLine(doc: MosaicFace, layout: number, name: string): string {
+  return placedOn(name, layoutName(doc, layout));
 }
 
 /**
@@ -318,15 +289,8 @@ function fits(face: FaceSetup, blocks: Placed[], row: number, col: number, w: nu
   return face.canPlace(blocks, row, col, w, h, ignoreIdx);
 }
 
-/** Whether a change to one panel's library entry would leave it at a size a placed block cannot follow. */
-function placedSizeChanged(doc: Doc, panel: PanelDef): boolean {
-  const before = doc.library.find((each) => each.id === panel.id);
-
-  return Boolean(before) && before?.size !== panel.size && doc.layouts.some((layout) => layout.blocks.some((block) => block.plugin === panel.id));
-}
-
 /** How many blocks across every layout show a library panel. */
-function placements(doc: Doc, id: string): number {
+function placements(doc: MosaicFace, id: string): number {
   return doc.layouts.reduce((count, layout) => count + layout.blocks.filter((block) => block.plugin === id).length, 0);
 }
 
@@ -336,11 +300,11 @@ function placements(doc: Doc, id: string): number {
  * one block on one layout places it, since every block follows the library panel's size, and only to a size
  * that holds all its fields, so a size chip never cuts one.
  *
- * @param doc The Doc.
+ * @param doc Mosaic's part.
  * @param id The library panel's id.
  * @return The sizes, or none for a panel the library lacks.
  */
-export function panelSizes(doc: Doc, id: string): SizeKey[] {
+export function panelSizes(doc: MosaicFace, id: string): SizeKey[] {
   const panel = doc.library.find((each) => each.id === id);
 
   if (!panel) {
@@ -364,7 +328,7 @@ export function panelSizes(doc: Doc, id: string): SizeKey[] {
  * its colours, border, header, and gauge. Any other plugin panel just takes the size. A one-row size always
  * draws Big, and a two-row size keeps the style the panel has.
  */
-function panelAt(doc: Doc, id: string, size: SizeKey): { plugin: string; library: LibraryPanel[] } | { note?: string } {
+function panelAt(doc: MosaicFace, id: string, size: SizeKey): { plugin: string; library: LibraryPanel[] } | { note?: string } {
   const panel = doc.library.find((each) => each.id === id);
 
   if (!panel || !panelSizes(doc, id).includes(size)) {
@@ -380,7 +344,7 @@ function panelAt(doc: Doc, id: string, size: SizeKey): { plugin: string; library
 
   // the variation it leaves keeps its watch number where it stays, so a variation placed nowhere yet needs a
   // number of its own, which the watch may have none of
-  if (staysPlaced && !(found && found.id && placements(doc, found.id) > 0) && placedPanels(doc).size >= PANEL_NUMBERS) {
+  if (staysPlaced && !(found && found.id && placements(doc, found.id) > 0) && placedPanels(layoutIds(doc)).size >= PANEL_NUMBERS) {
     return { note: NUMBERS_FULL };
   }
 
@@ -419,11 +383,11 @@ const PLACED_TWICE = 'A panel placed more than once keeps its size. Duplicate it
  * fields to make it one of the others.
  *
  * @param face The face, for the sizes it takes.
- * @param doc The Doc.
+ * @param doc Mosaic's part.
  * @param panel The library panel, or the editor's draft of it.
  * @return The line, or empty for a face with one size.
  */
-export function sizeNote(face: Pick<FaceSetup, 'sizes'>, doc: Doc, panel: PanelDef): string {
+export function sizeNote(face: Pick<FaceSetup, 'sizes'>, doc: MosaicFace, panel: PanelDef): string {
   if (panel.complication !== undefined) {
     return SIZE_ON_WATCH;
   }
@@ -492,11 +456,11 @@ function resetNote(face: FaceSetup, before: ColorRecord | undefined, after: Colo
  * Applies one change.
  *
  * @param face The face, for its grid rules and starters.
- * @param doc The Doc as it stands.
+ * @param doc Mosaic's part as it stands.
  * @param change The change.
- * @return The new Doc, or the same one when the change was refused, with what it did.
+ * @return The new part, or the same one when the change was refused, with what it did.
  */
-export function applyChange(face: FaceSetup, doc: Doc, change: Change): Outcome {
+export function applyChange(face: FaceSetup, doc: MosaicFace, change: Change): Outcome {
   switch (change.type) {
     case 'place': {
       const made = blockFor(face, doc, change.tile, change.row, change.col);
@@ -675,21 +639,11 @@ export function applyChange(face: FaceSetup, doc: Doc, change: Change): Outcome 
       return { doc: { ...doc, [change.role]: change.layout } };
     }
 
-    case 'setting':
-      return { doc: { ...doc, settings: { ...doc.settings, [change.key]: change.value } } };
-
-    case 'reset': {
-      // a reset with every value already at its default makes no undo step
-      const same = Object.keys(change.values).every((key) => String(doc.settings[key]) === String(change.values[key]));
-
-      return same ? { doc } : { doc: { ...doc, settings: { ...doc.settings, ...change.values } }, note: change.note };
-    }
-
     case 'colours': {
       const before = doc.colors[change.module];
       const same = CHANNEL_NAMES.every(([channel]) => (before ? (before[channel] ?? null) : null) === (change.record[channel] ?? null));
 
-      // an Apply that changes no channel leaves the Doc as it is, so it makes no undo step and keeps the
+      // an Apply that changes no channel leaves mosaic's part as it is, so it makes no undo step and keeps the
       // opening Bring Back up
       if (same) {
         return { doc };
@@ -722,48 +676,18 @@ export function applyChange(face: FaceSetup, doc: Doc, change: Change): Outcome 
     }
 
     case 'savePanel': {
-      if (!change.panel.id) {
-        return { doc };
-      }
+      const saved = savePanel(doc.library, layoutIds(doc), change.panel, (panel) => sizeNote(face, doc, panel));
 
-      const complication = change.panel.complication;
-
-      if (placedSizeChanged(doc, change.panel)) {
-        return { doc, note: sizeNote(face, doc, change.panel) };
-      }
-
-      const known = doc.library.some((each) => each.id === change.panel.id);
-
-      if (!known && doc.library.length >= LIBRARY_MAX) {
-        return { doc, note: LIBRARY_FULL };
-      }
-
-      const library = known ? doc.library.map((each) => (each.id === change.panel.id ? change.panel : each)) : doc.library.concat([change.panel]);
-
-      if (complication === undefined) {
-        return { doc: { ...doc, library } };
-      }
-
-      // every panel following one complication shares its slot, so they draw one bar and share one gauge
-      return { doc: { ...doc, library: shareComplicationGauge(library, complication, (change.panel.gauges || [])[0]) } };
+      return saved.library ? { doc: { ...doc, library: saved.library } } : { doc, note: saved.note };
     }
 
     case 'savePlace': {
-      const saved = applyChange(face, doc, { type: 'savePanel', panel: change.panel });
-
-      if (saved.doc === doc) {
-        return saved;
-      }
-
+      const save = (part: MosaicFace) => faceOutcome(applyChange(face, part, { type: 'savePanel', panel: change.panel }));
       // a saved panel always has an id, since savePanel turns one without away
-      const placed = applyChange(face, saved.doc, { type: 'place', layout: change.layout, tile: { kind: 'plugin', panel: change.panel.id as string }, row: change.row, col: change.col });
+      const place = (saved: MosaicFace) => faceOutcome(applyChange(face, saved, { type: 'place', layout: change.layout, tile: { kind: 'plugin', panel: change.panel.id as string }, row: change.row, col: change.col }));
+      const outcome = savePlace(doc, save, place, placedLine(doc, change.layout, change.panel.name));
 
-      // it goes in whole or not at all, so its one Undo never leaves a saved panel the wearer did not place
-      if (placed.doc === saved.doc) {
-        return { doc, note: placed.note };
-      }
-
-      return { doc: placed.doc, placed: placed.placed, note: placedLine(doc, change.layout, change.panel.name) };
+      return { doc: outcome.face, placed: outcome.placed, note: outcome.note };
     }
 
     case 'panelLook': {
@@ -777,35 +701,22 @@ export function applyChange(face: FaceSetup, doc: Doc, change: Change): Outcome 
     }
 
     case 'duplicatePanel': {
-      const panel = doc.library.find((each) => each.id === change.id);
+      const copied = duplicatePanel(doc.library, change.id);
 
-      // a complication has one variation at each size, so a copy of one at the same size is refused
-      if (!panel || panel.complication !== undefined) {
-        return { doc };
-      }
-
-      if (doc.library.length >= LIBRARY_MAX) {
-        return { doc, note: LIBRARY_FULL };
-      }
-
-      const copy: PanelDef = { ...panel, id: newPanelId(doc.library), name: copyName(panel.name, doc.library) };
-
-      delete copy.number;
-
-      return { doc: { ...doc, library: doc.library.concat([copy]) }, note: 'Made ' + copy.name };
+      return copied.library ? { doc: { ...doc, library: copied.library }, note: copied.note } : { doc, note: copied.note };
     }
 
     case 'deletePanel': {
-      const gone = doc.library.find((each) => each.id === change.id);
+      const deleted = deletePanel(doc.library, change.id);
 
-      if (!gone) {
+      if (!deleted.library) {
         return { doc };
       }
 
       // a panel goes from every layout it sits on as well, so no layout names a panel the library lost
       const layouts = doc.layouts.map((layout) => ({ ...layout, blocks: layout.blocks.filter((block) => block.plugin !== change.id) }));
 
-      return { doc: { ...doc, layouts, library: doc.library.filter((each) => each.id !== change.id) }, note: 'Deleted ' + gone.name };
+      return { doc: { ...doc, layouts, library: deleted.library }, note: deleted.note };
     }
 
     case 'library':
@@ -825,6 +736,6 @@ export function applyChange(face: FaceSetup, doc: Doc, change: Change): Outcome 
 export function isPluginModule(face: FaceSetup, module: number): boolean {
   const firstId = face.data.pluginFirstId;
 
-  return firstId !== null && module >= firstId && module < firstId + PANEL_NUMBERS;
+  return firstId !== null && module >= firstId && module < firstId + 16;
 }
 

@@ -1,0 +1,171 @@
+{
+  "steps": [
+    { "step": "open", "toast": "1 panel had Custom colours your watch never showed. [Bring Back]", "sent": [] },
+    {
+      "step": "pick a colour on Look",
+      "toast": "Reset colours on Sleep [Undo]",
+      "sent": [
+        {
+          "LAYOUT_NIGHT_MODE": "0",
+          "LAYOUT_NIGHT_START": "42",
+          "LAYOUT_NIGHT_END": "14",
+          "APPEARANCE_FACE_COLORS": false,
+          "APPEARANCE_POINTER_COLOR": "16711680",
+          "APPEARANCE_POINTER_INK": "16777215",
+          "APPEARANCE_REEL_COLOR": "16777215",
+          "APPEARANCE_REEL_INK": "0",
+          "APPEARANCE_HEADER_FONT": "0",
+          "CONNECTION_BLUETOOTH_ICON": true,
+          "APPEARANCE_QUIET_TIME_ICON": false,
+          "APPEARANCE_REDUCE_MOTION": false,
+          "CLOCK_TIME_FORMAT": "1",
+          "CLOCK_DATE_FORMAT": "%b %d",
+          "CLOCK_WEEK_START": "0",
+          "CLOCK_TIMEZONE_1": "",
+          "CLOCK_HOURLY_VIBE": "0",
+          "WEATHER_PROVIDER": "openmeteo",
+          "WEATHER_TEMPERATURE_UNIT": "1",
+          "WEATHER_WIND_UNIT": "0",
+          "WEATHER_WIND_DIRECTION": "0",
+          "LOCATION_USE_GPS": true,
+          "LOCATION_GPS_FALLBACK": true,
+          "LOCATION_NAME": "",
+          "HEALTH_GOAL_STEPS": "2",
+          "HEALTH_STEPS_MODE": "0",
+          "HEALTH_GOAL_DISTANCE": "2",
+          "HEALTH_DISTANCE_UNIT": "0",
+          "HEALTH_GOAL_CALORIES": "3",
+          "HEALTH_GOAL_ACTIVE": "1",
+          "HEALTH_GOAL_SLEEP": "2",
+          "HEALTH_GOAL_VIBE": "",
+          "HEALTH_GOAL_VIBE_CUSTOM": "",
+          "CONNECTION_VIBE_CONNECT": "0",
+          "CONNECTION_VIBE_DISCONNECT": "0",
+          "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"8,0,0,2,2;39,3,0,2,2\",\"3,0,0,2,2;15,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "LAYOUT": "8,0,0,2,2;39,3,0,2,2",
+          "LAYOUT_NIGHT": "3,0,0,2,2;15,3,0,2,2",
+          "LAYOUT_QUIET": "0",
+          "APPEARANCE_THEME": "2",
+          "LAYOUT_NIGHT_THEME": "1",
+          "LAYOUT_QUIET_THEME": "31",
+          "APPEARANCE_CUSTOM_COLORS": "~6IM...!Aw8.D|ID.nQB",
+          "LAYOUT_PIN": "0"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": "1 panel had Custom colours your watch never showed. [Bring Back]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Iw8.D!Aw8.D|ID.nQB" }]
+    },
+    {
+      "step": "tap Bring Back",
+      "toast": "Brought back colours on 1 panel [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6DDww.Iw8.D!Aw8.D|ID.nQB" }]
+    },
+    {
+      "step": "undo",
+      "toast": "1 panel had Custom colours your watch never showed. [Bring Back]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Iw8.D!Aw8.D|ID.nQB" }]
+    },
+    { "step": "redo", "toast": null, "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6DDww.Iw8.D!Aw8.D|ID.nQB" }] },
+    {
+      "step": "pick a theme for the Custom layout",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"8,0,0,2,2;39,3,0,2,2\",\"3,0,0,2,2;15,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[1,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "APPEARANCE_THEME": "1"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"8,0,0,2,2;39,3,0,2,2\",\"3,0,0,2,2;15,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "APPEARANCE_THEME": "2"
+        }
+      ]
+    },
+    {
+      "step": "turn a panel border off",
+      "toast": "Turned border off for Sleep at 2×2 [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6DDww.Iw8.D!Aw8.D|Ij.nQB" }]
+    },
+    { "step": "pick another time format", "toast": null, "sent": [{ "CLOCK_TIME_FORMAT": "4" }] },
+    {
+      "step": "remove the last panel",
+      "toast": "Removed Steps Graph [Undo]",
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"8,0,0,2,2\",\"3,0,0,2,2;15,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "LAYOUT": "8,0,0,2,2"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"8,0,0,2,2;39,3,0,2,2\",\"3,0,0,2,2;15,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "LAYOUT": "8,0,0,2,2;39,3,0,2,2"
+        }
+      ]
+    }
+  ],
+  "stored": {
+    "LAYOUT_NIGHT_MODE": "0",
+    "LAYOUT_NIGHT_START": "42",
+    "LAYOUT_NIGHT_END": "14",
+    "APPEARANCE_FACE_COLORS": false,
+    "APPEARANCE_POINTER_COLOR": "16711680",
+    "APPEARANCE_POINTER_INK": "16777215",
+    "APPEARANCE_REEL_COLOR": "16777215",
+    "APPEARANCE_REEL_INK": "0",
+    "APPEARANCE_HEADER_FONT": "0",
+    "CONNECTION_BLUETOOTH_ICON": true,
+    "APPEARANCE_QUIET_TIME_ICON": false,
+    "APPEARANCE_REDUCE_MOTION": false,
+    "CLOCK_TIME_FORMAT": "4",
+    "CLOCK_DATE_FORMAT": "%b %d",
+    "CLOCK_WEEK_START": "0",
+    "CLOCK_TIMEZONE_1": "",
+    "CLOCK_HOURLY_VIBE": "0",
+    "WEATHER_PROVIDER": "openmeteo",
+    "WEATHER_TEMPERATURE_UNIT": "1",
+    "WEATHER_WIND_UNIT": "0",
+    "WEATHER_WIND_DIRECTION": "0",
+    "LOCATION_USE_GPS": true,
+    "LOCATION_GPS_FALLBACK": true,
+    "LOCATION_NAME": "",
+    "HEALTH_GOAL_STEPS": "2",
+    "HEALTH_STEPS_MODE": "0",
+    "HEALTH_GOAL_DISTANCE": "2",
+    "HEALTH_DISTANCE_UNIT": "0",
+    "HEALTH_GOAL_CALORIES": "3",
+    "HEALTH_GOAL_ACTIVE": "1",
+    "HEALTH_GOAL_SLEEP": "2",
+    "HEALTH_GOAL_VIBE": "",
+    "HEALTH_GOAL_VIBE_CUSTOM": "",
+    "CONNECTION_VIBE_CONNECT": "0",
+    "CONNECTION_VIBE_DISCONNECT": "0",
+    "LAYOUT_SLOTS": "{\"layouts\":[\"8,0,0,2,2;39,3,0,2,2\",\"3,0,0,2,2;15,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Evening\",\"\",\"\",\"\"],\"themes\":[2,1,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+    "LAYOUT": "8,0,0,2,2;39,3,0,2,2",
+    "LAYOUT_NIGHT": "3,0,0,2,2;15,3,0,2,2",
+    "LAYOUT_QUIET": "0",
+    "APPEARANCE_THEME": "2",
+    "LAYOUT_NIGHT_THEME": "1",
+    "LAYOUT_QUIET_THEME": "31",
+    "APPEARANCE_CUSTOM_COLORS": "~6DDww.Iw8.D!Aw8.D|Ij.nQB",
+    "LAYOUT_PIN": "0",
+    "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+    "READINGS_PANELS_KEPT": "",
+    "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}"
+  }
+}

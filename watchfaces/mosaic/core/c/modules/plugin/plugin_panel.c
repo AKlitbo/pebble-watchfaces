@@ -461,6 +461,7 @@ const ModuleDef mod_plugin_def = {
     .sizes = SZ_1x2 | SZ_2x2 | SZ_1x4 | SZ_2x4,
     .features = FEATURE_READINGS,
     .body = plugin_body,
+    .theme_alias = MOD_PLUGIN_1,
 };
 
 ReadingsConfig plugin_panels_readings(void)

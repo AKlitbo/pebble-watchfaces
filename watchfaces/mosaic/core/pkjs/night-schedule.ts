@@ -1,32 +1,14 @@
 /**
- * The Clay rows that set when the night layout takes over.
+ * The Clay rows that set when the night layout takes over, the framework's night schedule rows in the
+ * family's keys and words.
  *
- * Both faces in the family ask the same three questions and store them under the same keys, so
- * the rows are built once here rather than written out twice and drifting.
- *
- * The wording names both ends of the swap. Naming only sunset reads as a one-way trip
- * into night with no way back. The two clocks double as the fixed schedule and as the fallback
- * whenever the watch has no sun readings, so nobody has to be asked what happens before the
- * weather has arrived.
+ * The wording names both ends of the swap. Naming only sunset reads as a one-way trip into night with no way
+ * back. The two clocks double as the fixed schedule and as the fallback whenever the watch has no sun
+ * readings, so nobody has to be asked what happens before the weather has arrived.
  */
 
 import type { ClayConfigItem } from '../../paf/ts/clay/types';
-
-/** How the swap is triggered. The values line up with the watch's own NightSchedMode. */
-const MODE_OPTIONS = [
-  { label: 'Never', value: 0 },
-  { label: 'At Sunset & Sunrise', value: 1 },
-  { label: 'At Custom Times', value: 2 },
-];
-
-// half-hour steps, matching the slot the watch stores. a free-text time would need its own
-// validation and would hit the empty-string problem the layout marker exists for
-const HALF_HOURS = Array.from({ length: 48 }, (_, slot) => {
-  const hour = Math.floor(slot / 2);
-  const minute = slot % 2 ? '30' : '00';
-
-  return { label: (hour < 10 ? '0' : '') + hour + ':' + minute, value: slot };
-});
+import { NIGHT_MODE, nightScheduleRows } from '../../paf/ts/clay/night-schedule-rows';
 
 /**
  * The three rows, ready to drop into a config section under the layout builder.
@@ -34,32 +16,16 @@ const HALF_HOURS = Array.from({ length: 48 }, (_, slot) => {
  * @return The mode picker and the two clocks, in the order they should appear.
  */
 export function nightScheduleItems(): ClayConfigItem[] {
-  return [
-    {
-      type: 'select',
-      messageKey: 'LAYOUT_NIGHT_MODE',
-      label: 'Swap Day & Night Layouts',
-      defaultValue: 0,
-      options: MODE_OPTIONS,
-      description: 'Switches between your Day and Night layouts on its own. At Sunset & Sunrise uses your weather source, and the Night Starts and Night Ends times until it has them.',
+  return nightScheduleRows({
+    keys: { mode: 'LAYOUT_NIGHT_MODE', start: 'LAYOUT_NIGHT_START', end: 'LAYOUT_NIGHT_END' },
+    labels: { mode: 'Swap Day & Night Layouts', start: 'Night Starts', end: 'Night Ends' },
+    help: {
+      mode: 'Switches between your Day and Night layouts on its own. At Sunset & Sunrise uses your weather source, and the Night Starts and Night Ends times until it has them.',
+      start: 'When to switch to the Night layout. At Sunset & Sunrise uses it too, until the watch has a sunset time.',
+      end: 'When to return to the Day layout. At Sunset & Sunrise uses it too, until the watch has a sunrise time.',
     },
-    {
-      type: 'select',
-      messageKey: 'LAYOUT_NIGHT_START',
-      label: 'Night Starts',
-      defaultValue: 42, // 21:00
-      options: HALF_HOURS,
-      description: 'When to switch to the Night layout. At Sunset & Sunrise uses it too, until the watch has a sunset time.',
-      visibleWhen: { key: 'LAYOUT_NIGHT_MODE', in: [1, 2] },
-    },
-    {
-      type: 'select',
-      messageKey: 'LAYOUT_NIGHT_END',
-      label: 'Night Ends',
-      defaultValue: 14, // 07:00
-      options: HALF_HOURS,
-      description: 'When to return to the Day layout. At Sunset & Sunrise uses it too, until the watch has a sunrise time.',
-      visibleWhen: { key: 'LAYOUT_NIGHT_MODE', in: [1, 2] },
-    },
-  ];
+    modes: { never: 'Never', sun: 'At Sunset & Sunrise', custom: 'At Custom Times' },
+    // 21:00 and 07:00
+    defaults: { mode: NIGHT_MODE.never, start: 42, end: 14 },
+  });
 }

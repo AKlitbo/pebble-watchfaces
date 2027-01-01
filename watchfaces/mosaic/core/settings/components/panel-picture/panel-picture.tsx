@@ -2,10 +2,10 @@
 
 import { useId, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { ROUND_WATCH } from '../../layout/round';
-import { usePicture } from '../../pictures';
-import { useMask } from './mask-loader.ts';
-import { cropMask, paintPanel } from './paint.ts';
-import { titleOn } from '../example-panel/example-panel.ts';
+import { usePicture } from '../../../../paf/plugins/settings/app/pictures/source';
+import { cropIndexed, useIndexed } from '../../../../paf/plugins/settings/app/pictures/indexed';
+import { paintPanel } from './paint.ts';
+import { titleOn } from '../../model/colours';
 import { HEADER_H, RIM_BAR_H, bareValue, barPlace, boxCaption, boxFontSize, headerFit, ringLabel, rowBars, rowCount } from './panel-picture.ts';
 import type { BoxColours, Inset, Picture, RimBar, RingHeader } from './panel-picture.ts';
 import './panel-picture.scss';
@@ -31,7 +31,7 @@ interface Props {
  * @return The picture.
  */
 function MaskPicture({ picture, width, height, fill }: { picture: Extract<Picture, { kind: 'mask' }>; width: number; height: number; fill: boolean }) {
-  const mask = useMask(picture.src);
+  const mask = useIndexed(picture.src);
   const canvas = useRef<HTMLCanvasElement>(null);
   const { look, formulas, area } = picture;
   // a new picture object comes with every draw, so the painting goes by what it paints
@@ -43,7 +43,7 @@ function MaskPicture({ picture, width, height, fill }: { picture: Extract<Pictur
     }
 
     // a round strip has the panel in every spot it can sit in, so only the spot's own piece is painted
-    const part = area ? cropMask(mask, area) : mask;
+    const part = area ? cropIndexed(mask, area) : mask;
     const rgba = part && paintPanel(part, formulas, look);
 
     return part && rgba ? new ImageData(rgba, part.width, part.height) : null;

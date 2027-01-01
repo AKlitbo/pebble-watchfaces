@@ -116,9 +116,13 @@ static void min_big_body(GridCtx *gctx)
 // the date's second line, the month and the day of the month, whichever way round the date format has them
 static void month_line(char *out, size_t n, const struct tm *tick)
 {
+    int day = mosaic_date_field_at('d');
+    int month = mosaic_date_field_at('b');
+    month = month >= 0 ? month : mosaic_date_field_at('m');
+
     char name[16];
     strftime(name, sizeof(name), "%B", tick);
-    if (mosaic_date_day_first())
+    if (day >= 0 && day < month)
     {
         snprintf(out, n, "%d %s", tick->tm_mday, name);
     }

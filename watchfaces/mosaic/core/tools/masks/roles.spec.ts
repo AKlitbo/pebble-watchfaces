@@ -3,8 +3,8 @@
  *
  * The settings page paints every mask with these functions, so each one has to land on the colour the C lands
  * on, rounding and all. The answers below are worked by hand from the C, never with the same sums. The branches
- * worth pinning are the label's flip, band's choice between dimmed and halfway, and the two blend steps, since
- * each is one comparison or one weight away from painting every header or rim track a shade off. The formula
+ * worth pinning are the label's flip, band's choice between dimmed and halfway, and the rim mix, since each is
+ * one comparison or one weight away from painting every header or rim track a shade off. The formula
  * strings are pinned as well, since the page reads them back from the generated data, and so is the painter
  * dropping only the border's pixels with Border off.
  */
@@ -14,7 +14,6 @@ import {
   band,
   baseFormulas,
   baseLook,
-  blend,
   dimmed,
   evaluate,
   formatFormula,
@@ -102,46 +101,6 @@ describe('band', () => {
     const result = band(BLACK, WHITE);
 
     expect(result).toBe(0b101010);
-  });
-});
-
-describe('blend', () => {
-  /** A third of white over black is dark grey, the faint edge of a white icon. */
-  test('lays a third on at step 1', () => {
-    const result = blend(WHITE, BLACK, 1);
-
-    expect(result).toBe(0b010101);
-  });
-
-  /** Two thirds of white over black is light grey, the strong edge of a white icon. */
-  test('lays two thirds on at step 2', () => {
-    const result = blend(WHITE, BLACK, 2);
-
-    expect(result).toBe(0b101010);
-  });
-
-  /** A third of black over white is light grey. Swapped weights would paint it dark grey. */
-  test('weighs the top colour, not the bottom, at step 1', () => {
-    const result = blend(BLACK, WHITE, 1);
-
-    expect(result).toBe(0b101010);
-  });
-
-  /** Each channel rounds on its own, so red over blue mixes to a purple leaning the right way at each step. */
-  test.each([
-    [1, 0b010010],
-    [2, 0b100001],
-  ] as const)('mixes each channel on its own at step %i', (step, expected) => {
-    const result = blend(0b110000, 0b000011, step);
-
-    expect(result).toBe(expected);
-  });
-
-  /** A channel at 1 a third over 0 rounds down to 0, and that is the edge the probes have to find. */
-  test('rounds a faint dark grey away to black', () => {
-    const result = blend(0b010101, BLACK, 1);
-
-    expect(result).toBe(BLACK);
   });
 });
 

@@ -1,0 +1,660 @@
+{
+  "steps": [
+    { "step": "open", "toast": null, "sent": [] },
+    { "step": "export a backup", "toast": null, "sent": [] },
+    {
+      "step": "remove the last panel",
+      "toast": "Removed Weather [Undo]",
+      "sent": [
+        {
+          "LAYOUT_NIGHT_MODE": 0,
+          "LAYOUT_NIGHT_START": 42,
+          "LAYOUT_NIGHT_END": 14,
+          "APPEARANCE_FACE_COLORS": false,
+          "APPEARANCE_POINTER_COLOR": 16711680,
+          "APPEARANCE_POINTER_INK": 16777215,
+          "APPEARANCE_REEL_COLOR": 16777215,
+          "APPEARANCE_REEL_INK": 0,
+          "APPEARANCE_HEADER_FONT": 0,
+          "CONNECTION_BLUETOOTH_ICON": true,
+          "APPEARANCE_QUIET_TIME_ICON": false,
+          "APPEARANCE_REDUCE_MOTION": false,
+          "CLOCK_TIME_FORMAT": 0,
+          "CLOCK_DATE_FORMAT": "%b %d",
+          "CLOCK_WEEK_START": 0,
+          "CLOCK_TIMEZONE_1": "",
+          "CLOCK_HOURLY_VIBE": 0,
+          "WEATHER_PROVIDER": "openmeteo",
+          "WEATHER_TEMPERATURE_UNIT": 0,
+          "WEATHER_WIND_UNIT": 0,
+          "WEATHER_WIND_DIRECTION": 0,
+          "LOCATION_USE_GPS": true,
+          "LOCATION_GPS_FALLBACK": true,
+          "LOCATION_NAME": "",
+          "HEALTH_GOAL_STEPS": 2,
+          "HEALTH_STEPS_MODE": 0,
+          "HEALTH_GOAL_DISTANCE": 2,
+          "HEALTH_DISTANCE_UNIT": 0,
+          "HEALTH_GOAL_CALORIES": 3,
+          "HEALTH_GOAL_ACTIVE": 1,
+          "HEALTH_GOAL_SLEEP": 2,
+          "HEALTH_GOAL_VIBE": "",
+          "HEALTH_GOAL_VIBE_CUSTOM": "",
+          "CONNECTION_VIBE_CONNECT": 0,
+          "CONNECTION_VIBE_DISCONNECT": 0,
+          "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;17,1,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[0,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "2,0,0,2,1;17,1,0,2,1",
+          "LAYOUT_NIGHT": "0",
+          "LAYOUT_QUIET": "0",
+          "APPEARANCE_THEME": "0",
+          "LAYOUT_NIGHT_THEME": "31",
+          "LAYOUT_QUIET_THEME": "31",
+          "APPEARANCE_CUSTOM_COLORS": "0",
+          "LAYOUT_PIN": "0"
+        }
+      ]
+    },
+    {
+      "step": "remove the first panel",
+      "toast": "Removed Battery [Undo]",
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"17,1,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[0,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "17,1,0,2,1"
+        }
+      ]
+    },
+    {
+      "step": "place a panel in the open spot",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"19,0,0,2,1;17,1,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[0,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "19,0,0,2,1;17,1,0,2,1"
+        }
+      ]
+    },
+    {
+      "step": "move the panel just placed",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"17,1,0,2,1;19,3,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[0,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "17,1,0,2,1;19,3,0,2,1"
+        }
+      ]
+    },
+    { "step": "drop a panel on top of another", "toast": null, "sent": [] },
+    {
+      "step": "swap the first panel for another",
+      "toast": "Swapped in Beats [Undo]",
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"16,1,0,2,1;19,3,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[0,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "16,1,0,2,1;19,3,0,2,1"
+        }
+      ]
+    },
+    { "step": "resize a panel to another size", "toast": "Swapped in Beats [Undo]", "sent": [] },
+    {
+      "step": "turn a panel header off",
+      "toast": "Turned header off for Beats at 1×2 [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6|QB." }]
+    },
+    {
+      "step": "turn a panel border off",
+      "toast": "Turned border off for Beats at 1×2 [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6|QR." }]
+    },
+    {
+      "step": "turn the header back on",
+      "toast": "Turned header on for Beats at 1×2 [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6|QQ." }]
+    },
+    {
+      "step": "give a panel all five Look colours",
+      "toast": null,
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~7Qw8DMA|QQ." }]
+    },
+    {
+      "step": "reset its background to the theme",
+      "toast": "Reset background on Beats [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Qw8DM|QQ." }]
+    },
+    {
+      "step": "reset all its colours",
+      "toast": "Reset colours on Beats [Undo]",
+      "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6|QQ." }]
+    },
+    { "step": "undo", "toast": null, "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Qw8DM|QQ." }] },
+    { "step": "undo", "toast": null, "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~7Qw8DMA|QQ." }] },
+    { "step": "redo", "toast": null, "sent": [{ "APPEARANCE_CUSTOM_COLORS": "~6Qw8DM|QQ." }] },
+    {
+      "step": "pick a theme for the layout",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"16,1,0,2,1;19,3,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "APPEARANCE_THEME": "3"
+        }
+      ]
+    },
+    { "step": "keep the watch in view", "toast": null, "sent": [{ "LAYOUT_PIN": "1" }] },
+    {
+      "step": "tap a tile to add it",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "45,0,0,2,1;16,1,0,2,1;19,3,0,2,1"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"16,1,0,2,1;19,3,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "16,1,0,2,1;19,3,0,2,1"
+        }
+      ]
+    },
+    {
+      "step": "redo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "45,0,0,2,1;16,1,0,2,1;19,3,0,2,1"
+        }
+      ]
+    },
+    { "step": "open Plugins & Complications", "toast": null, "sent": [] },
+    {
+      "step": "make a plugin panel and place it",
+      "toast": "Placed Lounge on Layout 1 [Undo]",
+      "sent": [
+        {
+          "READINGS_PANELS": "10BN.....---------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "0|ij9MLh1bTnqcDyttjkocPw|home/sensors|living|temperature||o",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1}]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1"
+        }
+      ]
+    },
+    {
+      "step": "edit its colours and border",
+      "toast": null,
+      "sent": [
+        {
+          "READINGS_PANELS": "10bNw8DMB---------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1}]}"
+        }
+      ]
+    },
+    {
+      "step": "give it its own header text",
+      "toast": null,
+      "sent": [
+        {
+          "READINGS_PANELS": "10bOw8DMB---------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "0|ij9MLh1bTnqcDyttjkocPw|home/sensors|living|temperature|HOME|o",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1}]}"
+        }
+      ]
+    },
+    {
+      "step": "turn its header off from its sheet",
+      "toast": null,
+      "sent": [
+        {
+          "READINGS_PANELS": "10b-w8DMB---------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"off\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1}]}"
+        }
+      ]
+    },
+    {
+      "step": "turn its header back on",
+      "toast": null,
+      "sent": [
+        {
+          "READINGS_PANELS": "10bOw8DMB---------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1}]}"
+        }
+      ]
+    },
+    {
+      "step": "duplicate it",
+      "toast": "Made Lounge copy",
+      "sent": [
+        {
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1},{\"name\":\"Lounge copy\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p2\"}]}"
+        }
+      ]
+    },
+    {
+      "step": "delete the copy from its editor",
+      "toast": "Deleted Lounge copy [Undo]",
+      "sent": [
+        {
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1}]}"
+        }
+      ]
+    },
+    {
+      "step": "make a two field panel that only saves",
+      "toast": "Saved Garage but did not place it. No room on the watch. Swap or remove a panel first. Or pick a smaller size.",
+      "sent": [
+        {
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1},{\"name\":\"Garage\",\"size\":\"2x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"garage\",\"label\":\"Garage\"},\"fields\":[\"temperature\",\"humidity\"]},\"gauges\":[{\"mode\":\"off\"},{\"mode\":\"plugin\"}],\"id\":\"p2\"}]}"
+        }
+      ]
+    },
+    {
+      "step": "make room for a complication",
+      "toast": "Removed Lounge [Undo]",
+      "sent": [
+        {
+          "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\"},{\"name\":\"Garage\",\"size\":\"2x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"garage\",\"label\":\"Garage\"},\"fields\":[\"temperature\",\"humidity\"]},\"gauges\":[{\"mode\":\"off\"},{\"mode\":\"plugin\"}],\"id\":\"p2\"}]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "45,0,0,2,1;16,1,0,2,1;19,3,0,2,1"
+        }
+      ]
+    },
+    {
+      "step": "place a complication from its edit view",
+      "toast": "Placed Complication 2 on Layout 1 [Undo]",
+      "sent": [
+        {
+          "READINGS_PANELS": "b0BF.....---------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "0|c2|",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\"},{\"name\":\"Garage\",\"size\":\"2x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"garage\",\"label\":\"Garage\"},\"fields\":[\"temperature\",\"humidity\"]},\"gauges\":[{\"mode\":\"off\"},{\"mode\":\"plugin\"}],\"id\":\"p2\"},{\"name\":\"Complication 2\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"field\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"complication\":2,\"madeFor\":{\"category\":\"phone\",\"item\":\"battery\",\"index\":0,\"property\":\"level\",\"value\":\"Phone: Battery\"},\"id\":\"p3\",\"number\":1}]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1"
+        }
+      ]
+    },
+    {
+      "step": "resize the complication",
+      "toast": "No room for that size here. Move the panel or make room first.",
+      "sent": []
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\"},{\"name\":\"Garage\",\"size\":\"2x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"garage\",\"label\":\"Garage\"},\"fields\":[\"temperature\",\"humidity\"]},\"gauges\":[{\"mode\":\"off\"},{\"mode\":\"plugin\"}],\"id\":\"p2\"}]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "45,0,0,2,1;16,1,0,2,1;19,3,0,2,1"
+        }
+      ]
+    },
+    {
+      "step": "redo",
+      "toast": null,
+      "sent": [
+        {
+          "READINGS_PANELS": "b0BF.....---------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "0|c2|",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\"},{\"name\":\"Garage\",\"size\":\"2x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"garage\",\"label\":\"Garage\"},\"fields\":[\"temperature\",\"humidity\"]},\"gauges\":[{\"mode\":\"off\"},{\"mode\":\"plugin\"}],\"id\":\"p2\"},{\"name\":\"Complication 2\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"field\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"complication\":2,\"madeFor\":{\"category\":\"phone\",\"item\":\"battery\",\"index\":0,\"property\":\"level\",\"value\":\"Phone: Battery\"},\"id\":\"p3\",\"number\":1}]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1"
+        }
+      ]
+    },
+    { "step": "back to Build", "toast": null, "sent": [] },
+    { "step": "open the Layouts sheet", "toast": null, "sent": [] },
+    { "step": "open layout 2", "toast": null, "sent": [] },
+    {
+      "step": "start layout 2 from a starter",
+      "toast": "Started from Default [Undo]",
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}"
+        }
+      ]
+    },
+    {
+      "step": "name layout 2 and press Enter",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}"
+        }
+      ]
+    },
+    {
+      "step": "use layout 2 for Night",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":1,\"quiet\":-1}",
+          "LAYOUT_NIGHT": "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2",
+          "LAYOUT_NIGHT_THEME": "0"
+        }
+      ]
+    },
+    {
+      "step": "use layout 2 for Quiet Time",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":1,\"quiet\":1}",
+          "LAYOUT_QUIET": "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2",
+          "LAYOUT_QUIET_THEME": "0"
+        }
+      ]
+    },
+    { "step": "open layout 3", "toast": null, "sent": [] },
+    {
+      "step": "copy a layout into layout 3",
+      "toast": "Copied from Layout 1 [Undo]",
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":1,\"quiet\":1}"
+        }
+      ]
+    },
+    {
+      "step": "name layout 3 and tap away",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"Spare\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":1,\"quiet\":1}"
+        }
+      ]
+    },
+    {
+      "step": "clear layout 3",
+      "toast": "Cleared the layout [Undo]",
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"Spare\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":1,\"quiet\":1}"
+        }
+      ]
+    },
+    { "step": "open layout 2 again", "toast": "Cleared the layout [Undo]", "sent": [] },
+    {
+      "step": "tap Night again",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"Spare\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":1}",
+          "LAYOUT_NIGHT": "0",
+          "LAYOUT_NIGHT_THEME": "31"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"Spare\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":1,\"quiet\":1}",
+          "LAYOUT_NIGHT": "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2",
+          "LAYOUT_NIGHT_THEME": "0"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"Spare\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":1,\"quiet\":1}"
+        }
+      ]
+    },
+    { "step": "close the Layouts sheet", "toast": null, "sent": [] },
+    { "step": "open layout 1", "toast": null, "sent": [] },
+    { "step": "pick another time format", "toast": null, "sent": [{ "CLOCK_TIME_FORMAT": "1" }] },
+    { "step": "pick another date format", "toast": null, "sent": [{ "CLOCK_DATE_FORMAT": "%b %d %Y" }] },
+    { "step": "pick another temperature unit", "toast": null, "sent": [{ "WEATHER_TEMPERATURE_UNIT": "1" }] },
+    { "step": "turn GPS off", "toast": null, "sent": [{ "LOCATION_USE_GPS": false }] },
+    {
+      "step": "search LOCATION_NAME for London and pick it",
+      "toast": null,
+      "sent": [
+        {
+          "LOCATION_NAME": "{\"lat\":51.50853,\"lon\":-0.12574,\"label\":\"London, England, United Kingdom\",\"offset\":60,\"tz\":\"Europe/London\"}"
+        }
+      ]
+    },
+    {
+      "step": "search CLOCK_TIMEZONE_1 for Tokyo and pick it",
+      "toast": null,
+      "sent": [{ "CLOCK_TIMEZONE_1": "{\"label\":\"Tokyo\",\"offset\":540,\"tz\":\"Asia/Tokyo\",\"fixed\":false}" }]
+    },
+    { "step": "clear the weather location", "toast": null, "sent": [{ "LOCATION_NAME": "" }] },
+    { "step": "pick the Pebble app as the weather source", "toast": null, "sent": [{ "WEATHER_PROVIDER": "plugin" }] },
+    { "step": "pick night mode by time", "toast": null, "sent": [{ "LAYOUT_NIGHT_MODE": "1" }] },
+    { "step": "pick a custom goal buzz", "toast": null, "sent": [{ "HEALTH_GOAL_VIBE": "C" }] },
+    {
+      "step": "type a buzz pattern and press Enter",
+      "toast": null,
+      "sent": [{ "HEALTH_GOAL_VIBE_CUSTOM": "200 100 200" }]
+    },
+    { "step": "type another pattern and tap away", "toast": null, "sent": [{ "HEALTH_GOAL_VIBE_CUSTOM": "400" }] },
+    { "step": "pick another step goal", "toast": null, "sent": [{ "HEALTH_GOAL_STEPS": "3" }] },
+    { "step": "pick another disconnect buzz", "toast": null, "sent": [{ "CONNECTION_VIBE_DISCONNECT": "1" }] },
+    { "step": "pick another header font", "toast": null, "sent": [{ "APPEARANCE_HEADER_FONT": "1" }] },
+    { "step": "turn face colours on", "toast": null, "sent": [{ "APPEARANCE_FACE_COLORS": true }] },
+    { "step": "paint the pointer yellow", "toast": null, "sent": [{ "APPEARANCE_POINTER_COLOR": 16776960 }] },
+    { "step": "paint the reel ink blue", "toast": null, "sent": [{ "APPEARANCE_REEL_INK": 255 }] },
+    {
+      "step": "reset the face colours",
+      "toast": "Reset face colours [Undo]",
+      "sent": [{ "APPEARANCE_POINTER_COLOR": 16711680, "APPEARANCE_REEL_INK": 0 }]
+    },
+    { "step": "turn reduce motion on", "toast": null, "sent": [{ "APPEARANCE_REDUCE_MOTION": true }] },
+    { "step": "undo", "toast": null, "sent": [{ "APPEARANCE_REDUCE_MOTION": false }] },
+    { "step": "undo", "toast": null, "sent": [{ "APPEARANCE_POINTER_COLOR": 16776960, "APPEARANCE_REEL_INK": 255 }] },
+    { "step": "redo", "toast": null, "sent": [{ "APPEARANCE_POINTER_COLOR": 16711680, "APPEARANCE_REEL_INK": 0 }] },
+    {
+      "step": "import the opening backup as it ticks",
+      "toast": "Imported Layouts, Look, and Settings [Undo]",
+      "sent": [
+        {
+          "LAYOUT_NIGHT_MODE": 0,
+          "APPEARANCE_FACE_COLORS": false,
+          "APPEARANCE_HEADER_FONT": 0,
+          "CLOCK_TIME_FORMAT": 0,
+          "CLOCK_DATE_FORMAT": "%b %d",
+          "CLOCK_TIMEZONE_1": "",
+          "WEATHER_PROVIDER": "openmeteo",
+          "WEATHER_TEMPERATURE_UNIT": 0,
+          "LOCATION_USE_GPS": true,
+          "HEALTH_GOAL_STEPS": 2,
+          "HEALTH_GOAL_VIBE": "",
+          "HEALTH_GOAL_VIBE_CUSTOM": "",
+          "CONNECTION_VIBE_DISCONNECT": 0,
+          "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[0,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2",
+          "LAYOUT_NIGHT": "0",
+          "LAYOUT_QUIET": "0",
+          "APPEARANCE_THEME": "0",
+          "LAYOUT_NIGHT_THEME": "31",
+          "LAYOUT_QUIET_THEME": "31",
+          "APPEARANCE_CUSTOM_COLORS": "0"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "LAYOUT_NIGHT_MODE": "1",
+          "APPEARANCE_FACE_COLORS": true,
+          "APPEARANCE_HEADER_FONT": "1",
+          "CLOCK_TIME_FORMAT": "1",
+          "CLOCK_DATE_FORMAT": "%b %d %Y",
+          "CLOCK_TIMEZONE_1": "{\"label\":\"Tokyo\",\"offset\":540,\"tz\":\"Asia/Tokyo\",\"fixed\":false}",
+          "WEATHER_PROVIDER": "plugin",
+          "WEATHER_TEMPERATURE_UNIT": "1",
+          "LOCATION_USE_GPS": false,
+          "HEALTH_GOAL_STEPS": "3",
+          "HEALTH_GOAL_VIBE": "C",
+          "HEALTH_GOAL_VIBE_CUSTOM": "400",
+          "CONNECTION_VIBE_DISCONNECT": "1",
+          "READINGS_PANELS": "b0BF.....---------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "0|c2|",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\"},{\"name\":\"Garage\",\"size\":\"2x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"garage\",\"label\":\"Garage\"},\"fields\":[\"temperature\",\"humidity\"]},\"gauges\":[{\"mode\":\"off\"},{\"mode\":\"plugin\"}],\"id\":\"p2\"},{\"name\":\"Complication 2\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"field\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"complication\":2,\"madeFor\":{\"category\":\"phone\",\"item\":\"battery\",\"index\":0,\"property\":\"level\",\"value\":\"Phone: Battery\"},\"id\":\"p3\",\"number\":1}]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1\",\"0\",\"0\"],\"names\":[\"\",\"Gym Day\",\"Spare\",\"\",\"\"],\"themes\":[3,0,0,0,0],\"day\":0,\"night\":1,\"quiet\":1}",
+          "LAYOUT": "45,0,0,2,1;16,1,0,2,1;19,3,0,2,1;80,4,0,2,1",
+          "LAYOUT_NIGHT": "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2",
+          "LAYOUT_QUIET": "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2",
+          "APPEARANCE_THEME": "3",
+          "LAYOUT_NIGHT_THEME": "0",
+          "LAYOUT_QUIET_THEME": "0",
+          "APPEARANCE_CUSTOM_COLORS": "~6Qw8DM|QQ."
+        }
+      ]
+    },
+    {
+      "step": "import it again with Layouts unticked",
+      "toast": "Imported Look and Settings [Undo]",
+      "sent": [
+        {
+          "APPEARANCE_FACE_COLORS": false,
+          "APPEARANCE_HEADER_FONT": 0,
+          "CLOCK_TIME_FORMAT": 0,
+          "CLOCK_DATE_FORMAT": "%b %d",
+          "CLOCK_TIMEZONE_1": "",
+          "WEATHER_PROVIDER": "openmeteo",
+          "WEATHER_TEMPERATURE_UNIT": 0,
+          "LOCATION_USE_GPS": true,
+          "HEALTH_GOAL_STEPS": 2,
+          "HEALTH_GOAL_VIBE": "",
+          "HEALTH_GOAL_VIBE_CUSTOM": "",
+          "CONNECTION_VIBE_DISCONNECT": 0,
+          "APPEARANCE_CUSTOM_COLORS": "0"
+        }
+      ]
+    },
+    {
+      "step": "undo",
+      "toast": null,
+      "sent": [
+        {
+          "APPEARANCE_FACE_COLORS": true,
+          "APPEARANCE_HEADER_FONT": "1",
+          "CLOCK_TIME_FORMAT": "1",
+          "CLOCK_DATE_FORMAT": "%b %d %Y",
+          "CLOCK_TIMEZONE_1": "{\"label\":\"Tokyo\",\"offset\":540,\"tz\":\"Asia/Tokyo\",\"fixed\":false}",
+          "WEATHER_PROVIDER": "plugin",
+          "WEATHER_TEMPERATURE_UNIT": "1",
+          "LOCATION_USE_GPS": false,
+          "HEALTH_GOAL_STEPS": "3",
+          "HEALTH_GOAL_VIBE": "C",
+          "HEALTH_GOAL_VIBE_CUSTOM": "400",
+          "CONNECTION_VIBE_DISCONNECT": "1",
+          "APPEARANCE_CUSTOM_COLORS": "~6Qw8DM|QQ."
+        }
+      ]
+    },
+    {
+      "step": "redo",
+      "toast": null,
+      "sent": [
+        {
+          "APPEARANCE_FACE_COLORS": false,
+          "APPEARANCE_HEADER_FONT": 0,
+          "CLOCK_TIME_FORMAT": 0,
+          "CLOCK_DATE_FORMAT": "%b %d",
+          "CLOCK_TIMEZONE_1": "",
+          "WEATHER_PROVIDER": "openmeteo",
+          "WEATHER_TEMPERATURE_UNIT": 0,
+          "LOCATION_USE_GPS": true,
+          "HEALTH_GOAL_STEPS": 2,
+          "HEALTH_GOAL_VIBE": "",
+          "HEALTH_GOAL_VIBE_CUSTOM": "",
+          "CONNECTION_VIBE_DISCONNECT": 0,
+          "APPEARANCE_CUSTOM_COLORS": "0"
+        }
+      ]
+    },
+    {
+      "step": "import it whole again",
+      "toast": "Imported Layouts, Look, and Settings [Undo]",
+      "sent": [
+        {
+          "LAYOUT_NIGHT_MODE": 0,
+          "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+          "READINGS_PANELS_KEPT": "",
+          "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}",
+          "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[0,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+          "LAYOUT": "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2",
+          "LAYOUT_NIGHT": "0",
+          "LAYOUT_QUIET": "0",
+          "APPEARANCE_THEME": "0",
+          "LAYOUT_NIGHT_THEME": "31",
+          "LAYOUT_QUIET_THEME": "31"
+        }
+      ]
+    },
+    { "step": "hide the page", "toast": "Imported Layouts, Look, and Settings [Undo]", "sent": [] }
+  ],
+  "stored": {
+    "LAYOUT_NIGHT_MODE": 0,
+    "LAYOUT_NIGHT_START": 42,
+    "LAYOUT_NIGHT_END": 14,
+    "APPEARANCE_FACE_COLORS": false,
+    "APPEARANCE_POINTER_COLOR": 16711680,
+    "APPEARANCE_POINTER_INK": 16777215,
+    "APPEARANCE_REEL_COLOR": 16777215,
+    "APPEARANCE_REEL_INK": 0,
+    "APPEARANCE_HEADER_FONT": 0,
+    "CONNECTION_BLUETOOTH_ICON": true,
+    "APPEARANCE_QUIET_TIME_ICON": false,
+    "APPEARANCE_REDUCE_MOTION": false,
+    "CLOCK_TIME_FORMAT": 0,
+    "CLOCK_DATE_FORMAT": "%b %d",
+    "CLOCK_WEEK_START": 0,
+    "CLOCK_TIMEZONE_1": "",
+    "CLOCK_HOURLY_VIBE": 0,
+    "WEATHER_PROVIDER": "openmeteo",
+    "WEATHER_TEMPERATURE_UNIT": 0,
+    "WEATHER_WIND_UNIT": 0,
+    "WEATHER_WIND_DIRECTION": 0,
+    "LOCATION_USE_GPS": true,
+    "LOCATION_GPS_FALLBACK": true,
+    "LOCATION_NAME": "",
+    "HEALTH_GOAL_STEPS": 2,
+    "HEALTH_STEPS_MODE": 0,
+    "HEALTH_GOAL_DISTANCE": 2,
+    "HEALTH_DISTANCE_UNIT": 0,
+    "HEALTH_GOAL_CALORIES": 3,
+    "HEALTH_GOAL_ACTIVE": 1,
+    "HEALTH_GOAL_SLEEP": 2,
+    "HEALTH_GOAL_VIBE": "",
+    "HEALTH_GOAL_VIBE_CUSTOM": "",
+    "CONNECTION_VIBE_CONNECT": 0,
+    "CONNECTION_VIBE_DISCONNECT": 0,
+    "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+    "READINGS_PANELS_KEPT": "",
+    "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}",
+    "LAYOUT_SLOTS": "{\"layouts\":[\"2,0,0,2,1;17,1,0,2,1;3,3,0,2,2\",\"0\",\"0\",\"0\",\"0\"],\"names\":[\"\",\"\",\"\",\"\",\"\"],\"themes\":[0,0,0,0,0],\"day\":0,\"night\":-1,\"quiet\":-1}",
+    "LAYOUT": "2,0,0,2,1;17,1,0,2,1;3,3,0,2,2",
+    "LAYOUT_NIGHT": "0",
+    "LAYOUT_QUIET": "0",
+    "APPEARANCE_THEME": "0",
+    "LAYOUT_NIGHT_THEME": "31",
+    "LAYOUT_QUIET_THEME": "31",
+    "APPEARANCE_CUSTOM_COLORS": "0",
+    "LAYOUT_PIN": "1"
+  }
+}

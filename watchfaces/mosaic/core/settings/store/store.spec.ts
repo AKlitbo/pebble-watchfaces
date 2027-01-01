@@ -29,10 +29,10 @@
 import { describe, expect, test } from 'vitest';
 import { face } from '../../../gridlock/src/settings/main';
 import { placedFrom } from './doc';
-import { TOAST_MS, makeReducer, startState, toastLasts } from './store';
+import { TOAST_MS, makeReducer, pinned, startState, toastLasts } from './store';
 import { migrateLook, openingToast } from './migrate';
 import type { State } from './store';
-import { emptyDoc } from '../testing/fixtures';
+import { docOf, emptyDoc } from '../testing/fixtures';
 
 const reduce = makeReducer(face);
 
@@ -48,14 +48,14 @@ function stateWith(text: string): State {
 
   doc.layouts[0] = { ...doc.layouts[0], blocks: placedFrom(face.parse(text)) };
 
-  return startState(doc);
+  return startState(docOf(doc));
 }
 
 describe('makeReducer', () => {
   /** A toast left up through a later change would undo that later change while naming the earlier one. */
   test('clears the toast on a later change', () => {
     const start = stateWith('2,0,0,2,1');
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
 
     const result = reduce(removed, { type: 'change', change: { type: 'rename', layout: 0, name: 'Work' } }).toast;
 
@@ -74,12 +74,12 @@ describe('makeReducer', () => {
   /** A copy from another layout wipes the open one, so its toast's single Undo has to bring the whole layout back. */
   test('takes back a copy from another layout in one undo', () => {
     const start = stateWith('2,0,0,2,1');
-    const before = start.history.now.layouts[1].blocks;
-    const copied = reduce(start, { type: 'change', change: { type: 'importLayout', layout: 1, blocks: placedFrom(start.history.now.layouts[0].blocks), note: 'Copied from Layout 1' } });
+    const before = start.history.now.face.layouts[1].blocks;
+    const copied = reduce(start, { type: 'change', change: { type: 'importLayout', layout: 1, blocks: placedFrom(start.history.now.face.layouts[0].blocks), note: 'Copied from Layout 1' } });
 
-    const result = reduce(copied, { type: 'undo' }).history.now.layouts[1].blocks;
+    const result = reduce(copied, { type: 'undo' }).history.now.face.layouts[1].blocks;
 
-    expect([copied.toast, copied.history.now.layouts[1].blocks.length, result]).toEqual([{ text: 'Copied from Layout 1', undo: true }, 1, before]);
+    expect([copied.toast, copied.history.now.face.layouts[1].blocks.length, result]).toEqual([{ text: 'Copied from Layout 1', undo: true }, 1, before]);
   });
 
   /** A plugin panel import replaces the whole panel list, so without Undo one wrong paste loses every panel. */
@@ -94,7 +94,7 @@ describe('makeReducer', () => {
   /** The editor's draft is not in the history, so an undo from the toast while it is open took back a change the draft was built on. */
   test('rests undo while the plugin editor is open', () => {
     const start = stateWith('2,0,0,2,1');
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
     const editing = { ...removed, editing: 'new:1x2' };
 
     const result = reduce(editing, { type: 'undo' });
@@ -105,7 +105,7 @@ describe('makeReducer', () => {
   /** Undo rests while the editor is open, so a toast left up with Undo showed a button that did nothing. */
   test('drops a toast offering Undo when the plugin editor opens', () => {
     const start = stateWith('2,0,0,2,1');
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
 
     const result = reduce(removed, { type: 'edit', id: 'new:1x2' }).toast;
 
@@ -114,8 +114,8 @@ describe('makeReducer', () => {
 
   /** A sheet left open on a panel an undo took away would draw nothing and change nothing. */
   test('lets go of a selected panel once an undo takes it away', () => {
-    const added = reduce(startState(emptyDoc()), { type: 'change', change: { type: 'add', layout: 0, tile: { kind: 'module', module: 2, size: '1x2' } } });
-    const selected = reduce(added, { type: 'select', id: added.history.now.layouts[0].blocks[0].id });
+    const added = reduce(startState(docOf(emptyDoc())), { type: 'change', change: { type: 'add', layout: 0, tile: { kind: 'module', module: 2, size: '1x2' } } });
+    const selected = reduce(added, { type: 'select', id: added.history.now.face.layouts[0].blocks[0].id });
 
     const result = reduce(selected, { type: 'undo' }).selected;
 
@@ -124,10 +124,10 @@ describe('makeReducer', () => {
 
   /** Keeping the watch in view is how the page looks, so Undo has to skip it and take back the last real change. */
   test('keeps the pin out of the undo history', () => {
-    const renamed = reduce(startState(emptyDoc()), { type: 'change', change: { type: 'rename', layout: 0, name: 'Work' } });
-    const pinned = reduce(renamed, { type: 'change', change: { type: 'pin', on: true } });
+    const renamed = reduce(startState(docOf(emptyDoc())), { type: 'change', change: { type: 'rename', layout: 0, name: 'Work' } });
+    const pin = reduce(renamed, { type: 'set', update: pinned(true) });
 
-    const result = reduce(pinned, { type: 'undo' }).history.now;
+    const result = reduce(pin, { type: 'undo' }).history.now.face;
 
     expect([result.layouts[0].name, result.pin]).toEqual(['', true]);
   });
@@ -136,7 +136,7 @@ describe('makeReducer', () => {
   test('keeps the plugin editor open when a panel on the watch is picked', () => {
     const start = { ...stateWith('2,0,0,2,1'), editing: 'new:1x2' };
 
-    const result = reduce(start, { type: 'select', id: start.history.now.layouts[0].blocks[0].id }).editing;
+    const result = reduce(start, { type: 'select', id: start.history.now.face.layouts[0].blocks[0].id }).editing;
 
     expect(result).toBe('new:1x2');
   });
@@ -181,7 +181,7 @@ describe('makeReducer', () => {
   /** A placed panel's sheet left open under Look would come back over Build with the wearer's attention elsewhere. */
   test('opening Look closes the placed panel sheet', () => {
     const start = stateWith('2,0,0,2,1');
-    const selected = reduce(start, { type: 'select', id: start.history.now.layouts[0].blocks[0].id });
+    const selected = reduce(start, { type: 'select', id: start.history.now.face.layouts[0].blocks[0].id });
 
     const result = reduce(selected, { type: 'page', page: 'appearance' });
 
@@ -233,7 +233,7 @@ describe('the opening toast', () => {
 
     doc.layouts[0] = { ...doc.layouts[0], theme: 1, blocks: placedFrom(face.parse('2,0,0,2,1')) };
 
-    const moved = migrateLook(face, { ...doc, colors: { 2: RED } }, '4');
+    const moved = migrateLook(face, docOf({ ...doc, colors: { 2: RED } }), '4');
 
     return startState(moved.doc, openingToast(moved));
   }
@@ -248,7 +248,7 @@ describe('the opening toast', () => {
   /** A wearer who moves a panel or picks a theme first would lose the only way back to their old colours. */
   test('stays through a change and an undo that leave the colours alone', () => {
     const start = opened();
-    const moved = reduce(start, { type: 'change', change: { type: 'move', layout: 0, id: start.history.now.layouts[0].blocks[0].id, row: 1, col: 0 } });
+    const moved = reduce(start, { type: 'change', change: { type: 'move', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id, row: 1, col: 0 } });
     const themed = reduce(moved, { type: 'change', change: { type: 'theme', layout: 0, theme: 3 } });
 
     const result = [moved.toast, themed.toast, reduce(themed, { type: 'undo' }).toast];
@@ -287,11 +287,11 @@ describe('the opening toast', () => {
   /** A stray Remove and its Undo would otherwise cost the wearer the only way back to their old colours. */
   test('comes back on an undo of the change that took it down, and still brings the colours back', () => {
     const start = opened();
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
     const undone = reduce(removed, { type: 'undo' });
     const action = undone.toast && undone.toast.action;
 
-    const result = action ? reduce(undone, { type: 'change', change: action.change }).history.now.colors[2] : undefined;
+    const result = action ? reduce(undone, { type: 'change', change: action.change }).history.now.face.colors[2] : undefined;
 
     expect([undone.toast, result]).toEqual([start.toast, RED]);
   });
@@ -299,7 +299,7 @@ describe('the opening toast', () => {
   /** A redo puts back the change that takes something away, so the offer has to give way to it again. */
   test('goes again on a redo of the change that took it down', () => {
     const start = opened();
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
 
     const result = reduce(reduce(removed, { type: 'undo' }), { type: 'redo' }).toast;
 
@@ -320,10 +320,10 @@ describe('the opening toast', () => {
   /** The pin swaps every Doc in the history, so an Undo after it would lose the offer it should bring back. */
   test('comes back on an undo after the watch is pinned', () => {
     const start = opened();
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
-    const pinned = reduce(removed, { type: 'change', change: { type: 'pin', on: true } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
+    const pin = reduce(removed, { type: 'set', update: pinned(true) });
 
-    const result = reduce(pinned, { type: 'undo' }).toast;
+    const result = reduce(pin, { type: 'undo' }).toast;
 
     expect(result).toEqual(start.toast);
   });
@@ -331,7 +331,7 @@ describe('the opening toast', () => {
   /** A later change on top must not stop two undos from bringing the offer back once they reach its step. */
   test('comes back only on the undo that reaches the change that took it down', () => {
     const start = opened();
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
     const renamed = reduce(removed, { type: 'change', change: { type: 'rename', layout: 0, name: 'Work' } });
     const once = reduce(renamed, { type: 'undo' });
 
@@ -343,7 +343,7 @@ describe('the opening toast', () => {
   /** An offer the wearer closed must stay closed, so a later undo must not bring back what they turned down. */
   test('stays down once closed, through a redo and an undo', () => {
     const start = opened();
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
     const closed = reduce(reduce(removed, { type: 'undo' }), { type: 'toast', text: null });
 
     const result = reduce(reduce(closed, { type: 'redo' }), { type: 'undo' }).toast;
@@ -365,7 +365,7 @@ describe('the opening toast', () => {
     const start = opened();
     const covered = reduce(start, { type: 'toast', text: 'No room here. Drag the panel there off the watch first.' });
 
-    const result = reduce(covered, { type: 'change', change: { type: 'move', layout: 0, id: start.history.now.layouts[0].blocks[0].id, row: 1, col: 0 } }).toast;
+    const result = reduce(covered, { type: 'change', change: { type: 'move', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id, row: 1, col: 0 } }).toast;
 
     expect(result).toEqual(start.toast);
   });
@@ -376,7 +376,7 @@ describe('the opening toast', () => {
     const doc = start.history.now;
     const next = { ...doc, settings: { ...doc.settings, CLOCK_TIME_FORMAT: '1' } };
 
-    const result = reduce(start, { type: 'importBackup', doc: next, note: 'Imported Settings', layouts: false }).toast;
+    const result = reduce(start, { type: 'importBackup', doc: next, note: 'Imported Settings', fresh: false }).toast;
 
     expect(result).toEqual(start.toast);
   });
@@ -384,8 +384,8 @@ describe('the opening toast', () => {
   /** A backup's layouts replace the wearer's, so hiding the import's Undo behind the offer would leave no clear way back. */
   test('gives way to an import with layouts, and comes back on its undo', () => {
     const start = opened();
-    const next = { ...start.history.now, layouts: start.history.now.layouts.map((layout) => ({ ...layout, blocks: [] })) };
-    const imported = reduce(start, { type: 'importBackup', doc: next, note: 'Imported Layouts', layouts: true });
+    const next = { ...start.history.now, face: { ...start.history.now.face, layouts: start.history.now.face.layouts.map((layout) => ({ ...layout, blocks: [] })) } };
+    const imported = reduce(start, { type: 'importBackup', doc: next, note: 'Imported Layouts', fresh: true });
 
     const result = [imported.toast, reduce(imported, { type: 'undo' }).toast];
 
@@ -395,7 +395,7 @@ describe('the opening toast', () => {
   /** A Look import brings its own colours, so Bring Back would lay the old ones over them until the import is undone. */
   test('gives way to an import that changes Look, and comes back on its undo', () => {
     const start = opened();
-    const imported = reduce(start, { type: 'importBackup', doc: { ...start.history.now, colors: {} }, note: 'Imported Look', layouts: false });
+    const imported = reduce(start, { type: 'importBackup', doc: { ...start.history.now, face: { ...start.history.now.face, colors: {} } }, note: 'Imported Look', fresh: false });
 
     const result = [imported.toast, reduce(imported, { type: 'undo' }).toast];
 
@@ -415,7 +415,7 @@ describe('Undo on a colour reset', () => {
   function coloured(): State {
     const start = stateWith('53,0,0,2,2');
 
-    return startState({ ...start.history.now, colors: { [BIG_HOUR]: { accent: 0xf0, value: 0xc3, icon: null, subtitle: null } } });
+    return startState({ ...start.history.now, face: { ...start.history.now.face, colors: { [BIG_HOUR]: { accent: 0xf0, value: 0xc3, icon: null, subtitle: null } } } });
   }
 
   /** Reset to Theme in the picker wipes a colour the wearer picked, so one stray tap would lose it with no way back. */
@@ -423,7 +423,7 @@ describe('Undo on a colour reset', () => {
     const reset = reduce(coloured(), { type: 'change', change: { type: 'colours', module: BIG_HOUR, record: { accent: null, value: 0xc3, icon: null, subtitle: null } } });
     const undone = reduce(reset, { type: 'undo' });
 
-    const result = [reset.toast, reset.history.past.length, undone.history.now.colors[BIG_HOUR].accent];
+    const result = [reset.toast, reset.history.past.length, undone.history.now.face.colors[BIG_HOUR].accent];
 
     expect(result).toEqual([{ text: 'Reset accent on Big Hour', undo: true }, 1, 0xf0]);
   });
@@ -433,7 +433,7 @@ describe('Undo on a colour reset', () => {
     const reset = reduce(coloured(), { type: 'change', change: { type: 'colours', module: BIG_HOUR, record: { accent: null, value: null, icon: null, subtitle: null } } });
     const undone = reduce(reset, { type: 'undo' });
 
-    const result = [reset.toast, reset.history.past.length, undone.history.now.colors[BIG_HOUR]];
+    const result = [reset.toast, reset.history.past.length, undone.history.now.face.colors[BIG_HOUR]];
 
     expect(result).toEqual([{ text: 'Reset colours on Big Hour', undo: true }, 1, { accent: 0xf0, value: 0xc3, icon: null, subtitle: null }]);
   });
@@ -450,7 +450,7 @@ describe('Undo on a colour reset', () => {
     const off = reduce(coloured(), { type: 'change', change: { type: 'flag', module: BIG_HOUR, size: '2x2', flag: 'header', on: false } });
     const undone = reduce(off, { type: 'undo' });
 
-    const result = [off.toast, off.history.past.length, undone.history.now.headerless];
+    const result = [off.toast, off.history.past.length, undone.history.now.face.headerless];
 
     expect(result).toEqual([{ text: 'Turned header off for Big Hour at 2×2', undo: true }, 1, {}]);
   });
@@ -461,13 +461,13 @@ describe('Undo on a colour reset', () => {
 
     doc.layouts[0] = { ...doc.layouts[0], theme: 1, blocks: placedFrom(face.parse('2,0,0,2,1')) };
 
-    const moved = migrateLook(face, { ...doc, colors: { 2: RED } }, '4');
+    const moved = migrateLook(face, docOf({ ...doc, colors: { 2: RED } }), '4');
     const start = startState(moved.doc, openingToast(moved));
     const action = start.toast && start.toast.action;
     const brought = action ? reduce(start, { type: 'change', change: action.change }) : start;
     const undone = reduce(brought, { type: 'undo' });
 
-    const result = [brought.history.now.colors[2], brought.history.past.length, brought.toast, undone.history.now.colors[2]];
+    const result = [brought.history.now.face.colors[2], brought.history.past.length, brought.toast, undone.history.now.face.colors[2]];
 
     expect(result).toEqual([RED, 1, { text: 'Brought back colours on 1 panel', undo: true }, undefined]);
   });
@@ -479,16 +479,16 @@ describe('the landing ring', () => {
 
   /** A tap lands the panel wherever the first free spot is, so without the ring the wearer hunts for it. */
   test('rings the panel a tile tapped on Build adds', () => {
-    const tapped = reduce(startState(emptyDoc()), tap);
+    const tapped = reduce(startState(docOf(emptyDoc())), tap);
 
     const result = tapped.landed;
 
-    expect(result).toBe(tapped.history.now.layouts[0].blocks[0].id);
+    expect(result).toBe(tapped.history.now.face.layouts[0].blocks[0].id);
   });
 
   /** A dropped panel is already where the wearer let go, so a ring there is noise. */
   test('leaves a dropped panel without a ring', () => {
-    const result = reduce(startState(emptyDoc()), { type: 'change', change: { type: 'place', layout: 0, tile: { kind: 'module', module: 2, size: '1x2' }, row: 0, col: 0 } }).landed;
+    const result = reduce(startState(docOf(emptyDoc())), { type: 'change', change: { type: 'place', layout: 0, tile: { kind: 'module', module: 2, size: '1x2' }, row: 0, col: 0 } }).landed;
 
     expect(result).toBe(null);
   });
@@ -499,7 +499,7 @@ describe('the landing ring', () => {
     ['an undo', { type: 'undo' }],
     ['a layout switch', { type: 'open', layout: 1 }],
   ] as const)('lets the ring go on %s', (_name, action) => {
-    const tapped = reduce(startState(emptyDoc()), tap);
+    const tapped = reduce(startState(docOf(emptyDoc())), tap);
 
     const result = reduce(tapped, action).landed;
 
@@ -511,7 +511,7 @@ describe('undo across layouts', () => {
   /** The wearer's own layout has a panel removed, then they move to layout 2. Undo puts the panel back out of sight. */
   function removedThenMoved(): State {
     const start = stateWith('2,0,0,2,1');
-    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.layouts[0].blocks[0].id } });
+    const removed = reduce(start, { type: 'change', change: { type: 'remove', layout: 0, id: start.history.now.face.layouts[0].blocks[0].id } });
 
     return reduce(removed, { type: 'open', layout: 1 });
   }
@@ -551,7 +551,7 @@ describe('undo in the plugin editor', () => {
 
   /** The editor open on the Small variation, after its menu's Delete moved it on to the Big one and deleted Small. */
   function deletedInEditor(): State {
-    const open = reduce(startState({ ...emptyDoc(), library: [SMALL, BIG] }), { type: 'edit', id: 'c1' });
+    const open = reduce(startState(docOf({ ...emptyDoc(), library: [SMALL, BIG] })), { type: 'edit', id: 'c1' });
     const moved = reduce(open, { type: 'edit', id: 'c2' });
 
     return reduce(moved, { type: 'change', change: { type: 'deletePanel', id: 'c1' } });
@@ -561,14 +561,14 @@ describe('undo in the plugin editor', () => {
   test('takes back a variation deleted from the editor and opens it again', () => {
     const undone = reduce(deletedInEditor(), { type: 'undo' });
 
-    const result = [undone.history.now.library.map((panel) => panel.id), undone.editing];
+    const result = [undone.history.now.face.library.map((panel) => panel.id), undone.editing];
 
     expect(result).toEqual([['c1', 'c2'], 'c1']);
   });
 
   /** A panel deleted from its own editor closes it, and an Undo kept for the editor would later swap out another panel's draft. */
   test('gives a panel deleted from its own editor an ordinary line', () => {
-    const open = reduce(startState({ ...emptyDoc(), library: [{ ...SMALL, complication: undefined }] }), { type: 'edit', id: 'c1' });
+    const open = reduce(startState(docOf({ ...emptyDoc(), library: [{ ...SMALL, complication: undefined }] })), { type: 'edit', id: 'c1' });
 
     const result = reduce(open, { type: 'change', change: { type: 'deletePanel', id: 'c1' } });
 
@@ -577,10 +577,10 @@ describe('undo in the plugin editor', () => {
 
   /** Any other change made with the editor open would undo under a draft the history knows nothing about. */
   test('still rests for another change made with the editor open', () => {
-    const open = reduce(startState({ ...emptyDoc(), library: [SMALL, BIG] }), { type: 'edit', id: 'c1' });
+    const open = reduce(startState(docOf({ ...emptyDoc(), library: [SMALL, BIG] })), { type: 'edit', id: 'c1' });
     const renamed = reduce(open, { type: 'change', change: { type: 'rename', layout: 0, name: 'Work' } });
 
-    const result = reduce(renamed, { type: 'undo' }).history.now.layouts[0].name;
+    const result = reduce(renamed, { type: 'undo' }).history.now.face.layouts[0].name;
 
     expect(result).toBe('Work');
   });
@@ -589,7 +589,7 @@ describe('undo in the plugin editor', () => {
 describe('Undo on a settings reset', () => {
   /** Reset Face Colours wiped the wearer's picks with no toast, so there was no quick way back. */
   test('gives a reset a toast whose Undo puts the old values back', () => {
-    const doc = { ...emptyDoc(), settings: { FACE_COLOUR: 12 } };
+    const doc = docOf(emptyDoc(), { FACE_COLOUR: 12 });
     const reset = reduce(startState(doc), { type: 'change', change: { type: 'reset', values: { FACE_COLOUR: 0 }, note: 'Reset face colours' } });
     const undone = reduce(reset, { type: 'undo' });
 
@@ -600,7 +600,7 @@ describe('Undo on a settings reset', () => {
 
   /** A reset with nothing to reset would leave an undo step that changes nothing. */
   test('leaves the history alone when every value is already its default', () => {
-    const doc = { ...emptyDoc(), settings: { FACE_COLOUR: 0 } };
+    const doc = docOf(emptyDoc(), { FACE_COLOUR: 0 });
 
     const result = reduce(startState(doc), { type: 'change', change: { type: 'reset', values: { FACE_COLOUR: 0 }, note: 'Reset face colours' } }).history.past.length;
 

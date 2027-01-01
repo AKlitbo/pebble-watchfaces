@@ -7,8 +7,8 @@
  * It holds the three probe palettes from core/data/mask-probes.json as argb bytes, and each panel that draws
  * other panels inside it with their ids in slot order, from the inner lists in core/pkjs/module-panels.ts.
  *
- * With --search it first looks for new palettes and writes them to mask-probes.json. Every mask is shot under
- * the committed palettes, so new ones mean shooting every mask again.
+ * `paf tool <face> masks --search` looks for new palettes and writes them to mask-probes.json. Every mask is shot
+ * under the committed palettes, so new ones mean shooting every mask again.
  *
  * Re-run after changing either source:
  *   paf gen <face> mask-probes
@@ -18,15 +18,12 @@ import path from 'node:path';
 import { isMainScript } from '../../../paf/tools/shared/entry.ts';
 import modulePanels from '../../pkjs/module-panels.ts';
 import type { RawModule } from '../../settings/types';
+import type { ProbePalettes } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 import { PICKS, SLOT_COUNT, THEME_MONO_INVERSE } from './roles.ts';
-import { PROBE_NAMES, PROBE_THEMES, palettesFromFile, palettesToFile, searchPalettes, type ProbeFile, type ProbePalettes } from './probes.ts';
+import { PROBE_NAMES, PROBE_THEMES, readPalettes, slotsOf } from './probes.ts';
 
 const CORE = path.resolve(import.meta.dirname, '..', '..');
-const PROBES_JSON = path.join(CORE, 'data', 'mask-probes.json');
 const OUT_H = path.join(CORE, 'c', 'dev', 'mask_probes.g.h');
-
-/** The seed the committed palettes were found with. */
-const SEARCH_SEED = 1;
 
 /** The theme a probe is shot on, for its comment in the header. */
 function themeNote(theme: number): string {
@@ -39,22 +36,6 @@ function argbByte(rgb: number): string {
 }
 
 /**
- * mask-probes.json's text, one slot to a line, laid out the way Prettier writes it.
- *
- * @param file The palettes in their file form.
- * @return The file's text.
- */
-function probeFileText(file: ProbeFile): string {
-  const probes = PROBE_NAMES.map((name) => {
-    const slots = file[name].map((slot) => '    { ' + PICKS.map((pick) => '"' + pick + '": "' + slot[pick] + '"').join(', ') + ' }');
-
-    return '  "' + name + '": [\n' + slots.join(',\n') + '\n  ]';
-  });
-
-  return '{\n' + probes.join(',\n') + '\n}\n';
-}
-
-/**
  * The header's text.
  *
  * @param palettes The probe palettes.
@@ -63,10 +44,10 @@ function probeFileText(file: ProbeFile): string {
  */
 function renderHeader(palettes: ProbePalettes, panels: RawModule[]): string {
   const labels = new Map(panels.map((panel) => [panel.value, panel.label]));
-  const probeRows = palettes.flatMap((slots, probe) => [
+  const probeRows = palettes.flatMap((palette, probe) => [
     '    // probe ' + PROBE_NAMES[probe] + ', shot on ' + themeNote(PROBE_THEMES[probe]),
     '    {',
-    ...slots.map((slot, index) => '        { ' + PICKS.map((pick) => argbByte(slot[pick])).join(', ') + ' }, // slot ' + index),
+    ...slotsOf(palette).map((slot, index) => '        { ' + PICKS.map((pick) => argbByte(slot[pick])).join(', ') + ' }, // slot ' + index),
     '    },',
   ]);
   const withParts = panels.filter((panel) => panel.inner && panel.inner.length > 0);
@@ -123,20 +104,8 @@ function renderHeader(palettes: ProbePalettes, panels: RawModule[]): string {
   ].join('\n');
 }
 
-/** The committed palettes. */
-function readPalettes(): ProbePalettes {
-  return palettesFromFile(JSON.parse(fs.readFileSync(PROBES_JSON, 'utf8')));
-}
-
-/** Searches for palettes when asked and writes them, then writes the header from the committed ones. */
-function main(search: boolean): void {
-  if (search) {
-    const found = searchPalettes(SEARCH_SEED);
-
-    fs.writeFileSync(PROBES_JSON, probeFileText(palettesToFile(found.palettes)));
-    console.log('found probe palettes in ' + found.iterations + ' tries and wrote ' + path.relative(CORE, PROBES_JSON));
-  }
-
+/** Writes the header from the committed palettes. */
+function main(): void {
   fs.mkdirSync(path.dirname(OUT_H), { recursive: true });
   fs.writeFileSync(OUT_H, renderHeader(readPalettes(), modulePanels));
   console.log('wrote ' + path.relative(CORE, OUT_H));
@@ -144,7 +113,7 @@ function main(search: boolean): void {
 
 if (isMainScript(import.meta)) {
   // paf gen hands over the face first, which this ignores, since the header is the family's own
-  main(process.argv.slice(2).includes('--search'));
+  main();
 }
 
-export { PROBES_JSON, OUT_H, probeFileText, readPalettes, renderHeader };
+export { OUT_H, renderHeader };

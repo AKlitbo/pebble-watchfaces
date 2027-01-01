@@ -1,14 +1,13 @@
 /**
  * The shape of each face's generated settings data, which core/tools/settings-data writes into the face's
  * src/settings/settings-data.g.ts: the panels it has and their pictures on both watches. The settings rows come from the
- * phone each time the page opens, as model/page.ts reads them.
+ * phone each time the page opens, as the settings plugin's app/rows/page.ts reads them.
  */
 
 import type { RawModule } from './types';
-import type { MaskIndex } from '../tools/masks/write-masks.ts';
+import type { MaskIndex } from '../../paf/plugins/thumbnails/masks/mask-file.ts';
 
-/** A value a setting holds. */
-export type SettingValue = string | number | boolean;
+export type { SettingValue } from '../../paf/plugins/settings/app/store/values';
 
 /** One panel the face has, as the layout builder's option list holds it. */
 export type ModuleData = RawModule;
@@ -33,6 +32,8 @@ export type PanelMasks = Omit<MaskIndex, 'plain'>;
 
 /** Everything the generator reads out of a face. */
 export interface SettingsData {
+  /** The sizes the face has room for. */
+  sizes: string[];
   /** The id of the face's first Plugin panel, or null for a face without them. */
   pluginFirstId: number | null;
   modules: ModuleData[];

@@ -3,6 +3,7 @@
 import type { SettingsData } from '../../../core/settings/data';
 
 const data: SettingsData = {
+  sizes: ['1x2', '2x2', '1x4', '2x4'],
   pluginFirstId: 80,
   modules: [
     {

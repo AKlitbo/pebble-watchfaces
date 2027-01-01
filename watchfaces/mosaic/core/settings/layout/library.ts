@@ -11,12 +11,13 @@
 
 import { EMPTY_LAYOUT } from './wire';
 import { THEME_COUNT } from '../model/colours';
+import { ROLE_NONE, cleanName as cleanEntryName, readRoles } from '../../../paf/plugins/settings/app/library/role-library';
+import type { Role } from '../../../paf/plugins/settings/app/library/role-library';
+
+export { ROLE_NONE };
 
 /** How many layouts the library holds. Some get used. The rest are somewhere to keep a design. */
 export const LAYOUT_COUNT = 5;
-
-/** What an assignment reads as when the job has no layout. */
-export const ROLE_NONE = -1;
 
 /** The longest name a layout can have, so a save always fits the watch's inbox. */
 export const NAME_MAX = 20;
@@ -41,7 +42,7 @@ export const THEMES = [
 ];
 
 /** A job a layout can be assigned to. Day always has one. The others can be left unassigned. */
-export type LayoutRole = 'day' | 'night' | 'quiet';
+export type LayoutRole = Role;
 
 /** The library as it sits in the hidden store. */
 export interface LayoutLibrary {
@@ -59,17 +60,6 @@ export interface LayoutLibrary {
   quiet: number;
 }
 
-/** An index that is a real layout, or the fallback. */
-function clampIndex(value: unknown, fallback: number): number {
-  const index = typeof value === 'number' ? value : parseInt(String(value), 10);
-
-  if (isNaN(index) || index < 0 || index >= LAYOUT_COUNT) {
-    return fallback;
-  }
-
-  return index;
-}
-
 /** A theme the watch has, or the fallback. */
 function themeOr(value: unknown, fallback: number): number {
   const theme = typeof value === 'number' ? value : parseInt(String(value), 10);
@@ -84,7 +74,7 @@ function themeOr(value: unknown, fallback: number): number {
  * @return The name to keep, empty for a blank one.
  */
 export function cleanName(name: string): string {
-  return name.trim().slice(0, NAME_MAX).trim();
+  return cleanEntryName(name, NAME_MAX);
 }
 
 /**
@@ -123,9 +113,7 @@ export function parseLibrary(text: string): LayoutLibrary {
     layouts: layouts,
     names: names,
     themes: themes,
-    day: clampIndex(raw.day, 0),
-    night: clampIndex(raw.night, ROLE_NONE),
-    quiet: clampIndex(raw.quiet, ROLE_NONE),
+    ...readRoles(raw, LAYOUT_COUNT),
   };
 }
 

@@ -11,9 +11,11 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 import { faceDir } from '../../../paf/tools/shared/faces.ts';
-import { panelIds, referenceLook } from './looks.ts';
-import { paintMask, type Mask } from './roles.ts';
-import { MASK_SETS, REFERENCES, readPicture, type MaskIndex } from './write-masks.ts';
+import { differing, paintReference } from '../../../paf/plugins/thumbnails/masks/check.ts';
+import type { MaskIndex } from '../../../paf/plugins/thumbnails/masks/mask-file.ts';
+import type { Mask } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
+import { readPicture } from '../../../paf/plugins/thumbnails/masks/shots.ts';
+import { mosaicScheme } from './scheme.ts';
 
 for (const [face, folder] of ['gridlock', 'sidereel'].flatMap((name) => [[name, 'thumbnails'], [name, 'round']])) {
   const thumbs = path.join(faceDir(face), 'resources', folder);
@@ -21,22 +23,22 @@ for (const [face, folder] of ['gridlock', 'sidereel'].flatMap((name) => [[name, 
 
   describe(`${face} ${folder} masks`, () => {
     const files = Object.keys(index.files);
-    const ids = panelIds(face);
+    const scheme = mosaicScheme(face, folder === 'round');
 
     /** A mask painted wrong in a reference look paints a wearer's colours wrong on the settings page. */
     test.each(files)('%s paints its reference shots', async (name) => {
       const [set, file] = name.split('/');
       const formulas = index.files[name].map((at) => index.formulas[at]);
       const mask = await readMask(path.join(thumbs, name), formulas);
-      const panel = ids[file.replace(/-[a-z0-9]+\.png$/, '')];
-      const checks = Object.entries(MASK_SETS[set].checks);
+      const looks = scheme.referenceLooks(file);
+      const checks = scheme.sets[set].checks;
       const wrong = [];
 
-      for (const [variant, theme] of checks) {
-        const painted = paintMask(mask, referenceLook(theme, panel), true);
-        const shot = await readPicture(path.join(thumbs, REFERENCES[variant], file));
+      for (const variant of checks) {
+        const painted = paintReference(scheme, mask, scheme.sets[set], looks[variant]);
+        const shot = await readPicture(path.join(thumbs, scheme.references[variant], file));
 
-        wrong.push(shot.width === mask.width && shot.height === mask.height ? painted.rgb.filter((colour, pixel) => colour !== shot.rgb[pixel]).length : -1);
+        wrong.push(differing(painted, shot));
       }
 
       expect(wrong).toEqual(checks.map(() => 0));
@@ -46,7 +48,7 @@ for (const [face, folder] of ['gridlock', 'sidereel'].flatMap((name) => [[name, 
 
 /** A mask file read back, each pixel's index the red channel of its grey, the way the page reads it. */
 async function readMask(file: string, formulas: string[]): Promise<Mask> {
-  const { data, info } = await sharp(fs.readFileSync(file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 
   return { width: info.width, height: info.height, formulas, indices: Uint8Array.from({ length: info.width * info.height }, (_unused, pixel) => data[pixel * 3]) };
 }

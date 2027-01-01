@@ -9,3 +9,6 @@ export const FAMILY_LABEL_CHARS = "[A-Z0-9 /.'+:-]";
 
 /** The mark a number's digits are grouped by, as the family's own panels write them. */
 export const FAMILY_DIGIT_GROUP = "'";
+
+/** Both together, as the settings page's panel pictures fit a reading's words. */
+export const FAMILY_READING_CHARS = { label: FAMILY_LABEL_CHARS, digitGroup: FAMILY_DIGIT_GROUP };

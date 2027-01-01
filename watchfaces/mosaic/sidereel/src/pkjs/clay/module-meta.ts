@@ -1,7 +1,7 @@
 /**
  * The panels this face has, keyed by label as the mosaic core's module-panels.ts names them. A panel with no
  * row here is not on the page. Each row's slug is the name its pictures start with, as in
- * resources/thumbnails/<slug>-<size>.png, which the settings data generator reads.
+ * resources/thumbnails/<slug>-<size>.png, which the thumbnails plugin and the settings data generator read.
  */
 
 import type { ModuleMeta } from '../../../../core/pkjs/types';
@@ -57,7 +57,8 @@ const moduleMeta: Record<string, ModuleMeta> = {
   'Phone Battery': { slug: 'phone-battery' },
 };
 
-// the block sizes this face's layout places, and so the sizes its thumbnails come in
+// the block sizes this face's layout places, and so the sizes its thumbnails come in.
+// embed-thumbnails.ts refuses a png in any other size
 export const thumbnailSizes = ['1x2', '2x2'];
 
 export default moduleMeta;

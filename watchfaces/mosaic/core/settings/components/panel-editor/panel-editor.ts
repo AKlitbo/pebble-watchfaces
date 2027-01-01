@@ -16,12 +16,12 @@ import { headerlessAt } from '../../theme/model';
 import type { PanelColours } from '../../../../paf/ts/readings/plugin-panels';
 import { moduleOf } from '../../model/catalogue';
 import { flagOn } from '../../theme/codec';
-import { complicationIs } from '../../model/plugin-view';
+import { complicationIs } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import { panelSizes } from '../../store/doc';
 import { sizeKey } from '../../layout/grid';
 import type { Change, PanelLook, Placed } from '../../store/doc';
 import { useStore } from '../../store/context';
-import { headerBack } from '../../store/store';
+import { headerBack } from '../../../../paf/plugins/settings/app/plugins/ports';
 import type { ModuleData } from '../../data';
 import type { BlockSize, FaceSetup } from '../../face';
 

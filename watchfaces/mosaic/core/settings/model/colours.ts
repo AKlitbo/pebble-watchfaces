@@ -1,76 +1,17 @@
 /**
- * The Pebble 64 colours, from the palette in theme/palette.ts, the colour forms the settings rows and the
- * appearance string save, and the colours a panel paints with, worked out the way the watch does. The themes'
- * numbers and their base colours come from the masks tools' roles.ts, which paints the panel pictures with them.
+ * The colours a panel paints with, worked out the way the watch does. The themes' numbers and their base colours
+ * come from the masks tools' roles.ts, which paints the panel pictures with them, and the Pebble 64 colours from
+ * the shell's palette.
  */
 
-import { PEBBLE_COLORS_CSV, argbToCss, buildPalette } from '../theme/palette';
-import { THEME_VIBRANT, baseLook } from '../../tools/masks/roles.ts';
-import type { ChannelKey, ColorRecord, PaletteEntry } from '../types';
+import { argbOfCss, argbToCss, byteCss, cssByName } from '../../../paf/plugins/settings/app/colour/pebble64';
+import { BLACK, THEME_VIBRANT, baseLook, labelColourFor } from '../../tools/masks/roles.ts';
+import type { ChannelKey, ColorRecord } from '../types';
 import type { SettingsData } from '../data';
-import type { Doc } from '../store/doc';
+import type { MosaicFace } from '../store/doc';
 import { colourGroupOf, innerOf, moduleOf } from './catalogue';
 
-/** The 64 colours, in the order the picker lays them out. */
-export const PALETTE: PaletteEntry[] = buildPalette(PEBBLE_COLORS_CSV);
-
 export { THEME_COUNT, THEME_CUSTOM, THEME_MONO, THEME_MONO_INVERSE, THEME_VIBRANT } from '../../tools/masks/roles.ts';
-
-/**
- * A colour's css hex by its palette name.
- *
- * @param name The palette name, such as `Malachite`.
- * @return The css hex, or null for a name the palette lacks.
- */
-export function cssByName(name: string | undefined): string | null {
-  const entry = name ? PALETTE.find((each) => each.name === name) : undefined;
-
-  return entry ? entry.css : null;
-}
-
-/**
- * A colour's palette entry by its css hex, any case.
- *
- * @param css The css hex.
- * @return The entry, or undefined for a colour outside the Pebble 64.
- */
-export function entryByCss(css: string): PaletteEntry | undefined {
-  const wanted = css.toLowerCase();
-
-  return PALETTE.find((each) => each.css.toLowerCase() === wanted);
-}
-
-/**
- * A channel's byte as css in capitals, the form the swatches and the picker compare.
- *
- * @param byte The byte, or null or undefined for a channel left unset.
- * @return The css hex in capitals, or null for an unset channel.
- */
-export function byteCss(byte: number | null | undefined): string | null {
-  return byte === null || byte === undefined ? null : argbToCss(byte);
-}
-
-/**
- * The colour Clay's colour row saves, a 24 bit number such as 0xFF0000, as css.
- *
- * @param value The saved number, or its text.
- * @return The css hex.
- */
-export function cssOfInt(value: unknown): string {
-  const number = typeof value === 'number' ? value : parseInt(String(value), 10);
-
-  return '#' + (isNaN(number) ? 0 : number).toString(16).padStart(6, '0').slice(-6);
-}
-
-/**
- * A css hex as the number Clay's colour row saves.
- *
- * @param css The css hex.
- * @return The number.
- */
-export function intOfCss(css: string): number {
-  return parseInt(css.replace('#', ''), 16);
-}
 
 /** A panel's five channels as css, each the colour the watch paints it, the background its box's fill. */
 export type PanelCss = Record<ChannelKey, string>;
@@ -119,7 +60,7 @@ function themeColours(data: SettingsData, theme: number, module: number): PanelC
  * @param module The panel's id.
  * @return The five channels as css.
  */
-export function panelColours(data: SettingsData, doc: Pick<Doc, 'colors'>, theme: number, module: number): PanelCss {
+export function panelColours(data: SettingsData, doc: Pick<MosaicFace, 'colors'>, theme: number, module: number): PanelCss {
   const record = doc.colors[module];
   const followed = record && record.subtitle === null && record.accent !== null ? { ...record, subtitle: record.accent } : record;
 
@@ -136,6 +77,17 @@ export function panelColours(data: SettingsData, doc: Pick<Doc, 'colors'>, theme
  * @param module The panel's id.
  * @return The panel's five channels, then each part's.
  */
-export function panelSlots(data: SettingsData, doc: Pick<Doc, 'colors'>, theme: number, module: number): PanelCss[] {
+export function panelSlots(data: SettingsData, doc: Pick<MosaicFace, 'colors'>, theme: number, module: number): PanelCss[] {
   return [module, ...innerOf(data, module)].map((each) => panelColours(data, doc, theme, each));
+}
+
+/**
+ * The header title's colour on an accent, black on a light one and white on a dark one, by the watch's own rule.
+ * The example panel's title and the colour picker's swatches both take it.
+ *
+ * @param accent The accent's css hex.
+ * @return The title's css colour.
+ */
+export function titleOn(accent: string): string {
+  return labelColourFor(argbOfCss(accent) & 63) === BLACK ? '#000000' : '#FFFFFF';
 }

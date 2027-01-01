@@ -15,7 +15,8 @@ import stocks from '../../../paf/ts/stock/feature';
 import calendar from '../../../paf/ts/calendar/feature';
 import phone from '../../../paf/ts/phone/feature';
 import music from '../../../paf/ts/music/feature';
-import { phoneOnlyKeys } from '../../../core/pkjs/phone-only-keys';
+import { phoneOnlyKeys } from '../../../paf/ts/pkjs/phone-only-keys';
+import { BUILDER_KEYS } from '../../../core/pkjs/phone-only-keys';
 import { FAMILY_PLUGIN_TEXTS } from '../../../core/pkjs/plugin-texts';
 import { familyReadings } from '../../../core/pkjs/plugin-readings';
 import settingsConfig from './config';
@@ -31,7 +32,7 @@ app.startPebbleApp({
     phone,
     music.withArtwork({ w: 79, h: 79 }),
     familyReadings(),
-    phoneOnlyKeys(),
+    phoneOnlyKeys(BUILDER_KEYS),
   ],
   // the events and the quotes come from plugins alone. the section texts say where each is set up, and the
   // layout builder's warnings end by linking the suggested plugin

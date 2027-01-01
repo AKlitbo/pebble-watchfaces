@@ -4,16 +4,23 @@
  * @ingroup mosaic_mod_health
  */
 #include "health_calories.h"
-#include "health_charts.h"
 #include "mosaic/draw/stat_panel.h"
 #include "io/stores/health_store.h"
 #include "health/goals.h"
 #include "system/settings/settings.h"
 #include "text/number_format.h"
+#include <stdio.h>
 
 static void cal_value_1x2(char *out, size_t n, const char **unit_out)
 {
-    health_fmt_total(out, n, health_store_calories());
+    if (health_store_calories() < 0)
+    {
+        snprintf(out, n, "--");
+    }
+    else
+    {
+        number_group(out, n, health_store_calories());
+    }
 }
 
 static void cal_goal(char *out, size_t n, int *value, int *goal)

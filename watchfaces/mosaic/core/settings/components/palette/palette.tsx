@@ -1,18 +1,20 @@
 /**
- * The panels to add, right under the watch: the size tabs, then the category chips, then the tiles, then
- * the count line. A tap on a tile places it in the first free spot, and a drag drops it where the ghost
- * snaps. An empty layout gets the face's starters over it.
+ * The panels to add, right under the watch, on the shell's tile palette: the size tabs, then the category
+ * chips, then the tiles, then the count line. A tap on a tile places it in the first free spot, and a drag
+ * drops it where the ghost snaps. An empty layout gets the face's starters over it.
  */
 
 import type { DragSource } from '../../drag';
 import { ALL_GROUP, COMPLICATIONS_CHIP, PLUGIN_GROUP } from '../../model/catalogue';
-import { SIZE_PX, sizeText, spanOf } from '../../model/grid';
+import { SIZE_PX } from '../../model/grid';
+import { sizeText, spanOf } from '../../../../paf/plugins/settings/app/plugins/model';
 import { useStore } from '../../store/context';
 import { PanelPicture } from '../panel-picture/panel-picture.tsx';
 import { pluginPicture } from '../panel-picture/panel-picture.ts';
 import { tileTap, usePalette } from './palette.ts';
 import type { PaletteTile } from './palette.ts';
-import './palette.scss';
+import { TilePalette } from '../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
+import type { SizeKey } from '../../types';
 
 interface Props {
   onPress: (source: DragSource, event: PointerEvent) => void;
@@ -73,98 +75,62 @@ export function Palette({ onPress, onActivate }: Props) {
   };
 
   return (
-    <div class="palette">
-      {palette.empty && palette.starters.length > 0 && (
-        <div class="palette-start">
-          <p class="palette-start-text">This layout is empty. Start from one of these, or tap a tile below.</p>
-          <div class="palette-start-list" role="group" aria-label="Start from">
-            {palette.starters.map((starter) => (
-              <button key={starter.id} type="button" class="palette-start-chip" onClick={() => palette.start(starter.id)}>
-                {starter.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+    <TilePalette<PaletteTile>
+      start={palette.empty ? { text: 'This layout is empty. Start from one of these, or tap a tile below.', items: palette.starters, pick: palette.start } : undefined}
+      sizes={palette.sizes.map((each) => ({ key: each.key, label: each.label, span: sizeText(each.key) }))}
+      size={palette.size}
+      pickSize={(key) => palette.pickSize(key as SizeKey)}
+      chips={palette.chips.map((chip) => ({
+        name: chip.name,
+        label: chipName(chip.name),
+        iconSvg: chip.iconSvg,
+        iconColor: chip.iconColor,
+        icon: chip.icon,
+        count: chip.name === COMPLICATIONS_CHIP ? { value: palette.unplaced, spoken: palette.unplaced + ' to place' } : undefined,
+      }))}
+      chip={palette.chip}
+      pickChip={palette.pickChip}
+      action={palette.plugins ? { label: '+ New Plugin Panel', onClick: palette.newPanel } : undefined}
+      noRoom={palette.noRoom}
+      wide={wide}
+      aspect={px.width + ' / ' + px.height}
+      tiles={palette.tiles}
+      empty={palette.plugins && palette.noOwnPanels ? 'No plugin panels yet.' : 'Nothing here comes in ' + sizeText(palette.size) + '.'}
+      view={(tile) => {
+        // a tile with no spot to go to stays focusable, and its name carries the line over the tiles
+        const noRoom = palette.noRoom !== null && !tile.placed && !tile.reason;
 
-      <div class="palette-sizes" role="group" aria-label="Panel size">
-        {palette.sizes.map((each) => (
-          <button key={each.key} type="button" class={'palette-size' + (each.key === palette.size ? ' is-picked' : '')} aria-pressed={each.key === palette.size} onClick={() => palette.pickSize(each.key)}>
-            {each.label}
-            <span class="palette-size-key">{sizeText(each.key)}</span>
-          </button>
-        ))}
-      </div>
-      <div class="palette-box">
-        <div class="palette-chips" role="group" aria-label="Kind of panel">
-          {palette.chips.map((chip) => (
-            <button key={chip.name} type="button" class="palette-chip" aria-pressed={chip.name === palette.chip} onClick={() => palette.pickChip(chip.name)}>
-              {chip.iconSvg ? (
-                <svg class="palette-chip-icon" viewBox="0 0 24 24" aria-hidden="true" style={{ color: chip.name === palette.chip ? undefined : chip.iconColor }} dangerouslySetInnerHTML={{ __html: chip.iconSvg }} />
-              ) : (
-                <span aria-hidden="true">{chip.icon}</span>
-              )}
-              <span>{chipName(chip.name)}</span>
-              {chip.name === COMPLICATIONS_CHIP && palette.unplaced > 0 && (
-                <span class="palette-chip-count" aria-label={palette.unplaced + ' to place'}>
-                  {palette.unplaced}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        {palette.plugins && (
-          <button type="button" class="palette-new" onClick={palette.newPanel}>
-            + New Plugin Panel
-          </button>
-        )}
-
-        {palette.noRoom && palette.tiles.length > 0 && <p class="palette-room">{palette.noRoom}</p>}
-
-        {/* a held finger starts a drag on a tile, so the phone's own long press menu stays away */}
-        <div class={'palette-tiles' + (wide ? ' is-wide' : '')} role="group" aria-label="Drag one onto the watch, or tap it to add it" onContextMenu={(event) => event.preventDefault()}>
-          {palette.tiles.length === 0 && <p class="palette-empty">{palette.plugins && palette.noOwnPanels ? 'No plugin panels yet.' : 'Nothing here comes in ' + sizeText(palette.size) + '.'}</p>}
-          {palette.tiles.map((tile) => {
-            // a tile with no spot to go to stays focusable, and its name carries the line over the tiles
-            const noRoom = palette.noRoom !== null && !tile.placed && !tile.reason;
-            const kind = (tile.placed ? ' is-placed' : '') + (tile.reason ? ' is-disabled' : '') + (noRoom ? ' is-no-room' : '');
-            const spoken = (tile.spoken || tile.title) + (tile.placed ? ', on this layout' : '') + (noRoom ? '. ' + palette.noRoom : '') + (tile.reason ? '. ' + tile.reason : '');
-
-            return (
-              <button key={tile.key} type="button" class={'palette-tile' + kind} aria-label={spoken} aria-disabled={tile.reason ? 'true' : undefined} title={tile.reason} onPointerDown={(event) => press(tile, event as unknown as PointerEvent)} onClick={(event) => activate(tile, event as unknown as MouseEvent)}>
-                <span class="palette-tile-face" style={{ aspectRatio: px.width + ' / ' + px.height }}>
-                  {tile.picture ? (
-                    <PanelPicture picture={tile.picture} width={px.width} height={px.height} fill />
-                  ) : tile.panel ? (
-                    <PanelPicture picture={pluginPicture(tile.panel, catalogue, theme, shape.round !== null)} width={px.width} height={px.height} fill />
-                  ) : null}
-                </span>
-                <span class="palette-tile-name">
-                  <span class="palette-tile-title">{sizeText(tile.title)}</span>
-                  {/* beside the name rather than over the picture, so it never covers the panel's readout.
-                      the tile's name already says it is on the layout to a screen reader */}
-                  {tile.placed && (
-                    <span class="palette-tile-on" aria-hidden="true">
-                      ✓ On
-                    </span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div class="palette-status">
-          {/* the line says what the number counts, and the button how many All would show */}
-          <span>{palette.chip === ALL_GROUP.name ? panelCount(palette.total) : panelCount(palette.tiles.length) + ' in ' + chipName(palette.chip)}</span>
-          {palette.chip !== ALL_GROUP.name && (
-            <button type="button" class="palette-all" onClick={palette.showAll}>
-              Show All {palette.total} Panels
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+        return {
+          key: tile.key,
+          title: sizeText(tile.title),
+          spoken: (tile.spoken || tile.title) + (tile.placed ? ', on this layout' : '') + (noRoom ? '. ' + palette.noRoom : '') + (tile.reason ? '. ' + tile.reason : ''),
+          picture: tile.picture ? (
+            <PanelPicture picture={tile.picture} width={px.width} height={px.height} fill />
+          ) : tile.panel ? (
+            <PanelPicture picture={pluginPicture(tile.panel, catalogue, theme, shape.round !== null)} width={px.width} height={px.height} fill />
+          ) : null,
+          placed: tile.placed,
+          reason: tile.reason,
+          noRoom,
+        };
+      }}
+      onPress={press}
+      onActivate={activate}
+      // the line says what the number counts, and the button how many All would show
+      status={{
+        text: palette.chip === ALL_GROUP.name ? panelCount(palette.total) : panelCount(palette.tiles.length) + ' in ' + chipName(palette.chip),
+        all:
+          palette.chip !== ALL_GROUP.name
+            ? {
+              label: (
+                <>
+                  Show All {palette.total} Panels
+                </>
+              ),
+              onClick: palette.showAll,
+            }
+            : undefined,
+      }}
+    />
   );
 }

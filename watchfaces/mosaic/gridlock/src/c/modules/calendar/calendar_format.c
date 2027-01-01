@@ -6,7 +6,7 @@
  */
 #include "calendar_format.h"
 #include "settings_schema.h"
-#include "clock/date.h"
+#include "mosaic/theme.h"
 #include "clock/weekday.h"
 #include "mosaic/draw/grid_helpers.h"
 #include "mosaic/draw/icons.h"
@@ -17,13 +17,23 @@
 #include <string.h>
 #include <time.h>
 
-// calendar days from one time to another, so a time later the same day is 0
+#define DAY_SECONDS (24 * 60 * 60)
+
+// the local midnight at or before t, so two events can be compared by calendar day
+static time_t local_midnight(time_t t)
+{
+    struct tm lt = *localtime(&t);
+    lt.tm_hour = 0;
+    lt.tm_min = 0;
+    lt.tm_sec = 0;
+    return mktime(&lt);
+}
+
+// whole calendar days from one time to another. the half-day nudge absorbs a DST shift between
+// the two midnights so a day never rounds to the wrong count
 static int day_diff(time_t from, time_t to)
 {
-    // a copy, since localtime hands back a buffer it reuses
-    struct tm first = *localtime(&from);
-    const struct tm *last = localtime(&to);
-    return date_days_between(first.tm_year + 1900, first.tm_yday, last->tm_year + 1900, last->tm_yday);
+    return (int)((local_midnight(to) - local_midnight(from) + DAY_SECONDS / 2) / DAY_SECONDS);
 }
 
 void cal_fmt_time(char *out, size_t n, time_t start, bool all_day)
@@ -123,19 +133,7 @@ static void draw_badge(GridCtx *gctx, const CalendarEvent *event, GRect badge, G
 }
 #endif
 
-/**
- * @brief Draws one agenda row at y: a grey day code, the accent clock time (blank for an all-day
- * event), then the title filling the rest.
- *
- * On a round watch the day goes in a filled badge, and the next event is brighter.
- *
- * @param gctx The grid context.
- * @param event The event to draw.
- * @param body The panel body rect (for the row's left inset and width).
- * @param y The row's top, body-relative already applied by the caller.
- * @param next Whether this is the next event.
- */
-static void draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y, bool next)
+void cal_draw_agenda_row(GridCtx *gctx, const CalendarEvent *event, GRect body, int y, bool next)
 {
     int day_x = body.origin.x + PANEL_PAD;
     int time_x = day_x + CAL_DAY_COL;
@@ -187,20 +185,14 @@ static int count_upcoming(int limit, time_t now)
     return shown;
 }
 
-void cal_draw_agenda_list(GridCtx *gctx, int rows, int top, time_t now)
-{
-    int shown = count_upcoming(rows, now);
-    for (int row = 0; row < shown; row++)
-    {
-        draw_agenda_row(gctx, cal_upcoming(row, now), gctx->body, top + row * CAL_ROW_H, row == 0);
-    }
-}
-
-void cal_draw_agenda_centred(GridCtx *gctx, int rows, int from, int to, time_t now)
+void cal_draw_agenda_rows(GridCtx *gctx, int rows, int from, int to, time_t now)
 {
     int shown = count_upcoming(rows, now);
     int top = from + (to - from - (shown - 1) * CAL_ROW_H - ROW_INK_H) / 2 - ROW_INK_TOP;
-    cal_draw_agenda_list(gctx, shown, top, now);
+    for (int row = 0; row < shown; row++)
+    {
+        cal_draw_agenda_row(gctx, cal_upcoming(row, now), gctx->body, top + row * CAL_ROW_H, row == 0);
+    }
 }
 
 #if defined(PBL_ROUND)

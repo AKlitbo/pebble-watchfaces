@@ -9,14 +9,14 @@
 
 import { useEffect } from 'preact/hooks';
 import type { SizeKey } from '../../../pkjs/types';
-import { complicationPanel, complicationReason, newComplicationPanel, tileReason } from '../../plugin/model';
+import { complicationPanel, complicationReason, newComplicationPanel, tileReason } from '../../../../paf/plugins/settings/app/plugins/model';
 import { PALETTE_GROUPS, PLUGIN_ICON } from '../../layout/palette-groups';
 import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import type { PaletteGroup } from '../../../../paf/ts/clay/builder/ts/shared/palette';
-import { budgetOf, waitingPicks } from '../../model/budget';
+import { mosaicBudget, waitingPicks } from '../../mosaic/plugin-budget';
 import { ALL_GROUP, COMPLICATIONS_CHIP, PLUGIN_GROUP, modulesFor, pictureOf } from '../../model/catalogue';
 import { firstSpot } from '../../model/grid';
-import { ASSIGN_IT, complicationIs, isAssigned, stampedTile } from '../../model/plugin-view';
+import { ASSIGN_IT, complicationIs, isAssigned, stampedTile } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import { useStore } from '../../store/context';
 import { isOnLayout, noRoomText, showsComplication } from '../../store/doc';
 import type { Tile } from '../../store/doc';
@@ -142,7 +142,7 @@ export function tilesFor(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalo
   }
 
   const all = chip === ALL_GROUP.name;
-  const budget = budgetOf(store);
+  const budget = mosaicBudget(store);
 
   if (all || chip === COMPLICATIONS_CHIP) {
     for (let complication = 1; complication <= 5; complication++) {

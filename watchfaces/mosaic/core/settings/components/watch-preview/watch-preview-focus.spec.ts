@@ -14,8 +14,8 @@ import { face } from '../../../../gridlock/src/settings/main';
 import { assignmentFrom } from '../../../../paf/ts/readings/plugin-panels';
 import { StoreProvider } from '../../store/context';
 import { placedFrom } from '../../store/doc';
-import type { Host } from '../../host';
-import { emptyDoc } from '../../testing/fixtures';
+import type { Host } from '../../../../paf/plugins/settings/app/host/host';
+import { docOf, emptyDoc } from '../../testing/fixtures';
 import { WatchPreview } from './watch-preview.tsx';
 
 /** Draws the watch with one Steps panel on it and hands back the panel's button. */
@@ -34,7 +34,7 @@ function mount(): HTMLElement {
   const catalogue = { plugins: [], copy: {}, complications: [] };
   const page = { sections: [], defaults: {}, unknown: [] };
 
-  act(() => render(h(StoreProvider, { face, page, host, platform: 'emery', doc, assignment: assignmentFrom([], []), catalogue, children: h(Watch, null) }), document.body));
+  act(() => render(h(StoreProvider, { face, page, host, platform: 'emery', doc: docOf(doc), assignment: assignmentFrom([], []), catalogue, children: h(Watch, null) }), document.body));
 
   return document.querySelector('.watch-preview-panel') as HTMLElement;
 }

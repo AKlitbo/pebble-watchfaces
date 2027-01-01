@@ -7,11 +7,12 @@
 import type { RefObject } from 'preact';
 import { sizeKey } from '../../layout/grid';
 import type { Placed } from '../../store/doc';
+import { pinned as withPin } from '../../store/store';
 import type { DragSource, DragState } from '../../drag';
 import { scaled } from '../../model/shape';
 import { THEME_MONO_INVERSE } from '../../model/colours';
 import { useStore } from '../../store/context';
-import { usePicture } from '../../pictures';
+import { usePicture } from '../../../../paf/plugins/settings/app/pictures/source';
 import { PanelPicture } from '../panel-picture/panel-picture.tsx';
 import { headerBar, placedPicture, roundInset } from '../panel-picture/panel-picture.ts';
 import { barePicture, cellsOf, openSpots, spotTarget } from './watch-preview.ts';
@@ -157,10 +158,10 @@ export function WatchPreview({ watchRef, scale, pinned, drag, onPress, onActivat
  * @return The pin.
  */
 export function WatchPin() {
-  const { doc, change } = useStore();
+  const { doc, set } = useStore();
 
   return (
-    <button type="button" class="watch-preview-pin" aria-pressed={doc.pin} aria-label="Keep the watch in view" title={doc.pin ? 'The watch stays in view. Tap to let it scroll.' : 'Keep the watch in view'} onClick={() => change({ type: 'pin', on: !doc.pin })}>
+    <button type="button" class="watch-preview-pin" aria-pressed={doc.pin} aria-label="Keep the watch in view" title={doc.pin ? 'The watch stays in view. Tap to let it scroll.' : 'Keep the watch in view'} onClick={() => set(withPin(!doc.pin))}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 3h6l-1 6 3 3v2h-4v6l-1 1-1-1v-6H7v-2l3-3z" />
       </svg>

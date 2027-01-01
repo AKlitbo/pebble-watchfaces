@@ -14,10 +14,13 @@ import { face as sidereel } from '../../../sidereel/src/settings/main';
 import config from '../../../gridlock/src/pkjs/config';
 import sidereelConfig from '../../../sidereel/src/pkjs/config';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
-import { readPage } from '../model/page';
+import { readPage } from '../../../paf/plugins/settings/app/rows/page';
+import { KEPT_TYPES } from '../mosaic/sections';
 import { writeValues } from './codec';
+import { applySetting, isShellChange } from '../../../paf/plugins/settings/app/store/doc';
+import type { ShellChange } from '../../../paf/plugins/settings/app/store/doc';
 import { applyChange } from './doc';
-import type { Doc } from './doc';
+import type { Change, MosaicDoc } from './doc';
 import { makeReducer, startState } from './store';
 import { LIBRARY_MAX, checkPanel } from '../../../paf/ts/readings/plugin-panels';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
@@ -25,37 +28,42 @@ import { BACKUP_BYTES_MAX, BACKUP_FORMAT, LIBRARY_BYTES_MAX, NOT_A_BACKUP, PANEL
 import type { BackupFile, GroupName } from './backup';
 import { readDoc } from '../testing/fixtures';
 
-const page = readPage(config as ClayConfigItem[], 'emery');
-const sidereelPage = readPage(sidereelConfig as ClayConfigItem[], 'emery');
+const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
+const sidereelPage = readPage(sidereelConfig as ClayConfigItem[], 'emery', KEPT_TYPES);
 
 /** A Plugin panel following complication 2. */
 const HOME = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, complication: 2 };
 
+/** A whole Doc with one change made, a settings row's or mosaic's. */
+function edit(doc: MosaicDoc, change: Change | ShellChange): MosaicDoc {
+  return isShellChange(change) ? applySetting(doc, change).doc : { ...doc, face: applyChange(face, doc.face, change).doc };
+}
+
 /** A Doc a wearer has worked on: a plugin panel placed on the day layout, a renamed layout, a coloured panel, a header off, and a setting changed. */
-function workedDoc(): Doc {
+function workedDoc(): MosaicDoc {
   let doc = readDoc(face, page, {});
 
-  doc = applyChange(face, doc, { type: 'clear', layout: doc.day }).doc;
-  doc = applyChange(face, doc, { type: 'savePanel', panel: HOME }).doc;
-  doc = applyChange(face, doc, { type: 'place', layout: doc.day, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
-  doc = applyChange(face, doc, { type: 'place', layout: doc.day, tile: { kind: 'module', module: 3, size: '2x2' }, row: 1, col: 0 }).doc;
-  doc = applyChange(face, doc, { type: 'rename', layout: doc.day, name: 'Work' }).doc;
-  doc = applyChange(face, doc, { type: 'theme', layout: 1, theme: 3 }).doc;
-  doc = applyChange(face, doc, { type: 'role', role: 'night', layout: 1 }).doc;
-  doc = applyChange(face, doc, { type: 'colours', module: 3, record: { accent: 0xc3, value: null, icon: 0xf0, subtitle: null } }).doc;
-  doc = applyChange(face, doc, { type: 'flag', module: 3, size: '2x2', flag: 'header', on: false }).doc;
-  doc = applyChange(face, doc, { type: 'setting', key: 'CLOCK_TIME_FORMAT', value: '1' }).doc;
+  doc = edit(doc, { type: 'clear', layout: doc.face.day });
+  doc = edit(doc, { type: 'savePanel', panel: HOME });
+  doc = edit(doc, { type: 'place', layout: doc.face.day, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 });
+  doc = edit(doc, { type: 'place', layout: doc.face.day, tile: { kind: 'module', module: 3, size: '2x2' }, row: 1, col: 0 });
+  doc = edit(doc, { type: 'rename', layout: doc.face.day, name: 'Work' });
+  doc = edit(doc, { type: 'theme', layout: 1, theme: 3 });
+  doc = edit(doc, { type: 'role', role: 'night', layout: 1 });
+  doc = edit(doc, { type: 'colours', module: 3, record: { accent: 0xc3, value: null, icon: 0xf0, subtitle: null } });
+  doc = edit(doc, { type: 'flag', module: 3, size: '2x2', flag: 'header', on: false });
+  doc = edit(doc, { type: 'setting', key: 'CLOCK_TIME_FORMAT', value: '1' });
 
   return doc;
 }
 
 /** The values a save writes for a Doc, which is what a backup is made from and what an import has to match. */
-function valuesOf(doc: Doc): Record<string, string | number | boolean> {
+function valuesOf(doc: MosaicDoc): Record<string, string | number | boolean> {
   return writeValues(face, doc).values;
 }
 
 /** Exports a Doc and reads the text back, as a wearer copying and pasting it would. */
-function roundTrip(doc: Doc, values: Record<string, string | number | boolean> = valuesOf(doc)): BackupFile {
+function roundTrip(doc: MosaicDoc, values: Record<string, string | number | boolean> = valuesOf(doc)): BackupFile {
   const text = exportBackup({ face, page, platform: 'emery', values });
   const read = readBackup(text, face);
 
@@ -67,7 +75,7 @@ function roundTrip(doc: Doc, values: Record<string, string | number | boolean> =
 }
 
 /** Imports a file onto a Doc with the given groups ticked. */
-function imported(onto: Doc, file: BackupFile, picked: GroupName[]): Doc {
+function imported(onto: MosaicDoc, file: BackupFile, picked: GroupName[]): MosaicDoc {
   const plan = planImport({ face, page, platform: 'emery', doc: onto, values: valuesOf(onto) }, file);
 
   return applyImport(face, page, onto, plan, picked);
@@ -127,7 +135,7 @@ describe('a backup round trip', () => {
 
     const result = imported(onto, bare, ['layouts']);
 
-    expect([String(valuesOf(onto).READINGS_PANELS_KEPT) !== '', result.library, result.layouts[result.day].blocks.some((block) => block.plugin)]).toEqual([true, [], false]);
+    expect([String(valuesOf(onto).READINGS_PANELS_KEPT) !== '', result.face.library, result.face.layouts[result.face.day].blocks.some((block) => block.plugin)]).toEqual([true, [], false]);
   });
 });
 
@@ -303,7 +311,7 @@ describe('picking groups', () => {
 
     const result = imported(before, file, ['settings']);
 
-    expect([result.layouts, result.library, result.colors, result.headerless, result.settings.CLOCK_TIME_FORMAT]).toEqual([before.layouts, before.library, before.colors, before.headerless, '1']);
+    expect([result.face.layouts, result.face.library, result.face.colors, result.face.headerless, result.settings.CLOCK_TIME_FORMAT]).toEqual([before.face.layouts, before.face.library, before.face.colors, before.face.headerless, '1']);
   });
 
   /** Taking only the look must leave the layouts, the panels, and the clock as the wearer has them. */
@@ -314,7 +322,7 @@ describe('picking groups', () => {
 
     const result = imported(before, file, ['look']);
 
-    expect([result.layouts, result.library, result.settings, result.colors, result.headerless]).toEqual([before.layouts, before.library, before.settings, worked.colors, worked.headerless]);
+    expect([result.face.layouts, result.face.library, result.settings, result.face.colors, result.face.headerless]).toEqual([before.face.layouts, before.face.library, before.settings, worked.face.colors, worked.face.headerless]);
   });
 
   /**
@@ -326,7 +334,7 @@ describe('picking groups', () => {
     const before = readDoc(face, page, {});
     const file = roundTrip(workedDoc(), { ...valuesOf(workedDoc()), APPEARANCE_CUSTOM_COLORS: '~4Dw...|' });
 
-    const result = imported(before, file, ['layouts', 'look']).colors;
+    const result = imported(before, file, ['layouts', 'look']).face.colors;
 
     expect(result).toEqual({ 3: { accent: 0xf0, value: null, icon: null, subtitle: null }, 27: { accent: 0xf0, value: null, icon: null, subtitle: null } });
   });
@@ -336,7 +344,7 @@ describe('picking groups', () => {
     const doc = readDoc(face, page, {});
     const reduce = makeReducer(face);
     const next = imported(doc, roundTrip(workedDoc()), ['layouts', 'look', 'settings']);
-    const state = reduce(startState(doc), { type: 'importBackup', doc: next, note: 'Imported Layouts, Look, and Settings', layouts: true });
+    const state = reduce(startState(doc), { type: 'importBackup', doc: next, note: 'Imported Layouts, Look, and Settings', fresh: true });
 
     const result = reduce(state, { type: 'undo' });
 
@@ -349,7 +357,7 @@ describe('picking groups', () => {
     const reduce = makeReducer(face);
     const state = startState(doc);
 
-    const result = reduce(state, { type: 'importBackup', doc, note: 'Imported Settings', layouts: false });
+    const result = reduce(state, { type: 'importBackup', doc, note: 'Imported Settings', fresh: false });
 
     expect(result).toBe(state);
   });
@@ -380,11 +388,11 @@ describe('values a row cannot hold', () => {
 
     const kept = ['CLOCK_TIME_FORMAT', 'HEALTH_GOAL_STEPS', 'CLOCK_HOURLY_VIBE'].map((key) => result.settings[key] === onto.settings[key]);
 
-    expect([kept, result.settings.CLOCK_WEEK_START, result.settings.HEALTH_GOAL_VIBE_CUSTOM, result.colors, plan.notes]).toEqual([
+    expect([kept, result.settings.CLOCK_WEEK_START, result.settings.HEALTH_GOAL_VIBE_CUSTOM, result.face.colors, plan.notes]).toEqual([
       [true, true, true],
       '1',
       '1'.repeat(120),
-      onto.colors,
+      onto.face.colors,
       ['4 values in this backup are not ones this page takes, so they were left out and those settings stay as they are.'],
     ]);
   });
@@ -401,15 +409,15 @@ describe('a backup\'s Look string', () => {
 
     const result = applyImport(face, page, onto, plan, ['look']);
 
-    expect([result.colors, plan.notes.length]).toEqual([onto.colors, 1]);
+    expect([result.face.colors, plan.notes.length]).toEqual([onto.face.colors, 1]);
   });
 });
 
 describe('what a backup leaves out', () => {
   /** The pin, the handout, and each pick belong to this phone, and a backup carrying them would mix up which reading shows where. */
   test('never writes the pin, the readings handout, or the pick stamps', () => {
-    const stamped = applyChange(face, workedDoc(), { type: 'savePanel', panel: { ...HOME, madeFor: { category: 'health', item: 'steps', index: 0, property: 'value', value: 'Health: Steps' } } }).doc;
-    const values = valuesOf({ ...stamped, pin: true });
+    const stamped = edit(workedDoc(), { type: 'savePanel', panel: { ...HOME, madeFor: { category: 'health', item: 'steps', index: 0, property: 'value', value: 'Health: Steps' } } });
+    const values = valuesOf({ ...stamped, face: { ...stamped.face, pin: true } });
 
     const result = exportBackup({ face, page, platform: 'emery', values });
 
@@ -426,7 +434,7 @@ describe('what a backup leaves out', () => {
 
     const result = imported(doc, sneaky, ['layouts', 'look', 'settings']);
 
-    expect([result.pin, result.settings.LAYOUT_PIN, result.settings.READINGS_PANELS]).toEqual([false, undefined, undefined]);
+    expect([result.face.pin, result.settings.LAYOUT_PIN, result.settings.READINGS_PANELS]).toEqual([false, undefined, undefined]);
   });
 });
 
@@ -479,22 +487,22 @@ describe('what a backup brings to this face and this watch', () => {
 
     const result = planImport({ face: sidereel, page: sidereelPage, platform: 'emery', doc, values }, read.file as BackupFile);
 
-    expect([result.read.library.map((panel) => panel.name), result.notes]).toEqual([['Home'], ['Wide One was left out, since Sidereel takes Small and Big only.']]);
+    expect([result.read.face.library.map((panel) => panel.name), result.notes]).toEqual([['Home'], ['Wide One was left out, since Sidereel takes Small and Big only.']]);
   });
 
   /** The round watch has no heart rate sensor, so an emery backup brought Heart Rate in as an empty dashed box. */
   test('leaves out a panel the round watch does not show, and names it', () => {
     let made = readDoc(face, page, {});
 
-    made = applyChange(face, made, { type: 'clear', layout: made.day }).doc;
-    made = applyChange(face, made, { type: 'place', layout: made.day, tile: { kind: 'module', module: 5, size: '1x2' }, row: 0, col: 0 }).doc;
+    made = edit(made, { type: 'clear', layout: made.face.day });
+    made = edit(made, { type: 'place', layout: made.face.day, tile: { kind: 'module', module: 5, size: '1x2' }, row: 0, col: 0 });
 
     const file = roundTrip(made);
     const onto = readDoc(face, page, {});
 
     const result = planImport({ face, page, platform: 'gabbro', doc: onto, values: valuesOf(onto) }, file);
 
-    expect([result.read.layouts[result.read.day].blocks.map((block) => block.module), result.notes.includes("Heart Rate isn't on the round watch, so it was left out.")]).toEqual([[], true]);
+    expect([result.read.face.layouts[result.read.face.day].blocks.map((block) => block.module), result.notes.includes("Heart Rate isn't on the round watch, so it was left out.")]).toEqual([[], true]);
   });
 
   /** Complication variations live in the library too, so three of them read as plugin panels the wearer never made. */

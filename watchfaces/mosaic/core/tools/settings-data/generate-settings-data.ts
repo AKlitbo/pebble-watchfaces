@@ -33,11 +33,9 @@ import { build } from 'esbuild';
 import * as prettier from 'prettier';
 import { faceDir } from '../../../paf/tools/shared/faces.ts';
 import { isMainScript } from '../../../paf/tools/shared/entry.ts';
-import { allItems } from '../../../paf/ts/clay/rows.ts';
-import type { ClayConfigItem } from '../../../paf/ts/clay/types.ts';
 import { MONO_SETS } from '../../settings/data.ts';
 import type { MonoFiles, PanelMasks } from '../../settings/data.ts';
-import type { MaskIndex } from '../masks/write-masks.ts';
+import type { MaskIndex } from '../../../paf/plugins/thumbnails/masks/mask-file.ts';
 
 /** The fields of a module option the app reads. The thumbnails and other heavy fields stay behind. */
 const MODULE_FIELDS = ['value', 'label', 'sizes', 'group', 'vibrant', 'vibrantValue', 'vibrantIcon', 'themeRows', 'alwaysHeaderless', 'colourOf', 'inner'];
@@ -79,9 +77,9 @@ export async function loadFace(face: string): Promise<{ config: unknown[]; meta:
   }
 }
 
-/** Every row on the page, as plain objects, since the builders' rows hold fields ClayConfigItem does not name. */
-function rowsOf(config: unknown[]): Record<string, unknown>[] {
-  return allItems(config as ClayConfigItem[]) as unknown as Record<string, unknown>[];
+/** Every item on the page, groups and sections opened up. */
+function allItems(items: Record<string, unknown>[]): Record<string, unknown>[] {
+  return items.flatMap((item) => [item, ...(Array.isArray(item.items) ? allItems(item.items as Record<string, unknown>[]) : [])]);
 }
 
 /**
@@ -91,7 +89,7 @@ function rowsOf(config: unknown[]): Record<string, unknown>[] {
  * @return The panels, Empty left out.
  */
 export function modulesOf(config: unknown[]): Record<string, unknown>[] {
-  const builder = rowsOf(config).find((item) => item.type === 'layoutBuilder');
+  const builder = allItems(config as Record<string, unknown>[]).find((item) => item.type === 'layoutBuilder');
   const options = builder && Array.isArray(builder.moduleOptions) ? (builder.moduleOptions as Record<string, unknown>[]) : [];
 
   return options
@@ -127,7 +125,7 @@ export function picturesOf(meta: Record<string, { slug?: string }>, sizes: strin
 
 /** The id of the face's first Plugin panel, which the colour editor row carries, or null for a face without them. */
 export function pluginFirstIdOf(config: unknown[]): number | null {
-  const editor = rowsOf(config).find((item) => item.type === 'themeBuilder');
+  const editor = allItems(config as Record<string, unknown>[]).find((item) => item.type === 'themeBuilder');
 
   return editor && typeof editor.pluginFirstId === 'number' ? editor.pluginFirstId : null;
 }
@@ -213,6 +211,7 @@ export async function generate(face: string): Promise<string> {
   const roundPictures = picturesOf(meta, sizes, strips);
   const roundMasks = masksOf(round);
   const data = {
+    sizes,
     pluginFirstId: pluginFirstIdOf(config),
     modules: modulesOf(config),
     pictures,

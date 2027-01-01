@@ -23,18 +23,20 @@ import config from '../../../gridlock/src/pkjs/config';
 import { face as sidereel } from '../../../sidereel/src/settings/main';
 import sidereelConfig from '../../../sidereel/src/pkjs/config';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
-import { readPage } from '../model/page';
-import { withoutStamps } from '../model/plugin-view';
+import { readPage } from '../../../paf/plugins/settings/app/rows/page';
+import { KEPT_TYPES } from '../mosaic/sections';
+import { withoutStamps } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { readReadingsPanels } from '../../../paf/ts/pkjs/wire';
-import { carryAssignment, readAssignment, writeValues } from './codec';
+import { carryAssignment } from '../../../paf/plugins/settings/app/plugins/handouts';
+import { readAssignment, sizesByNumber, writeValues } from './codec';
 import { applyChange } from './doc';
-import type { Doc } from './doc';
+import type { Change, MosaicDoc, MosaicFace } from './doc';
 import { readDoc } from '../testing/fixtures';
 import { makeReducer, startState } from './store';
 import { applyImport, exportBackup, planImport, readBackup } from './backup';
 import type { BackupFile } from './backup';
 
-const page = readPage(config as ClayConfigItem[], 'emery');
+const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
 
 const LIBRARY = JSON.stringify({
   format: 'pebble-plugin-panels',
@@ -47,14 +49,23 @@ function homePanel(id: string, field: string) {
   return { id, name: id, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: [field] } };
 }
 
-/** A Doc with Plugin panels placed side by side down the day layout, one to a row. */
-function withPanels(ids: string[]): Doc {
-  let doc = readDoc(face, page, {});
+/** A whole Doc with one change made to mosaic's part. */
+function edit(doc: MosaicDoc, change: Change): MosaicDoc {
+  return { ...doc, face: applyChange(face, doc.face, change).doc };
+}
 
-  doc = { ...doc, layouts: doc.layouts.map((layout, index) => (index === doc.day ? { ...layout, blocks: [] } : layout)) };
+/** A whole Doc with mosaic's part swapped for what a call makes of it. */
+function withFace(doc: MosaicDoc, make: (part: MosaicFace) => MosaicFace): MosaicDoc {
+  return { ...doc, face: make(doc.face) };
+}
+
+/** A Doc with Plugin panels placed side by side down the day layout, one to a row. */
+function withPanels(ids: string[]): MosaicDoc {
+  let doc = withFace(readDoc(face, page, {}), (part) => ({ ...part, layouts: part.layouts.map((layout, index) => (index === part.day ? { ...layout, blocks: [] } : layout)) }));
+
   ids.forEach((id, row) => {
-    doc = applyChange(face, doc, { type: 'savePanel', panel: homePanel(id, 'f' + row) }).doc;
-    doc = applyChange(face, doc, { type: 'place', layout: doc.day, tile: { kind: 'plugin', panel: id }, row, col: 0 }).doc;
+    doc = edit(doc, { type: 'savePanel', panel: homePanel(id, 'f' + row) });
+    doc = edit(doc, { type: 'place', layout: doc.face.day, tile: { kind: 'plugin', panel: id }, row, col: 0 });
   });
 
   return doc;
@@ -100,7 +111,7 @@ describe('readDoc and writeValues', () => {
     const four = LIBRARY.replace(", background: 'theme'", '').replace(',"background":"theme"', '');
     const doc = readDoc(face, page, { ...SAVED, READINGS_PANEL_LIBRARY: four });
 
-    const result = doc.library.map((panel) => panel.colours.background);
+    const result = doc.face.library.map((panel) => panel.colours.background);
 
     expect([four.includes('background'), result]).toEqual([false, ['theme']]);
   });
@@ -109,7 +120,7 @@ describe('readDoc and writeValues', () => {
   test('ties a plugin block to the library panel with its watch number', () => {
     const doc = readDoc(face, page, SAVED);
 
-    const result = doc.layouts[0].blocks.find((block) => block.module === 80);
+    const result = doc.face.layouts[0].blocks.find((block) => block.module === 80);
 
     expect(result && result.plugin).toBe('p1');
   });
@@ -120,7 +131,7 @@ describe('readDoc and writeValues', () => {
 
     const result = readDoc(face, page, kept);
 
-    expect([result.layouts[0].blocks.length, result.layouts[1].blocks.length, result.night, result.layouts[1].theme]).toEqual([1, 1, 1, 3]);
+    expect([result.face.layouts[0].blocks.length, result.face.layouts[1].blocks.length, result.face.night, result.face.layouts[1].theme]).toEqual([1, 1, 1, 3]);
   });
 
   /**
@@ -133,7 +144,7 @@ describe('readDoc and writeValues', () => {
 
     const result = readDoc(face, page, kept);
 
-    expect([result.library.length, result.layouts[result.day].blocks.filter((block) => block.plugin).length]).toEqual([2, 2]);
+    expect([result.face.library.length, result.face.layouts[result.face.day].blocks.filter((block) => block.plugin).length]).toEqual([2, 2]);
   });
 
   /** A setting the phone kept in Clay's `{ value }` wrapper has to read as its value, not as missing. */
@@ -150,8 +161,8 @@ describe('readDoc and writeValues', () => {
     for (let index = 0; index < 17; index++) {
       const panel = { id: 'x' + index, name: 'P' + index, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: ['temperature'] } };
 
-      doc = applyChange(face, doc, { type: 'savePanel', panel }).doc;
-      doc = { ...doc, layouts: doc.layouts.map((layout, place) => (place === index % 5 ? { ...layout, blocks: [...layout.blocks, { id: 'b' + index, module: 80, row: 0, col: 0, w: 2, h: 1, plugin: 'x' + index }] } : layout)) };
+      doc = edit(doc, { type: 'savePanel', panel });
+      doc = withFace(doc, (part) => ({ ...part, layouts: part.layouts.map((layout, place) => (place === index % 5 ? { ...layout, blocks: [...layout.blocks, { id: 'b' + index, module: 80, row: 0, col: 0, w: 2, h: 1, plugin: 'x' + index }] } : layout)) }));
     }
 
     const result = writeValues(face, doc);
@@ -161,13 +172,13 @@ describe('readDoc and writeValues', () => {
 
   /** A Look string sent without the layouts it was worked out for would paint them over the layouts the watch still wears. */
   test('leaves the Look string out of a save that leaves the layouts out', () => {
-    let doc: Doc = { ...readDoc(face, page, {}), colors: { 2: { accent: 192, value: null, icon: null, subtitle: null } } };
+    let doc = withFace(readDoc(face, page, {}), (part) => ({ ...part, colors: { 2: { accent: 192, value: null, icon: null, subtitle: null } } }));
 
     for (let index = 0; index < 17; index++) {
       const panel = { id: 'x' + index, name: 'P' + index, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: ['temperature'] } };
 
-      doc = applyChange(face, doc, { type: 'savePanel', panel }).doc;
-      doc = { ...doc, layouts: doc.layouts.map((layout, place) => (place === index % 5 ? { ...layout, blocks: [...layout.blocks, { id: 'b' + index, module: 80, row: 0, col: 0, w: 2, h: 1, plugin: 'x' + index }] } : layout)) };
+      doc = edit(doc, { type: 'savePanel', panel });
+      doc = withFace(doc, (part) => ({ ...part, layouts: part.layouts.map((layout, place) => (place === index % 5 ? { ...layout, blocks: [...layout.blocks, { id: 'b' + index, module: 80, row: 0, col: 0, w: 2, h: 1, plugin: 'x' + index }] } : layout)) }));
     }
 
     const result = writeValues(face, doc).values;
@@ -186,8 +197,8 @@ describe('the slot handout', () => {
     const doc = withPanels(['a', 'b']);
     const first = writeValues(face, doc);
     const read = readDoc(face, page, first.values);
-    const last = carryAssignment(readAssignment(read, page, first.values), first.assignment as NonNullable<typeof first.assignment>);
-    const without = applyChange(face, read, { type: 'remove', layout: read.day, id: (read.layouts[read.day].blocks.find((block) => block.plugin === read.library[0].id) as { id: string }).id }).doc;
+    const last = carryAssignment(readAssignment(read.face, page, first.values), first.assignment as NonNullable<typeof first.assignment>);
+    const without = edit(read, { type: 'remove', layout: read.face.day, id: (read.face.layouts[read.face.day].blocks.find((block) => block.plugin === read.face.library[0].id) as { id: string }).id });
 
     const result = readReadingsPanels(writeValues(face, without, last).values.READINGS_PANELS)
       .filter((place) => place !== null)
@@ -199,11 +210,11 @@ describe('the slot handout', () => {
 
 describe('a plugin panel look from the sheet or Look', () => {
   /** The day layout with a header off panel and a border off panel, set the way the toggles set them. */
-  function lookDoc(): Doc {
+  function lookDoc(): MosaicDoc {
     let doc = withPanels(['a', 'b']);
 
-    doc = applyChange(face, doc, { type: 'panelLook', id: 'a', look: { header: 'off' } }).doc;
-    doc = applyChange(face, doc, { type: 'panelLook', id: 'b', look: { border: false, colours: { accent: '#FF5500', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } } }).doc;
+    doc = edit(doc, { type: 'panelLook', id: 'a', look: { header: 'off' } });
+    doc = edit(doc, { type: 'panelLook', id: 'b', look: { border: false, colours: { accent: '#FF5500', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } } });
 
     return doc;
   }
@@ -229,7 +240,7 @@ describe('a plugin panel look from the sheet or Look', () => {
 
     const result = writeValues(face, read).values;
 
-    expect([result.READINGS_PANELS, result.READINGS_PANEL_LIBRARY, read.library.map((panel) => [panel.header, panel.border !== false])]).toEqual([
+    expect([result.READINGS_PANELS, result.READINGS_PANEL_LIBRARY, read.face.library.map((panel) => [panel.header, panel.border !== false])]).toEqual([
       first.READINGS_PANELS,
       first.READINGS_PANEL_LIBRARY,
       [
@@ -244,18 +255,17 @@ describe('the pick a variation was made for', () => {
   const MADE_FOR = { category: 'phone', item: 'battery', index: 0, property: 'level', value: 'Phone: Battery' };
 
   /** The day layout with Complication 1 placed by a tile stamped for the battery. */
-  function stampedDoc(): Doc {
-    const doc = readDoc(face, page, {});
-    const blank = { ...doc, layouts: doc.layouts.map((layout, index) => (index === doc.day ? { ...layout, blocks: [] } : layout)) };
+  function stampedDoc(): MosaicDoc {
+    const blank = withFace(readDoc(face, page, {}), (part) => ({ ...part, layouts: part.layouts.map((layout, index) => (index === part.day ? { ...layout, blocks: [] } : layout)) }));
 
-    return applyChange(face, blank, { type: 'add', layout: blank.day, tile: { kind: 'complication', complication: 1, size: '1x2', madeFor: MADE_FOR } }).doc;
+    return edit(blank, { type: 'add', layout: blank.face.day, tile: { kind: 'complication', complication: 1, size: '1x2', madeFor: MADE_FOR } });
   }
 
   /** The pick changes in the Pebble app between visits, so the stamp has to come back from the phone with the library. */
   test('keeps the stamp through a save and a reload', () => {
     const values = writeValues(face, stampedDoc()).values;
 
-    const result = readDoc(face, page, values).library[0].madeFor;
+    const result = readDoc(face, page, values).face.library[0].madeFor;
 
     expect(result).toEqual(MADE_FOR);
   });
@@ -263,7 +273,7 @@ describe('the pick a variation was made for', () => {
   /** The watch reads its two stores byte by byte, so a stamp reaching either would change what it draws or refuse the save. */
   test('keeps the stamp out of what goes to the watch', () => {
     const doc = stampedDoc();
-    const bare = { ...doc, library: withoutStamps(doc.library) };
+    const bare = withFace(doc, (part) => ({ ...part, library: withoutStamps(part.library) }));
 
     const result = [writeValues(face, doc).values, writeValues(face, bare).values].map((values) => [values.READINGS_PANELS, values.READINGS_PANELS_KEPT]);
 
@@ -279,7 +289,7 @@ describe('the old Custom theme', () => {
 
     const result = writeValues(face, doc).values;
 
-    expect([doc.layouts[0].theme, doc.layouts[0].fromCustom, result.APPEARANCE_THEME, result.LAYOUT_NIGHT_THEME]).toEqual([0, true, '2', '3']);
+    expect([doc.face.layouts[0].theme, doc.face.layouts[0].fromCustom, result.APPEARANCE_THEME, result.LAYOUT_NIGHT_THEME]).toEqual([0, true, '2', '3']);
   });
 
   /** The watch draws an untagged or bare ~ string as nothing, so reading its colours would turn on colours it has not shown. */
@@ -309,7 +319,7 @@ describe('the old Custom theme', () => {
 describe('the Look string', () => {
   /** Big Hour is Gridlock's alone, so a Gridlock export carried onto Sidereel has to write only the panels Sidereel draws. */
   test('writes only the face\'s own panels from another face\'s string', () => {
-    const sidereelPage = readPage(sidereelConfig as ClayConfigItem[], 'emery');
+    const sidereelPage = readPage(sidereelConfig as ClayConfigItem[], 'emery', KEPT_TYPES);
 
     const result = writeValues(sidereel, readDoc(sidereel, sidereelPage, { APPEARANCE_CUSTOM_COLORS: '~6Cw...1w...|' })).values.APPEARANCE_CUSTOM_COLORS;
 
@@ -338,10 +348,19 @@ describe('a box the phone keeps nothing for', () => {
     const values = { ...writeValues(face, opening).values, LOCATION_NAME: '{"name":"Lisbon","lat":38.72,"lon":-9.14}', CLOCK_TIMEZONE_1: '0,Lisbon' };
     const read = readBackup(exportBackup({ face, page, platform: 'emery', values }), face);
     const plan = planImport({ face, page, platform: 'emery', doc: opening, values: writeValues(face, opening).values }, read.file as BackupFile);
-    const imported = reduce(startState(opening), { type: 'importBackup', doc: applyImport(face, page, opening, plan, ['settings']), note: 'Imported Settings', layouts: false });
+    const imported = reduce(startState(opening), { type: 'importBackup', doc: applyImport(face, page, opening, plan, ['settings']), note: 'Imported Settings', fresh: false });
 
     const result = writeValues(face, reduce(imported, { type: 'undo' }).history.now).values;
 
     expect([imported.history.now.settings.LOCATION_NAME !== '', result.LOCATION_NAME, result.CLOCK_TIMEZONE_1]).toEqual([true, '', '']);
+  });
+});
+
+describe('reading the page', () => {
+  /** After a reinstall the library is rebuilt from the kept text, and each panel's size can only come from a layout placing it. */
+  test('takes each number\'s size from the first layout that places it', () => {
+    const result = sizesByNumber([[{ module: 80, row: 0, col: 0, w: 4, h: 1 }], [{ module: 80, row: 0, col: 0, w: 2, h: 2 }, { module: 82, row: 2, col: 0, w: 2, h: 2 }]], 80);
+
+    expect(result).toEqual({ 1: '1x4', 3: '2x2' });
   });
 });

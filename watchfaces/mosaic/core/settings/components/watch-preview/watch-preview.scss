@@ -69,8 +69,7 @@
   // the ring and the slots are the page's own marks drawn on the wearer's white. the page's orange is under
   // 3:1 on white, so a Mono Light watch draws them in a darker orange that clears it
   &.is-light {
-    --mo-accent: var(--mo-accent-on-white);
-    --mo-accent-ink: var(--mo-accent-on-white);
+    --sa-accent: #c2410c;
 
     background-color: #fff;
   }
@@ -132,7 +131,7 @@
   @include hover {
     .watch-preview-spot-box {
       border-color: $accent;
-      color: $accent-ink;
+      color: $accent;
     }
   }
 
@@ -140,7 +139,7 @@
   &.is-picked .watch-preview-spot-box {
     border-color: $accent;
     background: $accent-tint;
-    color: $accent-ink;
+    color: $accent;
   }
 }
 
@@ -177,7 +176,7 @@
 
   &.is-blocked {
     border-color: $danger-line;
-    background: $blocked;
+    background: rgba(194, 90, 76, 0.25);
   }
 }
 

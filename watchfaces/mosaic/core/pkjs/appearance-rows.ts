@@ -13,15 +13,17 @@ export const PLUGIN_FIRST_ID = 80;
 /**
  * The button that opens the colour editor.
  *
- * @param pluginFirstId The id of the face's first Plugin panel, whose sixteen ids the editor leaves out.
+ * @param panels The face's panels, from moduleOptions.
+ * @param pluginFirstId The id of the face's first Plugin panel, whose sixteen ids the editor leaves out, or undefined for none.
  * @return The colour editor's row.
  */
-export function panelColoursItem(pluginFirstId: number): ClayConfigItem {
+export function panelColoursItem(panels: object[], pluginFirstId?: number): ClayConfigItem {
   // the settings-data generator reads pluginFirstId off this row
   return {
     type: 'themeBuilder',
     messageKey: 'APPEARANCE_CUSTOM_COLORS',
-    pluginFirstId: pluginFirstId,
+    moduleOptions: panels,
+    ...(pluginFirstId !== undefined ? { pluginFirstId: pluginFirstId } : {}),
   } as ClayConfigItem;
 }
 
