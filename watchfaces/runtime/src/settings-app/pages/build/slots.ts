@@ -10,7 +10,7 @@
 import type { LibraryPanel } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import { DESKTOP_NAMES } from '../../../pkjs/look-names';
-import { READOUT_DEFAULT, SLOT_COUNT } from '../../models/runtime-look';
+import { READOUT_DEFAULT, SLOT_COUNT, slotTitle } from '../../models/runtime-look';
 import type { RuntimeLook } from '../../models/runtime-look';
 import type { RuntimeChange, RuntimeFace } from '../../models/doc.models';
 import { PANELS, isPluginPick } from '../../services/plugins';
@@ -204,16 +204,6 @@ export function swapLine(here: SlotView, other: SlotView): string {
   const moved = 'Moved ' + other.name + ' from ' + slotTitle(other.slot) + ' to ' + slotTitle(here.slot);
 
   return here.shown === READOUT_NOTHING ? moved : moved + ', and ' + here.name + ' to ' + slotTitle(other.slot);
-}
-
-/**
- * What a slot's button and the sheet's heading call it, such as Slot 2.
- *
- * @param slot The slot, 0 to 3.
- * @return The name.
- */
-export function slotTitle(slot: number): string {
-  return 'Slot ' + (slot + 1);
 }
 
 /**

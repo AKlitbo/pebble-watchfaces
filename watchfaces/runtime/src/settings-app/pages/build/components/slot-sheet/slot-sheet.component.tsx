@@ -25,6 +25,7 @@ import { waitingPicks } from '../../../../../../paf/plugins/settings/app/plugins
 import type { PanelDef } from '../../../../../../paf/ts/readings/plugin-panels';
 import type { PickAt } from '../../../../face';
 import type { RuntimeFace } from '../../../../models/doc.models';
+import { slotTitle } from '../../../../models/runtime-look';
 import type { RuntimeLook } from '../../../../models/runtime-look';
 import { PLUGIN_PICK_FIRST, RUNTIME_CONTROLS, SLOT_SIZE } from '../../../../services/plugins';
 import { ON_SETUP } from '../../../plugins/pick-list';
@@ -35,7 +36,7 @@ import type { RuntimePorts } from '../../../plugins/runtime-ports';
 import { useBuild } from '../../build.page.tsx';
 import { ALL, COMPLICATIONS, PLUGINS, chipsWith, countText, emptyText, isPanelChip, showAllText, tilesFor } from './palette';
 import type { Readout } from '../../../../models/readouts';
-import { PUT_BACK, defaultLine, slotShowing, slotTitle, slotViews } from '../../slots';
+import { PUT_BACK, defaultLine, slotShowing, slotViews } from '../../slots';
 import { SlotTile, tileAspect, tileScale } from '../../../../components/screen/screen.component.tsx';
 
 /**

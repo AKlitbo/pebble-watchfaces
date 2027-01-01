@@ -9,10 +9,11 @@ import type { OpenAction, OpenState } from '../../../../paf/plugins/settings/app
 import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
 import { SETUPS_SHEET } from '../../../../paf/plugins/settings/app/library/setups';
 import type { RuntimeChange, RuntimeFace } from '../../models/doc.models';
+import { slotTitle } from '../../models/runtime-look';
 import type { RuntimeLook } from '../../models/runtime-look';
 import type { PluginWords } from '../../components/screen/plugin-shows';
 import { useBuild } from './build.page.tsx';
-import { slotTitle, slotViews } from './slots';
+import { slotViews } from './slots';
 import { WatchScreen } from '../../components/screen/screen.component.tsx';
 import './build.page.scss';
 

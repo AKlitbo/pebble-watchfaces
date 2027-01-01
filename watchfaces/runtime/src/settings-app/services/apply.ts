@@ -15,10 +15,9 @@ import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plug
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
 import { READOUT_NOTHING } from '../models/readouts';
-import { slotTitle } from '../pages/build/slots';
 import { SETUP_COUNT } from './codec';
 import type { RuntimeChange, RuntimeFace, RuntimeSetup } from '../models/doc.models';
-import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, PICK_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, sameLook } from '../models/runtime-look';
+import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, PICK_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, sameLook, slotTitle } from '../models/runtime-look';
 import type { RuntimeLook } from '../models/runtime-look';
 import { PANELS, pickOfNumber } from './plugins';
 import { SETUP_RULES } from './setups';

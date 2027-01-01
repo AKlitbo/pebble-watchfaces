@@ -59,6 +59,16 @@ export const DESKTOP_SHORT_NAMES: readonly string[] = ['VSCode', 'Desktop 95', '
 export const DEFAULT_LOOK: RuntimeLook = { desktop: 0, theme: 0, desktopTheme: 0, slots: [0, 0, 0, 0] };
 
 /**
+ * What a slot's button and the sheet's heading call it, such as Slot 2.
+ *
+ * @param slot The slot, 0 to 3.
+ * @return The name.
+ */
+export function slotTitle(slot: number): string {
+  return 'Slot ' + (slot + 1);
+}
+
+/**
  * A fresh copy of a look, so an edit to one setup never reaches another through a shared list.
  *
  * @param look The look.

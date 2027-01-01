@@ -22,6 +22,7 @@ import type { PluginWords } from './plugin-shows';
 import { READOUT_NOTHING } from '../../models/readouts';
 import { SLOT_FONTS, slotDraw, slotShows, tileBox } from './screen-slots';
 import type { SlotDraw, SlotShow } from './screen-slots';
+import './screen.component.scss';
 
 /** The watch's screen, in watch pixels. */
 const SCREEN: Rect = { x: 0, y: 0, w: 200, h: 228 };

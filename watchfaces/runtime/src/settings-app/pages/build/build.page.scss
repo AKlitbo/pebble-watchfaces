@@ -35,67 +35,6 @@
   max-width: 300px;
 }
 
-// a look's empty screen with the slots set over it. every size inside is in watch pixels times --px, which
-// the screen sets as its own width over the watch's, so the words scale with the picture
-.rb-screen {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  container-type: inline-size;
-}
-
-.rb-crop {
-  position: absolute;
-}
-
-.rb-empty {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-
-// one line clipped to its box. a unit with no room wraps to a row far below, out of sight, so the value
-// keeps the line to itself
-.rb-line {
-  display: flex;
-  position: absolute;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  row-gap: 100px;
-  overflow: hidden;
-  white-space: pre;
-}
-
-.rb-line.is-label {
-  flex-wrap: nowrap;
-}
-
-.rb-value,
-.rb-unit {
-  flex: none;
-}
-
-.rb-words {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.rb-glyph,
-.rb-ground {
-  position: absolute;
-}
-
-.rb-glyph {
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-}
-
-.rb-mark {
-  position: absolute;
-}
-
 .rb-slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -173,10 +112,6 @@
 
 .rb-now-name {
   font-size: $text-body;
-}
-
-.rb-tile-shot {
-  width: 100%;
 }
 
 .rb-group {
