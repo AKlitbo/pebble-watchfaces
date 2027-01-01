@@ -51,7 +51,7 @@ export const LookPage = memo(function Look({ open, pictures, openSetups }: Props
   if (!look) {
     return (
       <div class="look">
-        <Section id="look-desktop" title="Desktop" status={badge}>
+        <Section id="look-desktop" title="Environment" status={badge}>
           <p class="look-help">Setup {open + 1} is empty. Pick what it starts from in Setups, then choose its look here.</p>
           {openSetups && (
             <button type="button" class="look-button" data-part="button" onClick={openSetups}>
@@ -68,13 +68,13 @@ export const LookPage = memo(function Look({ open, pictures, openSetups }: Props
 
   return (
     <div class="look">
-      <Section id="look-desktop" title="Desktop" status={badge}>
+      <Section id="look-desktop" title="Environment" status={badge}>
         <div class="look-cards is-desktops">
           {desktopCards(look, pictures).map((card) => (
             <PictureCard key={card.value} name={card.name} picture={card.picture} aspect={ASPECT} picked={card.picked} onPick={() => change(desktopChange(open, card.value))} />
           ))}
         </div>
-        <p class="look-help">The four slots keep their readouts on every desktop.</p>
+        <p class="look-help">The four slots keep their readouts in every environment.</p>
       </Section>
 
       <Section id="look-theme" title={themes.title} status={badge}>

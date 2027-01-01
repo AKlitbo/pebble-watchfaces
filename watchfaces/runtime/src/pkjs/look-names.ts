@@ -60,8 +60,8 @@ export const DESKTOP_NAMES: readonly string[] = [
 /** Each VS Code theme's name, by its number. */
 export const THEME_NAMES: readonly string[] = ['Dark', 'Light', 'Terminal', 'Cyberpunk', "Synthwave '84", 'Mono', 'Amber'];
 
-/** Each Desktop Theme's name, by its number. */
+/** Each Environment Theme's name, by its number. */
 export const DESKTOP_THEME_NAMES: readonly string[] = ['Classic', 'Terminal', 'Dark', 'Amber'];
 
-/** The Desktop Themes in the order the lists show them, Dark before Terminal, while the numbers stay the watch's. */
+/** The Environment Themes in the order the lists show them, Dark before Terminal, while the numbers stay the watch's. */
 export const DESKTOP_THEME_ORDER: readonly number[] = [0, 2, 1, 3];

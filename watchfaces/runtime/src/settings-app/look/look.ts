@@ -71,7 +71,7 @@ export function desktopCards(look: RuntimeLook, pictures: LookPictures): LookCar
 }
 
 /**
- * The cards for the open desktop's looks: the seven VS Code themes on VS Code, and the four Desktop Themes on
+ * The cards for the open desktop's looks: the seven VS Code themes on VS Code, and the four Environment Themes on
  * every other desktop, which share them.
  *
  * @param look The open setup's look.
@@ -83,15 +83,15 @@ export function themeCards(look: RuntimeLook, pictures: LookPictures): ThemeCard
     return {
       kind: 'theme',
       title: 'Editor Theme',
-      help: 'The colours of the VSCode IDE desktop.',
+      help: 'The colours of VSCode IDE.',
       cards: THEME_NAMES.map((name, theme) => ({ value: theme, name, picture: pictures.look(look.desktop, theme), picked: theme === look.theme })),
     };
   }
 
   return {
     kind: 'desktopTheme',
-    title: 'Desktop Theme',
-    help: 'Every desktop but VSCode IDE wears this theme. Classic keeps the desktop’s own colours, Dark darkens its chrome, Terminal draws it in green on black, and Amber in orange on black.',
+    title: 'Environment Theme',
+    help: 'Every environment but VSCode IDE wears this theme. Classic keeps the environment’s own colours, Dark darkens its chrome, Terminal draws it in green on black, and Amber in orange on black.',
     cards: DESKTOP_THEME_ORDER.map((theme) => ({ value: theme, name: DESKTOP_THEME_NAMES[theme], picture: pictures.look(look.desktop, theme), picked: theme === look.desktopTheme })),
   };
 }

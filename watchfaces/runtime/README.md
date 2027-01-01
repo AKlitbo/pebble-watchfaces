@@ -6,14 +6,14 @@ A Pebble Time 2 watchface styled after six classic and modern computer screens, 
 
 ## Features
 
-- **Desktops:** VSCode IDE, Desktop 95, Desktop 2000, DOS Norton Commander, DOS Turbo C++ IDE, and NetBeans IDE.
-- **Themes:** 7 editor themes for VSCode IDE, plus Classic, Dark, green-on-black Terminal, and orange-on-black Amber for every other desktop.
+- **Environments:** VSCode IDE, Desktop 95, Desktop 2000, DOS Norton Commander, DOS Turbo C++ IDE, and NetBeans IDE.
+- **Themes:** 7 editor themes for VSCode IDE, plus Classic, Dark, green-on-black Terminal, and orange-on-black Amber for every other environment.
 - **Time and Date:** 12-hour, 24-hour, or Swatch Internet Time (.beats), with configurable date formats.
 - **Customizable Readout Slots:** Fill 4 slots with weather, wind, sunrise, sunset, steps, sleep, heart rate, next alarm, and more.
-- **Saved Setups:** Save up to 5 setups, each with its own desktop, theme, and readouts, with automatic switching for Night and Quiet Time.
+- **Saved Setups:** Save up to 5 setups, each with its own environment, theme, and readouts, with automatic switching for Night and Quiet Time.
 - **Plugin Readouts:** Show a reading from any plugin on your phone or your Pebble app complications in any slot, with a label of your own, and share them with others.
-- **Themed System Indicators:** Battery, phone connection, and Quiet Time styled to match each desktop.
-- **Connection Alert:** Optional vibration when your phone reconnects. For hourly or disconnect vibrations, turn on **Hourly Notice** or **On Disconnect** in your watch's **Settings → Sounds & Haptics** (or **Vibrations**).
+- **Themed System Indicators:** Battery, phone connection, and Quiet Time styled to match each environment.
+- **Connection Alert:** Optional vibration when your phone reconnects.
 
 ## Installation
 
@@ -32,9 +32,9 @@ Open Runtime's settings in the Pebble app. **Look** opens first, and the taskbar
 
 | Setting | What It Does |
 | :-- | :-- |
-| Desktop | Desktop for the open setup, with a picture of each (default: VSCode IDE). |
+| Environment | Environment for the open setup, with a picture of each (default: VSCode IDE). |
 | Editor Theme | Choose from 7 VSCode IDE themes (default: Dark). |
-| Desktop Theme | Classic (default), Dark, Terminal, or Amber for all other desktops. |
+| Environment Theme | Classic (default), Dark, Terminal, or Amber for all other environments. |
 | Battery | Icon + Percent (default), Icon Only, or Percent Only, for every setup. *(DOS Norton Commander and DOS Turbo C++ IDE always show the percentage.)* |
 | Show Connection Icon | Shows when your phone disconnects, for every setup (see [Connection and Quiet Time](#connection-and-quiet-time), default: On). |
 
@@ -42,11 +42,11 @@ Open Runtime's settings in the Pebble app. **Look** opens first, and the taskbar
 
 | Setting | What It Does |
 | :-- | :-- |
-| Add Readouts | Tap a slot's button under the watch to pick what it shows (see [Readouts](#readouts)), swap it with another slot, or put back the desktop's own readout. |
+| Add Readouts | Tap a slot's button under the watch to pick what it shows (see [Readouts](#readouts)), swap it with another slot, or put back the environment's own readout. |
 
 ### Setups
 
-Tap the setup pill in the top bar to switch between your 5 setups. Look and Build edit the open one. The sheet also renames it, starts it from a desktop, and copies, clears, imports, or exports it.
+Tap the setup pill in the top bar to switch between your 5 setups. **Look** and **Build** edit the open one. From the same sheet you can rename it, start it from an environment, or copy, clear, import, or export it.
 
 | Setting | What It Does |
 | :-- | :-- |
@@ -86,7 +86,7 @@ Slots are numbered left to right, then top to bottom. Each slot can show one of 
 
 ## Connection and Quiet Time
 
-| Desktop | Phone Disconnected | Quiet Time Active |
+| Environment | Phone Disconnected | Quiet Time Active |
 | :-- | :-- | :-- |
 | VSCode IDE | Error count turns to `1` on a red badge | Crossed-out bell icon |
 | Desktop 95 and Desktop 2000 | System tray network icon gets a red X | System tray speaker gets a red X |
@@ -134,4 +134,4 @@ See [CHANGELOG.md](CHANGELOG.md) for release history. Runtime was called **IDE V
 
 ## Disclaimer
 
-Visual Studio Code is a trademark of Microsoft, Apache NetBeans and NetBeans are trademarks of The Apache Software Foundation, Norton Commander is a trademark of Gen Digital Inc., and Turbo C++ is a trademark of Embarcadero Technologies. Runtime's desktops are unaffiliated homages and are not endorsed by or associated with any of them.
+Visual Studio Code is a trademark of Microsoft, Apache NetBeans and NetBeans are trademarks of The Apache Software Foundation, Norton Commander is a trademark of Gen Digital Inc., and Turbo C++ is a trademark of Embarcadero Technologies. Runtime's environments are unaffiliated homages and are not endorsed by or associated with any of them.

@@ -68,7 +68,7 @@ const config = buildConfig({
     {
       'type': 'select',
       'messageKey': 'APPEARANCE_DESKTOP',
-      'label': 'Desktop',
+      'label': 'Environment',
       'defaultValue': 0,
       'options': namedOptions(DESKTOP_NAMES),
     },
@@ -85,7 +85,7 @@ const config = buildConfig({
     {
       'type': 'select',
       'messageKey': 'APPEARANCE_DESKTOP_THEME',
-      'label': 'Desktop Theme',
+      'label': 'Environment Theme',
       'defaultValue': 0,
       'options': namedOptions(DESKTOP_THEME_NAMES, DESKTOP_THEME_ORDER),
     },
@@ -152,7 +152,7 @@ const config = buildConfig({
   // the watch's own vibration settings buzz when the phone drops, so this leaves only Vibrate on Connect
   bluetooth: {
     disconnectVibe: false,
-    description: 'Show when the phone is out of reach, the way each desktop would. VSCode IDE counts an error, the 95 and 2000 trays cross out their network, the DOS ones say DOWN, and NetBeans IDE fails its build.',
+    description: 'Show when the phone is out of reach, the way each environment would. VSCode IDE counts an error, the 95 and 2000 trays cross out their network, the DOS ones say DOWN, and NetBeans IDE fails its build.',
   },
   location: { gpsDefault: true },
   weather: {},
