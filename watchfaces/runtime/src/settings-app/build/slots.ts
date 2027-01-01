@@ -8,6 +8,7 @@
  */
 
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { DESKTOP_NAMES } from '../../pkjs/look-names';
 import { READOUT_DEFAULT, SLOT_COUNT } from '../model/look';
 import type { RuntimeLook } from '../model/look';
@@ -31,16 +32,16 @@ export interface SlotView {
   shown: number;
   /** The shown readout's name. */
   name: string;
-  /** The shown readout's short name, for a narrow button. */
+  /**
+   * The shown readout's short name, for a narrow button. A complication goes by its number, as Comp 1, and a plugin
+   * readout keeps its whole name for the button to cut short.
+   */
   short: string;
   /** Whether the slot is on Default. */
   isDefault: boolean;
   /** The library panel the slot shows, for a plugin readout or a complication, or undefined. */
   panel?: LibraryPanel;
 }
-
-/** The most letters a plugin readout's name keeps on a narrow button. */
-const SHORT_NAME = 8;
 
 /** What a slot whose plugin readout the library lost is called, which only happens after the library was lost. */
 const LOST_PANEL = 'Plugin readout';
@@ -98,8 +99,10 @@ export function slotViews(look: RuntimeLook, library: readonly LibraryPanel[]): 
     if (isPluginPick(shown)) {
       const panel = PANELS.panelOf(library, shown);
       const name = panel ? panel.name : LOST_PANEL;
+      // every complication's name starts the same, so only its number tells them apart on a narrow button
+      const short = panel && panel.complication !== undefined ? 'Comp ' + panel.complication : name;
 
-      return { slot, pick, shown, name, short: name.length > SHORT_NAME ? name.slice(0, SHORT_NAME - 1).trimEnd() + '.' : name, isDefault, panel };
+      return { slot, pick, shown, name, short, isDefault, panel };
     }
 
     return { slot, pick, shown, name: readoutName(shown), short: readoutShort(shown), isDefault };
@@ -149,10 +152,48 @@ export function landingPick(readout: number, slot: number): number {
  * @param open The open setup.
  * @param here The slot the sheet is open on.
  * @param other The slot the button names.
+ * @param note The toast's line, for a swap that says so with Undo. Left out, the swap shows no toast.
  * @return The change.
  */
-export function swapChange(open: number, here: SlotView, other: SlotView): RuntimeChange {
-  return { type: 'swap', setup: open, from: here.slot, to: other.slot, shown: [landingPick(here.shown, other.slot), landingPick(other.shown, here.slot)] };
+export function swapChange(open: number, here: SlotView, other: SlotView, note?: string): RuntimeChange {
+  const change: RuntimeChange = { type: 'swap', setup: open, from: here.slot, to: other.slot, shown: [landingPick(here.shown, other.slot), landingPick(other.shown, here.slot)] };
+
+  return note ? { ...change, note } : change;
+}
+
+/**
+ * The other slot showing a complication or a plugin readout, which the sheet's tile for it swaps into this slot.
+ * A complication is found by its number, so a slot showing it in another style counts too.
+ *
+ * @param views The four slots.
+ * @param panel The tile's panel.
+ * @param here The slot the sheet is open on, which does not count.
+ * @return The slot, or -1 for none.
+ */
+export function slotShowing(views: readonly SlotView[], panel: PanelDef, here: number): number {
+  const found = views.find((view) => {
+    if (view.slot === here || !view.panel) {
+      return false;
+    }
+
+    return panel.complication !== undefined ? view.panel.complication === panel.complication : view.panel.id === panel.id;
+  });
+
+  return found ? found.slot : -1;
+}
+
+/**
+ * The toast's line for a swap made from a tile, naming both slots, such as "Moved Energy from Slot 3 to Slot 4,
+ * and Steps to Slot 3". A slot on Nothing hands over nothing worth naming.
+ *
+ * @param here The slot the sheet is open on.
+ * @param other The slot the tile's panel comes from.
+ * @return The line.
+ */
+export function swapLine(here: SlotView, other: SlotView): string {
+  const moved = 'Moved ' + other.name + ' from ' + slotTitle(other.slot) + ' to ' + slotTitle(here.slot);
+
+  return here.shown === READOUT_NOTHING ? moved : moved + ', and ' + here.name + ' to ' + slotTitle(other.slot);
 }
 
 /**

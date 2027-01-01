@@ -10,3 +10,20 @@
     width: 100%;
   }
 }
+
+// a card's ✓ On is a word about the card rather than a button, so it drops the edge the shell gives Place's room
+// and keeps to one line, cut short when the setup's name runs long. the shell has no part for it, so it goes by
+// its class names. Runtime Mono comes in one weight, so bold would smear it
+.plugin-area-card .plugin-area-on {
+  display: block;
+  align-self: center;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  color: var(--sa-picked);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

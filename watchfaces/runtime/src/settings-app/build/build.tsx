@@ -16,7 +16,7 @@ import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import type { RuntimeLook } from '../model/look';
 import type { PluginWords } from '../plugins/plugin-shows';
 import { chipFor } from './palette';
-import { openLook, pickChange, slotViews, swapChange } from './slots';
+import { openLook, pickChange, slotViews, swapChange, swapLine } from './slots';
 
 /** Everything the Build page's parts share. */
 export interface Build {
@@ -44,6 +44,11 @@ export interface Build {
   pickPanel(tile: PanelTile): void;
   /** Trades the sheet's slot with another and closes the sheet. */
   swap(other: number): void;
+  /**
+   * Trades the sheet's slot with the one showing a tile tapped on the sheet, with a toast naming both slots and
+   * offering Undo, and closes the sheet.
+   */
+  swapIn(other: number): void;
 }
 
 const BuildContext = createContext<Build | null>(null);
@@ -129,6 +134,17 @@ export function BuildProvider({ children }: { children: ComponentChildren }) {
         const views = slotViews(look, face.library);
 
         change(swapChange(open, views[slot], views[other]));
+      }
+
+      closeSlot();
+    },
+    // a Swap With button names the other slot on its face, but a tile only shows ✓ On, so the toast says where each
+    // readout went
+    swapIn: (other) => {
+      if (look && slot >= 0) {
+        const views = slotViews(look, face.library);
+
+        change(swapChange(open, views[slot], views[other], swapLine(views[slot], views[other])));
       }
 
       closeSlot();

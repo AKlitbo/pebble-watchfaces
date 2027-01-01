@@ -1,5 +1,6 @@
 /**
- * Specs for the Build page's slots: a tap on a readout, Put Back, Swap With, and what each slot's button says.
+ * Specs for the Build page's slots: a tap on a readout, Put Back, Swap With, a swap from a tile already in
+ * another slot, and what each slot's button says.
  *
  * Every tap goes through the model on the open setup, so what is worth pinning is that each lands as one undo
  * step in the open setup alone, that a tap changing nothing takes no step, and that a slot on Default names the
@@ -11,8 +12,9 @@ import { describe, expect, test } from 'vitest';
 import { DEFAULT_LOOK } from '../model/look';
 import type { RuntimeLook } from '../model/look';
 import { READOUT_NOTHING } from './readouts';
-import { defaultLine, openLook, pickChange, slotViews, swapChange } from './slots';
+import { defaultLine, openLook, pickChange, slotShowing, slotViews, swapChange, swapLine } from './slots';
 import { watchPicture } from '../data/pictures';
+import { PICK_1, PICK_2, plugin } from '../model/testing/plugins';
 import { faceOf, run, savedOf, startStore } from './testing/store';
 
 /** Desktop 95 in Classic with every slot on Default. */
@@ -140,12 +142,60 @@ describe('Swap With', () => {
   });
 });
 
+describe('a swap from a tile', () => {
+  /** A tile only shows ✓ On, so the toast is the one place the wearer learns where each readout went. */
+  test('names both slots, with Undo', () => {
+    const state = startStore('app-five-full');
+    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook, []);
+
+    const result = run(state, { type: 'change', change: swapChange(0, views[1], views[0], swapLine(views[1], views[0])) });
+
+    expect(result.toast).toEqual({ text: 'Moved Wind from Slot 1 to Slot 2, and Heart Rate to Slot 1', undo: true });
+  });
+
+  /** A slot on Nothing hands over nothing, so the line would only name an empty slot. */
+  test('leaves out what a slot on Nothing hands over', () => {
+    const views = slotViews(faceOf(startStore('app-five-full')).setups[0]?.look as RuntimeLook, []);
+
+    const result = swapLine(views[3], views[0]);
+
+    expect(result).toBe('Moved Wind from Slot 1 to Slot 4');
+  });
+});
+
+describe('slotShowing', () => {
+  /** Complication 2 in slot 2, and a panel reading the made up plugin in slot 3. */
+  const library = [plugin('c2', 'Complication 2', 2, { complication: 2 }), plugin('p1', 'Garage', 1)];
+  const views = slotViews({ ...DESKTOP_95, slots: [0, PICK_2, PICK_1, 0] }, library);
+
+  /** The sheet's tile draws a complication's stand in, which need not be the panel in the slot, so the number has to match. */
+  test('finds a complication by its number', () => {
+    const result = slotShowing(views, plugin('other', 'Complication 2', undefined, { complication: 2 }), 0);
+
+    expect(result).toBe(1);
+  });
+
+  /** A tile for a panel in no other slot must not swap anything. */
+  test('finds no slot for a panel only in this one', () => {
+    const result = slotShowing(views, library[1], 2);
+
+    expect(result).toBe(-1);
+  });
+});
+
 describe('slotViews', () => {
   /** A slot on Default shows the desktop's own readout, and the button has to name that reading, tagged Default. */
   test('names the desktop own readout for a slot on Default', () => {
     const result = slotViews(DESKTOP_95, [])[3];
 
     expect(result).toEqual({ slot: 3, pick: 0, shown: 4, name: 'Steps', short: 'Steps', isDefault: true });
+  });
+
+  /** Every complication's name starts the same, so a cut name would leave Swap With's buttons all reading alike. */
+  test('calls a complication by its number on a narrow button', () => {
+    const result = slotViews({ ...DESKTOP_95, slots: [PICK_2, 0, 0, 0] }, [plugin('c2', 'Complication 2', 2, { complication: 2 })])[0].short;
+
+    expect(result).toBe('Comp 2');
   });
 });
 

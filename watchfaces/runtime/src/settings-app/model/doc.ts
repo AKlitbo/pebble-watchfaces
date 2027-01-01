@@ -51,12 +51,16 @@ export type RuntimeChange =
   /**
    * Swaps two slots. With `shown`, the pick each slot hands the other, it trades those, so a slot on Default
    * hands over the desktop's own readout rather than the word Default, which would show something else in the
-   * other slot. Left out, it trades the picks as they are.
+   * other slot. Left out, it trades the picks as they are. With `note`, the change says so in a line that offers
+   * Undo.
    */
-  | { type: 'swap'; setup: number; from: number; to: number; shown?: [number, number] }
+  | { type: 'swap'; setup: number; from: number; to: number; shown?: [number, number]; note?: string }
   /** Puts a plugin readout or a complication in a slot, making the complication's panel when there is none. */
   | { type: 'placePanel'; setup: number; tile: PanelTile; slot: number }
-  /** Puts a plugin readout or a complication in the first slot on Nothing, with the toast's line. */
+  /**
+   * Puts a plugin readout or a complication in the first slot on Nothing. Its line names that slot, so `note`, the
+   * plugin pages' own line, goes unused.
+   */
   | { type: 'addPanel'; setup: number; tile: PanelTile; note?: string }
   /** Takes a library panel out of every slot of one setup. */
   | { type: 'takeOff'; setup: number; panel: string }

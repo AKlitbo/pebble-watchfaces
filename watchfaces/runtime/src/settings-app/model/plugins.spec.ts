@@ -53,6 +53,13 @@ describe('placing a plugin readout', () => {
     expect([result.face === face, result.note]).toEqual([true, ALREADY_ON]);
   });
 
+  /** Place on the Plugins tab picks the slot itself, so the line is the only place the wearer learns which one. */
+  test('from the Plugins tab names the slot it landed in', () => {
+    const result = applyChange(placed(), { type: 'addPanel', setup: 0, tile: { kind: 'plugin', panel: 'p2' }, note: 'Placed Kettle' }).note;
+
+    expect(result).toBe('Placed Kettle in Slot 4 on Desktop 2000 Dark');
+  });
+
   /** Trading a panel for itself in its own slot changes nothing, so it must take no undo step. */
   test('changes nothing for the panel already in that slot', () => {
     const face = placed();

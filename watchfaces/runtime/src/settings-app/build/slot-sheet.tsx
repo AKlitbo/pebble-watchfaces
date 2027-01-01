@@ -6,7 +6,8 @@
  * open setup and closes the sheet.
  *
  * The Complications and Plugins chips hold the complications picked in the Pebble app and the library's plugin
- * readouts, each drawn as this slot would show it. New Plugin Readout opens the plugin editor, whose Save &
+ * readouts, each drawn as this slot would show it. One already in another slot of the setup wears ✓ On, and a tap
+ * on it swaps the two slots, with a toast naming both. New Plugin Readout opens the plugin editor, whose Save &
  * Place puts the new readout in this slot.
  */
 
@@ -31,7 +32,7 @@ import type { RuntimePorts } from '../plugins/runtime-ports';
 import { useBuild } from './build.tsx';
 import { ALL, COMPLICATIONS, PLUGINS, chipsWith, countText, emptyText, isPanelChip, showAllText, tilesFor } from './palette';
 import type { Readout } from './readouts';
-import { PUT_BACK, defaultLine, slotTitle, slotViews } from './slots';
+import { PUT_BACK, defaultLine, slotShowing, slotTitle, slotViews } from './slots';
 import { SlotTile, tileAspect, tileScale } from './screen.tsx';
 
 /**
@@ -109,11 +110,13 @@ export function SlotSheet() {
     const on = isOnLayoutRow(row, ON_SETUP);
     const picked = row.reason === IN_SPOT;
     const reason = on || picked ? undefined : row.reason;
+    const from = on ? slotShowing(views, row.draw(), slot) : -1;
+    const spoken = from >= 0 ? ', in ' + slotTitle(from) + ', swaps into this slot' : row.reason ? ', ' + row.reason : '';
 
     return {
       key: 'panel-' + row.key,
       title: row.title,
-      spoken: row.title + (row.reason ? ', ' + row.reason : ''),
+      spoken: row.title + spoken,
       picture: <PanelPicture panel={row.draw()} look={look} slot={slot} words={words} />,
       placed: on,
       reason,
@@ -126,6 +129,13 @@ export function SlotSheet() {
       build.pick(tile.readout.id);
     } else if (tile.row.tile) {
       build.pickPanel(tile.row.tile);
+    } else if (isOnLayoutRow(tile.row, ON_SETUP)) {
+      // a setup shows each panel once, so one already in another slot trades places with this one
+      const from = slotShowing(views, tile.row.draw(), slot);
+
+      if (from >= 0) {
+        build.swapIn(from);
+      }
     }
   };
   const startNew = () => {

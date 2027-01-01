@@ -11,10 +11,11 @@
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
 import { SETUP_NOUN, SETUP_TAKES_AWAY, applySetupChange, fullSetupName, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import { deletePanel, duplicatePanel, savePanel, savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
-import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
+import { NUMBERS_FULL } from '../../../paf/plugins/settings/app/plugins/model';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
 import { READOUT_NOTHING } from '../build/readouts';
+import { slotTitle } from '../build/slots';
 import { SETUP_COUNT } from './codec';
 import type { RuntimeChange, RuntimeFace, RuntimeSetup } from './doc';
 import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, PICK_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, sameLook } from './look';
@@ -35,20 +36,26 @@ function isPanelChange(change: RuntimeChange): change is PanelChange {
 
 /**
  * The changes that take something away, whose line carries Undo. A slot change only has one when Nothing takes a
- * readout out. Placing a plugin readout takes whatever the slot showed before.
+ * readout out, and a swap only when a tile on the readout sheet moves a readout over from another slot. Placing
+ * a plugin readout takes whatever the slot showed before.
  */
-export const TAKES_AWAY: readonly RuntimeChange['type'][] = [...SETUP_TAKES_AWAY, 'slot', 'placePanel', 'addPanel', 'takeOff', 'savePlace', 'deletePanel', 'library'];
+export const TAKES_AWAY: readonly RuntimeChange['type'][] = [...SETUP_TAKES_AWAY, 'slot', 'swap', 'placePanel', 'addPanel', 'takeOff', 'savePlace', 'deletePanel', 'library'];
 
 /** Why a setup turns away a second copy of a plugin readout, which would only show the same reading twice. */
 export const ALREADY_ON = 'Already on this setup.';
 
 /** Why a plugin readout finds no slot to go in. */
-export const NO_FREE_SLOT = 'No slot on Nothing. Tap a slot on Build to put it there, or set one to Nothing first.';
+export const NO_FREE_SLOT = 'All ' + SLOT_COUNT + ' slots are full. Tap a slot on Build to replace it.';
 
 /** Why a placed plugin readout keeps its size, which is the only one Runtime has. */
 export const KEEPS_SIZE = 'A plugin readout always fills one slot.';
 
 const NOTES = libraryNotes(SETUP_NOUN);
+
+/** The toast's line for a plugin readout placed in a slot, naming the slot, such as "Placed Energy in Slot 4 on VSCode Dark". */
+function placedInSlot(face: RuntimeFace, index: number, name: string, slot: number): string {
+  return 'Placed ' + name + ' in ' + slotTitle(slot) + ' on ' + fullSetupName(SETUP_RULES, face, index);
+}
 
 /** Whether a value is a whole number from 0 up to the count. */
 function inRange(value: number, count: number): boolean {
@@ -226,7 +233,10 @@ function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<Runtime
 
       const placed = placeTile(face, change.setup, change.tile, slot);
 
-      return placed.face !== face && change.note ? { ...placed, note: change.note } : placed;
+      const panel = placed.face.library.find((each) => each.id === placed.placed);
+
+      // the line names the slot the readout landed in, since the wearer never picked it
+      return placed.face !== face && panel ? { ...placed, note: placedInSlot(face, change.setup, panel.name, slot) } : placed;
     }
 
     case 'takeOff': {
@@ -255,7 +265,7 @@ function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<Runtime
       const save = (part: RuntimeFace) => applyPanel(part, { type: 'savePanel', panel: change.panel });
       const place = (saved: RuntimeFace) => placeTile(saved, change.setup, { kind: 'plugin', panel: change.panel.id as string }, change.slot);
 
-      return savePlace(face, save, place, placedLine(change.panel.name, fullSetupName(SETUP_RULES, face, change.setup)));
+      return savePlace(face, save, place, placedInSlot(face, change.setup, change.panel.name, change.slot));
     }
 
     // the panel comes out of every slot while the library still holds its number, so its slots can be found
@@ -310,6 +320,10 @@ export function applyChange(face: RuntimeFace, change: RuntimeChange): FaceOutco
 
   const next = withLook(face, change.setup, setup, look);
 
-  // only Nothing taking a readout out of a slot says so, with Undo
+  // only Nothing taking a readout out of a slot, and a swap made from a tile, say so with Undo
+  if (change.type === 'swap' && change.note) {
+    return { face: next, note: change.note };
+  }
+
   return change.type === 'slot' && change.removed ? { face: next, note: NOTES.removed(change.removed) } : { face: next };
 }

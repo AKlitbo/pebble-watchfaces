@@ -223,6 +223,22 @@
   text-overflow: ellipsis;
 }
 
+// a tile's ✓ On drops to its own line under the name, so a name such as Complication 1 has the tile's whole
+// width in Runtime Mono and breaks only at a space. the palette has no part for the badge or the name's row, so
+// these go by its own class names
+.rb-sheet .palette-tile-name {
+  flex-wrap: wrap;
+}
+
+.rb-sheet .palette-tile-on {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+
+.rb-sheet [data-part='tile-name'] {
+  overflow-wrap: break-word;
+}
+
 .rb-put-back {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -29,4 +29,7 @@ app.startPebbleApp({
     // so the library would spend a few hundred bytes of every save and preview for nothing
     phoneOnlyKeys(['APPEARANCE_SETUPS']),
   ],
+  // a plugin readout reads any plugin on the phone, so the list of the plugins the face was made for would only
+  // repeat what the Plugins tab offers
+  pluginTexts: { panel: false },
 });
