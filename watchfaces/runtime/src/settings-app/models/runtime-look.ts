@@ -6,7 +6,7 @@
  * counts are the first value too big for each, as the watch's setup code reader takes them.
  */
 
-import type { Starter } from '../../../paf/plugins/settings/app/library/types';
+import type { Starter } from '../../../paf/plugins/settings/app/library/library.models';
 import { WIRE_CAPS } from '../../../paf/ts/pkjs/wire';
 import { DESKTOP_THEME_NAMES, THEME_NAMES } from '../../pkjs/look-names';
 

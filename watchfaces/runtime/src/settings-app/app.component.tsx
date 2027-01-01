@@ -7,17 +7,17 @@
  */
 
 import { useMemo, useRef } from 'preact/hooks';
-import { AppFrame } from '../../paf/plugins/settings/app/app.tsx';
-import type { PageDef } from '../../paf/plugins/settings/app/app.tsx';
-import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
-import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
+import { AppFrame } from '../../paf/plugins/settings/app/app.component.tsx';
+import type { PageDef } from '../../paf/plugins/settings/app/app.component.tsx';
+import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.component.tsx';
+import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.models.ts';
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
 import type { LeaveCheck } from '../../paf/plugins/settings/app/components/page/page.ts';
-import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
+import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.component.tsx';
 import { SETUPS_SHEET, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
 import { pluginCanStep } from '../../paf/plugins/settings/app/plugins/page-state';
-import { panelShare } from '../../paf/plugins/settings/app/plugins/panel-share.tsx';
-import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
+import { panelShare } from '../../paf/plugins/settings/app/plugins/panel-share.component.tsx';
+import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins.page.tsx';
 import { PLUGINS_PAGE } from '../../paf/plugins/settings/app/plugins/ports';
 import { pluginTabActions, waitingPicks, withPluginsBadge } from '../../paf/plugins/settings/app/plugins/tabs';
 import { RuntimeSettings } from './pages/settings/settings.page.tsx';

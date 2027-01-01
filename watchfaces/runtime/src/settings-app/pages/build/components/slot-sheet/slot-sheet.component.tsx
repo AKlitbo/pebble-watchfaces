@@ -14,12 +14,12 @@
  */
 
 import { useMemo } from 'preact/hooks';
-import { Sheet } from '../../../../../../paf/plugins/settings/app/components/sheet/sheet.tsx';
-import { TilePalette } from '../../../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
-import type { PaletteTileView } from '../../../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
+import { Sheet } from '../../../../../../paf/plugins/settings/app/components/sheet/sheet.component.tsx';
+import { TilePalette } from '../../../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.component.tsx';
+import type { PaletteTileView } from '../../../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.component.tsx';
 import { newEditId } from '../../../../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
 import { IN_SPOT, isOnLayoutRow, newHereOf } from '../../../../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.ts';
-import { FollowsCard } from '../../../../../../paf/plugins/settings/app/plugins/follows-card/follows-card.tsx';
+import { FollowsCard } from '../../../../../../paf/plugins/settings/app/plugins/follows-card/follows-card.component.tsx';
 import { usePlugins } from '../../../../../../paf/plugins/settings/app/plugins/ports';
 import { waitingPicks } from '../../../../../../paf/plugins/settings/app/plugins/tabs';
 import type { PanelDef } from '../../../../../../paf/ts/readings/plugin-panels';

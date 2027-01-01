@@ -6,7 +6,7 @@
 
 import { useShell } from '../../../../paf/plugins/settings/app/context.tsx';
 import type { OpenAction, OpenState } from '../../../../paf/plugins/settings/app/library/open-setup';
-import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
+import { Section } from '../../../../paf/plugins/settings/app/components/section/section.component.tsx';
 import { SETUPS_SHEET } from '../../../../paf/plugins/settings/app/library/setups';
 import type { RuntimeChange, RuntimeFace } from '../../models/doc.models';
 import { slotTitle } from '../../models/runtime-look';

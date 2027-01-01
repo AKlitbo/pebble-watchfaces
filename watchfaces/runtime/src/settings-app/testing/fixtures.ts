@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
-import type { Settings } from '../../../paf/plugins/settings/app/types';
+import type { Settings } from '../../../paf/plugins/settings/app/app.models';
 import type { RuntimeFace } from '../models/doc.models';
 import { runtimeModel } from '../services/runtime-model';
 

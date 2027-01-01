@@ -6,9 +6,9 @@
 import { memo } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import { useFace, useShell } from '../../../../paf/plugins/settings/app/context';
-import { PictureCard } from '../../../../paf/plugins/settings/app/components/picture-card/picture-card.tsx';
-import { Section } from '../../../../paf/plugins/settings/app/components/section/section.tsx';
-import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
+import { PictureCard } from '../../../../paf/plugins/settings/app/components/picture-card/picture-card.component.tsx';
+import { Section } from '../../../../paf/plugins/settings/app/components/section/section.component.tsx';
+import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.component.tsx';
 import type { RuntimeChange, RuntimeFace } from '../../models/doc.models';
 import { badgeOf, desktopCards, desktopChange, styleRows, themeCards, themeChange } from './look.ts';
 import type { LookPictures } from './look-pictures';

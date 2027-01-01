@@ -5,7 +5,7 @@
  */
 
 import { PANEL_KEYS, readHandout } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
-import type { FaceModel } from '../../../paf/plugins/settings/app/types';
+import type { FaceModel } from '../../../paf/plugins/settings/app/app.models';
 import { TAKES_AWAY, applyChange } from './apply';
 import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
 import { PANELS } from './plugins';

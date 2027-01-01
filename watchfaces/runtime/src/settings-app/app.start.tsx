@@ -3,9 +3,9 @@
  * model, and the app under the shell's store.
  */
 
-import type { Host } from '../../paf/plugins/settings/app/host/host';
+import type { Host } from '../../paf/plugins/settings/app/host/host.models';
 import { drawShell, startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
-import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
+import type { SettingsEntry } from '../../paf/plugins/settings/app/app.models';
 import { MODEL, NAME, UUID, reduce, startState } from './face';
 import type { RuntimeChange, RuntimeFace } from './models/doc.models';
 import { RuntimeApp } from './app.component.tsx';

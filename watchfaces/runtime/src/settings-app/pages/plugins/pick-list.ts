@@ -20,7 +20,7 @@ import { ASSIGN_IT, complicationIs, isAssigned } from '../../../../paf/plugins/s
 import { onThisLook } from '../../../../paf/plugins/settings/app/plugins/ports';
 import type { PickList } from '../../../../paf/plugins/settings/app/plugins/ports';
 import { SETUP_NOUN } from '../../../../paf/plugins/settings/app/library/setups';
-import type { Written } from '../../../../paf/plugins/settings/app/types';
+import type { Written } from '../../../../paf/plugins/settings/app/app.models';
 import type { PanelCatalogue, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import type { PickAt } from '../../face';
 import { READOUT_NOTHING } from '../../models/readouts';

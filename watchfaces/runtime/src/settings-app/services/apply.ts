@@ -13,7 +13,7 @@ import { SETUP_NOUN, SETUP_TAKES_AWAY, applySetupChange, fullSetupName, isSetupC
 import { savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
 import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
 import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
+import type { FaceOutcome } from '../../../paf/plugins/settings/app/app.models';
 import { READOUT_NOTHING } from '../models/readouts';
 import { SETUP_COUNT } from './codec';
 import type { RuntimeChange, RuntimeFace, RuntimeSetup } from '../models/doc.models';

@@ -11,7 +11,7 @@ import { displayName, uuid } from '../../pebble.appinfo.json';
 import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
 import { setupsPage } from '../../paf/plugins/settings/app/plugins/setups-page';
 import type { SetupsPageAction, SetupsPageState } from '../../paf/plugins/settings/app/plugins/setups-page';
-import type { FaceModel } from '../../paf/plugins/settings/app/types';
+import type { FaceModel } from '../../paf/plugins/settings/app/app.models';
 import { RUNTIME_BACKUP } from './services/backup';
 import { SETUP_COUNT } from './services/codec';
 import type { RuntimeChange, RuntimeFace } from './models/doc.models';

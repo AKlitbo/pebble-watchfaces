@@ -8,7 +8,7 @@
  * the host never hands it over and every title draws in the phone's monospace.
  */
 
-import type { Skin } from '../../../paf/plugins/settings/app/types';
+import type { Skin } from '../../../paf/plugins/settings/app/app.models';
 
 /** The skin's fonts, each loaded from the file of the same name beside the page. */
 export const RUNTIME_SKIN: Skin = {

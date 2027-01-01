@@ -5,7 +5,7 @@
 
 import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
 import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell';
-import type { Settings } from '../../../paf/plugins/settings/app/types';
+import type { Settings } from '../../../paf/plugins/settings/app/app.models';
 import { MODEL, reduce, startState } from '../face';
 import type { RuntimeAction, RuntimeState } from '../face';
 import type { RuntimeChange, RuntimeFace } from '../models/doc.models';

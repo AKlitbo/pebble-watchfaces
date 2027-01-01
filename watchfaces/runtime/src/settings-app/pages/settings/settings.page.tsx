@@ -6,7 +6,7 @@
 import { useMemo } from 'preact/hooks';
 import { backupApp } from '../../../../paf/plugins/settings/app/backup/backup';
 import { useShell } from '../../../../paf/plugins/settings/app/context.tsx';
-import { SettingsPage } from '../../../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
+import { SettingsPage } from '../../../../paf/plugins/settings/app/rows/settings-page/settings.page.tsx';
 import { settingsSections } from '../../app.sections';
 import { MODEL, NAME, UUID } from '../../face';
 import type { RuntimeAction, RuntimeState } from '../../face';
