@@ -8,7 +8,7 @@
  * own probe shots and checked against its own reference shots. The round watch's strips are headed only. Each
  * set carries a shot of probe A with the border off, so the mask knows which pixels the border draws.
  *
- * The mask walk in paf.dev.config.json shoots every panel in its variants, and `paf tool <face> thumbnails
+ * The mask walk in each face's paf.dev.config.json shoots every panel in its variants, and `paf tool <face> thumbnails
  * --out=<folder>` crops each variant into a folder of its own. `paf tool <face> masks --crops=<folder>` decodes
  * each panel's mask from that folder, paints it in Vibrant and both Mono themes, and keeps it only when every
  * pixel matches the shots. A panel that fails either way is listed as plain and keeps its shots. Then it writes
@@ -83,7 +83,7 @@ function blendsOf(shown: Formula[], rims: boolean): Formula[] {
 /**
  * Panel-kit's scheme for one face on one watch.
  *
- * @param face The face, whose panels block in paf.dev.config.json names each panel's module.
+ * @param face The face, whose panels block in its paf.dev.config.json names each panel's module.
  * @param round Whether the crops are the round watch's strips. They have no bare set, and their rim words are
  *   read as nine sample mixes.
  * @return The scheme.

@@ -7,28 +7,31 @@
  * module-panels.ts lists them.
  */
 import fs from 'node:fs';
-import path from 'node:path';
 import modulePanels from '../../pkjs/panels/module-panels.ts';
 import type { RawModule } from '../../settings-app/models/panel.models';
 import { PEBBLE_COLORS_CSV, buildPalette } from '../../../paf/plugins/settings/app/colour/pebble64.ts';
+import { devPanels } from '../../../paf/tools/manifest/dev-switches.ts';
+import { WORKSPACE } from '../../../paf/tools/shared/paths.ts';
 import { CATALOG_H, SOURCE_JSON, parseModuleOrder, resolveColors } from '../vibrant/generate-vibrant.ts';
 import { SLOT_COUNT, THEME_VIBRANT, baseLook, type Look, type Pick } from './roles.ts';
-
-/** The family's paf.dev.config.json, whose panels block names each panel's module. */
-const DEV_CONFIG = path.resolve(import.meta.dirname, '..', '..', '..', 'paf.dev.config.json');
 
 /** The vibrant table's channel names, against a slot's pick names. */
 const CHANNELS: Record<Pick, 'accent' | 'value' | 'icon' | 'subtitle'> = { accent: 'accent', value: 'value', icon: 'icon', sub: 'subtitle' };
 
 /**
- * Each panel's module id by its thumbnail name, from the face's panels block in paf.dev.config.json.
+ * Each panel's module id by its thumbnail name, from the face's panels block in its paf.dev.config.json, read the
+ * way a dev build reads it.
  *
  * @param face The face.
  * @return The ids, such as `battery` to 2.
  */
 export function panelIds(face: string): Record<string, number> {
-  const config = JSON.parse(fs.readFileSync(DEV_CONFIG, 'utf8'));
-  const names: Record<string, string> = config.faces[face].panels.ids;
+  const names = devPanels(WORKSPACE, face)?.ids;
+
+  if (!names) {
+    throw new Error(`${face} has no panels block in its paf.dev.config.json, so its panels have no modules`);
+  }
+
   const order = parseModuleOrder(fs.readFileSync(CATALOG_H, 'utf8'));
 
   return Object.fromEntries(

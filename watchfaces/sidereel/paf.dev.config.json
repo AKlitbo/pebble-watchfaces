@@ -1,0 +1,190 @@
+{
+  "walk": "phone",
+  "stores": {
+    "phone": { "battery": 84 }
+  },
+  "walks": {
+    "phone": { "panels": { "1x2": ["phone-battery", "battery-battery"], "2x2": ["phone-battery"] } },
+    "masks": {
+      "clock": "20:42",
+      "date": "2026-07-13",
+      "settings": {
+        "CLOCK_TIME_FORMAT": 1,
+        "WEATHER_TEMPERATURE_UNIT": 1,
+        "CLOCK_TIMEZONE_1": "0,Time Zone 1",
+        "LAYOUT_NIGHT_MODE": 0
+      },
+      "stores": {
+        "weather": {
+          "temp": 91,
+          "cond": "CLEAR_NIGHT",
+          "humidity": 31,
+          "windKmh": 12,
+          "windDir": "NW",
+          "sunrise": "05:30",
+          "sunset": "19:40",
+          "uv": 8,
+          "tempMax": 110,
+          "tempMin": 78,
+          "precipChance": 20,
+          "feelsLike": 94,
+          "pressure": 1008,
+          "dewPoint": 54,
+          "hourly": {
+            "from": 22,
+            "every": 2,
+            "columns": [
+              ["CLEAR_NIGHT", 88],
+              ["CLEAR_NIGHT", 85],
+              ["PCLDY_NIGHT", 82],
+              ["PCLDY_NIGHT", 80],
+              ["CLEAR", 81],
+              ["PCLDY", 89],
+              ["CLEAR", 98],
+              ["CLEAR", 105]
+            ]
+          },
+          "daily": {
+            "from": "sat",
+            "columns": [
+              ["CLEAR", 110, 78],
+              ["PCLDY", 108, 80],
+              ["CLDY", 99, 74],
+              ["RAIN", 92, 70],
+              ["CLEAR", 101, 72],
+              ["STRM", 97, 71],
+              ["PCLDY", 105, 79],
+              ["CLDY", 100, 73]
+            ]
+          }
+        },
+        "health": {
+          "hr": 92,
+          "steps": 8423,
+          "calories": 540,
+          "sleepMin": 437,
+          "activeMin": 52,
+          "distanceM": 6064,
+          "hrHistory": [
+            103, 102, 100, 99, 98, 97, 96, 95, 94, 94, 93, 93, 92, 91, 90, 92, 93, 95, 94, 92, 90, 89, 88, 87, 86, 88,
+            90, 91, 93, 92, 90, 89, 91, 93, 94, 92, 91, 90, 92, 93, 94, 95, 97, 96, 95, 93, 92, 91, 90, 89, 90, 92, 93,
+            91, 90, 89, 90, 91, 93, 92
+          ],
+          "stepHourly": [
+            0, 0, 0, 0, 0, 40, 320, 850, 640, 410, 380, 520, 910, 700, 360, 300, 340, 780, 1120, 640, 480, 300, 120, 20
+          ],
+          "hrDay": [
+            [84, 86, 87, 85, 89, 85],
+            [84, 86, 87, 85, 89, 85],
+            [85, 87, 88, 86, 90, 86],
+            [85, 87, 88, 86, 90, 86],
+            [84, 86, 87, 85, 89, 85],
+            [86, 88, 89, 87, 91, 87],
+            [88, 90, 91, 89, 93, 89],
+            [90, 92, 93, 91, 95, 91],
+            [97, 99, 100, 98, 102, 98],
+            [93, 95, 96, 94, 98, 94],
+            [91, 93, 94, 92, 96, 92],
+            [92, 94, 95, 93, 97, 93],
+            [97, 99, 100, 98, 102, 98],
+            [94, 96, 97, 95, 99, 95],
+            [92, 94, 95, 93, 97, 93],
+            [91, 93, 94, 92, 96, 92],
+            [93, 95, 96, 94, 98, 94],
+            [95, 97, 98, 96, 100, 96],
+            [96, 98, 99, 97, 101, 97],
+            [102, 104, 105, 103, 107, 103],
+            [92, 94, 95, 93, 97, 93]
+          ]
+        },
+        "system": {
+          "battery": 80,
+          "charging": false,
+          "bluetooth": true,
+          "alarmIn": 442
+        },
+        "phone": {
+          "battery": 84
+        }
+      },
+      "panels": "all",
+      "variants": {
+        "vibrant": { "settings": { "APPEARANCE_THEME": 1 } },
+        "mono-white": { "settings": { "APPEARANCE_THEME": 0 } },
+        "mono-black": { "settings": { "APPEARANCE_THEME": 3 } },
+        "probe-a": { "settings": { "APPEARANCE_THEME": 0 }, "id": "MASK_SHOT_PROBE_A" },
+        "probe-b": { "settings": { "APPEARANCE_THEME": 3 }, "id": "MASK_SHOT_PROBE_B" },
+        "probe-c": { "settings": { "APPEARANCE_THEME": 3 }, "id": "MASK_SHOT_PROBE_C" },
+        "probe-a-no-border": { "settings": { "APPEARANCE_THEME": 0 }, "id": "MASK_SHOT_PROBE_A_NO_BORDER" },
+        "bare": { "settings": { "APPEARANCE_THEME": 1 }, "id": "MASK_SHOT_BARE" },
+        "bare-mono-black": { "settings": { "APPEARANCE_THEME": 3 }, "id": "MASK_SHOT_BARE" },
+        "bare-probe-a": { "settings": { "APPEARANCE_THEME": 0 }, "id": "MASK_SHOT_BARE_PROBE_A" },
+        "bare-probe-b": { "settings": { "APPEARANCE_THEME": 3 }, "id": "MASK_SHOT_BARE_PROBE_B" },
+        "bare-probe-c": { "settings": { "APPEARANCE_THEME": 3 }, "id": "MASK_SHOT_BARE_PROBE_C" },
+        "bare-probe-a-no-border": {
+          "settings": { "APPEARANCE_THEME": 0 },
+          "id": "MASK_SHOT_BARE_PROBE_A_NO_BORDER"
+        }
+      }
+    }
+  },
+  "panels": {
+    "pictures": "resources/emery/vibrant",
+    "leftOut": { "gabbro": ["heartrate", "hrgraph"] },
+    "include": ["panel-kit/engine/catalog.h", "panel-kit/dev/mask_shot.h"],
+    "sizes": {
+      "1x2": { "id": "MSIZE_1x2", "crop": { "left": 7, "top": 7, "width": 94, "height": 40 } },
+      "2x2": { "id": "MSIZE_2x2", "crop": { "left": 7, "top": 7, "width": 94, "height": 83 } }
+    },
+    "ids": {
+      "activity": "MOD_HEALTH_ACTIVITY",
+      "activity-goal": "MOD_HEALTH_ACTIVITY_GOAL",
+      "alarm": "MOD_SYSTEM_ALARM",
+      "battery": "MOD_SYSTEM_BATTERY",
+      "battery-battery": "MOD_SYSTEM_BATTERY_PAIR",
+      "beats": "MOD_TIME_BEATS",
+      "calorie-goal": "MOD_HEALTH_CALORIES_GOAL",
+      "calories": "MOD_HEALTH_CALORIES",
+      "conditions": "MOD_WEATHER_CONDITIONS",
+      "date": "MOD_TIME_DATE",
+      "day-progress": "MOD_TIME_DAY_PROGRESS",
+      "daylight": "MOD_WEATHER_DAYLIGHT",
+      "dayofyear": "MOD_TIME_DAYOFYEAR",
+      "daysleft": "MOD_TIME_YEAREND",
+      "dew": "MOD_WEATHER_DEW_POINT",
+      "distance": "MOD_HEALTH_DISTANCE",
+      "distance-goal": "MOD_HEALTH_DISTANCE_GOAL",
+      "epoch": "MOD_TIME_EPOCH",
+      "feels": "MOD_WEATHER_FEELS_LIKE",
+      "heartrate": "MOD_HEALTH_HEARTRATE",
+      "hilo": "MOD_WEATHER_HILO",
+      "hour-progress": "MOD_TIME_HOUR_PROGRESS",
+      "hrgraph": "MOD_HEALTH_HR_GRAPH",
+      "humidity": "MOD_WEATHER_HUMIDITY",
+      "julian": "MOD_TIME_JULIAN",
+      "moon": "MOD_TIME_MOON",
+      "next-moon": "MOD_TIME_MOON_COUNTDOWN",
+      "phone-battery": "MOD_SYSTEM_PHONE_BATTERY",
+      "precip": "MOD_WEATHER_PRECIP",
+      "pressure": "MOD_WEATHER_PRESSURE",
+      "sleep": "MOD_HEALTH_SLEEP",
+      "sleep-goal": "MOD_HEALTH_SLEEP_GOAL",
+      "step-goal": "MOD_HEALTH_STEPS_GOAL",
+      "steps": "MOD_HEALTH_STEPS",
+      "stepsgraph": "MOD_HEALTH_STEPS_GRAPH",
+      "sun": "MOD_WEATHER_SOLAR",
+      "sunrise": "MOD_WEATHER_SUNRISE",
+      "sunset": "MOD_WEATHER_SUNSET",
+      "temp": "MOD_WEATHER_TEMPERATURE",
+      "tz1": "MOD_TIME_ZONE_1",
+      "uv": "MOD_WEATHER_UV",
+      "weather": "MOD_WEATHER_CURRENT",
+      "week-progress": "MOD_TIME_WEEK_PROGRESS",
+      "weekday-dots": "MOD_TIME_WEEKDAY_DOTS",
+      "weeknum": "MOD_TIME_WEEKNUM",
+      "weeksleft": "MOD_TIME_WEEKSLEFT",
+      "wind": "MOD_WEATHER_WIND",
+      "year-progress": "MOD_TIME_YEAR_PROGRESS"
+    }
+  }
+}

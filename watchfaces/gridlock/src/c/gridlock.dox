@@ -36,7 +36,7 @@
  * @ingroup gridlock
  *
  * The hooks the dev plugin's walks call to show one panel or one whole layout, with the rest of a
- * dev build laid out in the lib's paf.dev.config.json. Only a dev build compiles them.
+ * dev build laid out in the face's paf.dev.config.json. Only a dev build compiles them.
  */
 
 /**
