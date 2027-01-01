@@ -3,12 +3,10 @@
  * model, and the app under the shell's store.
  */
 
-import { ShellProvider } from '../../paf/plugins/settings/app/context.tsx';
 import type { Host } from '../../paf/plugins/settings/app/host/host';
-import { startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
+import { drawShell, startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
 import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
 import { MODEL, NAME, UUID, reduce, startState } from './face';
-import type { RuntimeToast } from './face';
 import type { RuntimeChange, RuntimeFace } from './model/doc';
 import { RuntimeApp } from './runtime-app.tsx';
 import { KEPT_TYPES } from './sections';
@@ -28,11 +26,7 @@ export function startRuntime(host: Host, root: HTMLElement): Promise<void> {
       skin: RUNTIME_SKIN,
       keptTypes: KEPT_TYPES,
       model: () => MODEL,
-      draw: (opened) => (
-        <ShellProvider model={MODEL} reduce={reduce} start={() => startState(opened.doc, opened.toast as RuntimeToast | null)} host={host} platform={opened.platform} page={opened.page} notKept={opened.notKept} assignment={opened.handout} catalogue={opened.catalogue}>
-          <RuntimeApp />
-        </ShellProvider>
-      ),
+      draw: drawShell({ model: MODEL, reduce, start: startState, host, App: RuntimeApp }),
     },
     host,
     root

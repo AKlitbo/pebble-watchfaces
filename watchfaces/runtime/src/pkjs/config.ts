@@ -61,11 +61,6 @@ function slot(number: number) {
   };
 }
 
-// the face offers Open-Meteo and the plugin, so the help under the weather's Data Source says where the
-// other two providers went
-const WEATHER_HELP = "Where the weather comes from. Pebble App: Preferred Source uses the first location in the Pebble app's weather settings. "
-  + 'For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin and pick Preferred Source.';
-
 const config = buildConfig({
   // the Day setup's look, which the settings app's model writes from the setup the watch wears by day. the
   // theme row is spelled out here rather than handed to buildConfig's theme shorthand, since that puts it first
@@ -160,7 +155,7 @@ const config = buildConfig({
     description: 'Show when the phone is out of reach, the way each desktop would. VSCode IDE counts an error, the 95 and 2000 trays cross out their network, the DOS ones say DOWN, and NetBeans IDE fails its build.',
   },
   location: { gpsDefault: true },
-  weather: { description: WEATHER_HELP },
+  weather: {},
   temperature: {},
   wind: {},
   date: {

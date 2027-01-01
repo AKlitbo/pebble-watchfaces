@@ -9,11 +9,10 @@
  * hold, whatever the library says.
  */
 
-import { NO_SETUP, readSetups } from '../../../paf/plugins/settings/app/library/setup-library';
-import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
+import { NO_SETUP, placeDayLook, readSetups } from '../../../paf/plugins/settings/app/library/setup-library';
 import { readChoice, readText } from '../../../paf/plugins/settings/app/store/values';
-import { SETUP_CODES, SETUP_COUNT } from './codec';
-import type { RuntimeFace, RuntimeSetup } from './doc';
+import { SETUP_CODES } from './codec';
+import type { RuntimeFace } from './doc';
 import {
   DEFAULT_LOOK,
   DESKTOP_COUNT,
@@ -65,39 +64,14 @@ export function readDayLook(values: Record<string, unknown>): RuntimeLook {
 }
 
 /**
- * The setup the Day look goes into when no setup holds it: the first empty one, or else the last one with no
- * other job.
- *
- * Five setups and two other jobs always leave one with no job, so the last setup is only the answer when every
- * setup holds one.
- */
-function roomFor(setups: (RuntimeSetup | null)[], night: number, quiet: number): { index: number; over: boolean } {
-  const empty = setups.indexOf(null);
-
-  if (empty >= 0) {
-    return { index: empty, over: false };
-  }
-
-  for (let index = SETUP_COUNT - 1; index >= 0; index--) {
-    if (index !== night && index !== quiet) {
-      return { index, over: true };
-    }
-  }
-
-  return { index: SETUP_COUNT - 1, over: true };
-}
-
-/**
  * Reads Runtime's part from the saved settings.
  *
  * The library comes back through the framework's reader, which empties a row whose code does not read and puts a
  * job naming an empty row back to none. A phone that lost the library but still holds the Night or Quiet Time
- * code gets a row back for each. Then the Day setup is found. The library's own Day row keeps the job while it
- * holds the Day look, and otherwise the first setup that holds the look takes it. A Day row that went out of
- * step with the ordinary keys and does no other job takes their look in its own place. With none of those, the
- * look goes into the first empty setup, which is Setup 1 for a wearer coming from the Clay page. Only with every
- * setup full does it go over the last one with no job, so a saved look is the one thing that can be lost and the
- * watch's Day look never is.
+ * code gets a row back for each. Then `placeDayLook` finds the Day setup, putting the look into the first empty
+ * setup when none holds it, which is Setup 1 for a wearer coming from the Clay page. Only with every setup full
+ * does it go over the last one with no job, so a saved look is the one thing that can be lost and the watch's Day
+ * look never is.
  *
  * @param values The settings the phone keeps, some still wrapped as `{ value }`.
  * @return The part, and which setup the Day look had to replace.
@@ -106,33 +80,10 @@ export function readFace(values: Record<string, unknown>): ReadFace {
   const look = readDayLook(values);
   const raw = readText(values, LIBRARY_KEY, '');
   const saved = readSetups(raw, readText(values, ROLE_KEYS.night, NO_SETUP), readText(values, ROLE_KEYS.quiet, NO_SETUP), SETUP_CODES);
-  const savedDay = saved.day;
-  const setups = saved.setups;
-  const holdsDay = (index: number): boolean => {
-    const setup = index === ROLE_NONE ? null : setups[index];
-
-    return Boolean(setup && sameLook(setup.look, look));
-  };
-  let day = holdsDay(savedDay) ? savedDay : setups.findIndex((setup, index) => holdsDay(index));
-  let replaced = ROLE_NONE;
-
-  if (day === ROLE_NONE && savedDay !== ROLE_NONE && savedDay !== saved.night && savedDay !== saved.quiet) {
-    const kept = setups[savedDay];
-
-    setups[savedDay] = { name: kept ? kept.name : '', look };
-    day = savedDay;
-  }
-
-  if (day === ROLE_NONE) {
-    const room = roomFor(setups, saved.night, saved.quiet);
-
-    setups[room.index] = { name: '', look };
-    day = room.index;
-    replaced = room.over ? room.index : ROLE_NONE;
-  }
+  const placed = placeDayLook(saved, look, sameLook);
 
   return {
-    face: { setups, day, night: saved.night, quiet: saved.quiet, library: [] },
-    replaced,
+    face: { setups: placed.setups, day: placed.day, night: placed.night, quiet: placed.quiet, library: [] },
+    replaced: placed.replaced,
   };
 }

@@ -54,11 +54,7 @@ const TABS: Tab[] = [
  */
 const PanelShare = panelShare<RuntimeChange>({
   name: NAME,
-  words: {
-    name: 'Plugin Readouts',
-    out: 'Copy this to keep these readouts or share them. Import Panels on the Plugins tab brings them in, here or on another phone.',
-    in: 'Paste plugin panels someone exported. They join your readouts unplaced, and Undo takes them back out.',
-  },
+  noun: { one: 'Readout', many: 'Readouts' },
   libraryChange: (library, note) => ({ type: 'library', library, note }),
   read: (ports, library, text) => readImport(ports, library, text),
 });

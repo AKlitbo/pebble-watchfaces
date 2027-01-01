@@ -10,9 +10,9 @@
 
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
 import { SETUP_NOUN, SETUP_TAKES_AWAY, applySetupChange, fullSetupName, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
-import { deletePanel, duplicatePanel, savePanel, savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
+import { savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
 import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
-import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
 import { READOUT_NOTHING } from '../build/readouts';
 import { slotTitle } from '../build/slots';
@@ -208,15 +208,6 @@ function placeTile(face: RuntimeFace, index: number, tile: PanelTile, slot: numb
   return { face: withLook(held.face, index, setup, look), placed: made.panel };
 }
 
-/** A panel with the number the library holds for its id, or none for a panel the library does not hold yet. */
-function withPageNumber(library: readonly LibraryPanel[], panel: LibraryPanel): LibraryPanel {
-  const held = library.find((each) => each.id === panel.id);
-  const kept: LibraryPanel = { ...panel };
-
-  delete kept.number;
-  return held && held.number !== undefined ? { ...kept, number: held.number } : kept;
-}
-
 /** Makes one change to the plugin readout library or a plugin readout in a slot. */
 function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<RuntimeFace> {
   switch (change.type) {
@@ -248,54 +239,28 @@ function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<Runtime
 
     case 'takeOff': {
       const setup = setupAt(face, change.setup);
-      const panel = face.library.find((each) => each.id === change.panel);
+      const off = setup ? PANELS.takeOff(face.library, setup.look.slots, change.panel) : null;
 
-      if (!setup || !panel || !setup.look.slots.some((pick) => PANELS.panelOf(face.library, pick) === panel)) {
+      if (!setup || !off) {
         return { face };
       }
 
-      const look = copyLook(setup.look);
-
-      look.slots = look.slots.map((pick) => (PANELS.panelOf(face.library, pick) === panel ? READOUT_NOTHING : pick));
-      return { face: withLook(face, change.setup, setup, look), note: NOTES.removed(panel.name) };
-    }
-
-    // the slots find their panel by the number the page holds, so a saved panel keeps the library's number
-    // whatever the editor's copy carries
-    case 'savePanel': {
-      const saved = savePanel(face.library, PANELS.layoutIds(face), withPageNumber(face.library, change.panel), () => KEEPS_SIZE);
-
-      return saved.library ? { face: { ...face, library: saved.library } } : { face, note: saved.note };
+      return { face: withLook(face, change.setup, setup, { ...copyLook(setup.look), slots: off.cells }), note: NOTES.removed(off.panel.name) };
     }
 
     case 'savePlace': {
-      const save = (part: RuntimeFace) => applyPanel(part, { type: 'savePanel', panel: change.panel });
+      const save = (part: RuntimeFace) => PANELS.applyLibrary(part, { type: 'savePanel', panel: change.panel }, () => KEEPS_SIZE);
       const place = (saved: RuntimeFace) => placeTile(saved, change.setup, { kind: 'plugin', panel: change.panel.id as string }, change.slot);
 
       return savePlace(face, save, place, placedInSlot(face, change.setup, change.panel.name, change.slot));
     }
 
-    // the panel comes out of every slot while the library still holds its number, so its slots can be found
-    case 'deletePanel': {
-      const deleted = deletePanel(face.library, change.id);
-
-      return deleted.library ? { face: { ...PANELS.offEverywhere(face, change.id), library: deleted.library }, note: deleted.note } : { face };
-    }
-
-    case 'duplicatePanel': {
-      const copied = duplicatePanel(face.library, change.id);
-
-      return copied.library ? { face: { ...face, library: copied.library }, note: copied.note } : { face, note: copied.note };
-    }
-
-    // a panel the new library leaves out comes out of every slot first, while its number still finds its slots.
-    // a panel the page already has keeps its number, and one new to it comes in with none
-    case 'library': {
-      const gone = face.library.filter((panel) => panel.id && !change.library.some((each) => each.id === panel.id));
-      const off = gone.reduce((part, panel) => PANELS.offEverywhere(part, panel.id as string), face);
-
-      return { face: { ...off, library: change.library.map((panel) => withPageNumber(face.library, panel)) }, note: change.note };
-    }
+    // the library's own changes keep every slot on the panel its number names
+    case 'savePanel':
+    case 'deletePanel':
+    case 'duplicatePanel':
+    case 'library':
+      return PANELS.applyLibrary(face, change, () => KEEPS_SIZE);
 
     default:
       return { face };

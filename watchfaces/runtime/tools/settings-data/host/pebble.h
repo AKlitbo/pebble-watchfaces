@@ -5,8 +5,8 @@
  *
  * The types are laid out as the SDK lays them out, the functions are only declared, and nothing here draws.
  * The printer defines the few calls the code it runs makes, and records what they were handed. The 64
- * colours come from the frame plugin's pebble-colors.css and the resource ids from the face's appinfo, both
- * written beside this file into the build folder as colours.g.h and resource_ids.g.h.
+ * colours come from the framework's gcolor.h, and the resource ids from the face's appinfo, written into the
+ * build folder as resource_ids.g.h.
  */
 #pragma once
 #include <stdbool.h>
@@ -16,14 +16,8 @@
 #include <string.h>
 #include <time.h>
 
-#include "colours.g.h"
+#include "gcolor.h"
 #include "resource_ids.g.h"
-
-typedef union
-{
-    uint8_t argb;
-} GColor8;
-typedef GColor8 GColor;
 
 typedef struct
 {
@@ -116,11 +110,6 @@ typedef struct DictionaryIterator DictionaryIterator;
 #define FONT_KEY_GOTHIC_24_BOLD "RESOURCE_ID_GOTHIC_24_BOLD"
 #define FONT_KEY_GOTHIC_28 "RESOURCE_ID_GOTHIC_28"
 #define FONT_KEY_GOTHIC_28_BOLD "RESOURCE_ID_GOTHIC_28_BOLD"
-
-static inline bool gcolor_equal(GColor8 one, GColor8 other)
-{
-    return one.argb == other.argb;
-}
 
 GFont fonts_get_system_font(const char *font_key);
 GBitmap *gbitmap_create_with_resource(uint32_t resource_id);

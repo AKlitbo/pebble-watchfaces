@@ -31,5 +31,5 @@ app.startPebbleApp({
   ],
   // a plugin readout reads any plugin on the phone, so the list of the plugins the face was made for would only
   // repeat what the Plugins tab offers
-  pluginTexts: { panel: false },
+  pluginTexts: { panel: false, weather: { suggested: 'weather-enhanced' }, pluginLink: 'Get Our {plugin} Plugin' },
 });
