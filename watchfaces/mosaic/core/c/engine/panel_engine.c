@@ -528,6 +528,19 @@ static void trim_strip(GridCtx *gctx, int top)
 }
 
 /**
+ * @brief How many pixels of the ring's curve the outline lays along one line of the screen, from that line's
+ * reach in to the next one's.
+ *
+ * @param line The screen line.
+ * @return The run, at least 1.
+ */
+static int outline_run(int line)
+{
+    int run = round_reach(line) - round_reach(line < ROUND_MID ? line - 1 : line + 1);
+    return run > 0 ? run : 1;
+}
+
+/**
  * @brief Draws the cell's own piece of the ring and the straight edges that close it.
  *
  * The curve is a run of pixels a line, from that line's reach in to the next one's. The SDK's own arc
@@ -548,8 +561,7 @@ static void draw_outline(GridCtx *gctx)
     {
         int line = gctx->screen.y + y;
         int reach = round_reach(line);
-        int run = reach - round_reach(line < ROUND_MID ? line - 1 : line + 1);
-        run = run > 0 ? run : 1;
+        int run = outline_run(line);
         if (mid - reach >= 0)
         {
             graphics_fill_rect(gctx->ctx, GRect(mid - reach, y, run, 1), 0, GCornerNone);
@@ -598,11 +610,12 @@ static void draw_outline(GridCtx *gctx)
 #endif
 
 /**
- * @brief Fills a panel's box with its own background, under the border, the header, and the body.
+ * @brief Fills a panel's box with its own background, under the header and the body.
  *
- * On a square watch the fill takes the border's rounded corners, with the border off as well, so switching the
- * border off moves nothing. On a round one it goes a line at a time from the ring's left edge to its right, the
- * same lines draw_outline runs along, so nothing past the ring is painted.
+ * With the border on the fill runs under it. With the border off it keeps off the line the border takes, so the
+ * face's own background shows there and the panel gets no edge in its fill colour. On a square watch it takes the
+ * border's rounded corners. On a round one it goes a line at a time from the ring's left
+ * edge to its right, the same lines draw_outline runs along, so nothing past the ring is painted.
  *
  * @param gctx The grid context.
  * @param color The fill.
@@ -611,17 +624,40 @@ static void fill_background(GridCtx *gctx, GColor color)
 {
     graphics_context_set_fill_color(gctx->ctx, color);
 #if defined(PBL_ROUND)
-    for (int y = 0; y < gctx->bounds.size.h; y++)
+    // a border draws over the edge lines itself, so only a panel without one keeps the fill off them
+    bool keep_off = gctx->borderless;
+    bool half = gctx->bounds.size.w < FULL_CELL_W;
+    int mid = ROUND_MID - gctx->screen.x;
+    int edge = keep_off ? 1 : 0;
+    for (int y = edge; y < gctx->bounds.size.h - edge; y++)
     {
+        int line = gctx->screen.y + y;
         int from = 0;
-        int width = round_cell_span(gctx->screen.x, gctx->bounds.size.w, gctx->screen.y + y, &from);
+        int width = round_cell_span(gctx->screen.x, gctx->bounds.size.w, line, &from);
+        if (keep_off)
+        {
+            int reach = round_reach(line);
+            // the ring's curve on either side, or the straight edge a half width cell closes with at the middle
+            int left = mid - reach >= 0 ? outline_run(line) : (half && !gctx->spine_right ? 1 : 0);
+            int right = mid + reach <= gctx->bounds.size.w ? outline_run(line) : (half && gctx->spine_right ? 1 : 0);
+            from += left;
+            width -= left + right;
+        }
         if (width > 0)
         {
             graphics_fill_rect(gctx->ctx, GRect(from, y, width, 1), 0, GCornerNone);
         }
     }
 #else
-    graphics_fill_rect(gctx->ctx, gctx->bounds, s_radius, GCornersAll);
+    // a border draws over its own line, so only a panel without one keeps the fill inside that line
+    GRect box = gctx->bounds;
+    uint16_t radius = s_radius;
+    if (gctx->borderless)
+    {
+        box = grect_inset(box, GEdgeInsets(1));
+        radius = radius > 0 ? radius - 1 : 0;
+    }
+    graphics_fill_rect(gctx->ctx, box, radius, GCornersAll);
 #endif
 }
 

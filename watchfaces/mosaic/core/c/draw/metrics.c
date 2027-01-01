@@ -27,6 +27,7 @@ static const FontMetric s_metrics[FONT_COUNT] = {
     [FONT_TEKO_22] = { .top_pad = 0, .cap_h = 20, .line_h = 22 }, // shrink fallback draws at 0
 #endif
     [FONT_TEKO_24] = { .top_pad = 2, .cap_h = 22, .line_h = 24 }, // verify in emulator
+    [FONT_TEKO_18] = { .top_pad = -2, .cap_h = 21, .line_h = 18 }, // the last rung a long value shrinks to
     [FONT_TEKO_34] = { .top_pad = 3, .cap_h = 30, .line_h = 34 }, // big values add design lift
     [FONT_STM_12]  = { .top_pad = 1, .cap_h = 9,  .line_h = 12 }, // header/date use -1
 };

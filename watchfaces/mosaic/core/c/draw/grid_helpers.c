@@ -363,20 +363,34 @@ void gh_stat_time_2x2(GridCtx *gctx, const char *time_str, const char *ampm, con
 #if defined(PBL_ROUND)
     stat_quarter(gctx, time_str, ampm, line1, line2, icon, progress_pct);
 #else
-    // the value and its small am/pm are centred as one group up top. it drops from the big font to
-    // the small one if the pair would be too wide
-    FontId v_font = FONT_TEKO_34;
-    int    v_h = 38;
-    int    v_dy = -7;
-    int am_w = ampm ? gh_text_w(ampm, FONT_STM_12) : 0;
-    if (gh_text_w(time_str, v_font) + am_w > gctx->body.size.w - PANEL_PAD * 2)
+    // the value and its small am/pm are centred as one group up top. it steps down a size at a time while the
+    // pair is too wide, and drops the am/pm when even the smallest is. below Teko 26 each size keeps the top
+    // of its digits where Teko 26 has them, so the captions under it stay clear
+    static const struct
     {
-        v_font = FONT_TEKO_26;
-        v_h = 30;
-        v_dy = -2;
+        FontId font;
+        int8_t h;
+        int8_t dy;
+    } rungs[] = { { FONT_TEKO_34, 38, -7 }, { FONT_TEKO_26, 30, -2 }, { FONT_TEKO_24, 30, -2 },
+                  { FONT_TEKO_22, 30, -1 }, { FONT_TEKO_18, 30, 0 } };
+    int room = gctx->body.size.w - PANEL_PAD * 2;
+    int am_w = ampm ? gh_text_w(ampm, FONT_STM_12) : 0;
+    size_t rung = 0;
+    while (rung < ARRAY_LENGTH(rungs) - 1 && gh_text_w(time_str, rungs[rung].font) + am_w > room)
+    {
+        rung++;
+    }
+    if (am_w && gh_text_w(time_str, rungs[rung].font) + am_w > room)
+    {
+        ampm = NULL;
+        rung = 0;
+        while (rung < ARRAY_LENGTH(rungs) - 1 && gh_text_w(time_str, rungs[rung].font) > room)
+        {
+            rung++;
+        }
     }
 
-    gh_value_top_time(gctx, time_str, ampm, v_font, v_h, v_dy);
+    gh_value_top_time(gctx, time_str, ampm, rungs[rung].font, rungs[rung].h, rungs[rung].dy);
 
     gh_caption(gctx, line1, 27);
     gh_caption(gctx, line2, 39);
@@ -404,15 +418,14 @@ void gh_stat_goal_2x2(GridCtx *gctx, const char *val, const char *goal_str, cons
 }
 
 #if !defined(PBL_ROUND)
-// the value font ladder walks up to four measure passes to find the largest rung that clears
-// the icon. the choice only changes when the value string or the tile geometry changes, so a
-// small cache keeps it off the repaint path. each entry pins the inputs that pick the rung
+// the value font ladder walks up to five measure passes a run to find the largest rung that fits. the
+// choice only changes when the value string or the tile geometry changes, so a small cache keeps
+// it off the repaint path. each entry pins the inputs that pick the rung
 typedef struct
 {
     char    val[24];
     int16_t avail;
     int16_t trail_w;
-    bool    has_icon;
     bool    used;
     FontId  top;    ///< the rung the ladder started on
     FontId  font;   ///< the rung that won
@@ -423,31 +436,21 @@ typedef struct
 static FontFitEntry s_fit_cache[FONT_FIT_CACHE];
 static uint8_t s_fit_next; // round robin slot to replace on a miss
 
-/**
- * @brief Picks the value font off the ladder of Teko 34, 26, 24, and 22, caching the choice per value and geometry.
- *
- * @param val The value string.
- * @param top The rung to start on, which is the biggest the tile has the height for.
- * @param avail Width the value has to fit in.
- * @param trail_w Width of the trailing unit folded into the fit test.
- * @param has_icon Whether an icon shares the tile (only then does the ladder step down).
- * @param text_w_out Set to the measured width of val in the chosen font.
- * @return The chosen font.
- */
-static FontId fit_value_font(const char *val, FontId top, int avail, int trail_w, bool has_icon, int *text_w_out)
+// the biggest rung from top down whose value and unit fit avail, or the smallest, cached by value and geometry
+static FontId ladder_font(const char *val, FontId top, int avail, int trail_w, int *text_w_out)
 {
     for (int i = 0; i < FONT_FIT_CACHE; i++)
     {
         FontFitEntry *entry = &s_fit_cache[i];
-        if (entry->used && entry->avail == avail && entry->trail_w == trail_w && entry->has_icon == has_icon
-            && entry->top == top && strcmp(entry->val, val) == 0)
+        if (entry->used && entry->avail == avail && entry->trail_w == trail_w && entry->top == top
+            && strcmp(entry->val, val) == 0)
         {
             *text_w_out = entry->text_w;
             return entry->font;
         }
     }
 
-    static const FontId rungs[] = { FONT_TEKO_34, FONT_TEKO_26, FONT_TEKO_24, FONT_TEKO_22 };
+    static const FontId rungs[] = { FONT_TEKO_34, FONT_TEKO_26, FONT_TEKO_24, FONT_TEKO_22, FONT_TEKO_18 };
     size_t rung = 0;
     while (rungs[rung] != top)
     {
@@ -455,7 +458,7 @@ static FontId fit_value_font(const char *val, FontId top, int avail, int trail_w
     }
 
     int text_w = gh_text_w(val, rungs[rung]);
-    while (has_icon && text_w + trail_w > avail && rung < ARRAY_LENGTH(rungs) - 1)
+    while (text_w + trail_w > avail && rung < ARRAY_LENGTH(rungs) - 1)
     {
         text_w = gh_text_w(val, rungs[++rung]);
     }
@@ -466,7 +469,6 @@ static FontId fit_value_font(const char *val, FontId top, int avail, int trail_w
     slot->val[sizeof(slot->val) - 1] = '\0';
     slot->avail = (int16_t)avail;
     slot->trail_w = (int16_t)trail_w;
-    slot->has_icon = has_icon;
     slot->used = true;
     slot->top = top;
     slot->font = rungs[rung];
@@ -474,6 +476,31 @@ static FontId fit_value_font(const char *val, FontId top, int avail, int trail_w
 
     *text_w_out = text_w;
     return rungs[rung];
+}
+
+/**
+ * @brief Picks the value font off the ladder of Teko 34, 26, 24, 22, and 18, so the value and its unit fit the
+ * width they have, with an icon beside them or not.
+ *
+ * A value that still runs past the width on the smallest rung drops its unit, and the ladder runs again
+ * without it. The number is what the tile is for, and it gets back whatever size it fits at on its own.
+ *
+ * @param val The value string.
+ * @param top The rung to start on, which is the biggest the tile has the height for.
+ * @param avail Width the value has to fit in.
+ * @param trail_w Width of the trailing unit folded into the fit test. Set to 0 when the unit has to go.
+ * @param text_w_out Set to the measured width of val in the chosen font.
+ * @return The chosen font.
+ */
+static FontId fit_value_font(const char *val, FontId top, int avail, int *trail_w, int *text_w_out)
+{
+    FontId font = ladder_font(val, top, avail, *trail_w, text_w_out);
+    if (*trail_w && *text_w_out + *trail_w > avail)
+    {
+        *trail_w = 0;
+        font = ladder_font(val, top, avail, 0, text_w_out);
+    }
+    return font;
 }
 #endif
 
@@ -1747,16 +1774,7 @@ void gh_bar_1x2(GridCtx *gctx, const char *val, const char *trailing, const Icon
     // room. with no header the tile is taller, so it starts at Teko 26 and steps down to fit
     FontId top = gctx->headerless ? FONT_TEKO_26 : FONT_TEKO_22;
     int text_w = 0;
-    FontId font = fit_value_font(val, top, avail, trail_w, icon_w != 0, &text_w);
-
-    // a value that still crowds the icon on the smallest rung drops its unit. the number is what
-    // the tile is for, and the unit would land on the icon. the ladder runs again without the
-    // unit, so the value gets back whatever size it fits at on its own
-    if (trail_w && text_w + trail_w > avail)
-    {
-        trail_w = 0;
-        font = fit_value_font(val, top, avail, 0, icon_w != 0, &text_w);
-    }
+    FontId font = fit_value_font(val, top, avail, &trail_w, &text_w);
 
     // the value draws full width, the same as gh_stat_1x2. clipping it to avail would cut a
     // long value off rather than let it run to the icon's edge
@@ -1915,13 +1933,11 @@ void gh_stat_1x2(GridCtx *gctx, const char *val, const char *trailing, const Ico
     // when the value font shrinks. measure it once and fold it into the collision test
     int trail_w = trailing_width(trailing);
 
-    // pick the largest value font that clears the icon, then step down: Teko 26 -> 24 -> 22,
-    // mirroring the date ladder in time_date.c. no-header tiles are taller, so they get an
-    // extra bigger rung on top (Teko 34). short values grow into the space and long ones fall
-    // back to the same sizes as a headed tile so they still clear the icon
+    // pick the largest value font that fits before the icon, or before the right pad with no icon, stepping
+    // down Teko 26, 24, 22, and 18. no-header tiles are taller, so they get an extra bigger rung on top
+    // (Teko 34). short values grow into the space and long ones fall back to the same sizes as a headed tile
     int    text_w = 0;
-    FontId draw_font = fit_value_font(val, gctx->headerless ? FONT_TEKO_34 : FONT_TEKO_26, avail, trail_w,
-                                      icon_w != 0, &text_w);
+    FontId draw_font = fit_value_font(val, gctx->headerless ? FONT_TEKO_34 : FONT_TEKO_26, avail, &trail_w, &text_w);
 
     // the big rung is taller, so its box needs the taller height to centre right
     int value_h = (draw_font == FONT_TEKO_34) ? 38 : 30;

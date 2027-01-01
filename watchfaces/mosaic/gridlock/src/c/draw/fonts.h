@@ -30,7 +30,7 @@ enum
     FONT_TEKO_24,   ///< one step below TEKO_26 (1x2 time shrink)
     FONT_TEKO_34,   ///< big stat values (heartrate / steps)
     FONT_STM_12,    ///< Share Tech Mono caption / AM-PM unit
-    FONT_TEKO_18,   ///< Now Playing 2x4 artist, and its title when Teko 24 is too wide
+    FONT_TEKO_18,   ///< Now Playing 2x4 artist, its title when Teko 24 is too wide, and the smallest size a long value shrinks to
 #if defined(PBL_ROUND)
     FONT_TEKO_80,   ///< the hour or the minutes alone in a round watch's corner
     FONT_TEKO_64,   ///< a big panel's number in the middle of a round watch

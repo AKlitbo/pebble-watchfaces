@@ -130,6 +130,27 @@ describe('paintPanel', () => {
     expect(Array.from(result ?? [])).toEqual([...BLACK, ...RED]);
   });
 
+  /**
+   * The watch keeps a panel's background inside the border's line. A red panel with its border off that painted
+   * the border's pixels red looked like it had a red border, so they take the theme's background instead.
+   */
+  test('paints a border pixel in the theme\'s background with the border off', () => {
+    const look = maskLook({ theme: THEME_MONO, slots: [{ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#FF0000' }], border: false, header: true });
+
+    const result = paintPanel({ width: 2, height: 1, indices: Uint8Array.from([0, 1]) }, ['a0!', 'bg'], look);
+
+    expect(Array.from(result ?? [])).toEqual([...BLACK, ...RED]);
+  });
+
+  /** With the border on, its pixels keep the border's own colour. */
+  test('paints a border pixel in the border\'s colour with the border on', () => {
+    const look = maskLook({ theme: THEME_MONO, slots: [{ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#FF0000' }], border: true, header: true });
+
+    const result = paintPanel({ width: 1, height: 1, indices: Uint8Array.from([0]) }, ['a0!'], look);
+
+    expect(Array.from(result ?? [])).toEqual(WHITE);
+  });
+
   /** A canvas that hands back other pixels than the file's own reads indices past the table, and painting those would show garbage. */
   test('refuses a mask with an index its table lacks', () => {
     const look = maskLook({ theme: THEME_MONO, slots: [{ accent: '#FFFFFF', value: '#FFFFFF', icon: '#FFFFFF', subtitle: '#AAAAAA', background: '#000000' }], border: true, header: true });

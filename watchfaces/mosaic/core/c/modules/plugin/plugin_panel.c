@@ -82,20 +82,55 @@ void plugin_panel_look(ModuleType module, PanelLook *look)
 // the Teko sizes a value in a line or a row steps down through, biggest first
 static const FontId s_line_fonts[] = { FONT_TEKO_26, FONT_TEKO_22, FONT_TEKO_18 };
 
-// fits a value and its unit into a width: the biggest of the sizes from start that fits, then the smallest without
-// its unit, since a value drops to a smaller size before its unit goes
+// fits a value and its unit into a width: the biggest of the sizes from start that fits. a value drops to a smaller
+// size before its unit goes, and one that fits no size with its unit tries them again without it, so it gets back
+// whatever size it fits at on its own. one that still does not fit takes the smallest
 static FontId fit_number(const char *value, const char **unit, int room, size_t start)
 {
-    for (size_t index = start; index < ARRAY_LENGTH(s_line_fonts); index++)
+    for (int pass = 0; pass < 2; pass++)
     {
-        if (ink_number_width(value, s_line_fonts[index], *unit) <= room)
+        for (size_t index = start; index < ARRAY_LENGTH(s_line_fonts); index++)
         {
-            return s_line_fonts[index];
+            if (ink_number_width(value, s_line_fonts[index], *unit) <= room)
+            {
+                return s_line_fonts[index];
+            }
         }
+        *unit = NULL;
     }
-    *unit = NULL;
     return s_line_fonts[ARRAY_LENGTH(s_line_fonts) - 1];
 }
+
+#if defined(PBL_ROUND)
+// how wide the ring leaves the lines a size takes along a cap's wide edge
+static int cap_room(GridCtx *gctx, FontId font)
+{
+    int left = 0;
+    int right = 0;
+    int top = gh_out(gctx, CAP_OUT, ink_height(font));
+    ink_span(gctx, top, top + ink_height(font), &left, &right);
+    return right - left;
+}
+
+// fits a value and its unit along a cap's wide edge, in one of the parts the cap is split into, the way fit_number
+// fits one into a width. each size measures the ring at its own lines
+static FontId cap_fit(GridCtx *gctx, const char *value, const char **unit, int parts)
+{
+    for (int pass = 0; pass < 2; pass++)
+    {
+        for (size_t index = 0; index < ARRAY_LENGTH(s_line_fonts); index++)
+        {
+            int room = cap_room(gctx, s_line_fonts[index]) / parts - (parts > 1 ? ROW_GAP * 2 : 0);
+            if (ink_number_width(value, s_line_fonts[index], *unit) <= room)
+            {
+                return s_line_fonts[index];
+            }
+        }
+        *unit = NULL;
+    }
+    return s_line_fonts[ARRAY_LENGTH(s_line_fonts) - 1];
+}
+#endif
 
 // a field as one caption line, its value and its unit
 static void field_line(const ReadingsField *field, char *out, size_t n)
@@ -110,10 +145,11 @@ static void draw_line_1x4(GridCtx *gctx, const ReadingsField *field, const char 
 #if defined(PBL_ROUND)
     if (gctx->narrow)
     {
-        int height = ink_height(FONT_TEKO_26);
-        int top = gh_out(gctx, CAP_OUT, height);
-        int width = ink_number_width(field->value, FONT_TEKO_26, field->unit);
-        ink_number(gctx, field->value, FONT_TEKO_26, field->unit, (gctx->bounds.size.w - width) / 2, top);
+        const char *unit = field->unit;
+        FontId font = cap_fit(gctx, field->value, &unit, 1);
+        int width = ink_number_width(field->value, font, unit);
+        int top = gh_out(gctx, CAP_OUT, ink_height(font));
+        ink_number(gctx, field->value, font, unit, (gctx->bounds.size.w - width) / 2, top);
         return;
     }
 #endif
@@ -236,9 +272,45 @@ static void draw_corner_rows(GridCtx *gctx, const ReadingsField *fields)
 }
 #endif
 
+#if defined(PBL_ROUND)
+// at the top or bottom of the watch the two fields go along the wide edge either side of the middle, the way
+// the cap's single value does
+static void draw_cap_pair(GridCtx *gctx, const ReadingsField *fields)
+{
+    // both take the smaller of the sizes each fits at, so they share a line. a smaller size reaches less far
+    // toward the ring, so the bigger value still fits at it
+    const char *units[2] = {fields[0].unit, fields[1].unit};
+    FontId fonts[2] = {cap_fit(gctx, fields[0].value, &units[0], 2), cap_fit(gctx, fields[1].value, &units[1], 2)};
+    FontId font = ink_height(fonts[0]) < ink_height(fonts[1]) ? fonts[0] : fonts[1];
+    int middle = gctx->bounds.size.w / 2;
+    int half = cap_room(gctx, font) / 2 - ROW_GAP * 2;
+    int top = gh_out(gctx, CAP_OUT, ink_height(font));
+    for (int index = 0; index < 2; index++)
+    {
+        int width = ink_number_width(fields[index].value, font, units[index]);
+        int start = index == 0 ? middle - ROW_GAP * 2 - half : middle + ROW_GAP * 2;
+        int x = start + (half - width) / 2;
+        if (width > half)
+        {
+            // a value too long for any size runs out toward the ring rather than over the other one
+            x = index == 0 ? middle - ROW_GAP * 2 - width : start;
+        }
+        ink_number(gctx, fields[index].value, font, units[index], x, top);
+    }
+    ink_dotted(gctx, GPoint(middle, top), GPoint(middle, top + ink_height(font) - 1));
+}
+#endif
+
 // a 1x4 puts its two fields side by side with a dotted line between them, and leaves their names out
 static void draw_pair(GridCtx *gctx, const ReadingsField *fields)
 {
+#if defined(PBL_ROUND)
+    if (gctx->narrow)
+    {
+        draw_cap_pair(gctx, fields);
+        return;
+    }
+#endif
     int from = 0;
     int to = 0;
     int left = 0;
@@ -249,18 +321,13 @@ static void draw_pair(GridCtx *gctx, const ReadingsField *fields)
 
     for (int index = 0; index < 2; index++)
     {
-        FontId font = FONT_TEKO_26;
-        int half = split - left - ROW_GAP * 2;
-        if (ink_number_width(fields[index].value, font, fields[index].unit) > half)
-        {
-            font = FONT_TEKO_22;
-        }
-        int height = ink_height(font);
-        int width = ink_number_width(fields[index].value, font, fields[index].unit);
         int start = index == 0 ? left : split + ROW_GAP * 2;
         int end = index == 0 ? split - ROW_GAP * 2 : right;
-        ink_number(gctx, fields[index].value, font, fields[index].unit, start + (end - start - width) / 2,
-                   (from + to - height) / 2);
+        const char *unit = fields[index].unit;
+        FontId font = fit_number(fields[index].value, &unit, end - start, 0);
+        int height = ink_height(font);
+        int width = ink_number_width(fields[index].value, font, unit);
+        ink_number(gctx, fields[index].value, font, unit, start + (end - start - width) / 2, (from + to - height) / 2);
     }
     ink_dotted(gctx, GPoint(split, from + 2), GPoint(split, to - 3));
 }

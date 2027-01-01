@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fixed the settings page wearing Gridlock's orange. It is now red, black, and white to match the hour pointer.
 - Fixed Synced and Offline looking like loose text beside the buttons on the settings page. They now sit in a solid block.
 - Fixed the weather units and location vanishing without a word when Pebble App is the data source. A line now says the weather follows the Pebble app's weather settings.
+- Fixed a long Plugin panel reading, such as a Bitcoin price, being cut off with dots on a small panel. It now steps down a size to fit, and drops its unit if it still runs long.
+- Fixed a panel with its border off and a background colour looking like it had a border in that colour. The background now stops where the border would be, on the watch and on the settings page.
 
 ## [3.0.1] - 2026-12-27
 

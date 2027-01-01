@@ -71,6 +71,8 @@
   background: $panel;
 }
 
+// the colours line and its buttons, under the Plugins line's rule with the same room the Plugins line keeps
+// inside its rules
 .appearance-panels-head {
   display: flex;
   flex-wrap: wrap;
@@ -78,10 +80,6 @@
   justify-content: space-between;
   gap: 8px;
   margin: $space-2 0 $gap;
-
-  .appearance-link + & {
-    margin-top: 0;
-  }
 }
 
 .appearance-share {

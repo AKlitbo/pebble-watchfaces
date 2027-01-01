@@ -40,7 +40,7 @@ export type Picture =
   | { kind: 'mask'; src: string; formulas: string[]; look: MaskLook; label: string; area?: IndexedArea }
   | { kind: 'shot'; src: string; filter: string }
   | { kind: 'strip'; src: string; x: number; y: number; width: number; filter: string }
-  | { kind: 'box'; view: PanelView; colours: BoxColours; border: boolean; size: SizeKey; tall: boolean; style: 'big' | 'rows'; inset?: Inset; round: boolean }
+  | { kind: 'box'; view: PanelView; colours: BoxColours; ground: string; border: boolean; size: SizeKey; tall: boolean; style: 'big' | 'rows'; inset?: Inset; round: boolean }
   | { kind: 'blank'; label: string };
 
 /**
@@ -827,6 +827,8 @@ export function pluginPicture(panel: PanelDef, catalogue: PanelCatalogue, theme:
     kind: 'box',
     view: panelView(panel, catalogue, FAMILY_READING_CHARS),
     colours: boxColours(panel.colours, theme),
+    // the theme's own background, which an unbordered box shows where its border would go
+    ground: theme === THEME_MONO_INVERSE ? '#ffffff' : '#000000',
     border: panel.border !== false,
     size: panel.size,
     tall: panel.size === '2x2' || panel.size === '2x4',

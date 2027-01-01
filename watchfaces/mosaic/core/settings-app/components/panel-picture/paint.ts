@@ -7,7 +7,7 @@
  * table, so a painted panel matches the face's plain shots and round strips beside it.
  */
 
-import { SLOT_COUNT, paintMask, type Look, type SlotColours } from '../../../tools/masks/roles.ts';
+import { BORDER_MARK, SLOT_COUNT, baseLook, paintMask, type Look, type SlotColours } from '../../../tools/masks/roles.ts';
 import { SHOT_COLOURS } from '../../../../paf/plugins/thumbnails/masks/shot-colours.ts';
 import { argbOfCss } from '../../../../paf/plugins/settings/app/colour/pebble64';
 import { ROUND_WATCH, ringReach } from '../../layout/round';
@@ -52,6 +52,8 @@ export interface RingClip {
 /** A mask's look in watch colours, each a 6 bit rgb value, with whether the border shows. */
 export interface MaskLook extends Look {
   border: boolean;
+  /** The theme's background, which a pixel the border draws shows with the border off. */
+  ground: number;
   /** For a round spot, the ring it is cut to. */
   ring?: RingClip;
 }
@@ -89,6 +91,7 @@ export function maskLook(paint: PanelPaint): MaskLook {
     background: sixBit(paint.slots[0].background),
     slots: Array.from({ length: SLOT_COUNT }, (_unused, index) => slot(paint.slots[index] || paint.slots[0])),
     border: paint.border,
+    ground: baseLook(paint.theme).background,
   };
 }
 
@@ -98,13 +101,25 @@ export function maskLook(paint: PanelPaint): MaskLook {
  * @param mask The mask's pixels.
  * @param formulas The formula each index stands for.
  * @param look The colours to paint in and whether the border shows. With it off a pixel the border draws
- *   paints the background. A round spot's pixels past the ring paint the theme's background.
+ *   paints the theme's background, since the watch keeps the panel's own background inside the border's line.
+ *   A round spot's pixels past the ring paint the theme's background.
  * @return The pixels, four bytes each, or null when a pixel's index is past the table, which a canvas that
  *   hands back pixels other than the file's own would give.
  */
 export function paintPanel(mask: Indexed, formulas: string[], look: MaskLook): Uint8ClampedArray<ArrayBuffer> | null {
   // the masks tools paint a mask by its table, so painting one pixel of each index gives the table in watch colours
   const table = paintMask({ width: formulas.length, height: 1, indices: Uint8Array.from(formulas, (_formula, index) => index), formulas }, look, look.border).rgb;
+
+  // the mask machinery paints a border pixel the panel's background with the border off. the watch leaves the
+  // face's ground there, so a coloured background does not draw a border of its own colour
+  if (!look.border) {
+    formulas.forEach((formula, index) => {
+      if (formula.endsWith(BORDER_MARK)) {
+        table[index] = look.ground;
+      }
+    });
+  }
+
   const ring = look.ring;
   const past = ring ? SHOT_COLOURS[ring.background] : 0;
 

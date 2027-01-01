@@ -220,7 +220,7 @@ describe('ringLabel', () => {
 
 describe('boxFontSize', () => {
   const colours = { accent: '#fff', value: '#fff', icon: '#fff', sub: '#fff', background: '#000' };
-  const box = (header: string | null, value: string) => ({ kind: 'box' as const, view: { header, fields: [{ label: 'Now', value, bar: null, note: [] }], named: 'NOW' }, colours, border: true, size: '1x4' as const, tall: false, style: 'big' as const, round: false });
+  const box = (header: string | null, value: string) => ({ kind: 'box' as const, view: { header, fields: [{ label: 'Now', value, bar: null, note: [] }], named: 'NOW' }, colours, ground: '#000000', border: true, size: '1x4' as const, tall: false, style: 'big' as const, round: false });
 
   /** A wide box with short words keeps the size its height gives, so the pictures stay as big as they can. */
   test('takes the size from the height when every line fits across', () => {
@@ -249,7 +249,7 @@ describe('boxFontSize', () => {
 
 describe('headerFit', () => {
   const colours = { accent: '#fff', value: '#fff', icon: '#fff', sub: '#fff', background: '#000' };
-  const box = (header: string) => ({ kind: 'box' as const, view: { header, fields: [{ label: 'NOW', value: '21', bar: null, note: [] }], named: 'NOW' }, colours, border: true, size: '2x2' as const, tall: true, style: 'big' as const, round: false });
+  const box = (header: string) => ({ kind: 'box' as const, view: { header, fields: [{ label: 'NOW', value: '21', bar: null, note: [] }], named: 'NOW' }, colours, ground: '#000000', border: true, size: '2x2' as const, tall: true, style: 'big' as const, round: false });
 
   /** The watch ends a label wider than its panel with three dots, and the picture cut it off mid-letter instead. */
   test('ends a label wider than its strip with three dots', () => {

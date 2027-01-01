@@ -36,7 +36,7 @@ function MaskPicture({ picture, width, height, fill }: { picture: Extract<Pictur
   const { look, formulas, area } = picture;
   // a new picture object comes with every draw, so the painting goes by what it paints
   const spot = area ? [area.x, area.y, area.width, area.height].join(',') : '';
-  const key = picture.src + ' ' + spot + ' ' + look.background + ' ' + look.slots.map((slot) => [slot.accent, slot.value, slot.icon, slot.sub].join(',')).join(' ') + ' ' + look.border + ' ' + (look.ring ? [look.ring.left, look.ring.top, look.ring.radius, look.ring.background].join(',') : '');
+  const key = picture.src + ' ' + spot + ' ' + look.background + ' ' + look.slots.map((slot) => [slot.accent, slot.value, slot.icon, slot.sub].join(',')).join(' ') + ' ' + look.border + ' ' + look.ground + ' ' + (look.ring ? [look.ring.left, look.ring.top, look.ring.radius, look.ring.background].join(',') : '');
   const painting = useMemo(() => {
     if (!mask || mask === 'failed') {
       return null;
@@ -135,6 +135,8 @@ interface BandProps {
   label: string;
   colours: BoxColours;
   border: boolean;
+  /** The theme's own background, which shows where the border would go with the border off. */
+  ground: string;
 }
 
 /**
@@ -143,12 +145,14 @@ interface BandProps {
  * rest of the band, the label's letters one by one along the circle in the background colour, and the border
  * along the ring and the box's straight edges inside it.
  *
- * @param props The ring, the box it sits in, the label, the box's colours, and whether it has a border.
+ * @param props The ring, the box it sits in, the label, the box's colours, whether it has a border, and the theme's
+ *   own background.
  * @return The header.
  */
-function RingBand({ ring, inset, label, colours, border }: BandProps) {
+function RingBand({ ring, inset, label, colours, border, ground }: BandProps) {
   const checker = useId();
   const glass = checker + '-glass';
+  const inner = checker + '-inner';
   const fit = ringLabel(ring, label);
   const step = fit.length / Math.max(1, label.length);
   // the watch's checker fills the pixels whose two coordinates add up even, counted from the screen's corner
@@ -164,8 +168,13 @@ function RingBand({ ring, inset, label, colours, border }: BandProps) {
         <clipPath id={glass}>
           <circle cx={ring.x} cy={ring.y} r={ring.outer} />
         </clipPath>
+        <clipPath id={inner}>
+          <rect x="1" y="1" width={inset.width - 2} height={inset.height - 2} />
+        </clipPath>
       </defs>
-      <circle cx={ring.x} cy={ring.y} r={ring.outer} fill={colours.background} />
+      {/* the background stops inside where the border goes, with the border off as well, as the watch fills it */}
+      {!border && <circle cx={ring.x} cy={ring.y} r={ring.outer} fill={ground} />}
+      <circle cx={ring.x} cy={ring.y} r={border ? ring.outer : ring.outer - 1} fill={colours.background} clip-path={border ? undefined : `url(#${inner})`} />
       <circle cx={ring.x} cy={ring.y} r={ring.outer - HEADER_H / 2} fill="none" stroke={`url(#${checker})`} stroke-width={HEADER_H} />
       <path d={bandPiece(ring, ring.outer, ring.outer - HEADER_H, -fit.ends, fit.ends)} fill={colours.accent} />
       <circle cx={ring.x} cy={ring.y} r={ring.outer - HEADER_H + 0.5} fill="none" stroke={colours.accent} stroke-width="1" />
@@ -266,14 +275,17 @@ export function PanelPicture({ picture, width, height, fill = false }: Props) {
         width: fill ? '100%' : width,
         height: fill ? '100%' : height,
         background: onRing ? 'transparent' : colours.background,
+        // the watch fills a box only inside the border's line, with the border off as well, so an unbordered box
+        // keeps its background off the line and shows the theme's own there
+        backgroundClip: border ? undefined : 'padding-box',
         // the watch fills a box only inside the ring, so its background stops there
-        clipPath: inset && !fill ? `circle(${inset.middle.radius * cut}px at ${inset.middle.x * cut}px ${inset.middle.y * cut}px)` : undefined,
-        borderColor: border ? colours.accent : 'transparent',
+        clipPath: inset && !fill ? `circle(${(inset.middle.radius - (border ? 0 : 1)) * cut}px at ${inset.middle.x * cut}px ${inset.middle.y * cut}px)` : undefined,
+        borderColor: border ? colours.accent : picture.ground,
         // a box that fills its holder is drawn at the holder's width, not the width given, so its words scale with it
         ...(fill ? { '--box-font': font + 'px', '--box-font-share': (font / width) * 100 } : { fontSize: font }),
       }}
     >
-      {onRing && inset && view.header !== null && <RingBand ring={ring} inset={inset} label={view.header} colours={colours} border={border} />}
+      {onRing && inset && view.header !== null && <RingBand ring={ring} inset={inset} label={view.header} colours={colours} border={border} ground={picture.ground} />}
       {label && !ring && (
         <span class={'panel-picture-header' + (straight && straight.labelRight ? ' is-label-right' : '')} style={straight ? { marginLeft: straight.left * cut, marginRight: straight.right * cut } : undefined}>
           <span class={'panel-picture-label' + (label.whole ? ' is-whole' : '')} style={{ background: colours.accent, color: titleOn(colours.accent) }}>
