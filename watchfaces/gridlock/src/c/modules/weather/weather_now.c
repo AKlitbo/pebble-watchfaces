@@ -5,9 +5,9 @@
  * @ingroup gridlock_mod_weather
  */
 #include "weather_now.h"
-#include "draw/fonts.h"
+#include "contract/fonts.h"
 #include "panel-kit/draw/ink_text.h"
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "io/stores/weather_store.h"
 #include "math/scale.h"
 #include "panel-kit/draw/icons.h"

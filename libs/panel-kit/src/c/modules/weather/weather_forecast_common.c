@@ -5,9 +5,9 @@
  * icons_cleanup frees them all.
  * @ingroup panel_kit_mod_weather
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "weather_forecast_common.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/ink_text.h"
 #include "text/number_format.h"
 #include "panel-kit/draw/icons.h"

@@ -8,7 +8,7 @@
  */
 #pragma once
 #include <pebble.h>
-#include "panel-kit/draw/grid_helpers.h"        // GridCtx, FontId, PANEL_PAD
+#include "panel-kit/draw/panel_body.h"        // GridCtx, FontId, PANEL_PAD
 #include "io/stores/calendar_store.h" // CalendarEvent
 
 #define CAL_ROW_H 16 ///< one agenda-list row's height, so a panel laying out a list can step by it

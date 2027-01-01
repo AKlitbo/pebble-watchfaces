@@ -4,10 +4,10 @@
  * picked. A round watch draws its own dial, whose marks run along the panel's edges.
  * @ingroup gridlock_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_analog.h"
 #include "io/stores/time_store.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "settings_schema.h"
 #include "ui/fonts.h"
 #include "ui/icon_cache.h"

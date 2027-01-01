@@ -6,9 +6,9 @@
  */
 #pragma once
 #include "system/settings/settings.h"
-#include "engine/layouts.h" // GridlockBlock
-#include "panel-kit/layout_switch.h" // the layout on screen and its theme, which the panels ask for along with the rest
-#include "panel-kit/units.h"
+#include "grid/layouts.h" // GridlockBlock
+#include "panel-kit/layout/layout_switch.h" // the layout on screen and its theme, which the panels ask for along with the rest
+#include "panel-kit/readings/units.h"
 #include "health/hrv_choices.h"
 
 /**

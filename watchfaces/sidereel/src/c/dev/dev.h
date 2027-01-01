@@ -13,7 +13,7 @@
 #include "dev/dev_hooks.h"
 #include "system/settings/setting_values.h"
 #include "system/settings/settings.h"
-#include "theme/theme.h"
+#include "screen/chrome.h"
 
 // ===== fixture overrides =====
 /// quiet time is a real watch state the emulator never enters, so the pennant glyph would never

@@ -13,7 +13,7 @@
 
 #include <stdio.h>
 
-#include "panel-kit/custom_colors.h"
+#include "panel-kit/look/custom_colors.h"
 #include "panel-kit/dev/mask_shot.h"
 #include "panel-kit/engine/catalog.h"
 #include "settings_schema.h"

@@ -3,9 +3,9 @@
  * @brief The Bluetooth panel, which reads LINKED or OFFLINE.
  * @ingroup gridlock_mod_system
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "system_connection.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "io/stores/system_store.h"
 
 // TODO: re-tune for the taller body when gctx->headerless

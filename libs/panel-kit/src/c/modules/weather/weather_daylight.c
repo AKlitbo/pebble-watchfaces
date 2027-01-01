@@ -3,14 +3,14 @@
  * @brief Sunrise and sunset in one 2x2. In a corner of a round watch the day or the night follows the ring.
  * @ingroup panel_kit_mod_weather
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "weather_daylight.h"
 #include "clock/solar.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "io/stores/time_store.h"
 #include "io/stores/weather_store.h"
 #include "settings_schema.h"
-#include "panel-kit/theme.h"
+#include "panel-kit/look/theme.h"
 
 #if defined(PBL_ROUND)
 #define CORNER_MOON 5 ///< the moon's radius, the same as on the Sun panel's dome

@@ -3,7 +3,7 @@
  * @brief Which characters each Teko size carries.
  *
  * The big Teko sizes are cut down to the characters a number needs, to keep the face's resources small, so a
- * word such as OPEN only draws in a size up to 34. The rows in grid_helpers.c that a reading picks its size
+ * word such as OPEN only draws in a size up to 34. The rows in panel_body.c that a reading picks its size
  * from name these sets, and they have to match the characterRegex of the Teko font each row names in the
  * face's pebble.appinfo.json. teko-sets.spec.ts checks they do, since the two compile apart and a size missing
  * a character draws a box in its place.

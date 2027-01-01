@@ -5,15 +5,15 @@
  * the framed body and the taller headerless tile at both 2x2 and 2x4.
  * @ingroup gridlock_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_bignum.h"
 #include "io/stores/time_store.h"
 #include "settings_schema.h"
 #include "ui/fonts.h"
-#include "panel-kit/draw/grid_helpers.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/panel_body.h"
+#include "panel-kit/draw/font_metrics.h"
 #include "text/text_case.h"
-#include "draw/fonts.h"
+#include "contract/fonts.h"
 #include <string.h>
 
 #define BIGNUM_PAD 1 ///< fill the tile: only a hair of inset so the digits can run right to the border

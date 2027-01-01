@@ -4,11 +4,11 @@
  * narrow for the arrows, so it shows the two numbers with a slash between them.
  * @ingroup panel_kit_mod_weather
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "weather_hilo.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/font_metrics.h"
 #include "weather_forecast_common.h"
 #include "io/stores/weather_store.h"
 #include <stdio.h>

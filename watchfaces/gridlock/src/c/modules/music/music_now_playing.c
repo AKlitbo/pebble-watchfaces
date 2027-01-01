@@ -13,11 +13,11 @@
  *
  * @ingroup gridlock_mod_music
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "music_now_playing.h"
 
 #include "io/stores/music_store.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "ui/fonts.h"
 
 #include <string.h>

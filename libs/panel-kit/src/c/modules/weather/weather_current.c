@@ -4,9 +4,9 @@
  * temperature.
  * @ingroup panel_kit_mod_weather
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "weather_current.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/wx_icon.h"
 #include "io/stores/weather_store.h"
 #include "weather/wx_label.h"

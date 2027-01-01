@@ -7,18 +7,22 @@
  * opposite, which is why this code is not in the framework: it knows a reading is drawn as a panel in a
  * cell, and it is compiled only into the faces that sit beside it.
  *
- * What it may reach back into is fixed and short:
+ * What it may reach back into is fixed and short. A face answers it in one folder, `contract/`, which holds the same
+ * files on both faces:
  *
- * - `engine/grid_engine.h`, which brings the face's font slots and the shared `GridCtx` a panel body is handed
- * - `engine/ring.h`, how big the face's ring is on a round watch and where its panels end
- * - `draw/fonts.h`, the face's font slot names, so a body can ask for a size by name
+ * - `contract/contract.h`, which brings the face's font slots and the shared `GridCtx` a panel body is handed
+ * - `contract/ring.h`, how big the face's ring is on a round watch and where its panels end
+ * - `contract/fonts.h`, the face's font slot names, so a body can ask for a size by name
+ * - `contract/catalog.c`, the face's own catalogue, `panel_kit_module_defs`
+ *
+ * The rest sit where every face keeps them:
+ *
  * - `settings_schema.h`, the answers a panel body reads from the face's own settings, such as the week
- *   start and the wind arrow, with `panel-kit/layout_switch.h` and `panel-kit/units.h` behind it
+ *   start and the wind arrow, with `panel-kit/layout/layout_switch.h` and `panel-kit/readings/units.h` behind it
  * - `persist_keys.h`, the keys, versions, and lengths for the settings blobs this tier keeps, which are the
  *   night and Quiet Time layouts and the custom colours
- * - the functions `panel-kit/layout_switch.h`, `panel-kit/units.h`, and `panel-kit/engine/panel_engine.h` list for the
+ * - the functions `panel-kit/layout/layout_switch.h`, `panel-kit/readings/units.h`, and `panel-kit/engine/panel_engine.h` list for the
  *   face to answer, such as the day layout and the header font pick
- * - `panel_kit_module_defs`, the face's own catalogue
  * - `dev/dev.h`, the face's dev hooks
  * - anything from the framework, the same as any face
  *

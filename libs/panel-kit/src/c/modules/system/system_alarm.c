@@ -9,9 +9,9 @@
  *
  * @ingroup panel_kit_mod_system
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "system_alarm.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
 #include "io/stores/system_store.h"
 #include "io/stores/time_store.h"

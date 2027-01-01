@@ -9,16 +9,16 @@
  * nothing here talks to a service directly.
  * @ingroup panel_kit_mod_weather
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "weather_solar.h"
 #include "clock/duration.h"
 #include "clock/solar.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/font_metrics.h"
 #include "io/stores/weather_store.h"
 #include "io/stores/time_store.h"
-#include "panel-kit/theme.h"
+#include "panel-kit/look/theme.h"
 #include "settings_schema.h"
 #include <stdio.h>
 #include <string.h>

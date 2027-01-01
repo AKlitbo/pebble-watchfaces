@@ -5,7 +5,7 @@
  * temperature shown is the day's high.
  * @ingroup gridlock_mod_weather
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "weather_forecast_daily.h"
 #include "panel-kit/modules/weather/weather_forecast_common.h"
 #include "io/stores/weather_store.h"

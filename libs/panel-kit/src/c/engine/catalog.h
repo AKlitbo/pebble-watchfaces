@@ -269,7 +269,7 @@ typedef struct
  */
 bool module_allows_size(ModuleType type, ModuleSize size);
 
-/** @brief The panels a face carries, by module_row. Each face has its own, in its engine/catalog.c, and a panel it
+/** @brief The panels a face carries, by module_row. Each face has its own, in its contract/catalog.c, and a panel it
  * leaves out is NULL. */
 extern const ModuleDef *const panel_kit_module_defs[MOD_ROW_COUNT];
 

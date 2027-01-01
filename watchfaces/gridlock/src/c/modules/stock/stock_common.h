@@ -8,7 +8,7 @@
  */
 #pragma once
 #include <pebble.h>
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 
 /**
  * @addtogroup gridlock_mod_stock

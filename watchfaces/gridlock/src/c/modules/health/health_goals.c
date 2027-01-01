@@ -5,9 +5,9 @@
  * @ingroup gridlock_mod_health
  */
 #include "health_goals.h"
-#include "draw/fonts.h"
+#include "contract/fonts.h"
 #include "panel-kit/draw/ink_text.h"
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "math/pct.h"
 #include "panel-kit/draw/icons.h"
 #include "panel-kit/modules/health/health_activity.h"

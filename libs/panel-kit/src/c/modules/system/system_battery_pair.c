@@ -8,14 +8,13 @@
  * reading. The phone's comes from the Pebble app's Phone plugin, so only its half drops, to OFF while
  * nothing on the phone serves it and to -- while the phone is away.
  *
- * The phone's colours come from grid_ctx_use_colors_of, which each face's engine gives in its
- * grid_engine.h.
+ * The phone's colours come from grid_ctx_use_colors_of in panel_engine.h.
  *
  * @ingroup panel_kit_mod_system
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "system_battery_pair.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
 #include "panel-kit/modules/system/system_battery.h"
 #include "math/scale.h"

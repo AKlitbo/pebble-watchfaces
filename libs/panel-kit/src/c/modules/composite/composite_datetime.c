@@ -3,18 +3,18 @@
  * @brief The digital clock: the 1x4 bar, the 2x2 block, and a round watch's stacked clock.
  * @ingroup panel_kit_mod_composite
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "composite_datetime.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
 #include "io/stores/time_store.h"
 #include "io/stores/system_store.h"
 #include "system/settings/settings.h"
 #include "settings_schema.h"
-#include "panel-kit/theme.h"
+#include "panel-kit/look/theme.h"
 #include "ui/fonts.h"
 #include "text/text_case.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/font_metrics.h"
 #include <string.h>
 #include <stdio.h>
 

@@ -3,9 +3,9 @@
  * @brief The moon panel: the phase as a picture, with how lit it is. The 2x2 adds the phase's name.
  * @ingroup panel_kit_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_moon.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
 #include <time.h>
 #include <stdio.h>

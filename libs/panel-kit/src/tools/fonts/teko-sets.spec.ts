@@ -1,7 +1,7 @@
 /**
  * Specs for the Teko character sets in teko_sets.h against the fonts each face ships.
  *
- * A reading picks its Teko size from the TEKO_xx_INK rows in grid_helpers.c, by the characters each row says
+ * A reading picks its Teko size from the TEKO_xx_INK rows in panel_body.c, by the characters each row says
  * its size carries, and pebble.appinfo.json decides what the size really carries. The two compile apart, so a
  * regex trimmed in the appinfo without the row following would let the watch pick a size that draws a box for
  * a letter. Each row is checked against the font of its size in every face that ships it.
@@ -13,7 +13,7 @@ import path from 'path';
 
 const LIB = path.resolve(import.meta.dirname, '..', '..', '..');
 const HEADER = fs.readFileSync(path.join(LIB, 'src', 'c', 'draw', 'teko_sets.h'), 'utf8');
-const HELPERS = fs.readFileSync(path.join(LIB, 'src', 'c', 'draw', 'grid_helpers.c'), 'utf8');
+const HELPERS = fs.readFileSync(path.join(LIB, 'src', 'c', 'draw', 'panel_body.c'), 'utf8');
 
 /** The characters a C string literal holds, joined across the pieces a macro pastes together. */
 function macroText(name: string): string {
@@ -81,7 +81,7 @@ describe.each(faces.map((face) => [path.basename(face), face]))('%s', (_faceName
 });
 
 /** A row written in a shape the pattern above misses would drop out of the check without failing it. */
-test('reads every TEKO_xx_INK row in grid_helpers.c', () => {
+test('reads every TEKO_xx_INK row in panel_body.c', () => {
   const rows = HELPERS.split('\n').filter((line) => /^#define TEKO_\d+_INK /.test(line)).length;
 
   const result = INK_ROWS.length;

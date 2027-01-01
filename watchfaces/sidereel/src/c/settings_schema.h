@@ -12,8 +12,8 @@
 #include <pebble.h>
 
 #include "system/settings/settings.h"
-#include "panel-kit/layout_switch.h" // the layout on screen and its theme, which the panels ask for along with the rest
-#include "panel-kit/units.h"
+#include "panel-kit/layout/layout_switch.h" // the layout on screen and its theme, which the panels ask for along with the rest
+#include "panel-kit/readings/units.h"
 
 /**
  * @addtogroup watchface-sidereel

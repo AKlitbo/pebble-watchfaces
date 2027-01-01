@@ -6,7 +6,7 @@
  * pixels on the 260 by 260 round display. The middle falls between pixels 129 and 130, so a reach
  * counts pixels out from there and is the same on both sides.
  *
- * Each face sets how big its ring is and where a panel's inner edge falls, in its own engine/ring.h. The
+ * Each face sets how big its ring is and where a panel's inner edge falls, in its own contract/ring.h. The
  * rows and everything drawn along the ring follow from those two.
  *
  * @ingroup lib-panel-kit
@@ -15,7 +15,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "engine/ring.h"
+#include "contract/ring.h"
 
 /**
  * @addtogroup lib-panel-kit

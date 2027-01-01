@@ -9,7 +9,7 @@
  * @ingroup panel_kit_mod_weather
  */
 #pragma once
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 
 /**
  * @addtogroup panel_kit_mod_weather

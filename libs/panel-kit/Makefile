@@ -14,8 +14,8 @@ PANEL_KIT = -I$(BUILD)/inc
 FACES = ../../watchfaces
 
 # each spec's include folders and sources, as its header gives them
-look_string = -Isrc/c src/c/look_string.spec.c src/c/look_string.c
-layout_places = -Ipaf/c/core -Isrc/c src/c/layout_places.spec.c src/c/layout_places.c paf/c/core/layout/layout_string.c
+look_string = -Isrc/c src/c/look/look_string.spec.c src/c/look/look_string.c
+layout_places = -Ipaf/c/core -Isrc/c src/c/layout/layout_places.spec.c src/c/layout/layout_places.c paf/c/core/layout/layout_string.c
 wind_arrow = -Ipaf/c/core $(PANEL_KIT) src/c/draw/wind_arrow.spec.c src/c/draw/wind_arrow.c paf/c/core/weather/wind_dir.c
 # round_rows reads the ring from the face's ring.h, so it runs once for each face
 round_rows_gridlock = -I$(FACES)/gridlock/src/c $(PANEL_KIT) src/c/engine/round_rows.spec.c src/c/engine/round_rows.c

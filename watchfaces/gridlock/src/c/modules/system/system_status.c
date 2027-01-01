@@ -4,9 +4,9 @@
  * a round watch the battery is a gauge along the ring.
  * @ingroup gridlock_mod_system
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "system_status.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "io/stores/system_store.h"
 #include "math/scale.h"
 

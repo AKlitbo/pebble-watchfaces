@@ -59,7 +59,7 @@ function text(length: number): string {
  * come from the caps the watch reads them by, and a layout from the buffer the watch keeps it in.
  */
 function customCaps(): Record<string, string> {
-  const colours = cDefine(path.join(LIB_C, 'custom_colors.h'), 'PANEL_KIT_CUSTOM_COLORS_LEN');
+  const colours = cDefine(path.join(LIB_C, 'look', 'custom_colors.h'), 'PANEL_KIT_CUSTOM_COLORS_LEN');
   const keys = path.join(FACE, 'src', 'c', 'persist_keys.h');
   const more = cDefine(keys, 'PANEL_KIT_CUSTOM_MORE_LEN');
   const flags = cDefine(keys, 'PANEL_KIT_CUSTOM_FLAGS_LEN');

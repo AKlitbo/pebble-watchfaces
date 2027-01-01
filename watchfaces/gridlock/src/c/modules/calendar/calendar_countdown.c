@@ -8,10 +8,10 @@
  *        is room for the event after it too.
  * @ingroup gridlock_mod_calendar
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "calendar_countdown.h"
 #include "calendar_format.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
 #include "io/stores/calendar_store.h"
 #include "settings_schema.h"

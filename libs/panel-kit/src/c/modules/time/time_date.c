@@ -4,11 +4,11 @@
  * the day and the month when the wearer's format is too long for it.
  * @ingroup panel_kit_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_date.h"
-#include "panel-kit/draw/grid_helpers.h"
-#include "panel-kit/draw/metrics.h"
-#include "panel-kit/units.h"
+#include "panel-kit/draw/panel_body.h"
+#include "panel-kit/draw/font_metrics.h"
+#include "panel-kit/readings/units.h"
 #include "io/stores/time_store.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"

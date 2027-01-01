@@ -4,9 +4,9 @@
  * the ring and the day's name goes inside them.
  * @ingroup panel_kit_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_weekday_dots.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "io/stores/time_store.h"
 #include "settings_schema.h"
 

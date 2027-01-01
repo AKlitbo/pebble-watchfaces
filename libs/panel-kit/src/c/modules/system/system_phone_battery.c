@@ -8,7 +8,7 @@
  *
  * @ingroup panel_kit_mod_system
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "system_phone_battery.h"
 #include "system_battery.h"
 

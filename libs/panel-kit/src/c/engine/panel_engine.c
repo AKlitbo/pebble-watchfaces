@@ -9,18 +9,18 @@
  *
  * @ingroup lib-panel-kit
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 
 #if defined(PBL_ROUND)
-#include "panel-kit/engine/ring_parts.h"
+#include "panel-kit/engine/engine_private.h"
 #endif
 #include "panel-kit/draw/header_fonts.h"
 #include "panel-kit/draw/panel_styles.h"
 #include "panel-kit/engine/vibrant_table.g.h"
 #include "panel-kit/modules/plugin/plugin_panel.h"
 #include "settings_schema.h"
-#include "panel-kit/custom_colors.h"
-#include "panel-kit/theme.h"
+#include "panel-kit/look/custom_colors.h"
+#include "panel-kit/look/theme.h"
 #include "ui/fonts.h"
 #include "ui/icon_cache.h"
 

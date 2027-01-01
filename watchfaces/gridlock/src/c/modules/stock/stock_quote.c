@@ -6,12 +6,12 @@
  * friends instead of a stale number.
  * @ingroup gridlock_mod_stock
  */
-#include "engine/grid_engine.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "contract/contract.h"
+#include "panel-kit/draw/panel_body.h"
 #include "stock_quote.h"
 #include "text/number_format.h"
 #include "stock_common.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/font_metrics.h"
 #include "io/stores/stock_store.h"
 #include <stdio.h>
 

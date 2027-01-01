@@ -3,10 +3,10 @@
  * @brief Today's steps as one bar an hour, with the day's total and the step goal.
  * @ingroup panel_kit_mod_health
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "health_steps_graph.h"
 #include "health_charts.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "io/stores/health_store.h"
 #include "math/scale.h"
 #include "math/series.h"

@@ -12,7 +12,7 @@
  */
 #pragma once
 #include <pebble.h>
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "ui/icon_cache.h"   // shared low-level cache: icon_get/size/margins/tint/cleanup
 
 /**

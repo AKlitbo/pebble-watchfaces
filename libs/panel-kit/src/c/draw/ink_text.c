@@ -5,7 +5,7 @@
  */
 #include "panel-kit/draw/ink_text.h"
 
-#include "draw/fonts.h"
+#include "contract/fonts.h"
 
 #include <string.h>
 

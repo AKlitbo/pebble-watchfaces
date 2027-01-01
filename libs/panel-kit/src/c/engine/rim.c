@@ -1,16 +1,16 @@
 /**
  * @file rim.c
  * @brief What rides the ring inside a round panel's header: bars, strips, marks, a track with a dot, and a word.
- * See panel_engine.h.
+ * See rim.h.
  *
  * Each one takes its piece of the ring and grows the context's rim by it, so whatever is drawn after keeps inside.
  *
  * @ingroup lib-panel-kit
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 
 #if defined(PBL_ROUND)
-#include "panel-kit/engine/ring_parts.h"
+#include "panel-kit/engine/engine_private.h"
 #include "panel-kit/engine/round_rows.h"
 
 #define RIM_BAR_GAP 2       ///< between the header, or the ring, and the bar riding it

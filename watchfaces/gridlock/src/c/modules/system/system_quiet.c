@@ -3,9 +3,9 @@
  * @brief The Quiet Time panel, which reads ON or OFF.
  * @ingroup gridlock_mod_system
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "system_quiet.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 
 // TODO: re-tune for the taller body when gctx->headerless
 static void system_quiet_body(GridCtx *gctx)

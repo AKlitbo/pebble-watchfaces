@@ -3,9 +3,9 @@
  * @brief The watch's battery panel, and the body the phone battery panel draws through too.
  * @ingroup panel_kit_mod_system
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "system_battery.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "math/scale.h"
 #include "text/number_format.h"
 

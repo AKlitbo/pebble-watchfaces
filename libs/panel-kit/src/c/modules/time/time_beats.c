@@ -3,12 +3,12 @@
  * @brief The .beats panel. The 2x2 adds the ordinary time and a bar that fills through the day.
  * @ingroup panel_kit_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_beats.h"
-#include "panel-kit/draw/grid_helpers.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/panel_body.h"
+#include "panel-kit/draw/font_metrics.h"
 #include "math/pct.h"
-#include "panel-kit/draw/common.h"
+#include "panel-kit/draw/progress_bar.h"
 #include "system/units/units.h"
 #include "io/stores/time_store.h"
 #include "settings_schema.h"

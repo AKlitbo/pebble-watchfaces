@@ -11,10 +11,10 @@
 #include <string.h>
 
 #include "dev/dev_config.h"
-#include "panel-kit/custom_colors.h"
+#include "panel-kit/look/custom_colors.h"
 #include "panel-kit/dev/mask_probes.g.h"
 #include "panel-kit/engine/catalog.h"
-#include "panel-kit/look_string.h"
+#include "panel-kit/look/look_string.h"
 
 /** @brief Writes one id token, escaped from 64 up the way a ~6 string takes it. */
 static size_t put_id(char *out, size_t at, int id)

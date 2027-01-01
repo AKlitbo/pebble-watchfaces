@@ -13,8 +13,8 @@
  * A watch from before ~7 refuses a tag it does not know and draws every panel plain, its header and border
  * switches too. So the page writes ~7 only when some panel has a background of its own, and ~6 otherwise.
  *
- * What this writes has to match the C decoder exactly, so keep the encoder in step with src/c/custom_colors.c
- * and src/c/look_string.c or the watch reads the string wrong.
+ * What this writes has to match the C decoder exactly, so keep the encoder in step with src/c/look/custom_colors.c
+ * and src/c/look/look_string.c or the watch reads the string wrong.
  *
  * What this reads is wider than C. The watch treats an untagged or bare ~ string as carrying nothing, and the
  * store's codec reads a saved one that way too, since it checks the tag before it calls this. Only an import

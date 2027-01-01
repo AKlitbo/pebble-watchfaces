@@ -6,8 +6,8 @@
 #include "health_charts.h"
 
 #include "math/scale.h"
-#include "panel-kit/draw/grid_helpers.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/panel_body.h"
+#include "panel-kit/draw/font_metrics.h"
 #include "text/number_format.h"
 
 #include <stdio.h>

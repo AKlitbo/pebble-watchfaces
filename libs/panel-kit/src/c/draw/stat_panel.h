@@ -13,7 +13,7 @@
  * @ingroup panel_kit_draw
  */
 #pragma once
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/engine/catalog.h"
 
 /**

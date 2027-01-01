@@ -7,7 +7,7 @@
  */
 #include "panel-kit/draw/header_fonts.h"
 
-#include "draw/fonts.h"
+#include "contract/fonts.h"
 #include "panel-kit/engine/panel_engine.h"
 
 // a round watch also needs each font's packed letters, and the size they bend around the ring at

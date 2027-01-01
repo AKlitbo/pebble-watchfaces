@@ -3,10 +3,10 @@
  * @brief The clock for the wearer's second time zone, with the place's name as its header.
  * @ingroup panel_kit_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_zone.h"
-#include "panel-kit/draw/grid_helpers.h"
-#include "panel-kit/units.h"
+#include "panel-kit/draw/panel_body.h"
+#include "panel-kit/readings/units.h"
 #include "clock/zone_setting.h"
 #include "dev/dev.h"
 #include <pebble.h>

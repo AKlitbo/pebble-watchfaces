@@ -3,10 +3,10 @@
  * @brief The year, day, hour, and week progress panels, which all draw through progress_draw.
  * @ingroup panel_kit_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_progress.h"
 #include "clock/progress.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
 #include "io/stores/time_store.h"
 #include "clock/date.h"

@@ -9,10 +9,10 @@
  *   2x2  the next event's time and title with a short four-hour strip below.
  * @ingroup gridlock_mod_calendar
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "calendar_freebusy.h"
 #include "calendar_format.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
 #include "io/stores/calendar_store.h"
 #include "settings_schema.h"

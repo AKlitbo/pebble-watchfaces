@@ -4,12 +4,12 @@
  * numbers too, with this week on a band.
  * @ingroup gridlock_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_month.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "io/stores/time_store.h"
 #include "settings_schema.h"
-#include "panel-kit/theme.h"
+#include "panel-kit/look/theme.h"
 #include "clock/date.h"
 #include "clock/weekday.h"
 #include "text/text_case.h"

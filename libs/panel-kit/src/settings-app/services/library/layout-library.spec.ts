@@ -167,7 +167,7 @@ describe('the themes', () => {
 
   /** The theme names in theme.h in the order the watch numbers them. */
   function watchThemes(): string[] {
-    const list = source('theme.h').match(/typedef enum\s*\{([\s\S]*?)THEME_COUNT/);
+    const list = source('look/theme.h').match(/typedef enum\s*\{([\s\S]*?)THEME_COUNT/);
 
     const body = (list ? list[1] : '').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 
@@ -197,7 +197,7 @@ describe('the themes', () => {
 
   /** With the two markers apart, a night layout taken off would leave the watch on a theme nobody picked. */
   test('the watch knows the marker for the day theme', () => {
-    const result = source('layout_switch.c').match(/#define LAYOUT_THEME_DAY (\d+)/);
+    const result = source('layout/layout_switch.c').match(/#define LAYOUT_THEME_DAY (\d+)/);
 
     expect(Number(result && result[1])).toBe(THEME_DAY);
   });

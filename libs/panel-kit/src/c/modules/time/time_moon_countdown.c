@@ -3,9 +3,9 @@
  * @brief The days to the next full or new moon, whichever comes first, with that phase's picture.
  * @ingroup panel_kit_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_moon_countdown.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
 #include "clock/moon.h"
 #include <time.h>

@@ -6,7 +6,7 @@
  * That is a Pebble 64 colour with its two alpha bits dropped, so 0 is black and 63 is white.
  *
  * The functions copy the C they are named after: theme.c for the base palette, panel_engine.c for the header
- * label, grid_helpers.c for the dimmed, lit, and band colours, rim.c for the round rim's nine sample mix, and
+ * label, panel_body.c for the dimmed, lit, and band colours, rim.c for the round rim's nine sample mix, and
  * PebbleOS for gcolor_legible_over. PebbleOS's two bit alpha blend comes from the thumbnails plugin's mask
  * machinery, which every scheme shares. The settings page paints masks with these, so a slip here paints a
  * colour the watch never shows. paintMask at the end paints a whole mask with them on the machinery's painter.
@@ -109,7 +109,7 @@ export function legibleOver(background: number): number {
   return Math.floor((2126 * red + 7152 * green + 722 * blue) / 3) >= 4510 ? BLACK : WHITE;
 }
 
-/** Halfway from one channel to another, with an odd step going toward the second, as grid_helpers.c. */
+/** Halfway from one channel to another, with an odd step going toward the second, as panel_body.c. */
 function halfway(from: number, to: number): number {
   return Math.floor((from + to + (to > from ? 1 : 0)) / 2);
 }

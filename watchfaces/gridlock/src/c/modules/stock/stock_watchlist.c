@@ -5,9 +5,9 @@
  * empty slot leaves its tile blank so a two-stock list does not draw dead boxes.
  * @ingroup gridlock_mod_stock
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "stock_watchlist.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/ink_text.h"
 #include "text/number_format.h"
 #include "stock_common.h"

@@ -8,7 +8,7 @@
  * @ingroup panel_kit_draw
  */
 #pragma once
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 
 /**
  * @addtogroup panel_kit_draw

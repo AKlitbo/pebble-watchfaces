@@ -5,16 +5,16 @@
  */
 #include "health_hrv.h"
 #include "panel-kit/modules/health/health_charts.h"
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "panel-kit/draw/stat_panel.h"
-#include "panel-kit/draw/grid_helpers.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/panel_body.h"
+#include "panel-kit/draw/font_metrics.h"
 #include "text/number_format.h"
 #include "io/stores/health_store.h"
 #include "health/hrv_log.h"
 #include "health/hrv_shown.h"
 #include "math/series.h"
-#include "panel-kit/theme.h"
+#include "panel-kit/look/theme.h"
 #include "settings_schema.h"
 #include <stdio.h>
 #include <time.h>

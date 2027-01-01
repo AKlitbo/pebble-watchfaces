@@ -3,14 +3,14 @@
  * @brief The heart rate charts: the last hour as a line, and today by the hour as bars.
  * @ingroup panel_kit_mod_health
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "health_hr_graph.h"
 #include "health_charts.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "math/scale.h"
 #include "math/series.h"
 #include "text/number_format.h"
-#include "panel-kit/draw/metrics.h"
+#include "panel-kit/draw/font_metrics.h"
 #include "io/stores/health_store.h"
 #include "health/hr_day.h"
 #include <stdio.h>

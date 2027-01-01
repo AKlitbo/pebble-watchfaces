@@ -3,8 +3,8 @@
  * @brief sidereel's settings schema.
  *
  * The panels take their colours from the theme, with the Look colours from the packed string
- * panel-kit/custom_colors.c owns laid over it in every theme. The day track follows the theme
- * through theme.c. The four colours below paint the reel and the hour pointer on top of
+ * panel-kit/look/custom_colors.c owns laid over it in every theme. The day track follows the theme
+ * through chrome.c. The four colours below paint the reel and the hour pointer on top of
  * whichever theme is running.
  *
  * @ingroup watchface-sidereel
@@ -13,7 +13,7 @@
 #include "system/settings/settings_catalog.h"
 #include "system/settings/setting_values.h"
 #include "persist_keys.h"
-#include "theme/theme.h"
+#include "screen/chrome.h"
 #include "panel-kit/draw/header_fonts.h"
 #include "panel-kit/draw/wind_arrow.h"
 #include "panel-kit/draw/panel_styles.h"
@@ -74,7 +74,7 @@ typedef struct SidereelSettings
     uint8_t panel_style;
     uint8_t header_font;
     // the face's own colours, and the switch that lets them sit on top of whichever theme is
-    // running. off, every theme keeps the row theme.c holds for it
+    // running. off, every theme keeps the row chrome.c holds for it
     bool    face_colors;
     GColor  pointer_color;
     GColor  pointer_ink;
@@ -256,7 +256,7 @@ GColor sidereel_reel_ink(void)
 
 void sidereel_set_layout(const char *layout)
 {
-    // in memory only. layout_string.c re-reads the string on the next access, so the parsed
+    // in memory only. layout_blocks.c re-reads the string on the next access, so the parsed
     // blocks pick the change up without anything else being told
     strncpy(s_settings.layout, layout, sizeof(s_settings.layout) - 1);
     s_settings.layout[sizeof(s_settings.layout) - 1] = '\0';

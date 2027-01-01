@@ -1,6 +1,6 @@
 /**
  * @file catalog.c
- * @brief What both faces ask of their catalogue. Each one's own engine/catalog.c says which panels it carries.
+ * @brief What both faces ask of their catalogue. Each one's own contract/catalog.c says which panels it carries.
  *
  * @ingroup panel_kit_engine
  */

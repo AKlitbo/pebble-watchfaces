@@ -15,13 +15,13 @@
 #include "system/settings/settings_catalog.h"
 #include "system/settings/setting_values.h"
 #include "health/hrv_choices.h"
-#include "engine/layouts.h"
-#include "panel-kit/theme.h"
+#include "grid/layouts.h"
+#include "panel-kit/look/theme.h"
 #include "panel-kit/engine/catalog.h"
 #include "panel-kit/draw/header_fonts.h" // HEADER_FONT_COUNT for the header font enum bound
 #include "panel-kit/draw/wind_arrow.h" // WIND_SHOW_COUNT for the wind direction enum bound
 #include "panel-kit/draw/panel_styles.h" // PANEL_STYLE_COUNT for the panel style enum bound
-#include "panel-kit/layout_places.h"
+#include "panel-kit/layout/layout_places.h"
 
 #include <pebble.h>
 #include <stddef.h>

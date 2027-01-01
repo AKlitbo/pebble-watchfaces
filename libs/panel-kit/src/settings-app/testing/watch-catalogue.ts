@@ -40,7 +40,7 @@ export interface WatchCatalogue {
 
 /** Which def each ModuleType resolves to in the face's catalogue table. */
 function catalogDefs(faceC: string): Map<string, string> {
-  const source = fs.readFileSync(path.join(faceC, 'engine', 'catalog.c'), 'utf8');
+  const source = fs.readFileSync(path.join(faceC, 'contract', 'catalog.c'), 'utf8');
   const defs = new Map<string, string>();
 
   for (const match of source.matchAll(/\[(MOD_[A-Z0-9_]+)\]\s*=\s*&(\w+),/g)) {
@@ -252,7 +252,7 @@ export function checkPanelColours(config: unknown, faceDir: string): void {
      */
     test('the colours for every panel at once fit the watch', () => {
       const keys = fs.readFileSync(path.join(faceDir, 'src', 'c', 'persist_keys.h'), 'utf8');
-      const custom = fs.readFileSync(path.join(LIB_C, 'custom_colors.h'), 'utf8');
+      const custom = fs.readFileSync(path.join(LIB_C, 'look', 'custom_colors.h'), 'utf8');
       const more = Number((/#define PANEL_KIT_CUSTOM_MORE_LEN\s+(\d+)/.exec(keys) || [])[1]);
       const first = Number((/#define PANEL_KIT_CUSTOM_COLORS_LEN\s+(\d+)/.exec(custom) || [])[1]);
       const colors: ColorMap = {};
@@ -284,7 +284,7 @@ export function checkHeartPanels(config: unknown, faceDir: string): void {
     /** A heart panel only one side leaves out is a blank tile on a Round 2, or one its palette never offers. */
     test('the watch skips the same heart panels the palette leaves out', () => {
       const { ids } = readWatchCatalogue(faceDir);
-      const catalog = fs.readFileSync(path.join(faceDir, 'src', 'c', 'engine', 'catalog.c'), 'utf8');
+      const catalog = fs.readFileSync(path.join(faceDir, 'src', 'c', 'contract', 'catalog.c'), 'utf8');
       const check = /#if !defined\(PBL_PLATFORM_GABBRO\)([\s\S]*?)#endif/.exec(catalog);
       const skipped = [...(check ? check[1] : '').matchAll(/\[(MOD_\w+)\]/g)].map((match) => match[1]);
       const placeable = layoutModules(config).filter((module) => module.value !== 0 && (module.sizes || []).length > 0);

@@ -3,9 +3,9 @@
  * @brief The Unix time, read off the time store so it moves on the minute.
  * @ingroup panel_kit_mod_time
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "time_epoch.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "io/stores/time_store.h"
 #include <time.h>
 #include <stdio.h>

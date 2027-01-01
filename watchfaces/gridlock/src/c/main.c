@@ -17,21 +17,21 @@
 #include "io/stores/music_store.h"
 #include "io/stores/readings_store.h"
 #include "ui/fonts.h"
-#include "draw/fonts.h"
+#include "contract/fonts.h"
 #include "ui/engine/engine.h"
-#include "engine/grid_engine.h"
+#include "grid/grid_engine.h"
 #include "panel-kit/engine/catalog.h"
 #include "panel-kit/draw/header_fonts.h"
 #include "system/settings/settings.h"
 #include "system/settings/setting_values.h"
 #include "settings_schema.h"
-#include "panel-kit/custom_colors.h"
-#include "panel-kit/layout_switch.h"
-#include "panel-kit/health_shown.h"
+#include "panel-kit/look/custom_colors.h"
+#include "panel-kit/layout/layout_switch.h"
+#include "panel-kit/readings/health_shown.h"
 #include "panel-kit/modules/plugin/plugin_panel.h"
-#include "panel-kit/phone_gate.h"
+#include "panel-kit/readings/phone_gate.h"
 #include "persist_keys.h"
-#include "panel-kit/theme.h"
+#include "panel-kit/look/theme.h"
 #include "system/vibe/vibe.h"
 
 #include "dev/dev.h"
@@ -113,7 +113,7 @@ static bool calendar_placed(void)
  *
  * All three come from plugins, and the phone sends every change, so a live store with nothing showing it
  * would wake the watch for each one. A music or stock store started not live tells the phone so, and the
- * phone stops sending. The phone store follows its own panels the same way, in panel-kit/phone_gate.h.
+ * phone stops sending. The phone store follows its own panels the same way, in panel-kit/readings/phone_gate.h.
  *
  * The readings store always starts live, as plugin_panels_readings() sets out. A save calls reconfigure
  * every time, which returns at once when the mask and the icon size are unchanged.

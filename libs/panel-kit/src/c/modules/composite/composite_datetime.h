@@ -5,7 +5,7 @@
  * @ingroup panel_kit_mod_composite
  */
 #pragma once
-#include "panel-kit/draw/common.h"
+#include "panel-kit/draw/progress_bar.h"
 
 /** @brief The composite datetime panel hooked into the grid so the watchface can show it. */
 extern const ModuleDef mod_composite_datetime_def;

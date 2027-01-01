@@ -5,13 +5,13 @@
  * @ingroup panel_kit_mod_plugin
  */
 #include "plugin_panel.h"
-#include "draw/fonts.h"
+#include "contract/fonts.h"
 #include "panel-kit/draw/ink_text.h"
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "io/stores/readings_store.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
-#include "panel-kit/layout_switch.h"
+#include "panel-kit/layout/layout_switch.h"
 #include "system/settings/settings.h"
 #include "ui/readings_fields.h"
 #include "wire/readings_panels.h"

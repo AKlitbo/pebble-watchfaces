@@ -4,10 +4,10 @@
  * drawer, reading straight from the calendar store.
  * @ingroup gridlock_mod_calendar
  */
-#include "engine/grid_engine.h"
+#include "contract/contract.h"
 #include "calendar_agenda.h"
 #include "calendar_format.h"
-#include "draw/fonts.h"
+#include "contract/fonts.h"
 #include "io/stores/calendar_store.h"
 
 #if defined(PBL_ROUND)

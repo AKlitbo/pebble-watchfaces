@@ -8,10 +8,10 @@
 #include "settings_schema.h"
 #include "clock/date.h"
 #include "clock/weekday.h"
-#include "panel-kit/draw/grid_helpers.h"
+#include "panel-kit/draw/panel_body.h"
 #include "panel-kit/draw/icons.h"
-#include "panel-kit/draw/metrics.h"
-#include "draw/fonts.h"
+#include "panel-kit/draw/font_metrics.h"
+#include "contract/fonts.h"
 
 #include <stdio.h>
 #include <string.h>
