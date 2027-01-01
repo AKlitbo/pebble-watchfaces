@@ -8,7 +8,7 @@ import type { ShellAction } from '../../../paf/plugins/settings/app/store/shell'
 import type { Settings } from '../../../paf/plugins/settings/app/types';
 import { MODEL, reduce, startState } from '../face';
 import type { RuntimeAction, RuntimeState } from '../face';
-import type { RuntimeChange, RuntimeFace } from '../model/doc';
+import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
 import { loadOpening, openFace } from './fixtures';
 import type { OpeningName } from './fixtures';
 

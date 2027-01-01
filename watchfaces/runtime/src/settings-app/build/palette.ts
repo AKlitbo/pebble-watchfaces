@@ -9,8 +9,8 @@
 
 import { GROUP_ICONS } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import type { GroupIconName } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
-import { READOUT_GROUPS, everyReading, readoutsIn } from './readouts';
-import type { Readout, ReadoutGroup } from './readouts';
+import { READOUT_GROUPS, everyReading, readoutsIn } from '../models/readouts';
+import type { Readout, ReadoutGroup } from '../models/readouts';
 
 /** The chip for the five complications. */
 export const COMPLICATIONS = 'Complications' as const;

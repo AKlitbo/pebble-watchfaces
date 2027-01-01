@@ -6,8 +6,8 @@
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { THEME_COLOURS } from '../../../paf/ts/readings/plugin-panels';
-import type { RuntimeFace } from '../model/doc';
-import { pickOfNumber } from '../model/plugins';
+import type { RuntimeFace } from '../models/doc.models';
+import { pickOfNumber } from '../services/plugins';
 
 /** The made up plugin every spec panel reads from. */
 export const HOME_UUID = '11111111-2222-3333-4444-555555555555';

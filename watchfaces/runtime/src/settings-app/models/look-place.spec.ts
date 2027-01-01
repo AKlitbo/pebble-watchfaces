@@ -7,10 +7,10 @@
  * another.
  */
 import { describe, expect, test } from 'vitest';
-import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT } from '../model/look';
-import { DESKTOP_THEMES, DESKTOPS, VSCODE_THEMES } from './desktop-colours.g';
-import { lookPlace } from './looks';
-import { READOUTS, SLOT_ZONES } from './slots.g';
+import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT } from './runtime-look';
+import { DESKTOP_THEMES, DESKTOPS, VSCODE_THEMES } from '../data/desktop-colours.g';
+import { lookPlace } from './look-place';
+import { READOUTS, SLOT_ZONES } from '../data/slots.g';
 
 describe('the tables against the model', () => {
   /** A desktop, theme, or readout the C gained without the model's count moving would be cut from every setup code. */

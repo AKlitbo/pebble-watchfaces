@@ -6,9 +6,9 @@
  * Chrome and as a name the phone hands over, through the settings plugin's picture source.
  */
 
-import type { RuntimeLook } from '../model/look';
-import { lookPlace } from './looks';
-import data from './settings-data.g';
+import type { RuntimeLook } from './runtime-look';
+import { lookPlace } from './look-place';
+import data from '../data/settings-data.g';
 
 /** A look's picture file name. */
 function stemOf(look: Pick<RuntimeLook, 'desktop' | 'theme' | 'desktopTheme'>): string {

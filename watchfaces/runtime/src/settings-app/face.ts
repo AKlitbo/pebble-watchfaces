@@ -12,10 +12,10 @@ import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
 import { setupsPage } from '../../paf/plugins/settings/app/plugins/setups-page';
 import type { SetupsPageAction, SetupsPageState } from '../../paf/plugins/settings/app/plugins/setups-page';
 import type { FaceModel } from '../../paf/plugins/settings/app/types';
-import { RUNTIME_BACKUP } from './backup';
-import { SETUP_COUNT } from './model/codec';
-import type { RuntimeChange, RuntimeFace } from './model/doc';
-import { runtimeModel } from './model/model';
+import { RUNTIME_BACKUP } from './services/backup';
+import { SETUP_COUNT } from './services/codec';
+import type { RuntimeChange, RuntimeFace } from './models/doc.models';
+import { runtimeModel } from './services/runtime-model';
 
 /** The face's name, for the title bar, the page's title, and a backup. */
 export const NAME: string = displayName;

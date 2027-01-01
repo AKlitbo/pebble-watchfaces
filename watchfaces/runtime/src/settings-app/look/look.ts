@@ -7,12 +7,12 @@
 
 import { setupName } from '../../../paf/plugins/settings/app/library/setups';
 import type { Page, Row, Section } from '../../../paf/plugins/settings/app/rows/page';
-import type { RuntimeChange, RuntimeFace } from '../model/doc';
+import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
 import { DESKTOP_BATTERY } from '../data/desktop-colours.g';
 import { DESKTOP_NAMES, DESKTOP_THEME_NAMES, DESKTOP_THEME_ORDER, THEME_NAMES } from '../../pkjs/look-names';
-import { DESKTOP_VSCODE } from '../model/look';
-import type { RuntimeLook } from '../model/look';
-import { SETUP_RULES } from '../model/setups';
+import { DESKTOP_VSCODE } from '../models/runtime-look';
+import type { RuntimeLook } from '../models/runtime-look';
+import { SETUP_RULES } from '../services/setups';
 import type { LookPictures } from './pictures';
 
 /** One card on the Look page. */

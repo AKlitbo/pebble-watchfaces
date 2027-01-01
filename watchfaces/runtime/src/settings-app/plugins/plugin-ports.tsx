@@ -8,7 +8,7 @@ import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import { PluginsProvider, pluginStoreOf } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { PluginStore } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { PickAt, RuntimeAction, RuntimeState } from '../face';
-import type { RuntimeChange, RuntimeFace } from '../model/doc';
+import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
 import { PluginPreview } from './plugin-preview.tsx';
 import { runtimePorts } from './runtime-ports';
 import type { RuntimePorts } from './runtime-ports';

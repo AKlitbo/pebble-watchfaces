@@ -6,8 +6,8 @@
  * `cards` folder settingsPage.assets names.
  */
 
-import { lookCard } from '../data/pictures';
-import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, DESKTOP_VSCODE, THEME_COUNT } from '../model/look';
+import { lookCard } from '../models/pictures';
+import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, DESKTOP_VSCODE, THEME_COUNT } from '../models/runtime-look';
 
 /** Answers the Look page's pictures by name. */
 export interface LookPictures {

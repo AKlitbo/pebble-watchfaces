@@ -12,7 +12,7 @@
 import { NO_SETUP, placeDayLook, readSetups } from '../../../paf/plugins/settings/app/library/setup-library';
 import { readChoice, readText } from '../../../paf/plugins/settings/app/store/values';
 import { SETUP_CODES } from './codec';
-import type { RuntimeFace } from './doc';
+import type { RuntimeFace } from '../models/doc.models';
 import {
   DEFAULT_LOOK,
   DESKTOP_COUNT,
@@ -20,8 +20,8 @@ import {
   PICK_COUNT,
   THEME_COUNT,
   sameLook,
-} from './look';
-import type { RuntimeLook } from './look';
+} from '../models/runtime-look';
+import type { RuntimeLook } from '../models/runtime-look';
 
 /** The keys the Day look is read from and written to, the ones the Clay page saved. */
 export const LOOK_KEYS = {

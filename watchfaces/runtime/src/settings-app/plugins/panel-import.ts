@@ -9,7 +9,7 @@ import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plu
 import { PANEL_FIELDS } from '../../../paf/ts/readings/plugin-panels';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { NAME } from '../face';
-import { SLOT_SIZE } from '../model/plugins';
+import { SLOT_SIZE } from '../services/plugins';
 
 /**
  * A pasted export with every panel at another size made a Slot, cut to its first reading. Text that is not an

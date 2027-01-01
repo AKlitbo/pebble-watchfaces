@@ -7,7 +7,7 @@ import type { Host } from '../../paf/plugins/settings/app/host/host';
 import { drawShell, startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
 import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
 import { MODEL, NAME, UUID, reduce, startState } from './face';
-import type { RuntimeChange, RuntimeFace } from './model/doc';
+import type { RuntimeChange, RuntimeFace } from './models/doc.models';
 import { RuntimeApp } from './runtime-app.tsx';
 import { KEPT_TYPES } from './sections';
 import { RUNTIME_SKIN } from './skin/skin';

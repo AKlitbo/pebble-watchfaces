@@ -13,14 +13,14 @@
 
 import { DESKTOP_COLOURS } from '../data/desktop-colours.g';
 import type { Colour } from '../data/desktop-colours.g';
-import { desktopSlots, lookPlace } from '../data/looks';
+import { desktopSlots, lookPlace } from '../models/look-place';
 import { READOUTS } from '../data/slots.g';
 import type { Form, Rect, Tier } from '../data/slots.g';
-import type { RuntimeLook } from '../model/look';
-import { isPluginPick } from '../model/plugins';
+import type { RuntimeLook } from '../models/runtime-look';
+import { isPluginPick } from '../services/plugins';
 import { PLUGIN_WORDS, pluginShow } from '../plugins/plugin-shows';
 import type { PluginWords } from '../plugins/plugin-shows';
-import { READOUT_NOTHING } from './readouts';
+import { READOUT_NOTHING } from '../models/readouts';
 import { sampleText } from './samples';
 
 /** The kind a plugin readout's value is drawn in, READOUT_KIND_PLUGIN in readout.h. */

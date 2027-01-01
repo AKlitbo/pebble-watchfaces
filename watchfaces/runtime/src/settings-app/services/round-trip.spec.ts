@@ -11,7 +11,7 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { MODEL_KEYS } from './model';
+import { MODEL_KEYS } from './runtime-model';
 import { APP_SAVES, CLAY_OPENINGS, loadOpening, openFace, saveFace } from '../testing/fixtures';
 import type { OpeningName } from '../testing/fixtures';
 

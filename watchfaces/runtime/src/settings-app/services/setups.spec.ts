@@ -8,7 +8,7 @@
 
 import { describe, expect, test } from 'vitest';
 import { SETUP_EXPORT_SHEET, pillWords, readSetupImport, setupsView } from '../../../paf/plugins/settings/app/library/setups';
-import type { RuntimeChange } from './doc';
+import type { RuntimeChange } from '../models/doc.models';
 import { faceOf, recorder, run, startStore } from '../testing/store';
 import type { BuildAction, BuildState } from '../testing/store';
 import { SETUP_RULES } from './setups';

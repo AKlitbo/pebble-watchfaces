@@ -10,8 +10,8 @@
 
 import { describe, expect, test } from 'vitest';
 import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
-import { runtimeModel } from './model';
-import type { RuntimeFace } from './doc';
+import { runtimeModel } from './runtime-model';
+import type { RuntimeFace } from '../models/doc.models';
 import { loadOpening, openFace } from '../testing/fixtures';
 import type { Opening } from '../testing/fixtures';
 import { CATALOGUE, PICK_1, plugin, withSlots } from '../testing/plugin-fixtures';

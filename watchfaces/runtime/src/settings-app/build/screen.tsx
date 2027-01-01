@@ -14,12 +14,12 @@ import { rgbFromHex } from '../../../paf/plugins/thumbnails/masks/colours';
 import { SHOT_COLOURS } from '../../../paf/plugins/thumbnails/masks/shot-colours';
 import { QUIET_GROUNDS, QUIET_MARKS, DESKTOP_COLOURS } from '../data/desktop-colours.g';
 import type { QuietMark } from '../data/desktop-colours.g';
-import { desktopSlots, lookPlace } from '../data/looks';
+import { desktopSlots, lookPlace } from '../models/look-place';
 import type { Rect } from '../data/slots.g';
-import { watchPicture } from '../data/pictures';
-import type { RuntimeLook } from '../model/look';
+import { watchPicture } from '../models/pictures';
+import type { RuntimeLook } from '../models/runtime-look';
 import type { PluginWords } from '../plugins/plugin-shows';
-import { READOUT_NOTHING } from './readouts';
+import { READOUT_NOTHING } from '../models/readouts';
 import { SLOT_FONTS, slotDraw, slotShows, tileBox } from './screen-slots';
 import type { SlotDraw, SlotShow } from './screen-slots';
 

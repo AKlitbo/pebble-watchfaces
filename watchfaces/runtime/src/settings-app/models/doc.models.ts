@@ -11,7 +11,7 @@ import type { SavedSetup, SetupJobs } from '../../../paf/plugins/settings/app/li
 import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LibraryChange } from '../../../paf/plugins/settings/app/plugins/ports';
-import type { RuntimeLook } from './look';
+import type { RuntimeLook } from './runtime-look';
 
 /** One saved setup: the name the wearer gave it, empty for one called by its look, and the look. */
 export type RuntimeSetup = SavedSetup<RuntimeLook>;

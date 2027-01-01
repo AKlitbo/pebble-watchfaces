@@ -10,7 +10,7 @@
 import { jobCode, libraryText } from '../../../paf/plugins/settings/app/library/setup-library';
 import type { Settings } from '../../../paf/plugins/settings/app/types';
 import { SETUP_CODES } from './codec';
-import type { RuntimeFace } from './doc';
+import type { RuntimeFace } from '../models/doc.models';
 import { LIBRARY_KEY, LOOK_KEYS, ROLE_KEYS } from './read';
 
 /**

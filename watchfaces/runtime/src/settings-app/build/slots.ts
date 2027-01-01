@@ -10,12 +10,12 @@
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { DESKTOP_NAMES } from '../../pkjs/look-names';
-import { READOUT_DEFAULT, SLOT_COUNT } from '../model/look';
-import type { RuntimeLook } from '../model/look';
-import type { RuntimeChange, RuntimeFace } from '../model/doc';
-import { PANELS, isPluginPick } from '../model/plugins';
-import { READOUT_NOTHING, readoutOf } from './readouts';
-import { desktopSlots } from '../data/looks';
+import { READOUT_DEFAULT, SLOT_COUNT } from '../models/runtime-look';
+import type { RuntimeLook } from '../models/runtime-look';
+import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
+import { PANELS, isPluginPick } from '../services/plugins';
+import { READOUT_NOTHING, readoutOf } from '../models/readouts';
+import { desktopSlots } from '../models/look-place';
 
 /** The readout a desktop shows in a slot left on Default, from desktop.c. A desktop past the last reads as VS Code, as the watch reads it. */
 function defaultReadout(desktop: number, slot: number): number {

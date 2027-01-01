@@ -8,16 +8,16 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import config from '../pkjs/config';
-import { applyImport, backupApp, backupWith, makeBackup, planImport, startTicked } from '../../paf/plugins/settings/app/backup/backup';
-import { readPage } from '../../paf/plugins/settings/app/rows/page';
-import { writeDoc } from '../../paf/plugins/settings/app/store/doc';
-import { readSettings } from '../../paf/plugins/settings/app/store/values';
-import { MODEL } from './face';
-import type { RuntimeFace } from './model/doc';
-import { loadOpening, openFace } from './testing/fixtures';
-import { PICK_1, plugin, withSlots } from './testing/plugin-fixtures';
-import { KEPT_TYPES } from './sections';
+import config from '../../pkjs/config';
+import { applyImport, backupApp, backupWith, makeBackup, planImport, startTicked } from '../../../paf/plugins/settings/app/backup/backup';
+import { readPage } from '../../../paf/plugins/settings/app/rows/page';
+import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
+import { readSettings } from '../../../paf/plugins/settings/app/store/values';
+import { MODEL } from '../face';
+import type { RuntimeFace } from '../models/doc.models';
+import { loadOpening, openFace } from '../testing/fixtures';
+import { PICK_1, plugin, withSlots } from '../testing/plugin-fixtures';
+import { KEPT_TYPES } from '../sections';
 
 /** Runtime's backup with the face model's read and write filled in, as the backup card runs it. */
 const FULL = backupWith(MODEL.backup, MODEL);

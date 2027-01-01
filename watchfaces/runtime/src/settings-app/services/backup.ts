@@ -9,15 +9,15 @@
  * keys, so it reads the same way a phone moving from the Clay page does, as Setup 1 with the Day job.
  */
 
-import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
-import { backupHas } from '../../paf/plugins/settings/app/backup/backup';
-import { SETUPS_SECTION, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
-import { KEPT_KEY, PANELS_KEY } from '../../paf/plugins/settings/app/plugins/numbered-panels';
-import type { RuntimeFace } from './model/doc';
-import { PICK_COUNT } from './model/look';
-import { MODEL_KEYS } from './model/model';
-import { LIBRARY_KEY as SETUPS_KEY, LOOK_KEYS } from './model/read';
-import { FACE_SECTIONS } from './sections';
+import type { BackupModel } from '../../../paf/plugins/settings/app/backup/backup';
+import { backupHas } from '../../../paf/plugins/settings/app/backup/backup';
+import { SETUPS_SECTION, SETUP_NOUN } from '../../../paf/plugins/settings/app/library/setups';
+import { KEPT_KEY, PANELS_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
+import type { RuntimeFace } from '../models/doc.models';
+import { PICK_COUNT } from '../models/runtime-look';
+import { MODEL_KEYS } from './runtime-model';
+import { LIBRARY_KEY as SETUPS_KEY, LOOK_KEYS } from './read';
+import { FACE_SECTIONS } from '../sections';
 
 /** The Setups group's id. */
 const SETUPS_GROUP = 'setups';

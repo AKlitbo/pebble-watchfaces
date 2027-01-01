@@ -10,8 +10,8 @@
 import { describe, expect, test } from 'vitest';
 import { IN_SPOT } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.ts';
 import { ASSIGN_IT } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import { READOUT_NOTHING } from '../build/readouts';
-import type { RuntimeFace } from '../model/doc';
+import { READOUT_NOTHING } from '../models/readouts';
+import type { RuntimeFace } from '../models/doc.models';
 import { loadOpening, openFace } from '../testing/fixtures';
 import { CATALOGUE, PICK_1, PICK_2, plugin, withSlots } from '../testing/plugin-fixtures';
 import { ON_SETUP, pickList } from './pick-list';

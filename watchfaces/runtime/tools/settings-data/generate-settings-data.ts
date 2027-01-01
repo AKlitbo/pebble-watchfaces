@@ -782,7 +782,7 @@ export async function generate(options: { shots?: string[] } = {}): Promise<Gene
   const data = await format(
     [
       ...BANNER,
-      "import type { SettingsData } from './types';",
+      "import type { SettingsData } from '../models/settings-data.models';",
       '',
       `const data: SettingsData = ${JSON.stringify({ looks: looks.map((desktop) => desktop.map((ref) => ref.stem)), assets })};`,
       '',

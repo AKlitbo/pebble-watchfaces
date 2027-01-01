@@ -1,5 +1,5 @@
 /**
- * The shape of the settings data tools/settings-data writes into settings-data.g.ts beside this file: each
+ * The shape of the settings data tools/settings-data writes into data/settings-data.g.ts: each
  * look's picture name, and the folders the phone serves the pictures from.
  */
 

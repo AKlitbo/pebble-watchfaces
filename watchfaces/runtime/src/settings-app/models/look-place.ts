@@ -1,14 +1,14 @@
 /**
  * Finds a look's place in the generated tables, and a desktop's slots, the way the watch picks them.
  *
- * desktop-colours.g.ts beside this file holds every look's colours, built from the watch's own C, so a colour
+ * data/desktop-colours.g.ts holds every look's colours, built from the watch's own C, so a colour
  * read by a look's place is always the one the watch draws.
  */
 
-import type { RuntimeLook } from '../model/look';
-import { DESKTOP_THEMES, DESKTOPS, VSCODE_THEMES } from './desktop-colours.g';
-import { SLOT_ZONES } from './slots.g';
-import type { DesktopSlots } from './slots.g';
+import type { RuntimeLook } from './runtime-look';
+import { DESKTOP_THEMES, DESKTOPS, VSCODE_THEMES } from '../data/desktop-colours.g';
+import { SLOT_ZONES } from '../data/slots.g';
+import type { DesktopSlots } from '../data/slots.g';
 
 /** A look's place in the generated tables: its desktop, and its look on that desktop. */
 export interface LookPlace {

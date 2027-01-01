@@ -8,10 +8,10 @@ import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { SlotTile } from '../build/screen.tsx';
 import type { RuntimeAction, RuntimeState } from '../face';
-import type { RuntimeChange, RuntimeFace } from '../model/doc';
-import { firstFreeSlot } from '../model/apply';
-import type { RuntimeLook } from '../model/look';
-import { PANELS, PLUGIN_PICK_FIRST } from '../model/plugins';
+import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
+import { firstFreeSlot } from '../services/apply';
+import type { RuntimeLook } from '../models/runtime-look';
+import { PANELS, PLUGIN_PICK_FIRST } from '../services/plugins';
 import { NO_PLUGINS, panelShow } from './plugin-shows';
 
 /**

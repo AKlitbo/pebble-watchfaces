@@ -23,10 +23,10 @@ import { SETUP_NOUN } from '../../../paf/plugins/settings/app/library/setups';
 import type { Written } from '../../../paf/plugins/settings/app/types';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import type { PickAt } from '../face';
-import { READOUT_NOTHING } from '../build/readouts';
-import type { RuntimeFace } from '../model/doc';
-import { SLOT_COUNT } from '../model/look';
-import { PANELS, SLOT_SIZE } from '../model/plugins';
+import { READOUT_NOTHING } from '../models/readouts';
+import type { RuntimeFace } from '../models/doc.models';
+import { SLOT_COUNT } from '../models/runtime-look';
+import { PANELS, SLOT_SIZE } from '../services/plugins';
 
 /** One tile: a complication or a library panel, for the slot the sheet is open on. */
 export type SlotRow = PanelPickRow<{ slot: number }, PanelDef>;

@@ -10,8 +10,8 @@
  */
 
 import type { SetupCodes } from '../../../paf/plugins/settings/app/library/setup-library';
-import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, PICK_COUNT, SLOT_COUNT, THEME_COUNT } from './look';
-import type { RuntimeLook } from './look';
+import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, PICK_COUNT, SLOT_COUNT, THEME_COUNT } from '../models/runtime-look';
+import type { RuntimeLook } from '../models/runtime-look';
 
 /** How many setups the library keeps. */
 export const SETUP_COUNT = 5;

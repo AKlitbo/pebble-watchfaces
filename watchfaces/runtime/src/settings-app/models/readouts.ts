@@ -5,7 +5,7 @@
 
 import { READOUTS } from '../../pkjs/look-names';
 import type { Readout, ReadoutGroup } from '../../pkjs/look-names';
-import { READOUT_COUNT } from '../model/look';
+import { READOUT_COUNT } from './runtime-look';
 
 export type { Readout, ReadoutGroup };
 

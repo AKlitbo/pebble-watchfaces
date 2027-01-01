@@ -13,9 +13,9 @@ import { numberedPanels } from '../../../paf/plugins/settings/app/plugins/number
 import type { NumberedPanels, PanelLists } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
 import type { PanelControls } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { PanelSize } from '../../../paf/ts/readings/plugin-panels';
-import { READOUT_NOTHING } from '../build/readouts';
-import type { RuntimeFace } from './doc';
-import { PICK_COUNT, READOUT_COUNT, READOUT_DEFAULT } from './look';
+import { READOUT_NOTHING } from '../models/readouts';
+import type { RuntimeFace } from '../models/doc.models';
+import { PICK_COUNT, READOUT_COUNT, READOUT_DEFAULT } from '../models/runtime-look';
 
 /** The one size a plugin readout comes in, which the shared editor's grid counts as a 1x2. */
 export const SLOT_SIZE: PanelSize = '1x2';

@@ -9,7 +9,7 @@
 
 import { describe, expect, test } from 'vitest';
 import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
-import { runtimeModel } from './model';
+import { runtimeModel } from './runtime-model';
 import { readFace } from './read';
 import { loadOpening, openFace } from '../testing/fixtures';
 

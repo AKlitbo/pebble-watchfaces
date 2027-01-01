@@ -13,8 +13,8 @@
 import { displayName } from '../../../pebble.appinfo.json';
 import type { SetupRules } from '../../../paf/plugins/settings/app/library/setups';
 import { SETUP_CODES, decodeLook, encodeLook } from './codec';
-import { DESKTOP_SHORT_NAMES, STARTERS, copyLook, lookName, starterLook } from './look';
-import type { RuntimeLook } from './look';
+import { DESKTOP_SHORT_NAMES, STARTERS, copyLook, lookName, starterLook } from '../models/runtime-look';
+import type { RuntimeLook } from '../models/runtime-look';
 import { PANELS } from './plugins';
 
 /** A look with its plugin readouts put back to Default. */

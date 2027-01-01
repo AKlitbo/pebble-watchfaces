@@ -12,9 +12,9 @@ import { describe, expect, test } from 'vitest';
 import { readSettingsPage } from '../../../paf/tools/manifest/build-manifests';
 import { pageAssetFiles } from '../../../paf/tools/pkjs/own-page';
 import { GLYPH_ICONS } from '../build/screen-slots';
-import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, THEME_COUNT } from '../model/look';
+import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, THEME_COUNT } from './runtime-look';
 import { lookCard, watchPicture } from './pictures';
-import data from './settings-data.g';
+import data from '../data/settings-data.g';
 
 /** The face's root, where the asset paths are read from. */
 const ROOT = path.resolve(import.meta.dirname, '../../..');

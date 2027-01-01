@@ -11,7 +11,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import config from './config';
 import { READOUTS } from './look-names';
-import { READOUT_NOTHING } from '../settings-app/build/readouts';
+import { READOUT_NOTHING } from '../settings-app/models/readouts';
 
 /** The watch's `ReadoutId` names in their order, up to READOUT_COUNT, so each one's place is its id. */
 function watchReadouts(): string[] {

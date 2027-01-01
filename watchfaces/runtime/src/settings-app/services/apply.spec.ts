@@ -10,7 +10,7 @@
 
 import { describe, expect, test } from 'vitest';
 import { applyChange } from './apply';
-import type { RuntimeChange, RuntimeFace } from './doc';
+import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
 import { loadOpening, openFace } from '../testing/fixtures';
 
 /** The app's own save with all five setups full: Day on Setup 1, Night on 2, Quiet Time on 3. */

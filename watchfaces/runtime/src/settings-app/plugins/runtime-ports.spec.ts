@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { READOUT_NOTHING } from '../build/readouts';
+import { READOUT_NOTHING } from '../models/readouts';
 import { loadOpening, openFace } from '../testing/fixtures';
 import { PICK_1, PICK_2, plugin, withSlots } from '../testing/plugin-fixtures';
 import { runtimePorts } from './runtime-ports';

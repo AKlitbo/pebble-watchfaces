@@ -16,8 +16,8 @@ import { makeShellReducer, startShell } from '../../../paf/plugins/settings/app/
 import type { ShellState, Toast } from '../../../paf/plugins/settings/app/store/shell';
 import { applyChange } from './apply';
 import { SETUP_COUNT } from './codec';
-import type { RuntimeChange, RuntimeFace } from './doc';
-import { runtimeModel } from './model';
+import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
+import { runtimeModel } from './runtime-model';
 import { loadOpening, openFace } from '../testing/fixtures';
 
 type State = ShellState<RuntimeFace, RuntimeChange> & OpenState;

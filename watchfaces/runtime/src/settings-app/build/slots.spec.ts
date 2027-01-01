@@ -9,11 +9,11 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_LOOK } from '../model/look';
-import type { RuntimeLook } from '../model/look';
-import { READOUT_NOTHING } from './readouts';
+import { DEFAULT_LOOK } from '../models/runtime-look';
+import type { RuntimeLook } from '../models/runtime-look';
+import { READOUT_NOTHING } from '../models/readouts';
 import { defaultLine, openLook, pickChange, slotShowing, slotViews, swapChange, swapLine } from './slots';
-import { watchPicture } from '../data/pictures';
+import { watchPicture } from '../models/pictures';
 import { PICK_1, PICK_2, plugin } from '../testing/plugin-fixtures';
 import { faceOf, run, savedOf, startStore } from '../testing/store';
 

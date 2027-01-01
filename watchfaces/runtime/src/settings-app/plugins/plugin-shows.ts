@@ -11,7 +11,7 @@ import { WIRE_CAPS } from '../../../paf/ts/pkjs/wire';
 import { charSet, fitReadingText } from '../../../paf/ts/plugin-sources/reading-text';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import type { SlotShow } from '../build/screen-slots';
-import { PANELS } from '../model/plugins';
+import { PANELS } from '../services/plugins';
 
 /**
  * The characters every slot font holds, which the phone fits a plugin readout's words to. The slot fonts are

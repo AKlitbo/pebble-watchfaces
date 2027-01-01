@@ -10,14 +10,14 @@
 import { SETUP_NOUN, fullSetupName } from '../../../paf/plugins/settings/app/library/setups';
 import type { PluginPorts } from '../../../paf/plugins/settings/app/plugins/ports';
 import { slotBox } from '../build/screen-slots';
-import { lookPlace } from '../data/looks';
+import { lookPlace } from '../models/look-place';
 import type { PickAt } from '../face';
 import { MODEL } from '../face';
-import { KEEPS_SIZE, NO_FREE_SLOT, firstFreeSlot } from '../model/apply';
-import type { RuntimeChange, RuntimeFace } from '../model/doc';
-import { SLOT_COUNT } from '../model/look';
-import { PANELS, RUNTIME_CONTROLS, SLOT_SIZE } from '../model/plugins';
-import { SETUP_RULES } from '../model/setups';
+import { KEEPS_SIZE, NO_FREE_SLOT, firstFreeSlot } from '../services/apply';
+import type { RuntimeChange, RuntimeFace } from '../models/doc.models';
+import { SLOT_COUNT } from '../models/runtime-look';
+import { PANELS, RUNTIME_CONTROLS, SLOT_SIZE } from '../services/plugins';
+import { SETUP_RULES } from '../services/setups';
 import { pickList } from './pick-list';
 import { RUNTIME_CHARS } from './plugin-shows';
 
