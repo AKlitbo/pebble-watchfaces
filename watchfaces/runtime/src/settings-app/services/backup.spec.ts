@@ -17,7 +17,7 @@ import { MODEL } from '../face';
 import type { RuntimeFace } from '../models/doc.models';
 import { loadOpening, openFace } from '../testing/fixtures';
 import { PICK_1, plugin, withSlots } from '../testing/plugin-fixtures';
-import { KEPT_TYPES } from '../sections';
+import { KEPT_TYPES } from '../app.sections';
 
 /** Runtime's backup with the face model's read and write filled in, as the backup card runs it. */
 const FULL = backupWith(MODEL.backup, MODEL);

@@ -17,7 +17,7 @@ import type { RuntimeFace } from '../models/doc.models';
 import { PICK_COUNT } from '../models/runtime-look';
 import { MODEL_KEYS } from './runtime-model';
 import { LIBRARY_KEY as SETUPS_KEY, LOOK_KEYS } from './read';
-import { FACE_SECTIONS } from '../sections';
+import { FACE_SECTIONS } from '../app.sections';
 
 /** The Setups group's id. */
 const SETUPS_GROUP = 'setups';
