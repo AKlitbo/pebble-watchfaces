@@ -24,11 +24,12 @@ export const SLOT_SIZE: PanelSize = '1x2';
 export const PLUGIN_PICK_FIRST = READOUT_COUNT;
 
 /**
- * The plugin editor's look controls Runtime leaves out, which is all of them. A slot draws in the desktop's own
- * style, its label shaped the desktop's way, one line in the desktop's own colours with no box around it, so a
- * header, a border, a colour, Rows, or a gauge picked on the page would change nothing on the wrist.
+ * The plugin editor's look controls Runtime offers, which is only the label's text. A slot draws in the desktop's
+ * own style, its label shaped the desktop's way, one line in the desktop's own colours with no box around it, so a
+ * border, a colour, Rows, or a gauge picked on the page would change nothing on the wrist. The label always shows,
+ * so it is Auto or Custom with no switch to turn it off.
  */
-export const RUNTIME_CONTROLS: PanelControls = { header: false, border: false, colours: false, style: false, gauges: false };
+export const RUNTIME_CONTROLS: PanelControls = { header: 'text', border: false, colours: false, style: false, gauges: false };
 
 /**
  * Whether a slot's pick is a plugin readout's.

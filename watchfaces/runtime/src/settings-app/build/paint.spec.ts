@@ -17,11 +17,14 @@
 import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
+import { rgbFromHex } from '../../../paf/plugins/thumbnails/masks/colours.ts';
 import { readPicture } from '../../../paf/plugins/thumbnails/masks/shots.ts';
-import { DESKTOP_THEMES, DESKTOPS, VSCODE_THEMES } from '../data/desktop-colours.g';
+import { DESKTOP_COLOURS, DESKTOP_THEMES, DESKTOPS, QUIET_MARKS, VSCODE_THEMES } from '../data/desktop-colours.g';
+import { lookPlace } from '../data/looks';
 import data from '../data/settings-data.g';
 import { READOUTS, SLOT_ZONES } from '../data/slots.g';
-import { GLYPH_ICONS, paintLook, screenOf, slotBox, slotShows, stencilOf, tileBox } from './paint';
+import { lineWidth } from '../glyphs/layout.ts';
+import { GLYPH_ICONS, paintLook, screenOf, slotBox, slotShows, slotSources, stencilOf, tileBox } from './paint';
 import type { Stencil } from './paint-slots';
 import { READOUT_NOTHING } from './readouts';
 import { NO_PLUGINS } from '../plugins/plugin-shows';
@@ -72,6 +75,67 @@ describe('paintLook', () => {
     const result = differing;
 
     expect(result).toBe(0);
+  });
+
+  /**
+   * The empty screens are shot outside Quiet Time, so a desktop that names its status in words would preview its
+   * Quiet Time setup with mute: OFF where the wrist shows ON. Only the word's box may change. The box reaches into
+   * the rows either side, which keep their own words in the same colour, so the OFF going shows as fewer pixels of it.
+   */
+  test.each(LOOKS.filter(({ look }) => SLOT_ZONES[look.desktop].quiet !== null))('writes ON for Quiet Time on $stem', async ({ stem, look }) => {
+    const stencils = await readStencils();
+    const screen = await readPicture(path.join(ROOT, 'resources/settings/watch', stem + '.png'));
+    const box = SLOT_ZONES[look.desktop].quiet?.rect ?? { x: 0, y: 0, w: 0, h: 0 };
+    const colours = DESKTOP_COLOURS[look.desktop][look.desktopTheme];
+    const inBox = (at: number) => at % screen.width >= box.x && at % screen.width < box.x + box.w && Math.floor(at / screen.width) >= box.y && Math.floor(at / screen.width) < box.y + box.h;
+    const sixBit = (colour: number | null) => rgbFromHex('#' + (colour ?? 0).toString(16).padStart(6, '0'));
+
+    const painted = paintLook(screen, look, [], stencils, true);
+
+    const changedOutside = [...painted.rgb].filter((pixel, at) => !inBox(at) && pixel !== screen.rgb[at]).length;
+    const offLeft = (picture: typeof screen) => [...picture.rgb].filter((pixel, at) => inBox(at) && pixel === sixBit(colours.statusOff)).length;
+    const result = [changedOutside, offLeft(painted) < offLeft(screen), [...painted.rgb].some((pixel, at) => inBox(at) && pixel === sixBit(colours.quiet))];
+
+    expect(result).toEqual([0, true, true]);
+  });
+
+  /**
+   * The empty screens show the bell or the speaker as it is outside Quiet Time, so a Quiet Time preview has to find
+   * the picture and change exactly the pixels Quiet Time changes on the watch. A picture not found, or found in the
+   * wrong place, changes none or the wrong number of them.
+   */
+  test.each(LOOKS.filter(({ look }) => QUIET_MARKS[look.desktop][lookPlace(look).look] !== null))('mutes the status picture for Quiet Time on $stem', async ({ stem, look }) => {
+    const stencils = await readStencils();
+    const screen = await readPicture(path.join(ROOT, 'resources/settings/watch', stem + '.png'));
+    const mark = QUIET_MARKS[look.desktop][lookPlace(look).look];
+    const changes = (mark?.on ?? []).reduce((count, row, y) => count + [...row].filter((cell, x) => cell !== mark?.off[y][x]).length, 0);
+
+    const painted = paintLook(screen, look, [], stencils, true);
+
+    const result = [...painted.rgb].filter((pixel, at) => pixel !== screen.rgb[at]).length;
+
+    expect(result).toBe(changes);
+  });
+
+  /**
+   * A Custom label beside its value keeps a space's gap before it, as plugin_readout_label leaves one, so the wearer's
+   * whole text never runs into the value. The label's ink has to stop a space short of its box's right edge.
+   */
+  test.each(LOOKS.filter(({ look }) => ['word', 'variable'].includes(SLOT_ZONES[look.desktop].form) && look.desktopTheme === 0))('keeps a gap after a Custom label on $stem', async ({ stem, look }) => {
+    const stencils = await readStencils();
+    const screen = await readPicture(path.join(ROOT, 'resources/settings/watch', stem + '.png'));
+    const label = SLOT_ZONES[look.desktop].slots[0].label;
+    const sheet = slotSources(stencils).sheetFor(label.font ?? '');
+    const gap = lineWidth(sheet, 'n n') - lineWidth(sheet, 'nn');
+    const shows = [{ readout: 24, text: '', plugin: { label: 'Back Door Sensor', value: '1', unit: '', own: true } }];
+    const inLabel = (at: number) => at % screen.width >= label.rect.x && at % screen.width < label.rect.x + label.rect.w && Math.floor(at / screen.width) >= label.rect.y && Math.floor(at / screen.width) < label.rect.y + label.rect.h;
+
+    const painted = paintLook(screen, look, shows, stencils);
+
+    const right = [...painted.rgb].reduce((most, pixel, at) => (pixel !== screen.rgb[at] && inLabel(at) ? Math.max(most, at % screen.width) : most), -1);
+    const result = [right > label.rect.x, right < label.rect.x + label.rect.w - gap];
+
+    expect(result).toEqual([true, true]);
   });
 });
 

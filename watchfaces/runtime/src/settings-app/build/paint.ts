@@ -9,7 +9,7 @@
 
 import { SHOT_COLOURS, rgbOfShot } from '../../../paf/plugins/thumbnails/masks/shot-colours';
 import type { Picture } from '../../../paf/plugins/thumbnails/masks/scheme';
-import { DESKTOP_COLOURS } from '../data/desktop-colours.g';
+import { DESKTOP_COLOURS, QUIET_MARKS } from '../data/desktop-colours.g';
 import { sheetFor } from '../data/fonts';
 import { desktopSlots, lookPlace } from '../data/looks';
 import { READOUTS, SLOT_ZONES } from '../data/slots.g';
@@ -56,6 +56,7 @@ export function stencilOf(rgba: Uint8ClampedArray | Uint8Array, width: number, h
 export function slotSources(stencils: ReadonlyMap<string, Stencil>): SlotSources {
   return {
     colours: DESKTOP_COLOURS,
+    marks: QUIET_MARKS,
     slots: SLOT_ZONES,
     readouts: READOUTS,
     sheetFor,
@@ -159,14 +160,15 @@ export function tileBox(desktop: number, slot: number): Rect {
  * @param look The look.
  * @param shows What each slot shows.
  * @param stencils Each glyph icon's stencil by its served name.
+ * @param quiet Whether the look is shown in Quiet Time.
  * @return The painted screen, or the screen as it was when the look leaves a slot's colour unset, which the
  *   watch never does but a broken table would.
  */
-export function paintLook(screen: Picture, look: Pick<RuntimeLook, 'desktop' | 'theme' | 'desktopTheme'>, shows: SlotShow[], stencils: ReadonlyMap<string, Stencil>): Picture {
+export function paintLook(screen: Picture, look: Pick<RuntimeLook, 'desktop' | 'theme' | 'desktopTheme'>, shows: SlotShow[], stencils: ReadonlyMap<string, Stencil>, quiet: boolean = false): Picture {
   const place = lookPlace(look);
 
   try {
-    return paintSlots(screen, place.desktop, place.look, shows, slotSources(stencils));
+    return paintSlots(screen, place.desktop, place.look, shows, slotSources(stencils), quiet);
   } catch (error) {
     console.warn('settings: the slots would not paint: ' + (error as Error).message);
     return screen;

@@ -64,8 +64,32 @@ static size_t first_word(const char *words, size_t letters, bool upper, char *ou
     return length;
 }
 
-const char *plugin_text_words(const char *label, const char *name)
+bool plugin_text_is_own(uint8_t header, const char *name)
 {
+    if (header != READINGS_HEADER_OWN || !name)
+    {
+        return false;
+    }
+
+    // a code, a word, or a variable keeps only letters and digits, so text with none would draw no label at all
+    for (const char *at = name; *at; at++)
+    {
+        if (is_letter(*at))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+const char *plugin_text_words(const char *label, const char *name, bool own)
+{
+    if (own)
+    {
+        return name;
+    }
+
     if (label && label[0])
     {
         return label;
@@ -79,14 +103,52 @@ void plugin_text_code(const char *words, char *out, size_t n)
     first_word(words, PLUGIN_CODE_LETTERS, true, out, n);
 }
 
-void plugin_text_word(const char *words, char *out, size_t n)
+/** @brief Writes words whole with every ASCII letter in lowercase, and gives back how many bytes it wrote. */
+static size_t lower_whole(const char *words, char *out, size_t n)
 {
+    if (n == 0)
+    {
+        return 0;
+    }
+
+    cstring_fit_whole(out, words, n);
+
+    size_t length = 0;
+    for (; out[length]; length++)
+    {
+        out[length] = in_case(out[length], false);
+    }
+
+    return length;
+}
+
+void plugin_text_title(const char *words, bool own, char *out, size_t n)
+{
+    cstring_fit_whole(out, words, n);
+
+    // only an ASCII letter is raised, so a label that opens on a character past ASCII stays as it came. a
+    // Custom label keeps the wearer's own case
+    if (n > 0 && !own)
+    {
+        out[0] = in_case(out[0], true);
+    }
+}
+
+void plugin_text_word(const char *words, bool own, char *out, size_t n)
+{
+    if (own)
+    {
+        lower_whole(words, out, n);
+        return;
+    }
+
     first_word(words, PLUGIN_WORD_LETTERS, false, out, n);
 }
 
-void plugin_text_variable(const char *words, char *out, size_t n)
+void plugin_text_variable(const char *words, bool own, char *out, size_t n)
 {
-    size_t length = first_word(words, PLUGIN_VARIABLE_LETTERS, false, out, n);
+    // a Custom label leaves a byte free for its colon
+    size_t length = own ? lower_whole(words, out, n > 0 ? n - 1 : 0) : first_word(words, PLUGIN_VARIABLE_LETTERS, false, out, n);
 
     // a label with no letters in it gets no colon, so a slot never shows a colon on its own
     if (length > 0 && length + 1 < n)
@@ -118,6 +180,43 @@ void plugin_text_cut(char *text, PluginTextFits fits, const void *context)
 
         length = cut;
         text[length] = '\0';
+    }
+}
+
+void plugin_text_cut_keeping(char *text, size_t keep, PluginTextFits fits, const void *context)
+{
+    size_t length = strlen(text);
+
+    if (keep > 3 || keep >= length)
+    {
+        return;
+    }
+
+    char tail[4];
+    memcpy(tail, text + length - keep, keep + 1);
+
+    size_t body = length - keep;
+    while (!fits(text, context))
+    {
+        size_t cut = body - 1;
+        while (cut > 0 && ((unsigned char)text[cut] & 0xC0) == 0x80)
+        {
+            cut--;
+        }
+
+        // the words are down to one character, which stays
+        if (cut == 0)
+        {
+            return;
+        }
+
+        body = cut;
+        while (body > 1 && text[body - 1] == ' ')
+        {
+            body--;
+        }
+
+        memcpy(text + body, tail, keep + 1);
     }
 }
 

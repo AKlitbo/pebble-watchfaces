@@ -15,6 +15,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "wire/readings_panels.h"
+
 /**
  * @addtogroup watchface-vscode
  * @{
@@ -43,17 +45,32 @@ typedef bool (*PluginTextFits)(const char *text, const void *context);
 #define PLUGIN_TEXT_WORDS "Plugin"
 
 /**
+ * @brief Whether a slot names its reading by the wearer's own text, which the settings page calls a Custom label.
+ *
+ * The phone writes that text into the first field's name. A Custom label with no ASCII letter or digit in it, such
+ * as one typed in characters the fonts lack or only in symbols, names the reading the Auto way, since a code, a
+ * word, or a variable keeps nothing else.
+ *
+ * @param header The panel's header, one of ReadingsPanelHeader.
+ * @param name The first field's name, or NULL.
+ * @return True for a Custom label with a letter or a digit.
+ */
+bool plugin_text_is_own(uint8_t header, const char *name);
+
+/**
  * @brief The words a slot names a panel's reading by, which each desktop then shapes its own way.
  *
- * A slot draws in its desktop's own style, so the panel's header choice is not read. The field's label names
- * the reading, as the face's own readouts are named. The name stands in for a label that has not come yet,
- * and PLUGIN_TEXT_WORDS for a panel with neither.
+ * A slot draws in its desktop's own style, so only a Custom label is read of the panel's header. A Custom label
+ * gives the wearer's own text, which the phone writes into the name. Auto gives the field's label, as the face's
+ * own readouts are named, the name standing in for a label that has not come yet, and PLUGIN_TEXT_WORDS for a
+ * panel with neither.
  *
  * @param label The first field's label, or NULL.
  * @param name The first field's name, or NULL.
+ * @param own Whether the label is Custom, from plugin_text_is_own.
  * @return The words, never empty.
  */
-const char *plugin_text_words(const char *label, const char *name);
+const char *plugin_text_words(const char *label, const char *name, bool own);
 
 /**
  * @brief Writes words as a code: their first letters and digits in capitals, such as PRE for Pressure.
@@ -65,24 +82,40 @@ const char *plugin_text_words(const char *label, const char *name);
 void plugin_text_code(const char *words, char *out, size_t n);
 
 /**
- * @brief Writes words as one lowercase word: the first of them, such as garage for Garage Door, cut to
- * PLUGIN_WORD_LETTERS.
+ * @brief Writes words as a title: the words as they are with their first letter in capitals, such as
+ * Temperature for temperature, the way the title desktops name their own readouts. A Custom label keeps the
+ * wearer's own case, so pH stays pH.
  *
  * @param words The words.
+ * @param own Whether the words are a Custom label.
+ * @param[out] out Where the title goes, ended.
+ * @param n The size of @p out.
+ */
+void plugin_text_title(const char *words, bool own, char *out, size_t n);
+
+/**
+ * @brief Writes words as one lowercase word: the first of them, such as garage for Garage Door, cut to
+ * PLUGIN_WORD_LETTERS. A Custom label is the wearer's whole text in lowercase, spaces included, so Back Door is
+ * back door, and only its box holds it back.
+ *
+ * @param words The words.
+ * @param own Whether the words are a Custom label.
  * @param[out] out Where the word goes, ended.
  * @param n The size of @p out.
  */
-void plugin_text_word(const char *words, char *out, size_t n);
+void plugin_text_word(const char *words, bool own, char *out, size_t n);
 
 /**
  * @brief Writes words as a variable: their first letters and digits in lowercase and a colon, such as gara:
- * for Garage Door.
+ * for Garage Door. A Custom label is the wearer's whole text in lowercase with the colon, so Back Door is
+ * back door:, and only its box holds it back.
  *
  * @param words The words.
+ * @param own Whether the words are a Custom label.
  * @param[out] out Where the variable goes, ended.
  * @param n The size of @p out.
  */
-void plugin_text_variable(const char *words, char *out, size_t n);
+void plugin_text_variable(const char *words, bool own, char *out, size_t n);
 
 /**
  * @brief Writes a reading's value with its unit, fitted to the slot.
@@ -111,5 +144,17 @@ void plugin_text_value(const char *value, const char *unit, bool tight, PluginTe
  * @param context What to hand @p fits.
  */
 void plugin_text_cut(char *text, PluginTextFits fits, const void *context);
+
+/**
+ * @brief Cuts a Custom label in place from the end of its words until it fits, keeping its last few bytes, such
+ * as a variable's colon, and at least one character before them. A space the cut leaves at the end of the
+ * words goes too, so back door: cut short reads back: rather than back :.
+ *
+ * @param[in,out] text The label.
+ * @param keep How many bytes at its end stay, 0 to 3.
+ * @param fits Whether a text fits.
+ * @param context What to hand @p fits.
+ */
+void plugin_text_cut_keeping(char *text, size_t keep, PluginTextFits fits, const void *context);
 
 /** @} */

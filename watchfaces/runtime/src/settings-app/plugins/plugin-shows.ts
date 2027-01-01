@@ -7,6 +7,8 @@
 
 import { panelView } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LibraryPanel, ReadingChars } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import { WIRE_CAPS } from '../../../paf/ts/pkjs/wire';
+import { charSet, fitReadingText } from '../../../paf/ts/plugin-sources/reading-text';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { PLUGIN_WORDS } from '../build/paint-slots';
 import type { SlotShow } from '../build/paint-slots';
@@ -18,6 +20,9 @@ import { PANELS } from '../model/plugins';
  * words keep their own case, since each desktop shapes a label its own way and the watch writes a value as it came.
  */
 export const RUNTIME_CHARS: ReadingChars = { label: '[ -~]', digitGroup: '', uppercase: false };
+
+/** The characters a Custom label keeps, as the phone fits the wearer's text into the first field's name. */
+const LABEL_CHARS = charSet(RUNTIME_CHARS.label);
 
 /** What a slot shows with no reading. */
 export const NO_READING = '--';
@@ -47,9 +52,14 @@ export function panelShow(panel: PanelDef, pick: number, catalogue: PanelCatalog
   // the view writes the unit after the reading, and the slot decides for itself whether it has room for it
   const value = field ? (unit ? field.value.slice(0, field.value.length - unit.length).trimEnd() : field.value) : NO_READING;
 
-  // the label is the field's own name whatever header the panel saves, then the instance's name before the field
-  // has one, as plugin_text_words picks them, and the painter shapes it the desktop's way
-  return { readout: pick, text: '', plugin: { label: (field && field.label) || view.named, value, unit } };
+  // a Custom label is the wearer's text as the phone writes it into the name, and one with no letter or digit left
+  // names the reading the Auto way, as plugin_text_is_own decides
+  const fitted = panel.header === 'own' ? fitReadingText(panel.ownText, LABEL_CHARS, WIRE_CAPS.READINGS_NAME_MAX, false) : '';
+  const ownText = /[A-Za-z0-9]/.test(fitted) ? fitted : '';
+
+  // Auto is the field's own name, then the instance's name before the field has one, as plugin_text_words picks
+  // them, and the painter shapes either the desktop's way
+  return { readout: pick, text: '', plugin: { label: ownText || (field && field.label) || view.named, value, unit, own: ownText !== '' } };
 }
 
 /**

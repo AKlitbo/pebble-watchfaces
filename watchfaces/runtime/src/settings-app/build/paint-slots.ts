@@ -20,7 +20,7 @@ import { paintTextIndexed } from '../glyphs/paint.ts';
 import type { GlyphSheet } from '../glyphs/sheet.ts';
 import { rgbFromHex } from '../../../paf/plugins/thumbnails/masks/colours.ts';
 import type { Picture } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
-import type { Colour, DesktopColours } from '../data/desktop-colours.g.ts';
+import type { Colour, DesktopColours, QuietMark } from '../data/desktop-colours.g.ts';
 import type { DesktopSlots, Form, ReadoutInfo, Rect } from '../data/slots.g.ts';
 
 /** The Conditions readout, whose glyph follows the weather. */
@@ -40,6 +40,8 @@ export interface Stencil {
 export interface SlotSources {
   /** Each look's colours, by desktop then look. */
   colours: DesktopColours[][];
+  /** What Quiet Time changes in each look's status bar pictures, by desktop then look. */
+  marks: (QuietMark | null)[][];
   /** Each desktop's slots. */
   slots: DesktopSlots[];
   /** Each readout's names, kind, and glyph, by ReadoutId. */
@@ -80,6 +82,8 @@ export interface PluginShow {
   label: string;
   value: string;
   unit: string;
+  /** Whether the label is the wearer's own Custom text, which a word desktop does not cut to a count. */
+  own?: boolean;
 }
 
 /** The words a label takes for a panel with nothing to name it by, which each desktop shapes as it does a header. */
@@ -97,27 +101,40 @@ function firstWord(words: string): string {
   return match ? match[0] : '';
 }
 
+/** Words with every ASCII letter in lowercase and everything else as it is, as plugin_text.c's in_case writes them. */
+function lowerAscii(words: string): string {
+  return words.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+}
+
 /**
  * A plugin readout's label in a desktop's form, as plugin_text.c writes it: the first word's first three letters in
  * capitals for a code, its first seven in lowercase for a word, its first four in lowercase and a colon for a
- * variable, and the words as they are for a title. So Garage Door is GAR, garage, and gara:.
+ * variable, and the words with an ASCII first letter raised for a title. So Garage Door is GAR, garage, and gara:, and
+ * temperature is Temperature. A Custom label is the wearer's whole text in lowercase on a word desktop and with its
+ * colon on a variable one, so Back Door is back door and back door:, and keeps the wearer's case for a title.
  *
  * @param label The words the label is made from.
  * @param form The desktop's form.
+ * @param own Whether the words are a Custom label.
  * @return The label, or empty on a glyph desktop, which draws an icon in its place.
  */
-export function pluginLabel(label: string, form: Form): string {
+export function pluginLabel(label: string, form: Form, own: boolean = false): string {
   const word = firstWord(label);
 
   switch (form) {
     case 'code':
       return word.slice(0, CODE_LETTERS).toUpperCase();
     case 'word':
-      return word.slice(0, WORD_LETTERS).toLowerCase();
+      return own ? lowerAscii(label) : word.slice(0, WORD_LETTERS).toLowerCase();
     case 'variable':
+      if (own) {
+        return lowerAscii(label) + ':';
+      }
+
       return word ? word.slice(0, VARIABLE_LETTERS).toLowerCase() + ':' : '';
     case 'title':
-      return label;
+      // only an ASCII letter is raised, as plugin_text_title does, and a Custom label keeps the wearer's case
+      return !own && /^[a-z]/.test(label) ? label[0].toUpperCase() + label.slice(1) : label;
     default:
       return '';
   }
@@ -138,6 +155,36 @@ export function cutToFit(text: string, fits: (text: string) => boolean): string 
   }
 
   return chars.join('');
+}
+
+/**
+ * Cuts a Custom label from the end of its words until it fits, keeping its last few characters, such as a
+ * variable's colon, and at least one character before them, as plugin_text_cut_keeping does. A space the cut leaves
+ * at the end of the words goes too.
+ *
+ * @param text The label.
+ * @param keep How many characters at its end stay.
+ * @param fits Whether a text fits.
+ * @return The label, cut.
+ */
+export function cutKeeping(text: string, keep: number, fits: (text: string) => boolean): string {
+  const chars = [...text];
+
+  if (keep >= chars.length) {
+    return text;
+  }
+
+  const tail = chars.splice(chars.length - keep, keep);
+
+  while (!fits(chars.join('') + tail.join('')) && chars.length > 1) {
+    chars.pop();
+
+    while (chars.length > 1 && chars[chars.length - 1] === ' ') {
+      chars.pop();
+    }
+  }
+
+  return chars.join('') + tail.join('');
 }
 
 /**
@@ -210,6 +257,126 @@ function paintText(picture: Picture, sheet: GlyphSheet, text: string, box: Rect,
 }
 
 /**
+ * Writes ON over the OFF a desktop that names its status in words shows for Quiet Time. The empty screens are shot
+ * outside Quiet Time, so the OFF is cleared to the colour behind it first: the one most of its box shows.
+ */
+function paintQuietOn(picture: Picture, sheet: GlyphSheet, box: Rect, colours: DesktopColours): void {
+  const off = rgbOf(colours.statusOff, 'status off');
+  const counts = new Map<number, number>();
+
+  for (let y = box.y; y < box.y + box.h; y++) {
+    for (let x = box.x; x < box.x + box.w; x++) {
+      const pixel = picture.rgb[y * picture.width + x];
+
+      if (pixel !== off) {
+        counts.set(pixel, (counts.get(pixel) ?? 0) + 1);
+      }
+    }
+  }
+
+  const behind = [...counts.entries()].reduce((most, each) => (each[1] > most[1] ? each : most), [off, 0])[0];
+  // the OFF is laid out the way the watch set it, then each of its pixels goes back to the colour behind it
+  const word = { width: picture.width, height: picture.height, indices: new Uint8Array(picture.rgb.length) };
+
+  paintTextIndexed(word, sheet, layoutLine(sheet, 'OFF', textBox(box)), 1, textBox(box));
+  word.indices.forEach((lit, at) => {
+    if (lit && picture.rgb[at] === off) {
+      picture.rgb[at] = behind;
+    }
+  });
+
+  paintText(picture, sheet, 'ON', box, rgbOf(colours.quiet, 'quiet'));
+}
+
+/**
+ * A plugin readout's label cut to its box, as plugin_readout_label cuts it. A Custom label beside its value keeps a
+ * space's gap before it, measured between two letters as the watch measures it, and a variable keeps its colon.
+ */
+function pluginName(show: PluginShow, form: Form, sheet: GlyphSheet, width: number): string {
+  const own = show.own === true;
+  const words = pluginLabel(show.label || PLUGIN_WORDS, form, own);
+
+  if (!own) {
+    return cutToFit(words, (text) => lineWidth(sheet, text) <= width);
+  }
+
+  const gap = form === 'title' ? 0 : lineWidth(sheet, 'n n') - lineWidth(sheet, 'nn');
+
+  return cutKeeping(words, form === 'variable' ? 1 : 0, (text) => lineWidth(sheet, text) <= width - gap);
+}
+
+/**
+ * Where a Quiet Time mark's pictures sit on an empty screen: the shift along their row that puts every pixel of
+ * `off` on a pixel of its colour, and every pixel it leaves alone on some other colour, trying where the watch draws
+ * them first. A desktop with fixed pictures finds them there, and a taskbar tray, which packs its pictures beside the
+ * percentage, finds them further along. The pixels left alone keep a picture in one colour from matching a patch
+ * of that colour.
+ */
+function markShift(picture: Picture, mark: QuietMark, palette: number[]): number | null {
+  const cells: { x: number; y: number; colour: number | null }[] = [];
+
+  mark.off.forEach((row, y) => [...row].forEach((cell, x) => cells.push({ x, y, colour: cell === '.' ? null : palette[cell.charCodeAt(0) - 97] })));
+
+  const used = new Set(cells.map((cell) => cell.colour).filter((colour) => colour !== null));
+  const width = mark.off[0].length;
+  const fits = (shift: number) =>
+    mark.x + shift >= 0 &&
+    mark.x + shift + width <= picture.width &&
+    cells.every(({ x, y, colour }) => {
+      const pixel = picture.rgb[(mark.y + y) * picture.width + mark.x + shift + x];
+
+      return colour === null ? !used.has(pixel) : pixel === colour;
+    });
+
+  for (let step = 0; step <= picture.width; step++) {
+    if (fits(step)) {
+      return step;
+    }
+
+    if (step > 0 && fits(-step)) {
+      return -step;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Paints what Quiet Time changes in a look's status bar pictures over its empty screen, which is shot outside Quiet
+ * Time: a bell takes its line, a speaker its red cross. A pixel the pictures give up goes back to the colour most
+ * of the box shows where neither picture draws.
+ */
+function paintQuietMark(picture: Picture, mark: QuietMark): void {
+  const palette = mark.palette.map((colour, index) => rgbOf(colour, 'quiet mark ' + index));
+  const shift = markShift(picture, mark, palette);
+
+  if (shift === null) {
+    return;
+  }
+
+  const at = (x: number, y: number) => (mark.y + y) * picture.width + mark.x + shift + x;
+  const counts = new Map<number, number>();
+
+  mark.off.forEach((row, y) =>
+    [...row].forEach((cell, x) => {
+      if (cell === '.' && mark.on[y][x] === '.') {
+        counts.set(picture.rgb[at(x, y)], (counts.get(picture.rgb[at(x, y)]) ?? 0) + 1);
+      }
+    })
+  );
+
+  const behind = [...counts.entries()].reduce((most, each) => (each[1] > most[1] ? each : most), [picture.rgb[at(0, 0)], 0])[0];
+
+  mark.on.forEach((row, y) =>
+    [...row].forEach((cell, x) => {
+      if (cell !== mark.off[y][x]) {
+        picture.rgb[at(x, y)] = cell === '.' ? behind : palette[cell.charCodeAt(0) - 97];
+      }
+    })
+  );
+}
+
+/**
  * Paints a look's four slots onto its empty screen.
  *
  * @param screen The look's empty screen, as 6 bit rgb a pixel.
@@ -217,12 +384,24 @@ function paintText(picture: Picture, sheet: GlyphSheet, text: string, box: Rect,
  * @param look The VS Code theme on VS Code, the Desktop Theme on the rest.
  * @param shows What each slot shows, in slot order. An empty slot shows nothing.
  * @param sources The settings data, the fonts, and the glyph icons.
+ * @param quiet Whether the look is shown in Quiet Time, which a desktop that names its status in words writes as ON
+ *   and the rest show with their bell or speaker muted.
  * @return A new picture with the slots drawn.
  */
-export function paintSlots(screen: Picture, desktop: number, look: number, shows: SlotShow[], sources: SlotSources): Picture {
+export function paintSlots(screen: Picture, desktop: number, look: number, shows: SlotShow[], sources: SlotSources, quiet: boolean = false): Picture {
   const picture: Picture = { width: screen.width, height: screen.height, rgb: Uint8Array.from(screen.rgb) };
   const colours = sources.colours[desktop][look];
   const layout = sources.slots[desktop];
+
+  const mark = sources.marks[desktop][look];
+
+  if (quiet && layout.quiet) {
+    paintQuietOn(picture, sources.sheetFor(layout.quiet.font), layout.quiet.rect, colours);
+  }
+
+  if (quiet && mark) {
+    paintQuietMark(picture, mark);
+  }
 
   // a look table with no colour for the plugin kind gives it the other kind's, which is where every look starts it
   const valueOf = (show: SlotShow) => (show.plugin ? (colours.values[PLUGIN_KIND] ?? colours.values[OTHER_KIND]) : colours.values[sources.readouts[show.readout].kind]);
@@ -244,11 +423,7 @@ export function paintSlots(screen: Picture, desktop: number, look: number, shows
     }
 
     const font = label.font;
-    // a plugin readout's label is cut to its box, as the watch cuts it
-    const name =
-      show.plugin && font
-        ? cutToFit(pluginLabel(show.plugin.label || PLUGIN_WORDS, layout.form), (text) => lineWidth(sources.sheetFor(font), text) <= label.rect.w)
-        : sources.readouts[show.readout][layout.form];
+    const name = show.plugin && font ? pluginName(show.plugin, layout.form, sources.sheetFor(font), label.rect.w) : sources.readouts[show.readout][layout.form];
 
     if (name && font) {
       paintText(picture, sources.sheetFor(font), name, label.rect, ink);

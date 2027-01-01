@@ -46,6 +46,11 @@ export interface DesktopSlots {
   form: Form;
   /** The readout each slot shows while its pick is Default, by ReadoutId. */
   defaults: number[];
+  /**
+   * Where the desktop writes ON or OFF for Quiet Time, left aligned on one line, or null for a desktop that
+   * names its status some other way.
+   */
+  quiet: Tier | null;
   slots: SlotZone[];
 }
 
@@ -54,6 +59,7 @@ export const SLOT_ZONES: DesktopSlots[] = [
   {
     form: 'glyph',
     defaults: [1, 3, 2, 4],
+    quiet: null,
     slots: [
       {
         tiers: [
@@ -88,6 +94,7 @@ export const SLOT_ZONES: DesktopSlots[] = [
   {
     form: 'code',
     defaults: [2, 1, 3, 4],
+    quiet: null,
     slots: [
       {
         tiers: [
@@ -122,6 +129,7 @@ export const SLOT_ZONES: DesktopSlots[] = [
   {
     form: 'title',
     defaults: [2, 3, 1, 4],
+    quiet: null,
     slots: [
       {
         tiers: [{ rect: { x: 19, y: 138, w: 75, h: 22 }, font: 'GOTHIC_18_BOLD' }],
@@ -144,6 +152,7 @@ export const SLOT_ZONES: DesktopSlots[] = [
   {
     form: 'word',
     defaults: [2, 1, 3, 4],
+    quiet: { rect: { x: 137, y: 157, w: 59, h: 24 }, font: 'FONT_VT_20' },
     slots: [
       {
         tiers: [
@@ -178,6 +187,7 @@ export const SLOT_ZONES: DesktopSlots[] = [
   {
     form: 'variable',
     defaults: [2, 1, 3, 4],
+    quiet: { rect: { x: 147, y: 172, w: 50, h: 24 }, font: 'FONT_VT_20' },
     slots: [
       {
         tiers: [
@@ -212,6 +222,7 @@ export const SLOT_ZONES: DesktopSlots[] = [
   {
     form: 'glyph',
     defaults: [1, 3, 2, 4],
+    quiet: null,
     slots: [
       {
         tiers: [

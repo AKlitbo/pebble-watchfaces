@@ -182,13 +182,13 @@ function PlainPicture({ name }: { name: string }) {
  * on its way, so nothing jumps as it lands.
  *
  * @param props The look, the readout each slot shows with Default worked out, the library and the phone's
- *   readings for a slot holding a plugin readout, and the class of its box.
+ *   readings for a slot holding a plugin readout, whether it is shown in Quiet Time, and the class of its box.
  * @return The picture.
  */
-export function PaintedWatch({ look, shown, words, class: className }: { look: RuntimeLook; shown: readonly number[]; words: PluginWords; class: string }) {
+export function PaintedWatch({ look, shown, words, quiet = false, class: className }: { look: RuntimeLook; shown: readonly number[]; words: PluginWords; quiet?: boolean; class: string }) {
   const ground = useGround(look);
   const key = shown.join(',');
-  const painted = useMemo(() => (ground && ground !== 'failed' ? paintLook(ground.screen, look, slotShows(lookPlace(look).desktop, shown, words), ground.stencils) : null), [ground, key, words.library, words.catalogue]);
+  const painted = useMemo(() => (ground && ground !== 'failed' ? paintLook(ground.screen, look, slotShows(lookPlace(look).desktop, shown, words), ground.stencils, quiet) : null), [ground, key, words.library, words.catalogue, quiet]);
 
   return (
     <span class={className} style={{ aspectRatio: '200 / 228' }}>

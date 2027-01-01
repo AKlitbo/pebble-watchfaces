@@ -37,7 +37,7 @@ import type { PebbleFont } from '../glyphs/pebble-font.ts';
 import { SHOT_COLOURS } from '../../paf/plugins/thumbnails/masks/shot-colours.ts';
 import { packPng, rgbaOf } from '../../paf/plugins/thumbnails/pack-thumbnails.ts';
 import { buildDesktopTable, enumKeys } from './desktops.ts';
-import type { DesktopTable, PrintedBattery, PrintedColours, PrintedLook, PrintedRect } from './desktops.ts';
+import type { DesktopTable, PrintedBattery, PrintedColours, PrintedLook, PrintedPixel, PrintedRect } from './desktops.ts';
 
 /** The face's root, two folders up from this file. */
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -197,7 +197,7 @@ function printed(table: DesktopTable, ref: LookRef): PrintedLook {
 
 /** One look's colours with each byte as 0xRRGGBB, or null for see-through. */
 function coloursOf(colours: PrintedColours): Record<string, unknown> {
-  return { values: colours.values.map(rgbOf), label: rgbOf(colours.label) };
+  return { values: colours.values.map(rgbOf), label: rgbOf(colours.label), statusOff: rgbOf(colours.statusOff), quiet: rgbOf(colours.quiet) };
 }
 
 /**
@@ -216,6 +216,64 @@ function batteriesOf(table: DesktopTable, looks: LookRef[][]): PrintedBattery[] 
   });
 }
 
+/** What Quiet Time changes in a look's status bar pictures, as the page paints it. */
+interface QuietMarkText {
+  x: number;
+  y: number;
+  palette: (number | null)[];
+  off: string[];
+  on: string[];
+}
+
+/**
+ * A look's Quiet Time mark as two grids over the box the change takes, one row a string: the pictures outside Quiet
+ * Time and in it, each pixel a letter for its colour in the palette, or a full stop for one the pictures leave alone.
+ */
+function quietMarkOf(mark: PrintedLook['quietMark']): QuietMarkText | null {
+  if (!mark) {
+    return null;
+  }
+
+  const changed = [...mark.set, ...mark.clear];
+  const x = Math.min(...changed.map((pixel) => pixel[0]));
+  const y = Math.min(...changed.map((pixel) => pixel[1]));
+  const w = Math.max(...changed.map((pixel) => pixel[0])) - x + 1;
+  const h = Math.max(...changed.map((pixel) => pixel[1])) - y + 1;
+  const palette: number[] = [];
+  const letter = (argb: number) => {
+    if (!palette.includes(argb)) {
+      palette.push(argb);
+    }
+
+    return String.fromCharCode(97 + palette.indexOf(argb));
+  };
+  const grid = (pixels: PrintedPixel[]) => {
+    const rows = Array.from({ length: h }, () => Array.from({ length: w }, () => '.'));
+
+    pixels.forEach(([px, py, argb]) => {
+      rows[py - y][px - x] = letter(argb);
+    });
+
+    return rows;
+  };
+  const off = grid(mark.off);
+  const on = off.map((row) => [...row]);
+
+  mark.clear.forEach(([px, py]) => {
+    on[py - y][px - x] = '.';
+  });
+  mark.set.forEach(([px, py, argb]) => {
+    on[py - y][px - x] = letter(argb);
+  });
+
+  return { x, y, palette: palette.map(rgbOf), off: off.map((row) => row.join('')), on: on.map((row) => row.join('')) };
+}
+
+/** A Quiet Time mark as TypeScript, its palette written as 0xRRGGBB colours. */
+function markLiteral(mark: QuietMarkText | null): string {
+  return mark ? `{ x: ${mark.x}, y: ${mark.y}, palette: ${colourLiteral(mark.palette)}, off: ${JSON.stringify(mark.off)}, on: ${JSON.stringify(mark.on)} }` : 'null';
+}
+
 /**
  * The colour table's text.
  *
@@ -226,6 +284,7 @@ function batteriesOf(table: DesktopTable, looks: LookRef[][]): PrintedBattery[] 
 export async function coloursText(table: DesktopTable, looks: LookRef[][]): Promise<string> {
   const colours = looks.map((refs) => refs.map((ref) => coloursOf(printed(table, ref).colours)));
   const batteries = batteriesOf(table, looks);
+  const marks = looks.map((refs) => refs.map((ref) => quietMarkOf(printed(table, ref).quietMark)));
 
   return format(
     [
@@ -249,6 +308,10 @@ export async function coloursText(table: DesktopTable, looks: LookRef[][]): Prom
       '  values: Colour[];',
       '  /** The name beside a readout, on a desktop that writes one. */',
       '  label: Colour;',
+      '  /** A status word for something that is off, such as OFF while Quiet Time is not on. */',
+      '  statusOff: Colour;',
+      '  /** The ON a desktop that names its status in words writes while Quiet Time is on. */',
+      '  quiet: Colour;',
       '}',
       '',
       '/**',
@@ -263,6 +326,24 @@ export async function coloursText(table: DesktopTable, looks: LookRef[][]): Prom
       ' * the gauge, and whether its percentage shows whatever the Battery setting says.',
       ' */',
       `export const DESKTOP_BATTERY: { icon: boolean; gauge: boolean; textAlways: boolean }[] = ${JSON.stringify(batteries)};`,
+      '',
+      '/**',
+      ' * What Quiet Time changes in the status bar pictures each look draws, by desktop and then look, for the page to',
+      ' * paint over its empty screens, which are shot outside Quiet Time. `off` and `on` are the pictures outside Quiet',
+      ' * Time and in it over a box from x and y, one row a string, each pixel a letter for its colour in the palette or a',
+      ' * full stop for one they leave alone. The box sits where the watch puts it on a desktop with fixed pictures. A',
+      ' * taskbar tray packs its pictures beside the percentage, so the page finds `off` along its row. Null for a look',
+      ' * whose pictures do not change, such as one that names its status in words.',
+      ' */',
+      'export interface QuietMark {',
+      '  x: number;',
+      '  y: number;',
+      '  palette: Colour[];',
+      '  off: string[];',
+      '  on: string[];',
+      '}',
+      '',
+      `export const QUIET_MARKS: (QuietMark | null)[][] = [${marks.map((byLook) => '[' + byLook.map(markLiteral).join(', ') + ']').join(', ')}];`,
       '',
     ].join('\n')
   );
@@ -320,9 +401,24 @@ export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: 
       }
     }
 
+    if (refs.some((ref) => JSON.stringify(printed(table, ref).quietWord) !== JSON.stringify(first.quietWord))) {
+      throw new Error(`desktop ${table.desktopKeys[desktop]} writes its Quiet Time word somewhere else in some looks, and the page has one layout for each desktop`);
+    }
+
+    const word = first.quietWord;
+
+    if (word && word.font === null) {
+      throw new Error(`desktop ${table.desktopKeys[desktop]} writes its Quiet Time word in a font slot the desktop leaves empty`);
+    }
+
+    if (word && word.font) {
+      fonts.add(word.font);
+    }
+
     return {
       form: forms[first.form],
       defaults: first.defaults,
+      quiet: word && word.font ? { rect: rectOf(word.rect), font: word.font } : null,
       slots: first.slots.map((slot, index) => {
         if (!slot.label) {
           throw new Error(`widgets.c drew no label for desktop ${table.desktopKeys[desktop]}'s slot ${index + 1}`);
@@ -405,6 +501,11 @@ export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: 
       '  form: Form;',
       '  /** The readout each slot shows while its pick is Default, by ReadoutId. */',
       '  defaults: number[];',
+      '  /**',
+      '   * Where the desktop writes ON or OFF for Quiet Time, left aligned on one line, or null for a desktop that',
+      '   * names its status some other way.',
+      '   */',
+      '  quiet: Tier | null;',
       '  slots: SlotZone[];',
       '}',
       '',

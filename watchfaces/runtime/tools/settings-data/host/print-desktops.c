@@ -6,8 +6,8 @@
  * For every desktop, VS Code theme, and Desktop Theme it runs vscode_apply_theme, the call the watch makes on
  * a settings change, and prints the layout it leaves on show: the live colours, the frame it loaded, the
  * fonts it put in each slot, and each readout slot's zone, label box, and default. Then it runs
- * widgets_draw_labels over that layout and prints the font and colour each label was drawn in. Last come
- * the readouts' kinds, names, and glyphs from readout.c.
+ * widgets_draw_labels over that layout and prints the font and colour each label was drawn in, and draws
+ * the status bar outside Quiet Time and in it to print what its pictures change. Last come the readouts' kinds, names, and glyphs from readout.c.
  *
  * Only the calls that code makes on these paths are defined here. Each one records what it was handed,
  * and the link leaves every other call undefined, so a path that grows a new call stops the run.
@@ -228,6 +228,161 @@ static void print_colours(const DesktopColors *colours)
         colours->status_off.argb, colours->quiet.argb, colours->built.argb, colours->outline_only ? "true" : "false");
 }
 
+// the status bar is drawn twice, outside Quiet Time and in it, with every pixel the pictures set kept on a
+// screen of its own. the rest of the status is text and boxes, which the empty screens already show
+#define SCREEN_W 200
+#define SCREEN_H 228
+
+// each pixel's colour plus one, so 0 is a pixel nothing set
+static uint16_t s_screen[SCREEN_H][SCREEN_W];
+static uint16_t s_off[SCREEN_H][SCREEN_W];
+static GColor s_stroke;
+static bool s_quiet;
+
+void graphics_context_set_stroke_color(GContext *ctx, GColor color)
+{
+    (void)ctx;
+    s_stroke = color;
+}
+
+void graphics_draw_pixel(GContext *ctx, GPoint point)
+{
+    (void)ctx;
+
+    if (point.x >= 0 && point.x < SCREEN_W && point.y >= 0 && point.y < SCREEN_H)
+    {
+        s_screen[point.y][point.x] = (uint16_t)(s_stroke.argb + 1);
+    }
+}
+
+void graphics_context_set_fill_color(GContext *ctx, GColor color)
+{
+    (void)ctx;
+    (void)color;
+}
+
+void graphics_fill_rect(GContext *ctx, GRect rect, uint16_t corner_radius, GCornerMask corner_mask)
+{
+    (void)ctx;
+    (void)rect;
+    (void)corner_radius;
+    (void)corner_mask;
+}
+
+void graphics_draw_rect(GContext *ctx, GRect rect)
+{
+    (void)ctx;
+    (void)rect;
+}
+
+// no font is loaded here, so a packed tray lands left or right of where the watch puts it. the page finds the
+// pictures on its empty screen by their pixels, so only their shapes and colours matter
+GSize graphics_text_layout_get_content_size(const char *text, GFont const font, const GRect box,
+    const GTextOverflowMode overflow_mode, const GTextAlignment alignment)
+{
+    (void)text;
+    (void)font;
+    (void)box;
+    (void)overflow_mode;
+    (void)alignment;
+    return GSize(0, 0);
+}
+
+bool quiet_time_is_active(void)
+{
+    return s_quiet;
+}
+
+BatteryChargeState battery_state_service_peek(void)
+{
+    return (BatteryChargeState){0};
+}
+
+int system_store_battery(void)
+{
+    return 64;
+}
+
+bool system_store_bluetooth(void)
+{
+    return true;
+}
+
+bool system_store_charging(void)
+{
+    return false;
+}
+
+/** @brief Draws the status bar on a clean screen, in Quiet Time or out of it. */
+static void draw_status(const DesktopLayout *layout, bool quiet)
+{
+    memset(s_screen, 0, sizeof(s_screen));
+    s_quiet = quiet;
+    widgets_draw_status(NULL, layout);
+}
+
+/**
+ * @brief Prints what Quiet Time changes in the status bar's pictures: the pixels it sets, those it clears, and
+ * the pixels outside Quiet Time around them for the page to find the picture by, each colour as a GColor8 byte.
+ * A look whose pictures do not change prints null.
+ */
+static void print_quiet_mark(const DesktopLayout *layout)
+{
+    draw_status(layout, false);
+    memcpy(s_off, s_screen, sizeof(s_screen));
+    draw_status(layout, true);
+
+    int left = SCREEN_W, top = SCREEN_H, right = -1, bottom = -1;
+
+    for (int y = 0; y < SCREEN_H; y++)
+    {
+        for (int x = 0; x < SCREEN_W; x++)
+        {
+            if (s_screen[y][x] != s_off[y][x])
+            {
+                left = x < left ? x : left;
+                right = x > right ? x : right;
+                top = y < top ? y : top;
+                bottom = y > bottom ? y : bottom;
+            }
+        }
+    }
+
+    if (right < 0)
+    {
+        printf("null");
+        return;
+    }
+
+    const char *lists[] = {"set", "clear", "off"};
+
+    printf("{");
+
+    for (int list = 0; list < 3; list++)
+    {
+        printf(list ? "],\"%s\":[" : "\"%s\":[", lists[list]);
+        bool first = true;
+
+        for (int y = top; y <= bottom; y++)
+        {
+            for (int x = left; x <= right; x++)
+            {
+                uint16_t on = s_screen[y][x];
+                uint16_t off = s_off[y][x];
+                bool take = list == 0 ? on && on != off : list == 1 ? off && !on : off != 0;
+
+                if (take)
+                {
+                    printf(first ? "[%d,%d,%d]" : ",[%d,%d,%d]", x, y, (list == 0 ? on : off) - 1);
+                    first = false;
+                }
+            }
+        }
+    }
+
+    printf("]}");
+}
+
 /** @brief Prints one look: its colours, its frame, its fonts and zones, and how its labels were drawn. */
 static void print_look(void)
 {
@@ -242,9 +397,27 @@ static void print_look(void)
 
     printf("{\"colours\":");
     print_colours(&layout->colors);
-    printf(",\"frame\":%u,\"form\":%d,\"battery\":{\"icon\":%s,\"gauge\":%s,\"textAlways\":%s},\"defaults\":[",
+    printf(",\"frame\":%u,\"form\":%d,\"battery\":{\"icon\":%s,\"gauge\":%s,\"textAlways\":%s},\"quietWord\":",
         (unsigned)s_frame, layout->form, layout->batt_icon.size.w ? "true" : "false",
         layout->batt_style == BATT_STYLE_GAUGE ? "true" : "false", layout->batt_text_always ? "true" : "false");
+
+    // where a desktop that names its status in words writes ON or OFF for Quiet Time, in the font it uses
+    if (layout->status == STATUS_WORDS)
+    {
+        printf("{\"font\":");
+        print_font(layout->batt_font);
+        printf(",\"rect\":");
+        print_rect(layout->quiet);
+        printf("}");
+    }
+    else
+    {
+        printf("null");
+    }
+
+    printf(",\"quietMark\":");
+    print_quiet_mark(layout);
+    printf(",\"defaults\":[");
 
     for (int slot = 0; slot < SLOT_COUNT; slot++)
     {

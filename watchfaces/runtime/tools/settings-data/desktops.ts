@@ -4,8 +4,8 @@
  *
  * host/print-desktops.c runs vscode_apply_theme for every desktop, VS Code theme, and Desktop Theme, the call
  * the watch makes on a settings change, then runs widgets_draw_labels over the layout it leaves, and prints
- * what each one was handed. It builds against the real layout.c, desktop.c, theme.c, readout.c, and
- * widgets.c, the framework's real headers from paf/, and host/pebble.h in place of the SDK's. Two headers
+ * what each one was handed. It builds against the real layout.c, desktop.c, theme.c, readout.c, widgets.c,
+ * and pixel_art.c, the framework's real headers from paf/, and host/pebble.h in place of the SDK's. Two headers
  * host/pebble.h includes are written here into a folder of their own: the 64 colours from the frame plugin's
  * pebble-colors.css, which follows the SDK's gcolor_definitions.h, and a number for each resource in the
  * appinfo, which the printer hands back so each font and frame is read back by its name.
@@ -26,7 +26,7 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const HOST = 'tools/settings-data/host';
 
 /** The face's C the printer runs, from the face's root. */
-const SOURCES = ['src/c/layout.c', 'src/c/desktop/desktop.c', 'src/c/theme/theme.c', 'src/c/readout/readout.c', 'src/c/widgets/widgets.c'];
+const SOURCES = ['src/c/layout.c', 'src/c/desktop/desktop.c', 'src/c/theme/theme.c', 'src/c/readout/readout.c', 'src/c/widgets/widgets.c', 'src/c/widgets/pixel_art.c'];
 
 /** Where the desktops' and looks' names are declared, and where the VS Code theme count is kept. */
 const DESKTOP_H = 'src/c/desktop/desktop.h';
@@ -38,6 +38,9 @@ const PEBBLE_COLOURS = 'paf/plugins/frame/css/pebble-colors.css';
 
 /** A rect as the printer prints it: x, y, w, and h. */
 export type PrintedRect = [number, number, number, number];
+
+/** One pixel as the printer prints it: x, y, and its colour as a GColor8 byte. */
+export type PrintedPixel = [number, number, number];
 
 /** One look's live colours as GColor8 bytes, two bits each of alpha, red, green, and blue. */
 export interface PrintedColours {
@@ -93,6 +96,13 @@ export interface PrintedLook {
   form: number;
   /** Whether it draws a battery icon, whether that icon is the gauge, and whether its percentage always shows. */
   battery: PrintedBattery;
+  /** Where a desktop that names its status in words writes ON or OFF for Quiet Time, or null for one that does not. */
+  quietWord: { font: string | null; rect: PrintedRect } | null;
+  /**
+   * What Quiet Time changes in the status bar's pictures, each pixel as x, y, and a GColor8 byte: the pixels it
+   * sets, those it clears, and every pixel outside Quiet Time around them. Null for a look whose pictures do not change.
+   */
+  quietMark: { set: PrintedPixel[]; clear: PrintedPixel[]; off: PrintedPixel[] } | null;
   /** The ReadoutId each slot shows while its pick is Default. */
   defaults: number[];
   slots: PrintedSlot[];
@@ -254,6 +264,7 @@ export function buildDesktopTable(): DesktopTable {
           return {
             ...look,
             frame: resources[look.frame - 1],
+            quietWord: look.quietWord && { ...look.quietWord, font: fontName(look.quietWord.font, resources) },
             slots: look.slots.map((slot) => ({
               ...slot,
               tiers: slot.tiers.map((tier) => ({ ...tier, font: fontName(tier.font, resources) })),

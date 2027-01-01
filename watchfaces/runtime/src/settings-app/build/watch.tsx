@@ -31,13 +31,14 @@ export const EMPTY_SETUP = 'This setup is empty. Start it from a desktop or a co
 /**
  * The watch in a look, at the screen's own shape, with the readout each slot shows painted in.
  *
- * @param props The look, and the library and the phone's readings for a slot holding a plugin readout.
+ * @param props The look, the library and the phone's readings for a slot holding a plugin readout, and whether
+ *   the look is the one the watch wears in Quiet Time.
  * @return The picture.
  */
-export function WatchPicture({ look, words }: { look: RuntimeLook; words: PluginWords }) {
+export function WatchPicture({ look, words, quiet = false }: { look: RuntimeLook; words: PluginWords; quiet?: boolean }) {
   const shown = slotViews(look, words.library).map((view) => view.shown);
 
-  return <PaintedWatch class="rb-watch-shot" look={look} shown={shown} words={words} />;
+  return <PaintedWatch class="rb-watch-shot" look={look} shown={shown} words={words} quiet={quiet} />;
 }
 
 /**
@@ -47,8 +48,10 @@ export function WatchPicture({ look, words }: { look: RuntimeLook; words: Plugin
  */
 export function WatchSection() {
   const build = useBuild();
-  const { dispatch } = useShell<RuntimeFace, RuntimeChange, OpenState, OpenAction>();
+  const { dispatch, doc } = useShell<RuntimeFace, RuntimeChange, OpenState, OpenAction>();
   const { look } = build;
+  // the Quiet Time setup shows as the watch wears it then, unless it is the Day setup too, which it wears more
+  const quiet = doc.face.quiet === build.open && doc.face.day !== build.open;
 
   if (!look) {
     return (
@@ -65,7 +68,7 @@ export function WatchSection() {
     <Section id="watch" title="Watch">
       <p class="rb-hint">{WATCH_HINT}</p>
       <div class="rb-watch">
-        <WatchPicture look={look} words={build.words} />
+        <WatchPicture look={look} words={build.words} quiet={quiet} />
       </div>
       <p class="rb-hint">{WATCH_SAMPLE}</p>
       <div class="rb-slots" role="group" aria-label="Slots">

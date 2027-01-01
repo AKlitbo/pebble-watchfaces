@@ -91,6 +91,15 @@ typedef struct
     int width;
 } LabelBox;
 
+/**
+ * @brief How wide a space draws in a font, the gap a Custom label keeps before its value. The measure leaves a
+ * space at either end of a text out, so it is taken between two letters.
+ */
+static int space_width(GFont font)
+{
+    return text_width("n n", font, GTextAlignmentLeft) - text_width("nn", font, GTextAlignmentLeft);
+}
+
 /** @brief Whether a label fits its box on one line. */
 static bool box_fits(const char *text, const void *context)
 {
@@ -106,8 +115,9 @@ void plugin_readout_label(uint8_t pick, ReadoutForm form, GFont font, GRect box,
 
     // the store owns the words, and they hold until its next strip, which lands between paints. a panel the
     // settings page placed nothing on has no field, and takes the plain words
-    const char *words = read.count > 0 ? plugin_text_words(read.field[0].label, read.field[0].name)
-                                       : plugin_text_words(NULL, NULL);
+    bool own = read.count > 0 && plugin_text_is_own(read.place.header, read.field[0].name);
+    const char *words = read.count > 0 ? plugin_text_words(read.field[0].label, read.field[0].name, own)
+                                       : plugin_text_words(NULL, NULL, false);
 
     switch (form)
     {
@@ -115,12 +125,14 @@ void plugin_readout_label(uint8_t pick, ReadoutForm form, GFont font, GRect box,
             plugin_text_code(words, out, n);
             break;
         case READOUT_FORM_WORD:
-            plugin_text_word(words, out, n);
+            plugin_text_word(words, own, out, n);
             break;
         case READOUT_FORM_VARIABLE:
-            plugin_text_variable(words, out, n);
+            plugin_text_variable(words, own, out, n);
             break;
         case READOUT_FORM_TITLE:
+            plugin_text_title(words, own, out, n);
+            break;
         case READOUT_FORM_GLYPH:
         default:
             cstring_fit_whole(out, words, n);
@@ -128,8 +140,18 @@ void plugin_readout_label(uint8_t pick, ReadoutForm form, GFont font, GRect box,
     }
 
     // a code or a variable fits as the face's own do, and a title or a long word is cut to the box
-    LabelBox fit = {.font = font, .width = box.size.w};
-    plugin_text_cut(out, box_fits, &fit);
+    if (!own)
+    {
+        LabelBox fit = {.font = font, .width = box.size.w};
+        plugin_text_cut(out, box_fits, &fit);
+        return;
+    }
+
+    // a Custom label beside its value keeps a space's gap before it, as the face's own labels do, and a
+    // variable keeps its colon. a title sits over its value, so it takes the whole box
+    bool beside = form != READOUT_FORM_TITLE;
+    LabelBox fit = {.font = font, .width = box.size.w - (beside ? space_width(font) : 0)};
+    plugin_text_cut_keeping(out, form == READOUT_FORM_VARIABLE ? 1 : 0, box_fits, &fit);
 }
 
 const GBitmap *plugin_readout_icon(uint8_t pick, bool *tint)

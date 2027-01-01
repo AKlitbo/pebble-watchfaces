@@ -128,7 +128,7 @@ void test_plugin_text_cut_keeps_one_whole_character(void)
  */
 void test_plugin_text_words_names_the_reading_by_its_label(void)
 {
-    const char *result = plugin_text_words("Temperature", "Garage");
+    const char *result = plugin_text_words("Temperature", "Garage", false);
 
     TEST_ASSERT_EQUAL_STRING("Temperature", result);
 }
@@ -136,7 +136,7 @@ void test_plugin_text_words_names_the_reading_by_its_label(void)
 /** @brief A label still to come gives way to the name, so the slot is never left without a label. */
 void test_plugin_text_words_takes_the_name_until_a_label_comes(void)
 {
-    const char *result = plugin_text_words("", "Garage");
+    const char *result = plugin_text_words("", "Garage", false);
 
     TEST_ASSERT_EQUAL_STRING("Garage", result);
 }
@@ -144,11 +144,43 @@ void test_plugin_text_words_takes_the_name_until_a_label_comes(void)
 /** @brief A panel with neither still gets words, so a word desktop always writes a label beside its value. */
 void test_plugin_text_words_never_leaves_the_label_empty(void)
 {
-    const char *empty = plugin_text_words("", "");
-    const char *missing = plugin_text_words(NULL, NULL);
+    const char *empty = plugin_text_words("", "", false);
+    const char *missing = plugin_text_words(NULL, NULL, false);
 
     TEST_ASSERT_EQUAL_STRING(PLUGIN_TEXT_WORDS, empty);
     TEST_ASSERT_EQUAL_STRING(PLUGIN_TEXT_WORDS, missing);
+}
+
+/**
+ * @brief A Custom label names the reading by the wearer's own text, which the phone writes into the name, where Auto
+ * would name it by the field's label.
+ */
+void test_plugin_text_words_names_a_custom_label_by_the_wearers_text(void)
+{
+    bool own = plugin_text_is_own(READINGS_HEADER_OWN, "Shed");
+
+    const char *result = plugin_text_words("Temperature", "Shed", own);
+
+    TEST_ASSERT_EQUAL_STRING("Shed", result);
+}
+
+/**
+ * @brief Only a Custom header with a letter or a digit counts as Custom. The name under Auto is the instance's, and
+ * a Custom text cut to nothing or typed only in symbols would leave a code, word, or variable slot with no label.
+ */
+void test_plugin_text_is_own_needs_a_custom_header_with_text(void)
+{
+    bool custom = plugin_text_is_own(READINGS_HEADER_OWN, "Shed");
+    bool emptied = plugin_text_is_own(READINGS_HEADER_OWN, "");
+    bool missing = plugin_text_is_own(READINGS_HEADER_OWN, NULL);
+    bool symbols = plugin_text_is_own(READINGS_HEADER_OWN, "%--");
+    bool automatic = plugin_text_is_own(READINGS_HEADER_NAME, "Shed");
+
+    TEST_ASSERT_TRUE(custom);
+    TEST_ASSERT_FALSE(emptied);
+    TEST_ASSERT_FALSE(missing);
+    TEST_ASSERT_FALSE(symbols);
+    TEST_ASSERT_FALSE(automatic);
 }
 
 /** @brief A code is the first word's first three letters in capitals, and a short word stays short as UV does. */
@@ -167,17 +199,62 @@ void test_plugin_text_code_takes_three_capitals_from_the_first_word(void)
     TEST_ASSERT_EQUAL_STRING("CO2", co2);
 }
 
+/**
+ * @brief A title raises only its first letter, so a plugin's temperature reads Temperature beside Runtime's own
+ * titles, and a label that already opens on a capital or a digit stays as it came.
+ */
+void test_plugin_text_title_raises_the_first_letter(void)
+{
+    char temperature[16];
+    char garage[16];
+    char storey[16];
+
+    plugin_text_title("temperature", false, temperature, sizeof(temperature));
+    plugin_text_title("Garage door", false, garage, sizeof(garage));
+    plugin_text_title("2nd floor", false, storey, sizeof(storey));
+
+    TEST_ASSERT_EQUAL_STRING("Temperature", temperature);
+    TEST_ASSERT_EQUAL_STRING("Garage door", garage);
+    TEST_ASSERT_EQUAL_STRING("2nd floor", storey);
+}
+
 /** @brief A word is the first word in lowercase, held to the seven letters the word desktops have room for. */
 void test_plugin_text_word_takes_the_first_word_in_lowercase(void)
 {
     char garage[16];
     char long_word[16];
 
-    plugin_text_word("Garage Door", garage, sizeof(garage));
-    plugin_text_word("Temperature", long_word, sizeof(long_word));
+    plugin_text_word("Garage Door", false, garage, sizeof(garage));
+    plugin_text_word("Temperature", false, long_word, sizeof(long_word));
 
     TEST_ASSERT_EQUAL_STRING("garage", garage);
     TEST_ASSERT_EQUAL_STRING("tempera", long_word);
+}
+
+/**
+ * @brief A Custom label on a word desktop is the wearer's whole text in lowercase, spaces included, since they
+ * picked it, where Auto takes the first word and stops at seven letters.
+ */
+void test_plugin_text_word_keeps_a_custom_label_whole(void)
+{
+    char custom[24];
+    char automatic[24];
+
+    plugin_text_word("Back Door", true, custom, sizeof(custom));
+    plugin_text_word("Thermometer", false, automatic, sizeof(automatic));
+
+    TEST_ASSERT_EQUAL_STRING("back door", custom);
+    TEST_ASSERT_EQUAL_STRING("thermom", automatic);
+}
+
+/** @brief A Custom label still fits the buffer it goes in, so a long one cannot write past it. */
+void test_plugin_text_word_holds_a_custom_label_to_its_buffer(void)
+{
+    char out[6];
+
+    plugin_text_word("Thermometer", true, out, sizeof(out));
+
+    TEST_ASSERT_EQUAL_STRING("therm", out);
 }
 
 /** @brief A variable is four lowercase letters and a colon, the way the Turbo C++ watch window names its own. */
@@ -186,11 +263,66 @@ void test_plugin_text_variable_takes_four_letters_and_a_colon(void)
     char garage[8];
     char uv[8];
 
-    plugin_text_variable("Garage Door", garage, sizeof(garage));
-    plugin_text_variable("UV", uv, sizeof(uv));
+    plugin_text_variable("Garage Door", false, garage, sizeof(garage));
+    plugin_text_variable("UV", false, uv, sizeof(uv));
 
     TEST_ASSERT_EQUAL_STRING("gara:", garage);
     TEST_ASSERT_EQUAL_STRING("uv:", uv);
+}
+
+/** @brief A Custom label on a variable desktop is the wearer's whole text in lowercase with the colon after it. */
+void test_plugin_text_variable_keeps_a_custom_label_whole(void)
+{
+    char out[24];
+
+    plugin_text_variable("Back Door", true, out, sizeof(out));
+
+    TEST_ASSERT_EQUAL_STRING("back door:", out);
+}
+
+/** @brief A 16 byte Custom label still gets its colon in the slot's label buffer, so a long one is never left without it. */
+void test_plugin_text_variable_keeps_room_for_the_colon(void)
+{
+    char out[18];
+
+    plugin_text_variable("Sixteen letters!", true, out, sizeof(out));
+
+    TEST_ASSERT_EQUAL_STRING("sixteen letters!:", out);
+}
+
+/** @brief Desktop 2000 raises an Auto label's first letter, but a Custom label keeps the case the wearer typed. */
+void test_plugin_text_title_keeps_a_custom_label_as_typed(void)
+{
+    char custom[16];
+
+    plugin_text_title("pH", true, custom, sizeof(custom));
+
+    TEST_ASSERT_EQUAL_STRING("pH", custom);
+}
+
+/**
+ * @brief A Custom label too wide for its box loses the end of its words and keeps its colon, and a space the cut
+ * leaves goes too, so back door: in five characters' room reads back: rather than back :.
+ */
+void test_plugin_text_cut_keeping_keeps_the_colon(void)
+{
+    int room = 30;
+    char out[24] = "back door:";
+
+    plugin_text_cut_keeping(out, 1, fits_room, &room);
+
+    TEST_ASSERT_EQUAL_STRING("back:", out);
+}
+
+/** @brief However narrow the box, a Custom label keeps one character of its words, so it never reads as a lone colon. */
+void test_plugin_text_cut_keeping_keeps_one_character(void)
+{
+    int room = 6;
+    char out[24] = "back door:";
+
+    plugin_text_cut_keeping(out, 1, fits_room, &room);
+
+    TEST_ASSERT_EQUAL_STRING("b:", out);
 }
 
 /** @brief A label with no letters writes nothing, so a slot never shows a colon on its own. */
@@ -198,7 +330,7 @@ void test_plugin_text_variable_writes_nothing_for_no_letters(void)
 {
     char out[8];
 
-    plugin_text_variable("--", out, sizeof(out));
+    plugin_text_variable("--", false, out, sizeof(out));
 
     TEST_ASSERT_EQUAL_STRING("", out);
 }
@@ -217,9 +349,19 @@ int main(void)
     RUN_TEST(test_plugin_text_words_names_the_reading_by_its_label);
     RUN_TEST(test_plugin_text_words_takes_the_name_until_a_label_comes);
     RUN_TEST(test_plugin_text_words_never_leaves_the_label_empty);
+    RUN_TEST(test_plugin_text_words_names_a_custom_label_by_the_wearers_text);
+    RUN_TEST(test_plugin_text_is_own_needs_a_custom_header_with_text);
     RUN_TEST(test_plugin_text_code_takes_three_capitals_from_the_first_word);
+    RUN_TEST(test_plugin_text_title_raises_the_first_letter);
     RUN_TEST(test_plugin_text_word_takes_the_first_word_in_lowercase);
+    RUN_TEST(test_plugin_text_word_keeps_a_custom_label_whole);
+    RUN_TEST(test_plugin_text_word_holds_a_custom_label_to_its_buffer);
     RUN_TEST(test_plugin_text_variable_takes_four_letters_and_a_colon);
     RUN_TEST(test_plugin_text_variable_writes_nothing_for_no_letters);
+    RUN_TEST(test_plugin_text_variable_keeps_a_custom_label_whole);
+    RUN_TEST(test_plugin_text_variable_keeps_room_for_the_colon);
+    RUN_TEST(test_plugin_text_title_keeps_a_custom_label_as_typed);
+    RUN_TEST(test_plugin_text_cut_keeping_keeps_the_colon);
+    RUN_TEST(test_plugin_text_cut_keeping_keeps_one_character);
     return UNITY_END();
 }

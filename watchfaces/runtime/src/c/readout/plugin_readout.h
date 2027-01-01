@@ -24,8 +24,8 @@
  * @{
  */
 
-/// the room a slot's label takes, the longest label or name a reading can carry
-#define PLUGIN_LABEL_LEN 17
+/// the room a slot's label takes: the longest label or name a reading can carry, and a Custom label's colon
+#define PLUGIN_LABEL_LEN 18
 
 /**
  * @brief Writes a panel pick's value with its unit, fitted to the slot's zone at any of its fonts.
