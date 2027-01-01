@@ -4,10 +4,11 @@
  * to them.
  */
 
+import { PANEL_KEYS, readHandout } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
 import type { FaceModel } from '../../../paf/plugins/settings/app/types';
 import { TAKES_AWAY, applyChange } from './apply';
 import type { RuntimeChange, RuntimeFace } from './doc';
-import { PANEL_KEYS, readHandout, readPanels, writePanels } from './panel-stores';
+import { PANELS } from './plugins';
 import { LIBRARY_KEY, LOOK_KEYS, ROLE_KEYS, readFace } from './read';
 import { writeFace } from './write';
 
@@ -43,14 +44,14 @@ export function runtimeModel(): FaceModel<RuntimeFace, RuntimeChange> {
   return {
     read(values, _page, _platform, catalogue) {
       const read = readFace(values);
-      const face = readPanels(read.face, values, catalogue);
+      const face = PANELS.readPanels(read.face, values, catalogue);
 
       return { face, toast: read.replaced >= 0 ? { text: replacedLine(read.replaced), undo: false } : null, handout: readHandout(face, values) };
     },
     // the stores and the codes go out from one handout, so a setup and READINGS_PANELS always name the same panel.
     // a save past the watch's readings leaves both out, so the watch keeps the last setups that fit
     write(face, _settings, handout) {
-      const panels = writePanels(face, handout);
+      const panels = PANELS.writePanels(face, handout);
 
       if (panels.refused) {
         return { values: {}, refused: panels.refused, readings: panels.readings, assignment: null };

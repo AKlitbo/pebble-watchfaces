@@ -19,7 +19,7 @@ import { SETUP_COUNT } from './codec';
 import type { RuntimeChange, RuntimeFace, RuntimeSetup } from './doc';
 import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, PICK_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, sameLook } from './look';
 import type { RuntimeLook } from './look';
-import { layoutIds, numbered, offEverywhere, panelOfPick, pickOfNumber, placedIn } from './plugins';
+import { PANELS, pickOfNumber } from './plugins';
 import { SETUP_RULES } from './setups';
 
 /** The changes to the plugin readout library or a plugin readout in a slot. */
@@ -157,7 +157,7 @@ export function alreadyOn(face: RuntimeFace, index: number, tile: PanelTile, slo
 
   const others = setup.look.slots.filter((_pick, each) => each !== slot);
 
-  return secondCopy(face.library, placedIn(face.library, others), tile) !== null;
+  return secondCopy(face.library, PANELS.placedIn(face.library, others), tile) !== null;
 }
 
 /**
@@ -182,7 +182,7 @@ function placeTile(face: RuntimeFace, index: number, tile: PanelTile, slot: numb
     return { face, note: made.note };
   }
 
-  const held = numbered({ ...face, library: made.library }, made.panel);
+  const held = PANELS.numbered({ ...face, library: made.library }, made.panel);
 
   if (!held) {
     return { face, note: NUMBERS_FULL };
@@ -233,20 +233,20 @@ function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<Runtime
       const setup = setupAt(face, change.setup);
       const panel = face.library.find((each) => each.id === change.panel);
 
-      if (!setup || !panel || !setup.look.slots.some((pick) => panelOfPick(face.library, pick) === panel)) {
+      if (!setup || !panel || !setup.look.slots.some((pick) => PANELS.panelOf(face.library, pick) === panel)) {
         return { face };
       }
 
       const look = copyLook(setup.look);
 
-      look.slots = look.slots.map((pick) => (panelOfPick(face.library, pick) === panel ? READOUT_NOTHING : pick));
+      look.slots = look.slots.map((pick) => (PANELS.panelOf(face.library, pick) === panel ? READOUT_NOTHING : pick));
       return { face: withLook(face, change.setup, setup, look), note: NOTES.removed(panel.name) };
     }
 
     // the slots find their panel by the number the page holds, so a saved panel keeps the library's number
     // whatever the editor's copy carries
     case 'savePanel': {
-      const saved = savePanel(face.library, layoutIds(face), withPageNumber(face.library, change.panel), () => KEEPS_SIZE);
+      const saved = savePanel(face.library, PANELS.layoutIds(face), withPageNumber(face.library, change.panel), () => KEEPS_SIZE);
 
       return saved.library ? { face: { ...face, library: saved.library } } : { face, note: saved.note };
     }
@@ -262,7 +262,7 @@ function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<Runtime
     case 'deletePanel': {
       const deleted = deletePanel(face.library, change.id);
 
-      return deleted.library ? { face: { ...offEverywhere(face, change.id), library: deleted.library }, note: deleted.note } : { face };
+      return deleted.library ? { face: { ...PANELS.offEverywhere(face, change.id), library: deleted.library }, note: deleted.note } : { face };
     }
 
     case 'duplicatePanel': {
@@ -275,7 +275,7 @@ function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<Runtime
     // a panel the page already has keeps its number, and one new to it comes in with none
     case 'library': {
       const gone = face.library.filter((panel) => panel.id && !change.library.some((each) => each.id === panel.id));
-      const off = gone.reduce((part, panel) => offEverywhere(part, panel.id as string), face);
+      const off = gone.reduce((part, panel) => PANELS.offEverywhere(part, panel.id as string), face);
 
       return { face: { ...off, library: change.library.map((panel) => withPageNumber(face.library, panel)) }, note: change.note };
     }

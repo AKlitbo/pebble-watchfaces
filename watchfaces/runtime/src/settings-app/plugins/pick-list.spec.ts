@@ -13,8 +13,7 @@ import { READOUT_NOTHING } from '../build/readouts';
 import type { RuntimeFace } from '../model/doc';
 import { loadOpening, openFace } from '../model/testing/fixtures';
 import { CATALOGUE, PICK_1, PICK_2, plugin, withSlots } from '../model/testing/plugins';
-import { ON_SETUP, pickChange, pickList } from './pick-list';
-import type { SlotRow } from './pick-list';
+import { ON_SETUP, pickList } from './pick-list';
 
 /** Setup 1 with the Garage readout in slot 1 and Complication 1's panel in slot 3. */
 function placed(): RuntimeFace {
@@ -55,16 +54,5 @@ describe('pickList', () => {
     const result = tilesAt(placed(), 3).some((tile) => tile.title === 'Complication 3');
 
     expect(result).toBe(false);
-  });
-});
-
-describe('pickChange', () => {
-  /** A held back tile has no tile to place, so a tap on it must change nothing. */
-  test('sends nothing for a tile held back', () => {
-    const row = { key: 'p1', title: 'Garage', line: '', size: '1x2', tile: null, slot: 0 } as unknown as SlotRow;
-
-    const result = pickChange({ slot: 0 }, 0, row);
-
-    expect(result).toBeNull();
   });
 });

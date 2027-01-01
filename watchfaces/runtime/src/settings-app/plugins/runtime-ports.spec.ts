@@ -27,7 +27,7 @@ function placed() {
 describe('layouts', () => {
   /** The readings budget counts these lists, so a setup missing a panel would let a save past what the watch holds. */
   test('lists the plugin readouts of each setup in slot order', () => {
-    const result = runtimePorts(0, STUB).layouts(placed());
+    const result = runtimePorts(STUB).layouts(placed());
 
     expect(result).toEqual([['p1', 'p2'], [], ['p2'], [], []]);
   });
@@ -36,14 +36,14 @@ describe('layouts', () => {
 describe('firstSpot', () => {
   /** A Place from the Plugins tab goes in a slot on Nothing, so it never covers a readout the wearer picked. */
   test('is the first slot on Nothing', () => {
-    const result = runtimePorts(0, STUB).firstSpot(placed(), 0, '1x2');
+    const result = runtimePorts(STUB).firstSpot(placed(), 0, '1x2');
 
     expect(result).toBe(3);
   });
 
   /** With every slot showing something, Place has to say there is no room rather than pick a slot to cover. */
   test('is none when no slot is on Nothing', () => {
-    const result = runtimePorts(0, STUB).firstSpot(placed(), 2, '1x2');
+    const result = runtimePorts(STUB).firstSpot(placed(), 2, '1x2');
 
     expect(result).toBeNull();
   });
@@ -52,7 +52,7 @@ describe('firstSpot', () => {
 describe('takeOff', () => {
   /** A Remove for a setup that does not show the panel would take an undo step that changes nothing. */
   test('asks for nothing on a setup the panel is not on', () => {
-    const result = runtimePorts(0, STUB).takeOff(placed(), 2, 'p1');
+    const result = runtimePorts(STUB).takeOff(placed(), 2, 'p1');
 
     expect(result).toBeNull();
   });
@@ -60,13 +60,14 @@ describe('takeOff', () => {
 
 describe('panelPx', () => {
   /**
-   * The editor's picture is cut from the open setup's desktop, so its box has to follow that desktop's widest
-   * slot: Desktop 2000's on Setup 1 and Norton Commander's on Setup 2.
+   * The editor's picture is cut from the setup's desktop, so its box has to follow that desktop's widest slot:
+   * Desktop 2000's on Setup 1 and Norton Commander's on Setup 2.
    */
-  test('follows the desktop of the open setup', () => {
+  test('follows the desktop of the setup it is asked for', () => {
     const face = placed();
+    const ports = runtimePorts(STUB);
 
-    const result = [runtimePorts(0, STUB).panelPx('1x2', face), runtimePorts(1, STUB).panelPx('1x2', face)];
+    const result = [ports.panelPx('1x2', face, 0), ports.panelPx('1x2', face, 1)];
 
     expect(result).toEqual([
       { width: 84, height: 35 },

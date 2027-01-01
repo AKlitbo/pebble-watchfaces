@@ -11,7 +11,7 @@ import type { RuntimeAction, RuntimeState } from '../face';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import { firstFreeSlot } from '../model/apply';
 import type { RuntimeLook } from '../model/look';
-import { PLUGIN_PICK_FIRST, panelOfPick } from '../model/plugins';
+import { PANELS, PLUGIN_PICK_FIRST } from '../model/plugins';
 import { NO_PLUGINS, panelShow } from './plugin-shows';
 
 /**
@@ -25,7 +25,7 @@ import { NO_PLUGINS, panelShow } from './plugin-shows';
  * @return The slot, 0 to 3.
  */
 export function previewSlot(look: RuntimeLook, library: RuntimeFace['library'], panel: PanelDef, editAt: number | null): number {
-  const holds = panel.id ? look.slots.findIndex((pick) => panelOfPick(library, pick)?.id === panel.id) : -1;
+  const holds = panel.id ? look.slots.findIndex((pick) => PANELS.panelOf(library, pick)?.id === panel.id) : -1;
 
   if (holds >= 0) {
     return holds;

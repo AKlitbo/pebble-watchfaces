@@ -3,7 +3,8 @@
  * than reading the setups, the slots, or the slot pictures themselves.
  *
  * A look the plugin pages count is a setup, so there are five, and a spot is a slot of a setup, 0 to 3. Runtime's
- * readout sheet is its picker, so the picker's ports answer for the slot the sheet is open on.
+ * readout sheet is its picker and draws its own tiles, so it lists the picker's rows and leaves the shared
+ * picker's answers out.
  */
 
 import { SETUP_NOUN, fullSetupName } from '../../../paf/plugins/settings/app/library/setups';
@@ -15,9 +16,9 @@ import { MODEL } from '../face';
 import { KEEPS_SIZE, NO_FREE_SLOT, firstFreeSlot } from '../model/apply';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import { SLOT_COUNT } from '../model/look';
-import { RUNTIME_CONTROLS, SLOT_SIZE, layoutIds, placedIn } from '../model/plugins';
+import { PANELS, RUNTIME_CONTROLS, SLOT_SIZE } from '../model/plugins';
 import { SETUP_RULES } from '../model/setups';
-import { pickChange, pickList } from './pick-list';
+import { pickList } from './pick-list';
 import { RUNTIME_CHARS } from './plugin-shows';
 
 /** Runtime's answers, as the plugin pages type them. */
@@ -40,20 +41,19 @@ function desktopAt(face: RuntimeFace, open: number): number {
 }
 
 /**
- * Runtime's answers to the plugin pages with one setup open.
+ * Runtime's answers to the plugin pages, the same whichever setup is open.
  *
- * @param open The setup open on the page, whose desktop sizes the editor's picture.
  * @param Preview The picture of a panel in the open setup's look, which the page draws.
  * @return The ports.
  */
-export function runtimePorts(open: number, Preview: RuntimePorts['Preview']): RuntimePorts {
+export function runtimePorts(Preview: RuntimePorts['Preview']): RuntimePorts {
   return {
     sizes: RUNTIME_SIZES,
     round: false,
     chars: RUNTIME_CHARS,
-    // the widest slot of the open setup's desktop, which every slot's picture fits inside
-    panelPx: (_size, face) => {
-      const desktop = desktopAt(face, open);
+    // the widest slot of the setup's desktop, which every slot's picture fits inside
+    panelPx: (_size, face, layout) => {
+      const desktop = desktopAt(face, layout);
       const boxes = Array.from({ length: SLOT_COUNT }, (_each, slot) => slotBox(desktop, slot));
       const widest = boxes.reduce((most, box) => (box.w > most.w ? box : most));
 
@@ -61,7 +61,7 @@ export function runtimePorts(open: number, Preview: RuntimePorts['Preview']): Ru
     },
     controls: RUNTIME_CONTROLS,
     library: (face) => face.library,
-    layouts: layoutIds,
+    layouts: PANELS.layoutIds,
     noun: SETUP_NOUN,
     layoutName: (face, index) => fullSetupName(SETUP_RULES, face, index),
     jobs: (face) => ({ day: face.day, night: face.night, quiet: face.quiet }),
@@ -87,22 +87,15 @@ export function runtimePorts(open: number, Preview: RuntimePorts['Preview']): Ru
     takeOff: (face, layout, panel) => {
       const setup = face.setups[layout];
 
-      return setup && placedIn(face.library, setup.look.slots).includes(panel) ? { type: 'takeOff', setup: layout, panel } : null;
+      return setup && PANELS.placedIn(face.library, setup.look.slots).includes(panel) ? { type: 'takeOff', setup: layout, panel } : null;
     },
     deletePanel: (id) => ({ type: 'deletePanel', id }),
     duplicatePanel: (id) => ({ type: 'duplicatePanel', id }),
     // a slot is one line, so it draws the first field and nothing under it
     captionRoom: () => 0,
-    // the watch draws a slot in the look's own colours, whatever colours the panel names, with nothing behind it
-    boxColours: () => ({ accent: 'currentColor', value: 'currentColor', icon: 'currentColor', sub: 'currentColor', background: 'transparent' }),
     Preview,
     pickList: (face, layout, at, catalogue, written) => pickList({ face, catalogue, written, readingsOf: (part) => MODEL.write(part, {}, null).readings }, layout, at),
-    isSwap: () => false,
-    pickSize: (_face, _layout, _at, sizes) => sizes[0] || null,
-    pickChange,
     pickSpot: (face, layout, at) => (face.setups[layout] && at.slot >= 0 ? at.slot : null),
-    // the readout sheet draws its own tiles, so the shared picker's pictures are never asked for
-    pickPicture: () => null,
   };
 }
 

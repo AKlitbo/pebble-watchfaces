@@ -65,6 +65,8 @@ function slot(number: number) {
     'defaultValue': 0,
     // Clay and the framework both read grouped options, which ClayOption has no shape for
     'options': READOUTS as unknown as ClayOption[],
+    // the settings app saves a pick past the list for each plugin readout's watch number
+    'pluginPicks': true,
   };
 }
 

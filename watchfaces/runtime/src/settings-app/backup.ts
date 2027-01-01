@@ -13,11 +13,11 @@ import { displayName } from '../../pebble.appinfo.json';
 import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
 import { PANELS_NOT_A_BACKUP, backupHas, libraryError } from '../../paf/plugins/settings/app/backup/backup';
 import { SETUPS_SECTION, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
+import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from '../../paf/plugins/settings/app/plugins/numbered-panels';
 import { PANELS_FORMAT } from '../../paf/ts/readings/plugin-panels';
 import type { RuntimeFace } from './model/doc';
 import { PICK_COUNT } from './model/look';
 import { MODEL_KEYS } from './model/model';
-import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from './model/panel-stores';
 import { LIBRARY_KEY as SETUPS_KEY, LOOK_KEYS } from './model/read';
 import { FACE_SECTIONS } from './sections';
 

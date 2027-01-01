@@ -47,11 +47,14 @@ describe('pluginText', () => {
 });
 
 describe('pluginShow', () => {
-  /** The phone's last reading is what the wrist shows, so the slot paints it beside its field's name. */
+  /**
+   * The phone's last reading is what the wrist shows, so the slot paints it beside its field's name. Both keep the
+   * plugin's own case, since the watch writes a value as it came and each desktop shapes the label its own way.
+   */
   test('shows the field name and the phone reading', () => {
     const result = pluginShow(PICK_1, { library: [plugin('p1', 'Garage', 1)], catalogue: CATALOGUE });
 
-    expect(result).toEqual({ readout: PICK_1, text: '', plugin: { label: 'VALUE', value: 'OPEN', unit: '' } });
+    expect(result).toEqual({ readout: PICK_1, text: '', plugin: { label: 'value', value: 'Open', unit: '' } });
   });
 
   /** The watch ignores the header a panel saves, so a header saved off or custom on another face changes nothing. */
@@ -60,7 +63,7 @@ describe('pluginShow', () => {
 
     const result = [label('off'), label('own'), label('name')];
 
-    expect(result).toEqual(['VALUE', 'VALUE', 'VALUE']);
+    expect(result).toEqual(['value', 'value', 'value']);
   });
 
   /** A pick whose panel the library lost has no record on the watch either, which draws a dash under Plugin. */

@@ -15,11 +15,11 @@ import type { SetupRules } from '../../../paf/plugins/settings/app/library/setup
 import { SETUP_CODES, decodeLook, encodeLook } from './codec';
 import { DESKTOP_SHORT_NAMES, STARTERS, copyLook, lookName, starterLook, themeName } from './look';
 import type { RuntimeLook } from './look';
-import { withoutPlugins } from './plugins';
+import { PANELS } from './plugins';
 
 /** A look with its plugin readouts put back to Default. */
 function withoutPluginsLook(look: RuntimeLook): RuntimeLook {
-  return { ...copyLook(look), slots: withoutPlugins(look.slots) };
+  return { ...copyLook(look), slots: PANELS.withoutPlugins(look.slots) };
 }
 
 /** Runtime's setups. */

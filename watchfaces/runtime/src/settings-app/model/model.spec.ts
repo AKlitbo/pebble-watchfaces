@@ -1,5 +1,6 @@
 /**
- * Specs for the plugin readout stores: what a save writes beside the setups, and what the page reads back.
+ * Specs for the plugin readout stores Runtime's model reads and writes: what a save writes beside the setups, and
+ * what the page reads back.
  *
  * A slot names its panel by watch number, so the stores and the setup codes have to agree after every save, and a
  * reinstall that lost the phone's library has to get the placed readouts back from what the watch kept. Either
@@ -8,9 +9,9 @@
  */
 
 import { describe, expect, test } from 'vitest';
+import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
 import { runtimeModel } from './model';
 import type { RuntimeFace } from './doc';
-import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from './panel-stores';
 import { loadOpening, openFace } from './testing/fixtures';
 import type { Opening } from './testing/fixtures';
 import { CATALOGUE, PICK_1, plugin, withSlots } from './testing/plugins';

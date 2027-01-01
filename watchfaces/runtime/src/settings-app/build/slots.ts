@@ -11,7 +11,7 @@ import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plu
 import { DESKTOP_NAMES, READOUT_DEFAULT, SLOT_COUNT } from '../model/look';
 import type { RuntimeLook } from '../model/look';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
-import { isPluginPick, panelOfPick } from '../model/plugins';
+import { PANELS, isPluginPick } from '../model/plugins';
 import { READOUT_NOTHING, readoutOf } from './readouts';
 import { desktopSlots } from '../data/looks';
 
@@ -95,7 +95,7 @@ export function slotViews(look: RuntimeLook, library: readonly LibraryPanel[]): 
     const shown = isDefault ? defaultReadout(look.desktop, slot) : pick;
 
     if (isPluginPick(shown)) {
-      const panel = panelOfPick(library, shown);
+      const panel = PANELS.panelOf(library, shown);
       const name = panel ? panel.name : LOST_PANEL;
 
       return { slot, pick, shown, name, short: name.length > SHORT_NAME ? name.slice(0, SHORT_NAME - 1).trimEnd() + '.' : name, isDefault, panel };

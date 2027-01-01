@@ -17,6 +17,7 @@ import type { LeaveCheck } from '../../paf/plugins/settings/app/components/page/
 import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
 import { SETUPS_SHEET } from '../../paf/plugins/settings/app/library/setups';
 import { pluginCanStep } from '../../paf/plugins/settings/app/plugins/page-state';
+import { panelShare } from '../../paf/plugins/settings/app/plugins/panel-share.tsx';
 import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
 import { PLUGINS_PAGE } from '../../paf/plugins/settings/app/plugins/ports';
 import { pluginTabActions, waitingPicks, withPluginsBadge } from '../../paf/plugins/settings/app/plugins/tabs';
@@ -30,8 +31,8 @@ import { LookPage } from './look/look.tsx';
 import { DATA_PICTURES } from './look/pictures';
 import type { RuntimeChange, RuntimeFace } from './model/doc';
 import { SETUP_RULES } from './model/setups';
-import { PanelShare } from './plugins/panel-share.tsx';
-import { RuntimePlugins, pagePorts } from './plugins/plugin-ports.tsx';
+import { readImport } from './plugins/panel-import';
+import { PAGE_PORTS, RuntimePlugins } from './plugins/plugin-ports.tsx';
 import { pluginNotes, settingsSections } from './sections';
 import './plugins/plugins.scss';
 import './skin/skin.scss';
@@ -46,6 +47,21 @@ const TABS: Tab[] = [
   { page: PLUGINS_PAGE, label: 'Plugins', icon: 'plugins' },
   { page: 'settings', label: 'Settings', icon: 'settings' },
 ];
+
+/**
+ * The plugin readouts' import or export sheet. A panel comes in unplaced, as a Slot, at the look controls Runtime
+ * leaves out.
+ */
+const PanelShare = panelShare<RuntimeChange>({
+  name: NAME,
+  words: {
+    name: 'Plugin Readouts',
+    out: 'Copy this to keep these readouts or share them. Import Panels on the Plugins tab brings them in, here or on another phone.',
+    in: 'Paste plugin panels someone exported. They join your readouts unplaced, and Undo takes them back out.',
+  },
+  libraryChange: (library, note) => ({ type: 'library', library, note }),
+  read: (ports, library, text) => readImport(ports, library, text),
+});
 
 /** The sheets the app opens by id: the Setups sheet with its sharing, the backup's export, and the plugin readouts' import and export. */
 const SHEETS = { ...setupSheets(SETUP_RULES), [BACKUP_EXPORT_SHEET]: BackupShareSheet, import: PanelShare, export: PanelShare };
@@ -69,7 +85,6 @@ export function RuntimeApp() {
   const leave = useRef<LeaveCheck | null>(null);
   const dispatch = useRef(store.dispatch);
   const notes = useMemo(() => pluginNotes(store.page.sections), [store.page]);
-  const ports = useMemo(() => pagePorts(state.open), [state.open]);
 
   dispatch.current = store.dispatch;
 
@@ -92,7 +107,7 @@ export function RuntimeApp() {
           undoWorks={state.history.past.length > 0 && pluginCanStep(state, 'undo')}
           watch={{ view: <WatchSection />, pinned: false, card }}
           home={null}
-          tabs={withPluginsBadge(TABS, waitingPicks(ports, store.doc.face, state.open, store.catalogue).length)}
+          tabs={withPluginsBadge(TABS, waitingPicks(PAGE_PORTS, store.doc.face, state.open, store.catalogue).length)}
           opensOn={FIRST_PAGE}
           pages={pages}
           cover={pluginEditorCover(state, store.doc.face.library, leave)}

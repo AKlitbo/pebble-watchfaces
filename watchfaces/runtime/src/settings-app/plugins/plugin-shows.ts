@@ -10,13 +10,14 @@ import type { LibraryPanel, ReadingChars } from '../../../paf/plugins/settings/a
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { PLUGIN_WORDS } from '../build/paint-slots';
 import type { SlotShow } from '../build/paint-slots';
-import { panelOfPick } from '../model/plugins';
+import { PANELS } from '../model/plugins';
 
 /**
  * The characters every slot font holds, which the phone fits a plugin readout's words to. The slot fonts are
- * Share Tech Mono, VT323, Cousine, and the firmware's Gothic, and printable ASCII is what all of them draw.
+ * Share Tech Mono, VT323, Cousine, and the firmware's Gothic, and printable ASCII is what all of them draw. The
+ * words keep their own case, since each desktop shapes a label its own way and the watch writes a value as it came.
  */
-export const RUNTIME_CHARS: ReadingChars = { label: '[ -~]', digitGroup: '' };
+export const RUNTIME_CHARS: ReadingChars = { label: '[ -~]', digitGroup: '', uppercase: false };
 
 /** What a slot shows with no reading. */
 export const NO_READING = '--';
@@ -60,7 +61,7 @@ export function panelShow(panel: PanelDef, pick: number, catalogue: PanelCatalog
  * @return The slot as the painter takes it.
  */
 export function pluginShow(pick: number, words: PluginWords): SlotShow {
-  const panel = panelOfPick(words.library, pick);
+  const panel = PANELS.panelOf(words.library, pick);
 
   return panel ? panelShow(panel, pick, words.catalogue) : { readout: pick, text: '', plugin: { label: PLUGIN_WORDS, value: NO_READING, unit: '' } };
 }

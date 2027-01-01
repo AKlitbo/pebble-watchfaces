@@ -50,18 +50,17 @@ export function asSlots(text: string): { text: string; cut: number } {
 /**
  * What an import of pasted panels does: the library with the panels it took, and the line saying so.
  *
- * A panel keeps the header, border, and colours another face saved it with. Runtime draws every slot in the
- * desktop's own style and ignores them, so they stay for a face that draws them, and the import is handed no
- * look controls to put back.
+ * A panel comes in at the default header, border, colours, and style, since Runtime turns every look control off
+ * and draws each slot in the desktop's own style. The editor's Done would put them back to the defaults anyway.
  *
- * @param ports The face's answers, for its size.
+ * @param ports The face's answers, for its size and its look controls.
  * @param library The library as it stands.
  * @param text What the wearer pasted.
  * @return The library with the panels taken, or null when it took none, and the line to show.
  */
-export function readImport(ports: Pick<Parameters<typeof readPanelImport>[0], 'sizes'>, library: readonly LibraryPanel[], text: string): { library: LibraryPanel[] | null; words: string } {
+export function readImport(ports: Parameters<typeof readPanelImport>[0], library: readonly LibraryPanel[], text: string): { library: LibraryPanel[] | null; words: string } {
   const slots = asSlots(text.trim());
-  const read = readPanelImport({ sizes: ports.sizes }, NAME, library, slots.text);
+  const read = readPanelImport(ports, NAME, library, slots.text);
 
   if (!read.library || slots.cut === 0) {
     return read;
