@@ -67,8 +67,6 @@ const WEATHER_HELP = "Where the weather comes from. Pebble App: Preferred Source
   + 'For OpenWeatherMap or WeatherAPI.com, install the Weather Enhanced plugin and pick Preferred Source.';
 
 const config = buildConfig({
-  // the settings app draws its own title and no lead line or search hints
-  ownPage: true,
   // the Day setup's look, which the settings app's model writes from the setup the watch wears by day. the
   // theme row is spelled out here rather than handed to buildConfig's theme shorthand, since that puts it first
   appearanceItems: [
@@ -118,7 +116,7 @@ const config = buildConfig({
         ...pluginPanelRows(),
         {
           'type': 'text',
-          'defaultValue': 'A slot can show a reading from any plugin on your phone, or one you picked in the Pebble app under Watch Settings, Complications.',
+          'defaultValue': 'A slot can show a reading from any plugin on your phone, or one you picked in the Pebble app under Settings, Plugins, Complications.',
           'pluginSourceRows': 'readings',
         },
       ],
@@ -161,7 +159,7 @@ const config = buildConfig({
     disconnectVibe: false,
     description: 'Show when the phone is out of reach, the way each desktop would. VSCode IDE counts an error, the 95 and 2000 trays cross out their network, the DOS ones say DOWN, and NetBeans IDE fails its build.',
   },
-  location: { gpsDefault: false, placeholder: 'Search a city, e.g. Phoenix' },
+  location: { gpsDefault: false },
   weather: { description: WEATHER_HELP },
   temperature: {},
   wind: {},

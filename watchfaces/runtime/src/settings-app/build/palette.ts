@@ -104,7 +104,7 @@ export function tilesFor(chip: string): Readout[] {
  */
 export function emptyText(chip: string, phonePlugins: boolean = false): string {
   if (chip === COMPLICATIONS) {
-    return 'No complications to show. Assign one in the Pebble app under Watch Settings, Complications.';
+    return 'No complications to show. Assign one in the Pebble app under Settings, Plugins, Complications.';
   }
 
   if (chip === PLUGINS) {

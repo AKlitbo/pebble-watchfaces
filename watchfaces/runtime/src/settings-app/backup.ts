@@ -9,12 +9,10 @@
  * keys, so it reads the same way a phone moving from the Clay page does, as Setup 1 with the Day job.
  */
 
-import { displayName } from '../../pebble.appinfo.json';
 import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
-import { PANELS_NOT_A_BACKUP, backupHas, libraryError } from '../../paf/plugins/settings/app/backup/backup';
+import { backupHas } from '../../paf/plugins/settings/app/backup/backup';
 import { SETUPS_SECTION, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
-import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from '../../paf/plugins/settings/app/plugins/numbered-panels';
-import { PANELS_FORMAT } from '../../paf/ts/readings/plugin-panels';
+import { KEPT_KEY, PANELS_KEY } from '../../paf/plugins/settings/app/plugins/numbered-panels';
 import type { RuntimeFace } from './model/doc';
 import { PICK_COUNT } from './model/look';
 import { MODEL_KEYS } from './model/model';
@@ -47,9 +45,7 @@ export const RUNTIME_BACKUP: BackupModel<RuntimeFace> = {
       // the night schedule says when the Night setup takes over, so it goes with the setups rather than
       // staying behind with Settings
       sections: [...FACE_SECTIONS, SETUPS_SECTION],
-      // a backup's setup codes name its own library's numbers, so the readings handout starts afresh from them
-      clears: { [PANELS_KEY]: '', [KEPT_KEY]: '' },
-      fresh: true,
+      library: { looks: SETUPS_KEY },
       line: setupsLine,
       take: (_face, read) => read,
     },
@@ -58,11 +54,6 @@ export const RUNTIME_BACKUP: BackupModel<RuntimeFace> = {
   // a Day slot showing a plugin readout holds a pick past the page's list of Runtime's own readouts, which the slot
   // row would turn away, and the Day setup would then lose its readout to the slots the phone holds now
   holdsValue: (key, value) => ((LOOK_KEYS.slots as readonly string[]).includes(key) ? /^[0-9]+$/.test(String(value)) && Number(value) < PICK_COUNT : undefined),
-  otherFormat: { format: PANELS_FORMAT, words: PANELS_NOT_A_BACKUP },
-  // a setup names its plugin readouts by watch number, so setups that came without their library, or with one that
-  // cannot go in, would name this phone's panels. the whole backup is turned away, as Gridlock's and LCARS's are.
-  // a backup from before the five setups holds no library of setups either, so it still goes in
-  refuse: (group, values) => (group === SETUPS_GROUP ? libraryError({ name: displayName, library: values[LIBRARY_KEY], looks: { noun: SETUP_NOUN, held: values[SETUPS_KEY] !== undefined } }) : null),
   holds: 'every setup and setting',
-  waits: 'Export waits until your setups can save.',
+  noun: SETUP_NOUN,
 };

@@ -10,6 +10,7 @@
 import type { SavedSetup, SetupJobs } from '../../../paf/plugins/settings/app/library/setup-library';
 import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import type { LibraryChange } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { RuntimeLook } from './look';
 
 /** One saved setup: the name the wearer gave it, empty for one called by its look, and the look. */
@@ -64,13 +65,9 @@ export type RuntimeChange =
   | { type: 'addPanel'; setup: number; tile: PanelTile; note?: string }
   /** Takes a library panel out of every slot of one setup. */
   | { type: 'takeOff'; setup: number; panel: string }
-  /** Saves a panel into the library, new or over the one with its id. */
-  | { type: 'savePanel'; panel: LibraryPanel }
   /** Saves a new panel and puts it in a slot, as one step. */
   | { type: 'savePlace'; panel: LibraryPanel; setup: number; slot: number }
-  /** Deletes a library panel, and takes it out of every setup. */
-  | { type: 'deletePanel'; id: string }
-  | { type: 'duplicatePanel'; id: string }
   /** Puts in a whole library, as an import of panels does. */
   | { type: 'library'; library: LibraryPanel[]; note: string }
-  | SetupChange;
+  | SetupChange
+  | LibraryChange;

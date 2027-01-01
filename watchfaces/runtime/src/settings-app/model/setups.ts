@@ -38,5 +38,4 @@ export const SETUP_RULES: SetupRules<RuntimeLook> = {
     return look ? withoutPluginsLook(look) : null;
   },
   exportCode: (look) => encodeLook(withoutPluginsLook(look)),
-  leavesPanels: true,
 };

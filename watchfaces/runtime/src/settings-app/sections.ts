@@ -10,7 +10,6 @@
 
 import { SETUPS_SECTION } from '../../paf/plugins/settings/app/library/setups';
 import type { Section } from '../../paf/plugins/settings/app/rows/page';
-import { inSettingsOrder } from '../../paf/plugins/settings/app/rows/settings-page/settings-order.ts';
 import { withoutStyleRows } from './look/look.ts';
 
 /**
@@ -41,11 +40,11 @@ export function pluginNotes(sections: Section[]): Section | null {
 
 /**
  * The sections the Settings page draws: every section but the ones the Build and Look pages and the Setups sheet
- * draw, with the Style rows taken out wherever they sit, in the Settings page's order.
+ * draw, with the Style rows taken out wherever they sit. The Settings page puts them in its own order.
  *
  * @param sections The folded page's sections.
  * @return The Settings page's sections.
  */
 export function settingsSections(sections: Section[]): Section[] {
-  return inSettingsOrder(withoutStyleRows(sections.filter((section) => !FACE_SECTIONS.includes(section.id) && section.id !== SETUPS_SECTION)));
+  return withoutStyleRows(sections.filter((section) => !FACE_SECTIONS.includes(section.id) && section.id !== SETUPS_SECTION));
 }

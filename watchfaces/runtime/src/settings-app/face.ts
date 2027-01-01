@@ -12,8 +12,8 @@ import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
 import { openAfter, reduceOpen, startOpen } from '../../paf/plugins/settings/app/library/open-setup';
 import type { OpenAction, OpenState } from '../../paf/plugins/settings/app/library/open-setup';
 import { editorGone, isPluginPageAction, pluginCanStep, pluginPageAfter, reducePluginPage, startPluginPage } from '../../paf/plugins/settings/app/plugins/page-state';
-import type { PluginPageAction, PluginPageState, PluginRules, PluginToast } from '../../paf/plugins/settings/app/plugins/page-state';
-import type { Doc, ShellChange } from '../../paf/plugins/settings/app/store/doc';
+import type { PluginPageAction, PluginPageState, PluginToast } from '../../paf/plugins/settings/app/plugins/page-state';
+import type { Doc } from '../../paf/plugins/settings/app/store/doc';
 import { makeShellReducer, startShell } from '../../paf/plugins/settings/app/store/shell';
 import type { ShellAction, ShellState } from '../../paf/plugins/settings/app/store/shell';
 import type { FaceModel } from '../../paf/plugins/settings/app/types';
@@ -52,13 +52,6 @@ export type RuntimeAction = OpenAction | PluginPageAction<number, PickAt>;
 /** Runtime's model with its backup. */
 export const MODEL: FaceModel<RuntimeFace, RuntimeChange> & { backup: BackupModel<RuntimeFace> } = { ...runtimeModel(), backup: RUNTIME_BACKUP };
 
-/** What the plugin pages' half of the reducer asks of Runtime's changes. */
-export const PLUGIN_RULES: PluginRules<RuntimeFace, RuntimeChange> = {
-  library: (face) => face.library,
-  deleted: (change: RuntimeChange | ShellChange) => (change.type === 'deletePanel' ? change.id : undefined),
-  header: (change: RuntimeChange | ShellChange) => (change.type === 'savePanel' && change.panel.id ? { id: change.panel.id, header: change.panel.header } : undefined),
-};
-
 /** The page's own actions: the plugin pages' through their half, and opening a setup. */
 function reducePage(state: RuntimeState, action: RuntimeAction): RuntimeState {
   if (isPluginPageAction<number, PickAt>(action)) {
@@ -73,7 +66,7 @@ function reducePage(state: RuntimeState, action: RuntimeAction): RuntimeState {
 
 /** The page's half of each of the shell's steps, the plugin pages' first and then the open setup's. */
 function pageAfter(next: RuntimeState, before: RuntimeState, action: ShellAction<RuntimeFace, RuntimeChange>): RuntimeState {
-  const plugin = pluginPageAfter(next, before, action, PLUGIN_RULES);
+  const plugin = pluginPageAfter(next, before, action);
 
   // the one undo the open editor allows brings back a deleted complication panel, and the editor works on the
   // open setup, so the setup stays put under it. an undo or a redo opens the setup it changed otherwise

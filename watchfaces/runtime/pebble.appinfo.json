@@ -46,7 +46,6 @@
       "readout-wind.png": "resources/icons/readout-wind.png",
       "weather-now-partly-cloudy.png": "resources/icons/weather-now-partly-cloudy.png"
     },
-    "plugins": "paf/plugins/settings/page-plugins.ts",
     "tsconfig": "config/tsconfig.settings.json"
   },
   "messageKeys": [

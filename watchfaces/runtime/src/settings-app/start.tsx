@@ -27,9 +27,6 @@ export function startRuntime(host: Host, root: HTMLElement): Promise<void> {
       name: NAME,
       skin: RUNTIME_SKIN,
       keptTypes: KEPT_TYPES,
-      // the readout sheet's Complications and Plugins tiles read the phone's plugins, so the page asks for them
-      // before it opens
-      plugins: true,
       model: () => MODEL,
       draw: (opened) => (
         <ShellProvider model={MODEL} reduce={reduce} start={() => startState(opened.doc, opened.toast as RuntimeToast | null)} host={host} platform={opened.platform} page={opened.page} notKept={opened.notKept} assignment={opened.handout} catalogue={opened.catalogue}>

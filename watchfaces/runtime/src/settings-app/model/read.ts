@@ -9,13 +9,7 @@
  * hold, whatever the library says.
  */
 
-import {
-  readDay,
-  readLibrary,
-  rebuildFromCodes,
-  setupsOf,
-  NO_SETUP,
-} from '../../../paf/plugins/settings/app/library/setup-library';
+import { NO_SETUP, readSetups } from '../../../paf/plugins/settings/app/library/setup-library';
 import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
 import { readChoice, readText } from '../../../paf/plugins/settings/app/store/values';
 import { SETUP_CODES, SETUP_COUNT } from './codec';
@@ -111,15 +105,9 @@ function roomFor(setups: (RuntimeSetup | null)[], night: number, quiet: number):
 export function readFace(values: Record<string, unknown>): ReadFace {
   const look = readDayLook(values);
   const raw = readText(values, LIBRARY_KEY, '');
-  const saved = readLibrary(raw, SETUP_CODES);
-  const savedDay = readDay(raw, saved);
-  const library = rebuildFromCodes(
-    saved,
-    readText(values, ROLE_KEYS.night, NO_SETUP),
-    readText(values, ROLE_KEYS.quiet, NO_SETUP),
-    SETUP_CODES
-  );
-  const setups = setupsOf(library, SETUP_CODES);
+  const saved = readSetups(raw, readText(values, ROLE_KEYS.night, NO_SETUP), readText(values, ROLE_KEYS.quiet, NO_SETUP), SETUP_CODES);
+  const savedDay = saved.day;
+  const setups = saved.setups;
   const holdsDay = (index: number): boolean => {
     const setup = index === ROLE_NONE ? null : setups[index];
 
@@ -128,7 +116,7 @@ export function readFace(values: Record<string, unknown>): ReadFace {
   let day = holdsDay(savedDay) ? savedDay : setups.findIndex((setup, index) => holdsDay(index));
   let replaced = ROLE_NONE;
 
-  if (day === ROLE_NONE && savedDay !== ROLE_NONE && savedDay !== library.night && savedDay !== library.quiet) {
+  if (day === ROLE_NONE && savedDay !== ROLE_NONE && savedDay !== saved.night && savedDay !== saved.quiet) {
     const kept = setups[savedDay];
 
     setups[savedDay] = { name: kept ? kept.name : '', look };
@@ -136,7 +124,7 @@ export function readFace(values: Record<string, unknown>): ReadFace {
   }
 
   if (day === ROLE_NONE) {
-    const room = roomFor(setups, library.night, library.quiet);
+    const room = roomFor(setups, saved.night, saved.quiet);
 
     setups[room.index] = { name: '', look };
     day = room.index;
@@ -144,7 +132,7 @@ export function readFace(values: Record<string, unknown>): ReadFace {
   }
 
   return {
-    face: { setups, day, night: library.night, quiet: library.quiet, library: [] },
+    face: { setups, day, night: saved.night, quiet: saved.quiet, library: [] },
     replaced,
   };
 }

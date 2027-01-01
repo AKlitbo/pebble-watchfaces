@@ -15,7 +15,7 @@ import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
 import type { LeaveCheck } from '../../paf/plugins/settings/app/components/page/page.ts';
 import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
-import { SETUPS_SHEET } from '../../paf/plugins/settings/app/library/setups';
+import { SETUPS_SHEET, SETUP_NOUN } from '../../paf/plugins/settings/app/library/setups';
 import { pluginCanStep } from '../../paf/plugins/settings/app/plugins/page-state';
 import { panelShare } from '../../paf/plugins/settings/app/plugins/panel-share.tsx';
 import { pluginEditorCover, pluginsPage } from '../../paf/plugins/settings/app/plugins/plugins-page.tsx';
@@ -66,9 +66,6 @@ const PanelShare = panelShare<RuntimeChange>({
 /** The sheets the app opens by id: the Setups sheet with its sharing, the backup's export, and the plugin readouts' import and export. */
 const SHEETS = { ...setupSheets(SETUP_RULES), [BACKUP_EXPORT_SHEET]: BackupShareSheet, import: PanelShare, export: PanelShare };
 
-/** What a save that left the setups out says, around its reason. */
-const REFUSED = { lead: 'Setups not saved.', tail: 'The watch keeps its last saved setups until then.' };
-
 /** The face a backup belongs to, and its groups, for the Backup card. */
 const BACKUP = { app: backupApp(NAME, UUID), backup: MODEL.backup };
 
@@ -102,9 +99,8 @@ export function RuntimeApp() {
         <AppFrame<RuntimeState, RuntimeAction>
           name={NAME}
           pill={<SetupsPill rules={SETUP_RULES} />}
-          refused={REFUSED}
-          resting={state.editing !== null}
-          undoWorks={state.history.past.length > 0 && pluginCanStep(state, 'undo')}
+          noun={SETUP_NOUN}
+          canStep={pluginCanStep}
           watch={{ view: <WatchSection />, pinned: false, card }}
           home={<SlotsSection />}
           tabs={withPluginsBadge(TABS, waitingPicks(PAGE_PORTS, store.doc.face, state.open, store.catalogue).length)}

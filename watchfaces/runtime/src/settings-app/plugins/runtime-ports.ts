@@ -60,11 +60,9 @@ export function runtimePorts(Preview: RuntimePorts['Preview']): RuntimePorts {
       return { width: widest.w, height: widest.h };
     },
     controls: RUNTIME_CONTROLS,
-    library: (face) => face.library,
     layouts: PANELS.layoutIds,
     noun: SETUP_NOUN,
     layoutName: (face, index) => fullSetupName(SETUP_RULES, face, index),
-    jobs: (face) => ({ day: face.day, night: face.night, quiet: face.quiet }),
     firstSpot: (face, layout) => {
       const setup = face.setups[layout];
       const slot = setup ? firstFreeSlot(setup.look) : -1;
@@ -81,7 +79,6 @@ export function runtimePorts(Preview: RuntimePorts['Preview']): RuntimePorts {
 
       return { readings: written.readings, refused: written.refused };
     },
-    savePanel: (panel) => ({ type: 'savePanel', panel }),
     savePlace: (panel, layout, at) => ({ type: 'savePlace', panel, setup: layout, slot: at }),
     add: (layout, tile, note) => ({ type: 'addPanel', setup: layout, tile, note }),
     takeOff: (face, layout, panel) => {
@@ -89,8 +86,6 @@ export function runtimePorts(Preview: RuntimePorts['Preview']): RuntimePorts {
 
       return setup && PANELS.placedIn(face.library, setup.look.slots).includes(panel) ? { type: 'takeOff', setup: layout, panel } : null;
     },
-    deletePanel: (id) => ({ type: 'deletePanel', id }),
-    duplicatePanel: (id) => ({ type: 'duplicatePanel', id }),
     // a slot is one line, so it draws the first field and nothing under it
     captionRoom: () => 0,
     Preview,

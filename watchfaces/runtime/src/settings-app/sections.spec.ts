@@ -48,13 +48,6 @@ describe('settingsSections', () => {
     expect(result).toEqual([]);
   });
 
-  /** The page reads as every face's Settings page does, the clock first and Bluetooth last. */
-  test('draws its sections in the Settings page’s order', () => {
-    const result = settingsSections(PAGE.sections).map((section) => section.id);
-
-    expect(result).toEqual(['clock', 'weather', 'weather-location', 'bluetooth']);
-  });
-
   /** A row of a type nobody draws would hold a setting the wearer could never reach. */
   test('leaves no row of the folded page without an owner', () => {
     const result = checkPageKeys(config, 'emery', { keptTypes: KEPT_TYPES, keys: MODEL_KEYS.slice() });
