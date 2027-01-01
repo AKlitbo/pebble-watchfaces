@@ -231,11 +231,12 @@ export function buildDesktopTable(): DesktopTable {
     fs.writeFileSync(path.join(dir, 'resource_ids.g.h'), resourcesHeader(media));
 
     // the pebble build passes the unused parameters an SDK callback has to take, so this does too
+    // the framework's host folder comes after this tool's own, so only its settings_page.h stand-in is taken
     execFileSync(
       'cc',
       [
         '-std=c11', '-Wall', '-Wextra', '-Wno-unused-parameter', '-Werror', '-O1', '-no-pie',
-        `-I${dir}`, `-I${HOST}`, '-Isrc/c', '-Ipaf/c/core', '-Ipaf/c/pebble',
+        `-I${dir}`, `-I${HOST}`, '-Isrc/c', '-Ipaf/c/core', '-Ipaf/c/pebble', '-Ipaf/tools/c-spec/host',
         `${HOST}/print-desktops.c`, ...SOURCES,
         '-Wl,--unresolved-symbols=ignore-all', '-o', printer,
       ],

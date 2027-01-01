@@ -67,14 +67,14 @@ const RoleSchedule *vscode_role_schedule(void);
 /**
  * @brief The Night setup's code as the phone sent it.
  *
- * @return The code, or "0" for no setup.
+ * @return The code, or a marker that reads as no setup.
  */
 const char *vscode_night_setup(void);
 
 /**
  * @brief The Quiet Time setup's code as the phone sent it.
  *
- * @return The code, or "0" for no setup.
+ * @return The code, or a marker that reads as no setup.
  */
 const char *vscode_quiet_setup(void);
 

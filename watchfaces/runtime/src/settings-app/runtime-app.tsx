@@ -8,19 +8,14 @@
 import { useMemo, useRef } from 'preact/hooks';
 import { AppFrame } from '../../paf/plugins/settings/app/app.tsx';
 import type { PageDef } from '../../paf/plugins/settings/app/app.tsx';
-import { BackupCard } from '../../paf/plugins/settings/app/backup/backup-card.tsx';
+import { backupApp } from '../../paf/plugins/settings/app/backup/backup';
 import { BACKUP_EXPORT_SHEET, BackupShareSheet } from '../../paf/plugins/settings/app/backup/backup-share.tsx';
-import { Section } from '../../paf/plugins/settings/app/components/section/section.tsx';
 import type { Tab } from '../../paf/plugins/settings/app/components/tab-bar/tab-bar.ts';
 import { useShell } from '../../paf/plugins/settings/app/context.tsx';
-import type { Section as PageSection } from '../../paf/plugins/settings/app/rows/page';
-import { SettingsRows } from '../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
-import { rowsShown } from '../../paf/plugins/settings/app/rows/settings-rows/settings-rows.ts';
-import { BACKUP_BYTES_MAX, backupApp } from './backup';
+import { SetupsPill, setupSheets } from '../../paf/plugins/settings/app/library/setup-sheets.tsx';
+import { SETUPS_SHEET } from '../../paf/plugins/settings/app/library/setups';
+import { SettingsPage } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
 import { BuildProvider } from './build/build.tsx';
-import { SETUP_SHEETS } from './build/sheets.tsx';
-import { SetupsPill } from './build/setups-pill.tsx';
-import { SETUPS_SHEET } from './build/setups';
 import { SlotSheet } from './build/slot-sheet.tsx';
 import { WatchSection } from './build/watch.tsx';
 import { FIRST_PAGE, MODEL, NAME, UUID } from './face';
@@ -28,6 +23,7 @@ import type { RuntimeAction, RuntimeState } from './face';
 import { LookPage } from './look/look.tsx';
 import { DATA_PICTURES } from './look/pictures';
 import type { RuntimeChange, RuntimeFace } from './model/doc';
+import { SETUP_RULES } from './model/setups';
 import { settingsSections } from './sections';
 import './skin/skin.scss';
 
@@ -43,13 +39,13 @@ const TABS: Tab[] = [
 ];
 
 /** The sheets the app opens by id: the Setups sheet with its sharing, and the backup's export. */
-const SHEETS = { ...SETUP_SHEETS, [BACKUP_EXPORT_SHEET]: BackupShareSheet };
+const SHEETS = { ...setupSheets(SETUP_RULES), [BACKUP_EXPORT_SHEET]: BackupShareSheet };
 
 /** What a save that left the setups out says, around its reason. */
 const REFUSED = { lead: 'Setups not saved.', tail: 'The watch keeps its last saved setups until then.' };
 
-/** The app a backup belongs to. */
-const BACKUP_APP = backupApp(NAME, UUID);
+/** The face a backup belongs to, and its groups, for the Backup card. */
+const BACKUP = { app: backupApp(NAME, UUID), backup: MODEL.backup };
 
 /**
  * The whole app, drawn from the store.
@@ -68,14 +64,14 @@ export function RuntimeApp() {
   const openSetups = useMemo(() => () => dispatch.current({ type: 'sheet', sheet: SETUPS_SHEET }), []);
   const pages: PageDef[] = [
     { id: 'look', title: 'Look', view: <LookPage open={state.open} pictures={DATA_PICTURES} openSetups={openSetups} /> },
-    { id: 'settings', title: 'Settings', view: <SettingsPage /> },
+    { id: 'settings', title: 'Settings', view: <RuntimeSettings /> },
   ];
 
   return (
     <BuildProvider>
       <AppFrame<RuntimeState, RuntimeAction>
         name={NAME}
-        pill={<SetupsPill />}
+        pill={<SetupsPill rules={SETUP_RULES} />}
         refused={REFUSED}
         resting={false}
         undoWorks={state.history.past.length > 0}
@@ -92,36 +88,14 @@ export function RuntimeApp() {
 }
 
 /**
- * The Settings page: each section the Build and Look pages do not draw, then the Backup card.
+ * The Settings page: each section the Build and Look pages and the Setups sheet do not draw, then the Backup
+ * card.
  *
  * @return The page.
  */
-function SettingsPage() {
+function RuntimeSettings() {
   const { page } = useShell<RuntimeFace, RuntimeChange, RuntimeState, RuntimeAction>();
   const sections = useMemo(() => settingsSections(page.sections), [page]);
 
-  return (
-    <>
-      {sections.map((section) => (
-        <SettingsCard key={section.id} section={section} />
-      ))}
-      <BackupCard app={BACKUP_APP} backup={MODEL.backup} most={BACKUP_BYTES_MAX} />
-    </>
-  );
-}
-
-/** One section's card, drawn only while a row in it shows, so a card never stands with its header over nothing. */
-function SettingsCard({ section }: { section: PageSection }) {
-  const { written } = useShell<RuntimeFace, RuntimeChange, RuntimeState, RuntimeAction>();
-
-  // the rows read the values the next save writes, the model's own keys included, as the rows inside do
-  if (rowsShown(section, written.values).length === 0) {
-    return null;
-  }
-
-  return (
-    <Section id={section.id} title={section.title}>
-      <SettingsRows section={section} />
-    </Section>
-  );
+  return <SettingsPage sections={sections} backup={BACKUP} />;
 }

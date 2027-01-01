@@ -87,14 +87,10 @@ jobs:
         working-directory: libs/panel-kit
         run: make spec
 
+      # Runtime's unit has Unity in paf/
       - name: Runtime C Specs
         working-directory: watchfaces/runtime
-        run: |
-          tag=$(node -p "require('./paf.config.json').framework")
-          git -c advice.detachedHead=false clone --quiet --depth 1 --filter=blob:none --sparse --branch "$tag" \
-            https://github.com/AKlitbo/pebble-app-framework.git "$RUNNER_TEMP/framework-runtime"
-          git -C "$RUNNER_TEMP/framework-runtime" sparse-checkout set tests/c/spec/unity
-          make spec UNITY="$RUNNER_TEMP/framework-runtime/tests/c/spec/unity"
+        run: make spec
 
   lint:
     runs-on: ubuntu-latest

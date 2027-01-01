@@ -5,12 +5,12 @@
  */
 
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
+import type { OpenAction, OpenState } from '../../../paf/plugins/settings/app/library/open-setup';
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
+import { SETUPS_SHEET } from '../../../paf/plugins/settings/app/library/setups';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import type { RuntimeLook } from '../model/look';
-import type { OpenAction, OpenState } from '../model/open';
 import { useBuild } from './build.tsx';
-import { SETUPS_SHEET } from './setups';
 import { slotTitle, slotViews } from './slots';
 import { PaintedWatch } from './painted.tsx';
 import './build.scss';

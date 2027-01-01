@@ -3,20 +3,21 @@
  *
  * A change that is refused, or that would leave the part as it was, hands the same part back, so it takes no
  * undo step. A change keeps every setup it does not touch as the same object, which is how an undo finds the
- * setup it changed and opens it.
+ * setup it changed and opens it. The Setups sheet's changes go to the settings plugin's setups over Runtime's
+ * rules, and the look changes are Runtime's own.
  */
 
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
-import { ROLE_NONE, cleanName } from '../../../paf/plugins/settings/app/library/role-library';
+import { SETUP_NOUN, SETUP_TAKES_AWAY, applySetupChange, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
-import { NAME_MAX, SETUP_COUNT, decodeLook } from './codec';
-import { SETUP_NOUN } from './doc';
-import type { Role, RuntimeChange, RuntimeFace, RuntimeSetup } from './doc';
-import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, lookName, sameLook, starterLook } from './look';
+import { SETUP_COUNT } from './codec';
+import type { RuntimeChange, RuntimeFace, RuntimeSetup } from './doc';
+import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, sameLook } from './look';
 import type { RuntimeLook } from './look';
+import { SETUP_RULES } from './setups';
 
 /** The changes that take something away, whose line carries Undo. A slot change only has one when Nothing takes a readout out. */
-export const TAKES_AWAY: readonly RuntimeChange['type'][] = ['start', 'copy', 'clear', 'import', 'slot'];
+export const TAKES_AWAY: readonly RuntimeChange['type'][] = [...SETUP_TAKES_AWAY, 'slot'];
 
 const NOTES = libraryNotes(SETUP_NOUN);
 
@@ -25,35 +26,12 @@ function inRange(value: number, count: number): boolean {
   return Number.isInteger(value) && value >= 0 && value < count;
 }
 
-/** The part with one setup replaced, every other setup kept as the same object. */
-function withSetup(face: RuntimeFace, index: number, setup: RuntimeSetup | null): RuntimeFace {
+/** The part with one setup's look replaced, keeping its name and every other setup as the same object. */
+function withLook(face: RuntimeFace, index: number, setup: RuntimeSetup, look: RuntimeLook): RuntimeFace {
   const setups = face.setups.slice();
 
-  setups[index] = setup;
+  setups[index] = { name: setup.name, look };
   return { ...face, setups };
-}
-
-/** The part with one setup's look replaced, keeping its name. */
-function withLook(face: RuntimeFace, index: number, setup: RuntimeSetup, look: RuntimeLook): RuntimeFace {
-  return withSetup(face, index, { name: setup.name, look });
-}
-
-/**
- * Gives a job to a setup. Day always needs a setup that holds a look, so it can only be handed to another one.
- * Night and Quiet Time can be handed to none.
- */
-function giveRole(face: RuntimeFace, role: Role, index: number): RuntimeFace | null {
-  const holds = inRange(index, SETUP_COUNT) && face.setups[index] !== null;
-
-  if (face[role] === index) {
-    return null;
-  }
-
-  if (role === 'day') {
-    return holds ? { ...face, day: index } : null;
-  }
-
-  return holds || index === ROLE_NONE ? { ...face, [role]: index } : null;
 }
 
 /** A change to the look of the setup it names, or null when it is refused or changes nothing. */
@@ -116,66 +94,6 @@ function lookChange(look: RuntimeLook, change: RuntimeChange): RuntimeLook | nul
   }
 }
 
-/** The part after a change, or null when the change is refused or changes nothing. */
-function changed(face: RuntimeFace, change: RuntimeChange): RuntimeFace | null {
-  if (change.type === 'role') {
-    return giveRole(face, change.role, change.setup);
-  }
-
-  if (!inRange(change.setup, SETUP_COUNT)) {
-    return null;
-  }
-
-  const setup = face.setups[change.setup];
-
-  // a new look keeps the setup's own name, since the wearer named the setup and not the look in it
-  switch (change.type) {
-    case 'start': {
-      const look = starterLook(change.starter);
-
-      return look ? withSetup(face, change.setup, { name: setup?.name ?? '', look }) : null;
-    }
-
-    case 'copy': {
-      const from = inRange(change.from, SETUP_COUNT) && change.from !== change.setup ? face.setups[change.from] : null;
-
-      return from ? withSetup(face, change.setup, { name: setup?.name ?? '', look: copyLook(from.look) }) : null;
-    }
-
-    case 'import': {
-      const look = typeof change.code === 'string' ? decodeLook(change.code.trim()) : null;
-
-      return look ? withSetup(face, change.setup, { name: setup?.name ?? '', look }) : null;
-    }
-
-    case 'clear': {
-      // the watch always wears a Day setup, so the job has to go to another one first
-      if (!setup || change.setup === face.day) {
-        return null;
-      }
-
-      const cleared = withSetup(face, change.setup, null);
-
-      cleared.night = face.night === change.setup ? ROLE_NONE : face.night;
-      cleared.quiet = face.quiet === change.setup ? ROLE_NONE : face.quiet;
-      return cleared;
-    }
-
-    case 'rename': {
-      const name = cleanName(typeof change.name === 'string' ? change.name : '', NAME_MAX);
-
-      // a name that trims back to the one it has, such as a space typed on the end, takes no undo step
-      return setup && name !== setup.name ? withSetup(face, change.setup, { name, look: setup.look }) : null;
-    }
-
-    default: {
-      const look = setup ? lookChange(setup.look, change) : null;
-
-      return setup && look ? withLook(face, change.setup, setup, look) : null;
-    }
-  }
-}
-
 /**
  * Makes one change to Runtime's part.
  *
@@ -184,45 +102,19 @@ function changed(face: RuntimeFace, change: RuntimeChange): RuntimeFace | null {
  * @return The new part, or the same one for a change that was refused or changed nothing, with its line.
  */
 export function applyChange(face: RuntimeFace, change: RuntimeChange): FaceOutcome<RuntimeFace> {
-  const next = changed(face, change);
+  if (isSetupChange(change)) {
+    return applySetupChange(SETUP_RULES, face, change);
+  }
 
-  if (!next) {
+  const setup = inRange(change.setup, SETUP_COUNT) ? face.setups[change.setup] : null;
+  const look = setup ? lookChange(setup.look, change) : null;
+
+  if (!setup || !look) {
     return { face };
   }
 
-  const note = noteOf(face, change);
+  const next = withLook(face, change.setup, setup, look);
 
-  return note ? { face: next, note } : { face: next };
-}
-
-/**
- * The line a change that went in shows, naming what changed, or none for a change that takes nothing away.
- * A starter goes by its desktop and look, and a copy by the name its Copy button gave the setup it came from.
- */
-function noteOf(face: RuntimeFace, change: RuntimeChange): string | undefined {
-  switch (change.type) {
-    case 'start': {
-      const look = starterLook(change.starter);
-
-      return look ? NOTES.started(lookName(look)) : undefined;
-    }
-
-    case 'copy': {
-      const from = face.setups[change.from];
-
-      return from ? NOTES.copied(from.name || lookName(from.look)) : undefined;
-    }
-
-    case 'import':
-      return NOTES.took;
-
-    case 'clear':
-      return NOTES.cleared;
-
-    case 'slot':
-      return change.removed ? NOTES.removed(change.removed) : undefined;
-
-    default:
-      return undefined;
-  }
+  // only Nothing taking a readout out of a slot says so, with Undo
+  return change.type === 'slot' && change.removed ? { face: next, note: NOTES.removed(change.removed) } : { face: next };
 }

@@ -8,13 +8,8 @@
  */
 
 import type { SavedSetup, SetupJobs } from '../../../paf/plugins/settings/app/library/setup-library';
-import type { Noun, Role } from '../../../paf/plugins/settings/app/library/role-library';
+import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
 import type { RuntimeLook } from './look';
-
-export type { Role } from '../../../paf/plugins/settings/app/library/role-library';
-
-/** What Runtime calls an entry of its library. */
-export const SETUP_NOUN: Noun = { one: 'Setup', many: 'Setups' };
 
 /** One saved setup: the name the wearer gave it, empty for one called by its look, and the look. */
 export type RuntimeSetup = SavedSetup<RuntimeLook>;
@@ -32,7 +27,8 @@ export interface RuntimeFace extends SetupJobs<RuntimeLook> {
 }
 
 /**
- * One change to Runtime's part. A look change names the setup it changes, which is the one open in the page.
+ * One change to Runtime's part: a change to the look of the setup it names, which is the one open in the page,
+ * or one the Setups sheet makes.
  */
 export type RuntimeChange =
   /** Puts a setup on a desktop. Its slots and both themes stay as they are. */
@@ -52,14 +48,4 @@ export type RuntimeChange =
    * other slot. Left out, it trades the picks as they are.
    */
   | { type: 'swap'; setup: number; from: number; to: number; shown?: [number, number] }
-  /** Replaces a setup with a starter, one of STARTERS. */
-  | { type: 'start'; setup: number; starter: string }
-  /** Replaces a setup with a copy of another one's look. */
-  | { type: 'copy'; setup: number; from: number }
-  /** Empties a setup, and takes Night and Quiet Time off it. */
-  | { type: 'clear'; setup: number }
-  | { type: 'rename'; setup: number; name: string }
-  /** Gives a job to a setup, or ROLE_NONE to take Night or Quiet Time off every setup. */
-  | { type: 'role'; role: Role; setup: number }
-  /** Replaces a setup with the look a pasted setup code holds. */
-  | { type: 'import'; setup: number; code: string };
+  | SetupChange;

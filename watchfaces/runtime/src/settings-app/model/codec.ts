@@ -44,8 +44,8 @@ export function encodeLook(look: RuntimeLook): string {
  * reader does. Leading zeros read as the watch reads them. Nothing writes them, since a look is always written
  * back through `encodeLook`, so the text that reaches the watch is never longer than its 24 byte field.
  *
- * @param code The code, or "0" for no setup.
- * @return The look, or null for "0" and for a code that does not read.
+ * @param code The code, or "-" for no setup.
+ * @return The look, or null for "-" and for a code that does not read.
  */
 export function decodeLook(code: string): RuntimeLook | null {
   const parts = typeof code === 'string' ? code.split(',') : [];

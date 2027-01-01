@@ -115,8 +115,8 @@ typedef struct RuntimeRoleSettings
 {
     uint8_t      version;                        ///< the roles blob's own version
     RoleSchedule schedule;                       ///< when night comes
-    char         night_setup[RUNTIME_SETUP_LEN]; ///< the Night setup's code, or "0"
-    char         quiet_setup[RUNTIME_SETUP_LEN]; ///< the Quiet Time setup's code, or "0"
+    char         night_setup[RUNTIME_SETUP_LEN]; ///< the Night setup's code, or a marker for none
+    char         quiet_setup[RUNTIME_SETUP_LEN]; ///< the Quiet Time setup's code, or a marker for none
 } RuntimeRoleSettings;
 
 // the roles blob's first size. fields are append-only so this never changes
@@ -131,15 +131,15 @@ _Static_assert(offsetof(RuntimeRoleSettings, quiet_setup) == 28, "the Quiet Time
 static RuntimeRoleSettings s_roles;
 
 // a setup code's field. the codes start on "0" rather than empty, since the loader ignores an empty
-// string sent for a field whose default is not empty
+// string sent for a field whose default is not empty. "0" and the page's "-" both read as no setup
 #define SETUP_FIELD(member, key) \
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_##key, .type = SETTING_CSTRING, \
       .offset = offsetof(RuntimeRoleSettings, member), .size = RUNTIME_SETUP_LEN, .default_str = "0" }
 
-// night never comes until the wearer picks when, and 21:00 to 07:00 waits for them if they pick set times
+// the schedule starts on what the settings page opens with, so night never comes until the wearer picks when
 static const SettingField s_role_fields[] = {
     ROLE_SCHEDULE_FIELDS(RuntimeRoleSettings, schedule, APPEARANCE_NIGHT_MODE, APPEARANCE_NIGHT_START,
-                         APPEARANCE_NIGHT_END, NIGHT_SCHED_OFF, 42, 14),
+                         APPEARANCE_NIGHT_END),
     SETUP_FIELD(night_setup, APPEARANCE_NIGHT_SETUP),
     SETUP_FIELD(quiet_setup, APPEARANCE_QUIET_SETUP),
 };

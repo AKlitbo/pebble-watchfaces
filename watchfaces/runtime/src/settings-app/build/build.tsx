@@ -10,9 +10,9 @@ import { createContext } from 'preact';
 import type { ComponentChildren } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
+import type { OpenAction, OpenState } from '../../../paf/plugins/settings/app/library/open-setup';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import type { RuntimeLook } from '../model/look';
-import type { OpenAction, OpenState } from '../model/open';
 import { chipFor } from './palette';
 import { openLook, pickChange, slotViews, swapChange } from './slots';
 

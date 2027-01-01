@@ -12,6 +12,7 @@
 import { describe, expect, test } from 'vitest';
 import config from '../pkjs/config';
 import { filedGroups } from '../../paf/plugins/settings/app/backup/backup';
+import { setupRows } from '../../paf/plugins/settings/app/library/setups';
 import { readPage } from '../../paf/plugins/settings/app/rows/page';
 import { writeDoc } from '../../paf/plugins/settings/app/store/doc';
 import { readSettings } from '../../paf/plugins/settings/app/store/values';
@@ -21,7 +22,7 @@ import { STYLE_KEYS } from './look/look.ts';
 import { MODEL_KEYS, runtimeModel } from './model/model';
 import { loadOpening, openFace } from './model/testing/fixtures';
 import type { OpeningName } from './model/testing/fixtures';
-import { KEPT_TYPES, settingsSections, setupRows } from './sections';
+import { KEPT_TYPES, settingsSections } from './sections';
 
 /** The page as the phone folds it for the watch. */
 const PAGE = readPage(config, 'emery', KEPT_TYPES);
@@ -47,8 +48,8 @@ describe('settingsSections', () => {
     expect(result).toEqual([]);
   });
 
-  /** The page reads as Gridlock's, the clock first and Bluetooth last. */
-  test('draws its sections in Gridlock’s order', () => {
+  /** The page reads as every face's Settings page does, the clock first and Bluetooth last. */
+  test('draws its sections in the Settings page’s order', () => {
     const result = settingsSections(PAGE.sections).map((section) => section.id);
 
     expect(result).toEqual(['clock', 'weather', 'weather-location', 'bluetooth']);

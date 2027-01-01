@@ -8,15 +8,16 @@
 
 import { displayName, uuid } from '../../pebble.appinfo.json';
 import type { BackupModel } from '../../paf/plugins/settings/app/backup/backup';
+import { openAfter, reduceOpen, startOpen } from '../../paf/plugins/settings/app/library/open-setup';
+import type { OpenAction, OpenState } from '../../paf/plugins/settings/app/library/open-setup';
 import type { Doc } from '../../paf/plugins/settings/app/store/doc';
 import { makeShellReducer, startShell } from '../../paf/plugins/settings/app/store/shell';
 import type { ShellAction, ShellState, Toast } from '../../paf/plugins/settings/app/store/shell';
 import type { FaceModel } from '../../paf/plugins/settings/app/types';
-import { runtimeBackup } from './backup';
+import { RUNTIME_BACKUP } from './backup';
+import { SETUP_COUNT } from './model/codec';
 import type { RuntimeChange, RuntimeFace } from './model/doc';
 import { runtimeModel } from './model/model';
-import { openAfter, openSetup, startOpen } from './model/open';
-import type { OpenAction, OpenState } from './model/open';
 
 /** The face's name, for the title bar, the page's title, and a backup. */
 export const NAME: string = displayName;
@@ -31,15 +32,11 @@ export type RuntimeState = ShellState<RuntimeFace, RuntimeChange> & OpenState;
 export type RuntimeAction = OpenAction;
 
 /** Runtime's model with its backup. */
-export const MODEL: FaceModel<RuntimeFace, RuntimeChange> & { backup: BackupModel<RuntimeFace> } = (() => {
-  const model = runtimeModel();
-
-  return { ...model, backup: runtimeBackup(model) };
-})();
+export const MODEL: FaceModel<RuntimeFace, RuntimeChange> & { backup: BackupModel<RuntimeFace> } = { ...runtimeModel(), backup: RUNTIME_BACKUP };
 
 /** The shell's reducer with opening a setup as the page's own action, and the setup an undo changed opened after it. */
 const shellReduce = makeShellReducer<RuntimeFace, RuntimeChange, Toast<RuntimeChange>, RuntimeState, RuntimeAction>(MODEL, {
-  reduce: openSetup,
+  reduce: (state, action) => reduceOpen(state, action, SETUP_COUNT),
   after: openAfter,
 });
 

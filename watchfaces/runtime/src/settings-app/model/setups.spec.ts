@@ -1,23 +1,23 @@
 /**
- * Specs for the Setups sheet and pill: each control in the library sheet's view, run through the store.
+ * Specs for Runtime's setups as the settings plugin's Setups sheet and pill draw them, run through the store.
  *
- * The sheet is the framework's, so what is Runtime's own is the view: which change each control makes on the
- * open setup, the starters, and the setup code it shares. Each control that changes the part has to be one
- * undo step.
+ * The sheet and its rules are the framework's, so what is Runtime's own is the rules it hands over: the
+ * starters, the setup code it shares and reads back, and the names a setup goes by. A change the sheet makes
+ * has to reach Runtime's model as one undo step.
  */
 
 import { describe, expect, test } from 'vitest';
-import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
-import type { RuntimeChange } from '../model/doc';
-import { NOT_A_CODE, SETUP_EXPORT_SHEET, copyName, pillLabel, readImport, setupsView } from './setups';
-import { faceOf, recorder, run, startStore } from './testing/store';
-import type { BuildAction, BuildState } from './testing/store';
+import { SETUP_EXPORT_SHEET, pillWords, readSetupImport, setupsView } from '../../../paf/plugins/settings/app/library/setups';
+import type { RuntimeChange } from './doc';
+import { faceOf, recorder, run, startStore } from '../build/testing/store';
+import type { BuildAction, BuildState } from '../build/testing/store';
+import { SETUP_RULES } from './setups';
 
 /** The sheet's view over the store, and what each of its controls sent. */
 function viewOf(state: BuildState) {
   const heard = recorder();
 
-  return { heard: heard.heard, view: setupsView({ face: faceOf(state), open: state.open, change: heard.change, dispatch: heard.dispatch }) };
+  return { heard: heard.heard, view: setupsView(SETUP_RULES, { face: faceOf(state), open: state.open, change: heard.change, dispatch: heard.dispatch }) };
 }
 
 /** Runs what a control sent through the store. */
@@ -49,42 +49,12 @@ describe('Copy', () => {
 
     expect(result).toEqual({ desktop: 2, theme: 4, desktopTheme: 2, slots: [8, 3, 22, 21] });
   });
-});
 
-describe('Clear', () => {
-  /** The watch always wears a Day setup, so a Clear that reached the Day setup anyway must take no step. */
-  test('on the Day setup changes nothing', () => {
-    const state = startStore('app-five-full');
-    const { heard, view } = viewOf(state);
+  /** The pill's short name would leave two unnamed setups on one desktop reading the same on the Copy button. */
+  test('names an unnamed setup by its desktop and look', () => {
+    const result = viewOf(run(startStore('app-five-full'), { type: 'openSetup', setup: 3 })).view.copyName;
 
-    view.clear();
-    const result = after(state, heard);
-
-    expect([faceOf(result), result.history.past.length]).toEqual([faceOf(state), 0]);
-  });
-
-  /** Clearing the Night setup has to take the job with it, or the watch would wear an empty setup tonight. */
-  test('empties the Night setup and takes the Night job off it', () => {
-    const state = run(startStore('app-five-full'), { type: 'openSetup', setup: 1 });
-    const { heard, view } = viewOf(state);
-
-    view.clear();
-    const face = faceOf(after(state, heard));
-
-    expect([face.setups[1], face.night]).toEqual([null, ROLE_NONE]);
-  });
-});
-
-describe('Use For', () => {
-  /** Giving Night to the open setup is what makes the watch wear it at night, so it has to land as one step. */
-  test('gives the Night job to the open setup as one undo step', () => {
-    const state = run(startStore('app-five-full'), { type: 'openSetup', setup: 4 });
-    const { heard, view } = viewOf(state);
-
-    view.setRole('night', 4);
-    const result = after(state, heard);
-
-    expect([faceOf(result).night, result.history.past.length]).toEqual([4, 1]);
+    expect(result).toBe('Desktop 2000 Dark');
   });
 });
 
@@ -101,7 +71,7 @@ describe('sharing', () => {
   /** A pasted code replaces the open setup, as one step its toast can undo. */
   test('imports a pasted code onto the open setup', () => {
     const state = run(startStore('app-five-full'), { type: 'openSetup', setup: 3 });
-    const read = readImport(faceOf(state), state.open, ' 4,0,3,1,1,1,1 ');
+    const read = readSetupImport(SETUP_RULES, faceOf(state), state.open, ' 4,0,3,1,1,1,1 ');
 
     const result = faceOf(run(state, { type: 'change', change: read.change as RuntimeChange })).setups[3]?.look;
 
@@ -112,20 +82,9 @@ describe('sharing', () => {
   test('says a text that is not a code is not one', () => {
     const state = startStore('app-five-full');
 
-    const result = readImport(faceOf(state), state.open, '4,0,9,1,1,1,1');
+    const result = readSetupImport(SETUP_RULES, faceOf(state), state.open, '4,0,9,1,1,1,1');
 
-    expect(result).toEqual({ change: null, words: NOT_A_CODE });
-  });
-});
-
-describe('copyName', () => {
-  /** The pill's short name would leave two unnamed setups on one desktop reading the same on the Copy button. */
-  test('names an unnamed setup by its desktop and look, and a named one by its name', () => {
-    const face = faceOf(startStore('app-five-full'));
-
-    const result = [copyName(face, 0), copyName(face, 1)];
-
-    expect(result).toEqual(['Desktop 2000 Dark', 'Bedside']);
+    expect(result).toEqual({ change: null, words: 'The text is not a setup code exported from Runtime.' });
   });
 });
 
@@ -135,14 +94,14 @@ describe('the pill and the name box', () => {
    * it wears follows its jobs on the line under it, so the pill still says which of the desktop's looks it is.
    */
   test('names an unnamed setup by its desktop, with its jobs and then its look', () => {
-    const result = pillLabel(faceOf(startStore('app-five-full')), 0);
+    const result = pillWords(SETUP_RULES, faceOf(startStore('app-five-full')), 0);
 
     expect(result).toEqual({ name: 'Desktop 2000', roles: 'Day, Dark' });
   });
 
   /** A spare setup has no jobs, so its line shows the look alone rather than nothing. */
   test('shows a spare setup’s look on its own', () => {
-    const result = pillLabel(faceOf(startStore('app-five-full')), 3);
+    const result = pillWords(SETUP_RULES, faceOf(startStore('app-five-full')), 3);
 
     expect(result).toEqual({ name: 'Desktop 95', roles: 'Classic' });
   });

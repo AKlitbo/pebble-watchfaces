@@ -41,7 +41,8 @@ describe('decodeLook', () => {
    * the wrist never wears.
    */
   test.each([
-    ['the marker for no setup', '0'],
+    ['the marker for no setup', '-'],
+    ['the zero the watch starts on with no setup', '0'],
     ['an empty code', ''],
     ['a desktop past the six', '6,0,0,0,0,0,0'],
     ['a VS Code theme past the seven', '0,7,0,0,0,0,0'],

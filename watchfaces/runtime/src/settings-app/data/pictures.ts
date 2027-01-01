@@ -37,13 +37,3 @@ export function watchPicture(look: Pick<RuntimeLook, 'desktop' | 'theme' | 'desk
 export function lookCard(look: Pick<RuntimeLook, 'desktop' | 'theme' | 'desktopTheme'>): string {
   return `cards/${stemOf(look)}.png`;
 }
-
-/**
- * A desktop's card, the desktop in its first look: Dark for VS Code and Classic for the rest.
- *
- * @param desktop The desktop.
- * @return The picture's name, such as `cards/vscode-dark.png`.
- */
-export function desktopCard(desktop: number): string {
-  return lookCard({ desktop, theme: 0, desktopTheme: 0 });
-}

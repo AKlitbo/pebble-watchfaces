@@ -5,12 +5,13 @@
  * Every pick lands in the open setup, which need not be the Day setup the watch wears now.
  */
 
+import { setupName } from '../../../paf/plugins/settings/app/library/setups';
 import type { Page, Row, Section } from '../../../paf/plugins/settings/app/rows/page';
-import { setupName } from '../build/setups';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import { DESKTOP_BATTERY } from '../data/desktop-colours.g';
 import { DESKTOP_NAMES, DESKTOP_THEME_NAMES, DESKTOP_VSCODE, THEME_NAMES } from '../model/look';
 import type { RuntimeLook } from '../model/look';
+import { SETUP_RULES } from '../model/setups';
 import type { LookPictures } from './pictures';
 
 /** One card on the Look page. */
@@ -51,7 +52,7 @@ const DESKTOP_THEME_ORDER: readonly number[] = [0, 2, 1, 3];
  * @return The badge, such as On Bedside, or On Setup 3 for an empty one.
  */
 export function badgeOf(face: RuntimeFace, open: number): string {
-  return 'On ' + setupName(face, open);
+  return 'On ' + setupName(SETUP_RULES, face, open);
 }
 
 /**

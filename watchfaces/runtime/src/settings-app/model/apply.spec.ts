@@ -2,14 +2,13 @@
  * Specs for each change to Runtime's part.
  *
  * Each change is a plain function, so every rule a wearer meets on the Build page, the Look page, and the Setups
- * sheet can be pinned here with no page. The ones worth pinning are what a change keeps (a desktop change keeps
- * the slots and both themes), what it refuses (the Day setup can never be emptied), what a fresh setup starts
- * on (every slot on Default), and that a change keeps the setups it leaves alone, which is how an undo finds
- * the setup it changed.
+ * sheet can be pinned here with no page. The Setups sheet's rules are the settings plugin's, so what is Runtime's
+ * own is a look change, what it keeps (a desktop change keeps the slots and both themes) and refuses, what a
+ * fresh setup starts on (every slot on Default), how a pasted code reads, and the names its lines give. A change
+ * keeps the setups it leaves alone, which is how an undo finds the setup it changed.
  */
 
 import { describe, expect, test } from 'vitest';
-import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
 import { applyChange } from './apply';
 import type { RuntimeChange, RuntimeFace } from './doc';
 import { loadOpening, openFace } from './testing/fixtures';
@@ -95,114 +94,37 @@ describe('a look change', () => {
   });
 });
 
-describe('Start Fresh', () => {
+describe('a setup change', () => {
   /** Every setting stays Default until the wearer sets it, so a fresh setup copies nothing from anywhere. */
-  test('starts a setup on its desktop with both themes on their first and every slot on Default', () => {
+  test('that starts a setup over puts it on its desktop with both themes on their first and every slot on Default', () => {
     const result = after(fromClay(), { type: 'start', setup: 2, starter: 'norton' }).setups[2];
 
     expect(result).toEqual({ name: '', look: { desktop: 3, theme: 0, desktopTheme: 0, slots: [0, 0, 0, 0] } });
   });
 
-  /** Starting a setup over replaces its look, but the jobs it does are the wearer's choice and stay. */
-  test('keeps the jobs of the setup it starts over', () => {
-    const result = after(full(), { type: 'start', setup: 1, starter: 'vscode' }).night;
-
-    expect(result).toBe(1);
-  });
-
-  /** A starter the face does not have must not empty or change a setup. */
-  test('refuses a starter it does not have', () => {
-    const face = fromClay();
-
-    const result = after(face, { type: 'start', setup: 1, starter: 'amiga' });
-
-    expect(result).toBe(face);
-  });
-});
-
-describe('a setup change', () => {
   /** A copy has to be its own look, or editing one setup would edit the other. */
   test('that copies another setup gives it its own copy of the look', () => {
-    const face = after(full(), { type: 'copy', setup: 3, from: 0 });
+    const face = after(full(), { type: 'copySetup', setup: 3, from: 0 });
 
     const result = after(face, { type: 'slot', setup: 3, slot: 0, pick: 1 }).setups[0]?.look.slots;
 
     expect(result).toEqual([8, 3, 22, 21]);
   });
 
-  /** The watch always wears a Day setup, so emptying it would leave nothing to wear. */
-  test('that clears the Day setup is refused', () => {
-    const face = full();
-
-    const result = after(face, { type: 'clear', setup: 0 });
-
-    expect(result).toBe(face);
-  });
-
-  /** A job left on an emptied setup would send the watch no setup while the page still named one. */
-  test('that clears the Night setup takes the Night job off', () => {
-    const result = after(full(), { type: 'clear', setup: 1 });
-
-    expect([result.setups[1], result.night]).toEqual([null, ROLE_NONE]);
-  });
-
-  /** A trailing space must not count as a new name, or typing one would take an undo step. */
-  test('that renames a setup keeps the name trimmed', () => {
-    const result = after(full(), { type: 'rename', setup: 3, name: '  Gym  ' }).setups[3]?.name;
-
-    expect(result).toBe('Gym');
-  });
-
   /** A pasted code is read as the watch reads it, so a setup imported here is the one the wrist will wear. */
   test('that imports a code replaces the setup with its look', () => {
-    const result = after(fromClay(), { type: 'import', setup: 1, code: ' 1,0,3,0,5,23,0 ' }).setups[1];
+    const result = after(fromClay(), { type: 'importSetup', setup: 1, code: ' 1,0,3,0,5,23,0 ' }).setups[1];
 
     expect(result).toEqual({ name: '', look: { desktop: 1, theme: 0, desktopTheme: 3, slots: [0, 5, 23, 0] } });
-  });
-
-  /** The wearer named the setup, not the look in it, so a new look that wiped the name would lose their label. */
-  test.each<[string, RuntimeChange]>([
-    ['Start Fresh', { type: 'start', setup: 1, starter: 'vscode' }],
-    ['Copy', { type: 'copy', setup: 1, from: 0 }],
-    ['Import', { type: 'import', setup: 1, code: '1,0,3,0,5,23,0' }],
-  ])('from %s keeps the name of the setup it replaces', (_name, change) => {
-    const result = after(full(), change).setups[1]?.name;
-
-    expect(result).toBe('Bedside');
   });
 
   /** A code the watch would refuse must not empty or change the setup it was pasted into. */
   test('that imports a code the watch refuses is refused', () => {
     const face = full();
 
-    const result = after(face, { type: 'import', setup: 3, code: '1,0,3,0,5,24,0' });
+    const result = after(face, { type: 'importSetup', setup: 3, code: '1,0,3,0,5,24,0' });
 
     expect(result).toBe(face);
-  });
-});
-
-describe('a job', () => {
-  /** Day always needs a look to wear, so it can never move to an empty setup. */
-  test('of Day is refused for an empty setup', () => {
-    const face = fromClay();
-
-    const result = after(face, { type: 'role', role: 'day', setup: 1 });
-
-    expect(result).toBe(face);
-  });
-
-  /** Taking Night off every setup is how the wearer stops the watch switching at night. */
-  test('of Night can go to no setup at all', () => {
-    const result = after(full(), { type: 'role', role: 'night', setup: ROLE_NONE }).night;
-
-    expect(result).toBe(ROLE_NONE);
-  });
-
-  /** One setup can do Day and Night at once, which is how a wearer keeps one look at every hour. */
-  test('of Night can go to the Day setup', () => {
-    const result = after(full(), { type: 'role', role: 'night', setup: 0 });
-
-    expect([result.day, result.night]).toEqual([0, 0]);
   });
 });
 
@@ -210,10 +132,10 @@ describe('the line a change shows', () => {
   /** The toast names what changed, so a wearer who tapped the wrong thing can tell before they reach for Undo. */
   test.each<[string, RuntimeChange, string]>([
     ['Start Fresh', { type: 'start', setup: 1, starter: 'norton' }, 'Started from DOS Classic'],
-    ['Copy from a named setup', { type: 'copy', setup: 3, from: 1 }, 'Copied from Bedside'],
-    ['Copy from an unnamed setup', { type: 'copy', setup: 1, from: 0 }, 'Copied from Desktop 2000 Dark'],
-    ['Clear', { type: 'clear', setup: 1 }, 'Cleared the setup'],
-    ['Import', { type: 'import', setup: 1, code: '1,0,3,0,5,23,0' }, 'Took the setup'],
+    ['Copy from a named setup', { type: 'copySetup', setup: 3, from: 1 }, 'Copied from Bedside'],
+    ['Copy from an unnamed setup', { type: 'copySetup', setup: 1, from: 0 }, 'Copied from Desktop 2000 Dark'],
+    ['Clear', { type: 'clearSetup', setup: 1 }, 'Cleared the setup'],
+    ['Import', { type: 'importSetup', setup: 1, code: '1,0,3,0,5,23,0' }, 'Took the setup'],
     ['Nothing in a slot', { type: 'slot', setup: 0, slot: 0, pick: 21, removed: 'Wind' }, 'Removed Wind'],
   ])('after %s names what changed', (_name, change, line) => {
     const result = applyChange(full(), change).note;

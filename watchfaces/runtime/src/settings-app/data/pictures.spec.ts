@@ -13,7 +13,7 @@ import { readSettingsPage } from '../../../paf/tools/manifest/build-manifests';
 import { pageAssetFiles } from '../../../paf/tools/pkjs/own-page';
 import { GLYPH_ICONS } from '../build/paint';
 import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, THEME_COUNT } from '../model/look';
-import { desktopCard, lookCard, watchPicture } from './pictures';
+import { lookCard, watchPicture } from './pictures';
 import data from './settings-data.g';
 
 /** The face's root, where the asset paths are read from. */
@@ -26,13 +26,11 @@ function served(): Set<string> {
   return new Set(Object.keys(pageAssetFiles(assets, 'runtime')));
 }
 
-/** Every name the page can ask for: each look's Build watch and card for every theme pair a setup can hold, and each desktop's card. */
+/** Every name the page can ask for: each look's Build watch and card for every theme pair a setup can hold. */
 function asked(): string[] {
   const names: string[] = [];
 
   for (let desktop = 0; desktop < DESKTOP_COUNT; desktop++) {
-    names.push(desktopCard(desktop));
-
     for (let theme = 0; theme < THEME_COUNT; theme++) {
       for (let desktopTheme = 0; desktopTheme < DESKTOP_THEME_COUNT; desktopTheme++) {
         const look = { desktop, theme, desktopTheme };

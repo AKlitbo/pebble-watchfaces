@@ -8,7 +8,7 @@
  * and the restore, so every key keeps its form and its default.
  */
 import buildConfig from '../../paf/ts/pkjs/config-builder';
-import { NIGHT_MODE, nightScheduleRows } from '../../paf/ts/clay/night-schedule-rows';
+import { nightScheduleRows } from '../../paf/ts/clay/night-schedule-rows';
 import type { ClayOption } from '../../paf/ts/clay/types';
 
 // what a readout slot can show, grouped the way the dropdown lists them. each value is the watch's
@@ -156,8 +156,8 @@ const config = buildConfig({
         },
       ],
     },
-    // when the Night setup takes over, which the Setups sheet draws under Use For. Never is the default, as
-    // Gridlock's is, so a Night setup does nothing until the wearer says when. 21:00 and 07:00
+    // when the Night setup takes over, which the Setups sheet draws under Use For. the rows start on Never,
+    // so a Night setup does nothing until the wearer says when
     {
       'type': 'section',
       'items': [
@@ -165,7 +165,6 @@ const config = buildConfig({
         ...nightScheduleRows({
           keys: { mode: 'APPEARANCE_NIGHT_MODE', start: 'APPEARANCE_NIGHT_START', end: 'APPEARANCE_NIGHT_END' },
           noun: { one: 'Setup', many: 'Setups' },
-          defaults: { mode: NIGHT_MODE.never, start: 42, end: 14 },
         }),
       ],
     },

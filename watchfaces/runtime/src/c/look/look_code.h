@@ -4,8 +4,8 @@
  * "1,0,3,0,5,23,0".
  *
  * A look is the desktop, the VS Code theme, the Desktop Theme, and the four slot picks, in that order.
- * The settings page sends "0" for a role with no setup. This header needs nothing from the SDK, so the
- * reader has a host spec beside it.
+ * The settings page sends "-" for a role with no setup, and the watch starts on "0", which reads the
+ * same. This header needs nothing from the SDK, so the reader has a host spec beside it.
  *
  * @ingroup watchface-vscode
  */
@@ -53,7 +53,7 @@ _Static_assert(sizeof(RuntimeLook) == LOOK_CODE_NUMBERS, "a look is one byte for
  * The whole code is refused when any number in it is missing, extra, or past its limit, so a damaged
  * one means no setup and the watch keeps the day look.
  *
- * @param code The code, or "0" for no setup. NULL reads as no setup.
+ * @param code The code, or "-" or "0" for no setup. NULL reads as no setup.
  * @param out Receives the look. Left as it was when the code is refused.
  * @return True when the code held a whole look.
  */

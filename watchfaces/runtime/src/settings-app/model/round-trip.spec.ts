@@ -28,8 +28,11 @@ const WATCH_KEYS = [
   'APPEARANCE_QUIET_SETUP',
 ];
 
-/** What the watch holds with no setups saved: no Night or Quiet Time setup. */
-const NO_ROLES = ['0', '0'];
+/**
+ * No Night or Quiet Time setup. The save sends a dash for a job with no setup, which the watch reads as no
+ * setup just as it reads the "0" it starts on.
+ */
+const NO_ROLES = ['-', '-'];
 
 /** The watch's defaults for the look: VS Code in Dark, Classic, and every slot on Default. */
 const DEFAULT_LOOK = ['0', '0', '0', '0', '0', '0', '0'];
@@ -50,9 +53,9 @@ const HELD: Record<OpeningName, string[]> = {
   'weather-plugin': [...DEFAULT_LOOK, ...NO_ROLES],
   'app-five-full': [...CLAY_LOOK, '3,0,1,21,21,15,0', '0,5,0,0,0,0,0'],
   // the Night job named an empty row and the phone had sent no code for it
-  'app-night-empty': [...CLAY_LOOK, '0', '0'],
-  // the watch refused the damaged code as no setup, which "0" says too
-  'app-damaged-code': [...CLAY_LOOK, '0', '0'],
+  'app-night-empty': [...CLAY_LOOK, ...NO_ROLES],
+  // the watch refused the damaged code as no setup, which the dash says too
+  'app-damaged-code': [...CLAY_LOOK, ...NO_ROLES],
 };
 
 /** The keys of the model's the watch reads, as one save writes them after the page opened on an opening. */

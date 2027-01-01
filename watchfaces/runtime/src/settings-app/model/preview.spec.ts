@@ -9,14 +9,15 @@
  */
 
 import { describe, expect, test } from 'vitest';
+import { openAfter, reduceOpen, startOpen } from '../../../paf/plugins/settings/app/library/open-setup';
+import type { OpenAction, OpenState } from '../../../paf/plugins/settings/app/library/open-setup';
 import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';
 import { makeShellReducer, startShell } from '../../../paf/plugins/settings/app/store/shell';
 import type { ShellState, Toast } from '../../../paf/plugins/settings/app/store/shell';
 import { applyChange } from './apply';
+import { SETUP_COUNT } from './codec';
 import type { RuntimeChange, RuntimeFace } from './doc';
 import { runtimeModel } from './model';
-import { openAfter, openSetup, startOpen } from './open';
-import type { OpenAction, OpenState } from './open';
 import { loadOpening, openFace } from './testing/fixtures';
 
 type State = ShellState<RuntimeFace, RuntimeChange> & OpenState;
@@ -41,7 +42,7 @@ describe('opening a setup', () => {
   /** The page sends a preview only for a new Doc, so opening the Night setup must leave the Doc as it was. */
   test('leaves the Doc as it was, so nothing is sent', () => {
     const reduce = makeShellReducer<RuntimeFace, RuntimeChange, Toast<RuntimeChange>, State, OpenAction>(runtimeModel(), {
-      reduce: openSetup,
+      reduce: (state, action) => reduceOpen(state, action, SETUP_COUNT),
       after: openAfter,
     });
     const face = everyday();

@@ -17,6 +17,7 @@ import {
   NO_SETUP,
 } from '../../../paf/plugins/settings/app/library/setup-library';
 import { ROLE_NONE } from '../../../paf/plugins/settings/app/library/role-library';
+import { readChoice, readText } from '../../../paf/plugins/settings/app/store/values';
 import { SETUP_CODES, SETUP_COUNT } from './codec';
 import type { RuntimeFace, RuntimeSetup } from './doc';
 import {
@@ -28,7 +29,6 @@ import {
   sameLook,
 } from './look';
 import type { RuntimeLook } from './look';
-import { readChoice, readText } from './values';
 
 /** The keys the Day look is read from and written to, the ones the Clay page saved. */
 export const LOOK_KEYS = {

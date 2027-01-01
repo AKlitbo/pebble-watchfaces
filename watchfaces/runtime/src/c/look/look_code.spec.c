@@ -64,6 +64,19 @@ void test_look_code_parse_refuses_no_code(void)
     TEST_ASSERT_FALSE(result);
 }
 
+/**
+ * @brief The page's dash and the watch's own "0" both mean no setup, so neither can read as a look and put
+ * the Night or Quiet Time job on a setup the wearer emptied.
+ */
+void test_look_code_parse_refuses_both_markers_for_no_setup(void)
+{
+    bool dash = refused_whole("-");
+    bool zero = refused_whole("0");
+
+    TEST_ASSERT_TRUE(dash);
+    TEST_ASSERT_TRUE(zero);
+}
+
 /** @brief The last of each kind still reads, so NetBeans, Amber, and Distance in miles can be a Night look. */
 void test_look_code_parse_takes_the_last_value_of_each(void)
 {
@@ -106,6 +119,7 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(test_look_code_parse_reads_the_numbers_in_order);
     RUN_TEST(test_look_code_parse_refuses_no_code);
+    RUN_TEST(test_look_code_parse_refuses_both_markers_for_no_setup);
     RUN_TEST(test_look_code_parse_takes_the_last_value_of_each);
     RUN_TEST(test_look_code_parse_refuses_a_number_past_its_list);
     RUN_TEST(test_look_code_parse_leaves_the_look_alone_when_the_last_number_is_bad);
