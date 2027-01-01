@@ -15,6 +15,6 @@
     "../**/*.spec.ts",
     "../../../watchfaces/*/src/**/*.spec.ts",
     "../src/settings-app/testing/**",
-    "../src/settings-app/baseline/**"
+    "../src/settings-app/testing/baseline/**"
   ]
 }

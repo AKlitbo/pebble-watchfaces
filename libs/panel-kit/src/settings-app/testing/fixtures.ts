@@ -3,11 +3,11 @@
  * the settings the phone keeps. Also what a whole Doc writes, as a save sends it.
  */
 
-import { LAYOUT_COUNT, ROLE_NONE } from '../layout/library';
-import { openDoc, writeFace } from '../store/codec';
-import type { PanelKitDoc, PanelKitFace } from '../store/doc';
+import { LAYOUT_COUNT, ROLE_NONE } from '../services/library/layout-library';
+import { openDoc, writeFace } from '../services/codec/settings-codec';
+import type { PanelKitDoc, PanelKitFace } from '../services/store/doc';
 import type { Settings, Written } from '../../../paf/plugins/settings/app/types';
-import type { FaceSetup } from '../face';
+import type { FaceSetup } from '../models/face.models';
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
 import type { PanelCatalogue, SlotAssignment } from '../../../paf/ts/readings/plugin-panels';
 import { writeDoc } from '../../../paf/plugins/settings/app/store/doc';

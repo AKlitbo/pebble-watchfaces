@@ -17,8 +17,8 @@ import phone from '../../../../libs/panel-kit/paf/ts/phone/feature';
 import music from '../../../../libs/panel-kit/paf/ts/music/feature';
 import { phoneOnlyKeys } from '../../../../libs/panel-kit/paf/ts/pkjs/phone-only-keys';
 import { BUILDER_KEYS } from '../../../../libs/panel-kit/src/pkjs/phone-only-keys';
-import { FAMILY_PLUGIN_TEXTS } from '../../../../libs/panel-kit/src/pkjs/plugin-texts';
-import { familyReadings } from '../../../../libs/panel-kit/src/pkjs/plugin-readings';
+import { FAMILY_PLUGIN_TEXTS } from '../../../../libs/panel-kit/src/pkjs/plugins/plugin-texts';
+import { familyReadings } from '../../../../libs/panel-kit/src/pkjs/plugins/plugin-readings';
 import settingsConfig from './config';
 
 app.startPebbleApp({

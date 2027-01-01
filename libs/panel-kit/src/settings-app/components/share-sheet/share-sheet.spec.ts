@@ -10,8 +10,8 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { face } from '../../../../../../watchfaces/gridlock/src/settings-app/main';
-import { face as sidereel } from '../../../../../../watchfaces/sidereel/src/settings-app/main';
+import { face } from '../../../../../../watchfaces/gridlock/src/settings-app/face';
+import { face as sidereel } from '../../../../../../watchfaces/sidereel/src/settings-app/face';
 import { readColourImport, readLayout } from './share-sheet.ts';
 
 /** Red on the accent and the rest left unset, as the appearance string keeps it. */

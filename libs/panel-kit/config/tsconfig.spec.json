@@ -17,8 +17,8 @@
     "../**/testing/**/*.ts",
     "../../../watchfaces/gridlock/src/**/*.spec.ts",
     "../../../watchfaces/sidereel/src/**/*.spec.ts",
-    "../src/settings-app/baseline/harness.ts",
-    "../src/settings-app/baseline/scenes.ts"
+    "../src/settings-app/testing/baseline/harness.ts",
+    "../src/settings-app/testing/baseline/scenes.ts"
   ],
   "exclude": ["../node_modules", "../targets", "../paf", "../paf.paf-*"]
 }

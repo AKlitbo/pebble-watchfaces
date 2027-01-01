@@ -8,7 +8,7 @@
  * runtimes actually read:
  *
  *   C  -> src/c/engine/vibrant_table.g.h      the MODULE_VIBRANT[] table the grid engine reads
- *   JS -> <face>/src/pkjs/clay/vibrant.g.js    the ordinal -> palette name map config.ts reads, with
+ *   JS -> <face>/src/pkjs/vibrant.g.js    the ordinal -> palette name map config.ts reads, with
  *                                              the value and icon names too where they differ from the accent
  *
  * Source entry shapes (keyed by ModuleType enum name):
@@ -39,7 +39,7 @@ const OUT_C = path.join(LIB_SRC, 'c', 'engine', 'vibrant_table.g.h');
 
 /** Where this face's generated JS table lands. The C half is shared, so it only has one home. */
 function outJs(face: string): string {
-  return path.join(faceDir(face), 'src', 'pkjs', 'clay', 'vibrant.g.js');
+  return path.join(faceDir(face), 'src', 'pkjs', 'vibrant.g.js');
 }
 
 /** A module's four channel colours. null means the channel keeps the mono base. */

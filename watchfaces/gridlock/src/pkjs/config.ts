@@ -1,15 +1,15 @@
-import moduleMeta, { thumbnailSizes } from './clay/module-meta';
-import vibrantByType from './clay/vibrant.g';
+import moduleMeta, { thumbnailSizes } from './module-meta';
+import vibrantByType from './vibrant.g';
 import layoutPresets from '../data/layout-presets.json';
 import type { ClayConfigItem, ClayOption } from '../../../../libs/panel-kit/paf/ts/clay/types';
 import { select, heading } from '../../../../libs/panel-kit/paf/ts/pkjs/config-rows';
-import { healthSection } from '../../../../libs/panel-kit/src/pkjs/health-section';
+import { healthSection } from '../../../../libs/panel-kit/src/pkjs/sections/health-section';
 import { bluetoothSection, clockSection, locationSection } from '../../../../libs/panel-kit/paf/ts/pkjs/config-builder';
-import { weatherSection } from '../../../../libs/panel-kit/src/pkjs/weather-section';
-import { layoutSection } from '../../../../libs/panel-kit/src/pkjs/layout-section';
-import { phoneSection } from '../../../../libs/panel-kit/src/pkjs/phone-section';
-import { moduleOptions } from '../../../../libs/panel-kit/src/pkjs/module-options';
-import { PLUGIN_FIRST_ID, headerFontItem, panelColoursItem, panelStyleItem } from '../../../../libs/panel-kit/src/pkjs/appearance-rows';
+import { weatherSection } from '../../../../libs/panel-kit/src/pkjs/sections/weather-section';
+import { layoutSection } from '../../../../libs/panel-kit/src/pkjs/sections/layout-section';
+import { phoneSection } from '../../../../libs/panel-kit/src/pkjs/sections/phone-section';
+import { moduleOptions } from '../../../../libs/panel-kit/src/pkjs/panels/module-options';
+import { PLUGIN_FIRST_ID, headerFontItem, panelColoursItem, panelStyleItem } from '../../../../libs/panel-kit/src/pkjs/sections/appearance-rows';
 
 const MODULE_OPTIONS = moduleOptions(moduleMeta, thumbnailSizes, vibrantByType);
 

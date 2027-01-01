@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes the data the panel-kit settings app draws a face's page from, into
- * `<face>/src/settings-app/settings-data.g.ts`.
+ * `<face>/src/settings-app/data/settings-data.g.ts`.
  *
  * It reads the panels off the face's own settings page, the layout builder's row in config.ts. It keeps:
  *
@@ -39,9 +39,9 @@ import { allItems } from '../../../paf/ts/clay/rows.ts';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types.ts';
 import { Font } from '../../../paf/tools/ring-letters/font-outlines.ts';
 import type { FontPoint } from '../../../paf/tools/ring-letters/font-outlines.ts';
-import { HEADER_FONTS } from '../../pkjs/appearance-rows.ts';
-import { HEADER_SAMPLE, MONO_SETS } from '../../settings-app/data.ts';
-import type { HeaderFontSample, MonoFiles, PanelMasks } from '../../settings-app/data.ts';
+import { HEADER_FONTS } from '../../pkjs/sections/appearance-rows.ts';
+import { HEADER_SAMPLE, MONO_SETS } from '../../settings-app/models/settings-data.models.ts';
+import type { HeaderFontSample, MonoFiles, PanelMasks } from '../../settings-app/models/settings-data.models.ts';
 import type { MaskIndex } from '../../../paf/plugins/thumbnails/masks/mask-file.ts';
 
 /** The fields of a module option the app reads. The thumbnails and other heavy fields stay behind. */
@@ -49,12 +49,12 @@ const MODULE_FIELDS = ['value', 'label', 'sizes', 'group', 'vibrant', 'vibrantVa
 
 /** Where the face's generated data lands. */
 export function outPath(face: string): string {
-  return path.join(faceDir(face), 'src', 'settings-app', 'settings-data.g.ts');
+  return path.join(faceDir(face), 'src', 'settings-app', 'data', 'settings-data.g.ts');
 }
 
 /** The import the generated file reaches the lib's SettingsData type by, written from the face's own folder. */
 function dataImport(face: string): string {
-  const data = path.resolve(import.meta.dirname, '..', '..', 'settings-app', 'data');
+  const data = path.resolve(import.meta.dirname, '..', '..', 'settings-app', 'models', 'settings-data.models');
 
   return path.relative(path.dirname(outPath(face)), data).split(path.sep).join('/');
 }
@@ -76,7 +76,7 @@ export async function loadFace(face: string): Promise<{ config: unknown[]; meta:
     entry,
     [
       `export { default as config } from '${slash(path.join(dir, 'src', 'pkjs', 'config'))}';`,
-      `export { default as meta, thumbnailSizes as sizes } from '${slash(path.join(dir, 'src', 'pkjs', 'clay', 'module-meta'))}';`,
+      `export { default as meta, thumbnailSizes as sizes } from '${slash(path.join(dir, 'src', 'pkjs', 'module-meta'))}';`,
     ].join('\n')
   );
 

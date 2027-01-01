@@ -11,13 +11,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import gridlockData from '../../../../../watchfaces/gridlock/src/settings-app/settings-data.g';
-import sidereelData from '../../../../../watchfaces/sidereel/src/settings-app/settings-data.g';
+import gridlockData from '../../../../../watchfaces/gridlock/src/settings-app/data/settings-data.g';
+import sidereelData from '../../../../../watchfaces/sidereel/src/settings-app/data/settings-data.g';
 import { readSettingsPage } from '../../../paf/tools/manifest/build-manifests';
 import { pageAssetFiles } from '../../../paf/tools/pkjs/own-page';
 import { squarePicture, stripPicture } from '../../settings-app/components/panel-picture/panel-picture';
-import { THEME_MONO_INVERSE, THEME_MONO, THEME_VIBRANT } from '../../settings-app/model/colours';
-import type { SettingsData } from '../../settings-app/data';
+import { THEME_MONO_INVERSE, THEME_MONO, THEME_VIBRANT } from '../../settings-app/models/panel-colours';
+import type { SettingsData } from '../../settings-app/models/settings-data.models';
 import { generate, headerFontsOf, monoOf, outPath, outlinePath, picturesOf } from './generate-settings-data';
 
 const FACE_DATA: Record<string, SettingsData> = { gridlock: gridlockData, sidereel: sidereelData };

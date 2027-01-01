@@ -2,15 +2,15 @@
 
 import { emptyPluginRecords } from '../../../../paf/ts/readings/plugin-panels';
 import { readPanelImport } from '../../../../paf/plugins/settings/app/plugins/panel-import';
-import { looksLikeAppearance, ownTag, parseAppearance, savedTag } from '../../theme/codec';
-import type { AppearanceMaps } from '../../theme/codec';
-import { splitGroups } from '../../store/migrate';
-import { isPluginModule, placedFrom } from '../../store/doc';
-import { fitBlocks, fitNote } from '../../layout/fit';
-import type { Placed } from '../../store/doc';
-import type { FaceSetup } from '../../face';
-import { useStore } from '../../store/context';
-import { LAYOUT_NOUN } from '../../layout/library';
+import { looksLikeAppearance, ownTag, parseAppearance, savedTag } from '../../services/codec/look-codec';
+import type { AppearanceMaps } from '../../services/codec/look-codec';
+import { splitGroups } from '../../services/codec/look-migrate';
+import { isPluginModule, placedFrom } from '../../services/store/doc';
+import { fitBlocks, fitNote } from '../../services/library/layout-fit';
+import type { Placed } from '../../services/store/doc';
+import type { FaceSetup } from '../../models/face.models';
+import { useStore } from '../../services/store/store.context';
+import { LAYOUT_NOUN } from '../../services/library/layout-library';
 import { libraryNotes } from '../../../../paf/plugins/settings/app/library/library-words';
 import type { Taken } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.ts';
 

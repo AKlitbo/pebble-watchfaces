@@ -14,10 +14,10 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { face as gridlock } from '../../../../../../watchfaces/gridlock/src/settings-app/main';
-import { roundGrid } from '../../layout/round';
-import { THEME_MONO_INVERSE, THEME_MONO, THEME_VIBRANT } from '../../model/colours';
-import type { PanelMasks, SettingsData } from '../../data';
+import { face as gridlock } from '../../../../../../watchfaces/gridlock/src/settings-app/face';
+import { roundGrid } from '../../models/round-grid';
+import { THEME_MONO_INVERSE, THEME_MONO, THEME_VIBRANT } from '../../models/panel-colours';
+import type { PanelMasks, SettingsData } from '../../models/settings-data.models';
 import { barPlace, boxCaption, boxColours, boxFontSize, defaultPaint, headerFit, maskFile, ringLabel, roundInset, roundPicture, rowCount, squarePicture, themedShot } from './panel-picture.ts';
 
 const GRID = roundGrid(gridlock.round.ring);

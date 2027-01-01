@@ -10,8 +10,8 @@
 import { BORDER_MARK, SLOT_COUNT, baseLook, paintMask, type Look, type SlotColours } from '../../../tools/masks/roles.ts';
 import { SHOT_COLOURS } from '../../../../paf/plugins/thumbnails/masks/shot-colours.ts';
 import { argbOfCss } from '../../../../paf/plugins/settings/app/colour/pebble64';
-import { ROUND_WATCH, ringReach } from '../../layout/round';
-import type { PanelCss } from '../../model/colours';
+import { ROUND_WATCH, ringReach } from '../../models/round-grid';
+import type { PanelCss } from '../../models/panel-colours';
 import { paintIndexed } from '../../../../paf/plugins/settings/app/pictures/indexed';
 import type { Indexed } from '../../../../paf/plugins/settings/app/pictures/indexed';
 

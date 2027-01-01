@@ -58,7 +58,7 @@
 const ModuleDef *const panel_kit_module_defs[MOD_ROW_COUNT] = {
 #if !defined(PBL_PLATFORM_GABBRO)
     // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
-    // app. HEART_PANELS in src/settings-app/layout/watch.ts keeps the same ones out of the palette
+    // app. HEART_PANELS in panel-kit's watch-panels.ts keeps the same ones out of the palette
     [MOD_HEALTH_HEARTRATE] = &mod_health_heartrate_def,
     [MOD_HEALTH_HR_GRAPH] = &mod_health_hr_graph_def,
 #endif

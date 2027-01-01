@@ -1,7 +1,7 @@
 /**
  * @file header_fonts.c
  * @brief The header font table. The order matches the Header Font select in
- * src/pkjs/appearance-rows.ts, and the dx/dy were tuned on-device so each font sits cleanly in the
+ * src/pkjs/sections/appearance-rows.ts, and the dx/dy were tuned on-device so each font sits cleanly in the
  * strip.
  * @ingroup panel_kit_draw
  */

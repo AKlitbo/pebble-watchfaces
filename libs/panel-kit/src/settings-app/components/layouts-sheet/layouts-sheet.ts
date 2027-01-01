@@ -3,17 +3,17 @@
  * starters, its noun, and the layout's own sharing.
  */
 
-import { LAYOUT_NOUN, NAME_MAX } from '../../layout/library';
-import { serializeLayout } from '../../layout/wire';
+import { LAYOUT_NOUN, NAME_MAX } from '../../services/library/layout-library';
+import { serializeLayout } from '../../services/codec/layout-wire';
 import { copySource as entryToCopy } from '../../../../paf/plugins/settings/app/library/role-library';
 import type { LibraryEntry } from '../../../../paf/plugins/settings/app/library/role-library';
 import { libraryNotes } from '../../../../paf/plugins/settings/app/library/library-words';
 import type { LibraryView } from '../../../../paf/plugins/settings/app/library/types';
-import { useStore } from '../../store/context';
-import type { PanelKitFace, Placed } from '../../store/doc';
-import { isPluginModule, layoutName, placedFrom } from '../../store/doc';
-import type { FaceSetup } from '../../face';
-import { sectionsOf, splitLayoutRows } from '../../mosaic/mosaic-app.ts';
+import { useStore } from '../../services/store/store.context';
+import type { PanelKitFace, Placed } from '../../services/store/doc';
+import { isPluginModule, layoutName, placedFrom } from '../../services/store/doc';
+import type { FaceSetup } from '../../models/face.models';
+import { sectionsOf, splitLayoutRows } from '../../app.state.ts';
 
 /**
  * The layouts as the library sheet reads them: each one's name, or empty for one still called by its number,

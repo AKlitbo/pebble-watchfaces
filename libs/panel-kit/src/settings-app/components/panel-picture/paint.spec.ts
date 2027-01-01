@@ -12,12 +12,12 @@
 import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
-import { face } from '../../../../../../watchfaces/gridlock/src/settings-app/main';
-import { placedFrom } from '../../store/doc';
-import type { PanelKitFace, Placed } from '../../store/doc';
-import type { ColorRecord } from '../../types';
-import { THEME_MONO } from '../../model/colours';
-import { roundGrid } from '../../layout/round';
+import { face } from '../../../../../../watchfaces/gridlock/src/settings-app/face';
+import { placedFrom } from '../../services/store/doc';
+import type { PanelKitFace, Placed } from '../../services/store/doc';
+import type { ColorRecord } from '../../models/panel.models';
+import { THEME_MONO } from '../../models/panel-colours';
+import { roundGrid } from '../../models/round-grid';
 import { placedPaint, roundPicture } from './panel-picture.ts';
 import { maskLook, paintPanel } from './paint.ts';
 import { cropIndexed as cropMask } from '../../../../paf/plugins/settings/app/pictures/indexed';

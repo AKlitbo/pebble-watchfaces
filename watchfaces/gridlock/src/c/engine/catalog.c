@@ -68,13 +68,13 @@
 
 // --- catalogue ---
 // each def's .sizes is the hand-picked set of sizes the panel allows. keep it in step with
-// src/pkjs/module-panels.ts. a reading with nothing beside it sticks to the half sizes (1x2/2x2), since a
+// src/pkjs/panels/module-panels.ts. a reading with nothing beside it sticks to the half sizes (1x2/2x2), since a
 // lonely "80%" in a full-width panel just looks like a mistake
 
 const ModuleDef *const panel_kit_module_defs[MOD_ROW_COUNT] = {
 #if !defined(PBL_PLATFORM_GABBRO)
     // the Pebble Round 2 has no heart rate sensor, so these read as empty there and their code stays out of its
-    // app. HEART_PANELS in src/settings-app/layout/watch.ts keeps the same ones out of the palette
+    // app. HEART_PANELS in panel-kit's watch-panels.ts keeps the same ones out of the palette
     [MOD_HEALTH_HEARTRATE] = &mod_health_heartrate_def,
     [MOD_HEALTH_HR_GRAPH] = &mod_health_hr_graph_def,
     [MOD_HEALTH_HRV] = &mod_health_hrv_def,
@@ -151,7 +151,7 @@ const ModuleDef *const panel_kit_module_defs[MOD_ROW_COUNT] = {
     [MOD_SYSTEM_BATTERY_PAIR] = &mod_system_battery_pair_def,
     [MOD_MUSIC_NOW_PLAYING] = &mod_music_now_playing_def,
 #if defined(PBL_ROUND)
-    // only drawn for a round watch. ROUND_PANELS in src/settings-app/layout/watch.ts keeps it out of
+    // only drawn for a round watch. ROUND_PANELS in panel-kit's watch-panels.ts keeps it out of
     // the palette anywhere else
     [MOD_TIME_STACKED] = &mod_time_stacked_def,
 #endif

@@ -28,7 +28,7 @@
 #define NO_LAYOUT "0"
 
 /// what a night or Quiet Time layout holds for "the same theme as the day's". it sits past every theme, with
-/// room for more of them. the settings page sends it too, as THEME_DAY in library.ts
+/// room for more of them. the settings page sends it too, as THEME_DAY in layout-library.ts
 #define LAYOUT_THEME_DAY 31
 
 /**

@@ -1,7 +1,7 @@
 /**
  * @file panel_styles.c
  * @brief The panel style table. The order matches the Panel Style select in
- * src/pkjs/appearance-rows.ts.
+ * src/pkjs/sections/appearance-rows.ts.
  * @ingroup panel_kit_draw
  */
 #include "panel-kit/draw/panel_styles.h"

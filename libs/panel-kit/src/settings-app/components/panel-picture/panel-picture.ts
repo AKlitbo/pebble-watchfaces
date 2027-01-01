@@ -5,27 +5,27 @@
  */
 
 import type { Block, SizeKey } from '../../../pkjs/types';
-import { GRID_COLS, GRID_ROWS, sizeKey } from '../../layout/grid';
-import { ROUND_WATCH, pictureAt, ringReach, roundHeaderBelow, roundRect } from '../../layout/round';
-import type { RoundGrid } from '../../layout/round';
+import { GRID_COLS, GRID_ROWS, sizeKey } from '../../models/grid';
+import { ROUND_WATCH, pictureAt, ringReach, roundHeaderBelow, roundRect } from '../../models/round-grid';
+import type { RoundGrid } from '../../models/round-grid';
 import type { PanelCatalogue, PanelColours, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
-import { THEME_MONO_INVERSE, THEME_MONO, panelSlots } from '../../model/colours';
+import { THEME_MONO_INVERSE, THEME_MONO, panelSlots } from '../../models/panel-colours';
 import { cssByName } from '../../../../paf/plugins/settings/app/colour/pebble64';
-import { moduleOf, pictureOf } from '../../model/catalogue';
-import { SIZE_PX } from '../../model/grid';
-import { flagOn } from '../../theme/codec';
+import { moduleOf, pictureOf } from '../../models/catalogue';
+import { SIZE_PX } from '../../models/grid-spots';
+import { flagOn } from '../../services/codec/look-codec';
 import { maskLook } from './paint.ts';
 import type { MaskLook, PanelPaint, RingClip } from './paint.ts';
 import type { IndexedArea } from '../../../../paf/plugins/settings/app/pictures/indexed';
 import { baseLook } from '../../../tools/masks/roles.ts';
 import { panelView } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { BoxColours } from '../../../../paf/plugins/settings/app/plugins/ports';
-import { FAMILY_READING_CHARS } from '../../../pkjs/reading-chars';
+import { FAMILY_READING_CHARS } from '../../../pkjs/plugins/reading-chars';
 import type { PanelView } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
-import type { MonoFiles, MonoSet, SettingsData } from '../../data';
-import type { PanelKitFace, Placed } from '../../store/doc';
-import type { Store } from '../../store/context';
-import type { FaceSetup } from '../../face';
+import type { MonoFiles, MonoSet, SettingsData } from '../../models/settings-data.models';
+import type { PanelKitFace, Placed } from '../../services/store/doc';
+import type { Store } from '../../services/store/store.context';
+import type { FaceSetup } from '../../models/face.models';
 
 /** A drawn Plugin panel's colours, each channel worked out for the theme. */
 export type { BoxColours };

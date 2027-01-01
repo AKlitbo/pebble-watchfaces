@@ -15,9 +15,9 @@
 import path from 'node:path';
 import { describe, test, expect } from 'vitest';
 import config from './config';
-import moduleMeta from './clay/module-meta';
+import moduleMeta from './module-meta';
 import { checkPage } from '../../../../libs/panel-kit/src/pkjs/testing/page-checks';
-import { checkHeartPanels, checkPanelColours } from '../../../../libs/panel-kit/src/pkjs/testing/watch-catalogue';
+import { checkHeartPanels, checkPanelColours } from '../../../../libs/panel-kit/src/settings-app/testing/watch-catalogue';
 import { allItems } from '../../../../libs/panel-kit/paf/ts/clay/rows';
 import type { ClayConfigItem } from '../../../../libs/panel-kit/paf/ts/clay/types';
 

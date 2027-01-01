@@ -6,8 +6,8 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { face } from '../../../../../../watchfaces/gridlock/src/settings-app/main';
-import { placedFrom } from '../../store/doc';
+import { face } from '../../../../../../watchfaces/gridlock/src/settings-app/face';
+import { placedFrom } from '../../services/store/doc';
 import { copySource, layoutText } from './layouts-sheet.ts';
 import { emptyDoc } from '../../testing/fixtures';
 

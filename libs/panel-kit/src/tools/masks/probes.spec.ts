@@ -9,7 +9,7 @@
  */
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import modulePanels from '../../pkjs/module-panels.ts';
+import modulePanels from '../../pkjs/panels/module-panels.ts';
 import { OUT_H, renderHeader } from './generate-probes.ts';
 import { collisions, searchPalettes } from '../../../paf/plugins/thumbnails/masks/probes.ts';
 import { probeFileText } from '../../../paf/plugins/thumbnails/masks/probe-file.ts';
