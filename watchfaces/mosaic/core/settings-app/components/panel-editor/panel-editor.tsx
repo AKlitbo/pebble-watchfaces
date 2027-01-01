@@ -121,7 +121,7 @@ export function PanelEditor() {
             <p class="panel-editor-line">
               Follows Complication {editor.complication.number} · {editor.complication.is}
             </p>
-            <p class="panel-editor-help">Pick what it shows in the Pebble app, under Watch Settings, Complications.</p>
+            <p class="panel-editor-help">Pick what it shows in the Pebble app, under Settings, Plugins, Complications.</p>
           </div>
         )}
 

@@ -5,7 +5,7 @@
 
 import type { SizeKey } from '../../pkjs/types';
 import { ALL_ICON } from '../layout/palette-groups';
-import type { PaletteGroup } from '../../../paf/ts/clay/builder/ts/shared/palette';
+import type { PaletteGroup } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import type { ModuleData, SettingsData } from '../data';
 
 /** The group the Plugin panels and complications sit under. */

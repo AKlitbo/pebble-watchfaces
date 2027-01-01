@@ -100,18 +100,11 @@ export function startState(doc: MosaicDoc, toast: Toast | null = null): State {
 }
 
 /**
- * What the plugin pages' half of the reducer asks of mosaic's changes. The plugin editor's save counts as a
- * header change as well as the Look page's toggles, so Header On after either brings back the same header.
+ * What the plugin pages' half of the reducer asks of mosaic's changes: the header a Look page toggle sets. The
+ * pages count the plugin editor's save themselves, so Header On after either brings back the same header.
  */
-const PLUGIN_RULES: PluginRules<MosaicFace, Change> = {
-  library: (face) => face.library,
-  deleted: (change: Change | ShellChange) => (change.type === 'deletePanel' ? change.id : undefined),
-  header(change: Change | ShellChange) {
-    const id = change.type === 'savePanel' ? change.panel.id : change.type === 'panelLook' ? change.id : undefined;
-    const header = change.type === 'savePanel' ? change.panel.header : change.type === 'panelLook' ? change.look.header : undefined;
-
-    return id && header !== undefined ? { id, header } : undefined;
-  },
+const PLUGIN_RULES: PluginRules<Change> = {
+  header: (change: Change | ShellChange) => (change.type === 'panelLook' && change.look.header !== undefined ? { id: change.id, header: change.look.header } : undefined),
 };
 
 /**

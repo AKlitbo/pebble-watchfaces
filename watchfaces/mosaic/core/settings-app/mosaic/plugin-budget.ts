@@ -16,7 +16,7 @@ import type { MosaicFace } from '../store/doc';
 import type { Spot } from '../store/store';
 
 /** The ports that say where a layout has room and what it places, which the budget and the plugin pages share. */
-export type SpotPorts = Pick<PluginPorts<MosaicFace, unknown, Spot, unknown>, 'sizes' | 'firstSpot' | 'library' | 'layouts'>;
+export type SpotPorts = Pick<PluginPorts<MosaicFace, unknown, Spot, unknown>, 'sizes' | 'firstSpot' | 'layouts'>;
 
 /**
  * Mosaic's answers for the face's sizes, a layout's first free spot at a size, and the panels each layout places.
@@ -28,7 +28,6 @@ export function spotPorts(face: FaceSetup): SpotPorts {
   return {
     sizes: face.sizes,
     firstSpot: (doc, layout, size) => firstSpot(face, doc.layouts[layout].blocks, size),
-    library: (doc) => doc.library,
     layouts: layoutIds,
   };
 }

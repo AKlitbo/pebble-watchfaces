@@ -155,7 +155,7 @@ describe('an unassigned complication', () => {
   test('greys its tile with where to assign it', () => {
     const result = tilesFor(store, '1x2', 'Complications', 0).find((tile) => tile.key === 'c2');
 
-    expect(result && [result.title, result.reason]).toEqual(['C2 · Unassigned', 'Assign it in the Pebble app under Watch Settings, Complications.']);
+    expect(result && [result.title, result.reason]).toEqual(['C2 · Unassigned', 'Assign it in the Pebble app under Settings, Plugins, Complications.']);
   });
 });
 

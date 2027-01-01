@@ -434,19 +434,9 @@ uint8_t gridlock_hrv_count(void)
     return s_health.hrv.count;
 }
 
-int gridlock_hrv_still_mg(void)
+HrvSettings gridlock_hrv_settings(void)
 {
-    return hrv_choice_still_mg(s_health.hrv.still);
-}
-
-int gridlock_hrv_walk_steps(void)
-{
-    return hrv_choice_walk_steps(s_health.hrv.walk);
-}
-
-int gridlock_hrv_settle_gaps(void)
-{
-    return hrv_choice_settle_gaps(s_health.hrv.settle);
+    return s_health.hrv;
 }
 
 uint8_t mosaic_wind_show(void)

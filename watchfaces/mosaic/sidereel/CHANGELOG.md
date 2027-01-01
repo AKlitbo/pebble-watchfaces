@@ -10,12 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Added a picture of your layout in each theme to the theme buttons on the Look page, and a sample panel in the picked header font and panel corners at the top of the Style card.
 - Added a line under a panel's move arrows on the settings page saying why they are greyed out when no spot beside it is free.
+- Added a line under an unassigned complication saying where to assign it.
 
 ### Changed
 
 - Moved Custom Face Colours and the hour pointer's icon switches to a Face card of their own on the Look page.
 - Put the layout starters on the settings page under a Start Fresh heading, which says a starter keeps the layout's name.
 - Put Replace With first on an empty layout in the Layouts sheet, ahead of Name and Use For.
+- Moved the Animation card on the Settings page to between Health and Bluetooth.
 
 ### Fixed
 
@@ -25,11 +27,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fixed the weather units and location vanishing without a word when Pebble App is the data source. A line now says the weather follows the Pebble app's weather settings.
 - Fixed a long Plugin panel reading, such as a Bitcoin price, being cut off with dots on a small panel. It now steps down a size to fit, and drops its unit if it still runs long.
 - Fixed a panel with its border off and a background colour looking like it had a border in that colour. The background now stops where the border would be, on the watch and on the settings page.
-- Fixed the ⋯ menu on a low Plugin panel card opening under the bottom bar. It now opens upward and stays between the top and bottom bars.
-- Fixed the settings page on a phone turned on its side. The watch no longer stays pinned over the page, and full sheets use the whole height.
+- Fixed the ⋯ menu on a low Plugin panel card opening under the bottom bar or behind an Undo message.
+- Fixed the settings page on a phone turned on its side, where the pinned watch, sheets, and panel editor left too little room.
 - Fixed Back from a new Plugin panel saving it without a word. A message now says so, with Undo, and an old message no longer covers a sheet as it opens.
 - Fixed a long picked city pushing Clear onto a line of its own. The city now sits under the row's name, with Clear beside it.
 - Fixed the top bar's buttons sitting too close together on the settings page, and a lone filter chip stretching across its row.
+- Fixed layout names losing their second word on the Layouts sheet, and a new Plugin panel offering Save & Place with no free spot.
 
 ## [3.0.1] - 2026-12-27
 

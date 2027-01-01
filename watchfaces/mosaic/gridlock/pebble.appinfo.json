@@ -25,7 +25,6 @@
       "round-mono-white-stacked-clock-2x2.png": "resources/round/mono-white/stacked-clock-2x2.png",
       "round-mono-black-stacked-clock-2x2.png": "resources/round/mono-black/stacked-clock-2x2.png"
     },
-    "plugins": "../paf/plugins/settings/page-plugins.ts",
     "tsconfig": "../paf/plugins/settings/tsconfig.settings.json"
   },
   "targetPlatforms": [

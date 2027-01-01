@@ -160,12 +160,20 @@ static void apply_feed_rules(bool first)
     }
 }
 
-/** @brief Hands the health store the wearer's HRV settings and what the placed panels need. */
-static void apply_hrv_rules(void)
+/**
+ * @brief The health store's HRV rules: the wearer's settings and what the placed panels need. The start
+ * and every save take the whole thing, since a period left at 0 would stop the sampling.
+ *
+ * @return The rules.
+ */
+static HrvConfig hrv_config(void)
 {
-    health_store_set_hrv_rules((uint16_t)gridlock_hrv_still_mg(), (uint16_t)gridlock_hrv_walk_steps(),
-                               (uint16_t)gridlock_hrv_settle_gaps(), (HrvCount)gridlock_hrv_count(), hrv_keep_all(),
-                               mosaic_places_module(MOD_HEALTH_HRV_TUNING));
+    HrvConfig hrv = hrv_config_from(gridlock_hrv_settings());
+    hrv.period_sec = hrv_period();
+    hrv.keep_all = hrv_keep_all();
+    hrv.live_redraw = mosaic_places_module(MOD_HEALTH_HRV_TUNING);
+    hrv.persist_key = HRV_STORE_KEY;
+    return hrv;
 }
 
 /**
@@ -249,8 +257,7 @@ static void on_settings_changed(bool time_or_date_changed)
     engine_rebuild();
 
     // an HRV panel may have been placed or taken off, which turns the sampling on or off
-    apply_hrv_rules();
-    health_store_set_hrv_period(hrv_period());
+    health_store_set_hrv(hrv_config());
     mosaic_apply_health_shown();
 }
 
@@ -404,13 +411,7 @@ static void init(void)
         // the HRV rules go in with the start, since a relaunch puts the last reading back up by them
         health_store_init((HealthConfig){.live = true, .hr_history = HEART_PART(HEALTH_HR_HISTORY), .hr_day = HEART_PART(HEALTH_HR_DAY),
                                          .step_history = HEALTH_STEP_HISTORY, .sleep = true, .active = true,
-                                         .calories = true, .distance = true, .hrv_period_sec = hrv_period(),
-                                         .hrv_still_mg = (uint16_t)gridlock_hrv_still_mg(),
-                                         .hrv_walk_steps = (uint16_t)gridlock_hrv_walk_steps(),
-                                         .hrv_settle_gaps = (uint16_t)gridlock_hrv_settle_gaps(),
-                                         .hrv_count = (HrvCount)gridlock_hrv_count(), .hrv_keep_all = hrv_keep_all(),
-                                         .hrv_live_redraw = mosaic_places_module(MOD_HEALTH_HRV_TUNING),
-                                         .hrv_persist_key = HRV_STORE_KEY,
+                                         .calories = true, .distance = true, .hrv = hrv_config(),
                                          .persist_key = HEALTH_STORE_KEY}, NULL);
         mosaic_apply_health_shown();
         // run the minute tick only. the .beats readout rides that same tick

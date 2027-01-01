@@ -52,7 +52,7 @@ export function layoutSection(options: { startLayout: string; panels: object[] }
       },
       // the readings notes, where the phone's plugins stand and how to get one, land under this marked row. the
       // page shows the notes and leaves this row's own text out
-      { type: 'text', defaultValue: 'Plugin panels show any reading from a plugin on your phone, and the readings you picked in the Pebble app under Watch Settings, Complications.', pluginSourceRows: 'readings' },
+      { type: 'text', defaultValue: 'Plugin panels show any reading from a plugin on your phone, and the readings you picked in the Pebble app under Settings, Plugins, Complications.', pluginSourceRows: 'readings' },
       ...nightScheduleItems(),
     ],
   };

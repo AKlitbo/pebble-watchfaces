@@ -59,7 +59,7 @@ Open Gridlock's settings in the Pebble app. **Build** opens first, and the bar a
 
 | Setting | What It Does |
 | :-- | :-- |
-| Complications | Complications 1 to 5 show what you assign in the Pebble app under **Watch Settings → Complications**. Each lists every size where it is placed. Tap a size to customize its look, or tap **+ Place** to drop an unplaced complication into the first free slot. |
+| Complications | Complications 1 to 5 show what you assign in the Pebble app under **Settings → Plugins → Complications**. Each lists every size where it is placed. Tap a size to customize its look, or tap **+ Place** to drop an unplaced complication into the first free slot. |
 | Plugin Panels | **New Plugin Panel** builds a panel from any plugin on your phone, with its own reading, size, header, and colours. **Import Panels** and **Export All** share them with others. |
 
 ### Look

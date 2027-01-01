@@ -52,27 +52,7 @@ int header_label_dx(const HeaderFontSpec *spec, const char *label)
 
 void mosaic_apply_header_font(void)
 {
-    // 0xFF matches no choice, so the first call always loads one
-    static GFont s_font;
-    static uint8_t s_choice = 0xFF;
-
-    uint8_t choice = mosaic_header_font();
-    if (choice == s_choice)
-    {
-        return;
-    }
-
-    // the new font loads before the old one is freed. the firmware keeps the last font it drew with
-    // by address and only drops what it cached for it when that address changes, so a new font loaded
-    // into the old one's freed memory draws with the old font's glyph offsets, and comes out with
-    // letters missing and noise in their place
-    GFont old = s_font;
-    s_font = fonts_load_custom_font(resource_get_handle(header_font_spec(choice)->resource));
-    if (old)
-    {
-        fonts_unload_custom_font(old);
-    }
-
-    fonts_register(FONT_HEADER, s_font);
-    s_choice = choice;
+    // the swap does nothing when the slot already holds this font, and frees the old one after the
+    // new one loads
+    fonts_swap(FONT_HEADER, header_font_spec(mosaic_header_font())->resource);
 }

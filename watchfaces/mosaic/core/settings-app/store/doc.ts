@@ -18,6 +18,7 @@ import { deletePanel, duplicatePanel, savePanel, savePlace, showsComplication as
 import { LIBRARY_MAX, PANEL_FIELDS } from '../../../paf/ts/readings/plugin-panels';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
+import type { LibraryChange } from '../../../paf/plugins/settings/app/plugins/ports';
 import type { FaceSetup } from '../face';
 import type { Doc } from '../../../paf/plugins/settings/app/store/doc';
 import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
@@ -91,13 +92,11 @@ export type Change =
   | { type: 'bringBack'; colors: ColorMap }
   | { type: 'importLayout'; layout: number; blocks: Placed[]; /** The toast's line, when it is not an import from the share sheet. */ note?: string }
   | { type: 'flag'; module: number; size: string; flag: 'header' | 'border'; on: boolean }
-  | { type: 'savePanel'; panel: LibraryPanel }
   /** A new panel saved and placed at a spot as one undo step. */
   | { type: 'savePlace'; panel: LibraryPanel; layout: number; row: number; col: number }
   | { type: 'panelLook'; id: string; look: PanelLook }
-  | { type: 'duplicatePanel'; id: string }
-  | { type: 'deletePanel'; id: string }
-  | { type: 'library'; library: LibraryPanel[]; note?: string };
+  | { type: 'library'; library: LibraryPanel[]; note?: string }
+  | LibraryChange;
 
 /** What a change did, beside the new part: a placed panel to open, or a line for the toast. */
 export interface Outcome {

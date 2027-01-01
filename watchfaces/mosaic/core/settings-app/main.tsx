@@ -29,7 +29,6 @@ export function startSettings(face: FaceSetup, host: Host, root: HTMLElement): P
     {
       name: face.name,
       keptTypes: KEPT_TYPES,
-      plugins: true,
       model: (platform) => {
         shaped = faceFor(face, platform);
 

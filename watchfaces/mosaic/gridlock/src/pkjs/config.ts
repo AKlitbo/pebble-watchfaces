@@ -66,7 +66,7 @@ const config = [
   weatherSection(),
   // straight under Weather, so the plugin choice folds this card away right below the select that hides it
   // GPS starts on, so a fresh watch has weather wherever the wearer is
-  locationSection({ location: { gpsDefault: true }, ownPage: true }) as ClayConfigItem,
+  locationSection({ location: { gpsDefault: true } }) as ClayConfigItem,
   // --- Calendar ---
   {
     type: 'section',

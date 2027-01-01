@@ -9,9 +9,7 @@
       "masks": "core/tools/masks/scheme.ts"
     },
     "dev": {},
-    "code-style": {
-      "prettier": true
-    },
+    "code-style": {},
     "settings": {}
   },
   "gen": {

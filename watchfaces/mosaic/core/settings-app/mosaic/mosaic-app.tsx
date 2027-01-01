@@ -18,6 +18,7 @@ import { Section } from '../../../paf/plugins/settings/app/components/section/se
 import { Appearance } from '../components/appearance/appearance.tsx';
 import { backupApp } from '../../../paf/plugins/settings/app/backup/backup';
 import { LayoutsSheet } from '../components/layouts-sheet/layouts-sheet.tsx';
+import { LAYOUT_NOUN } from '../layout/library';
 import { Palette } from '../components/palette/palette.tsx';
 import { PanelEditor } from '../components/panel-editor/panel-editor.tsx';
 import { PanelPicture } from '../components/panel-picture/panel-picture.tsx';
@@ -48,9 +49,6 @@ const SHEETS = {
   'backup-export': ShareSheet,
 };
 
-/** What a save that left the layouts out says, around its reason. */
-const REFUSED = { lead: 'Layouts not saved.', tail: 'The watch keeps its last saved layouts until then.' };
-
 /**
  * The whole app, drawn from the store.
  *
@@ -75,9 +73,8 @@ export function App() {
         name={face.name}
         className={app.drag && app.drag.moved ? 'is-dragging' : ''}
         pill={<LayoutPill />}
-        refused={REFUSED}
-        resting={editing}
-        undoWorks={canStep(state, 'undo')}
+        noun={LAYOUT_NOUN}
+        canStep={canStep}
         watch={{
           view: (
             <Section id="watch" title="Watch" action={app.pinnable ? <WatchPin /> : undefined}>

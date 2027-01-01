@@ -24,7 +24,6 @@ const HELP = "Where the weather comes from. Pebble App: Preferred Source uses th
  */
 export function weatherSection(): ClayConfigItem {
   return frameworkWeather({
-    ownPage: true,
     weather: {
       description: HELP,
       link: { label: 'Get Our Weather Enhanced Plugin', url: 'https://apps.repebble.com/weather-enhanced_f62c8e74dd3c4157abf09a49' },

@@ -9,6 +9,7 @@
 #include "engine/layouts.h" // GridlockBlock
 #include "mosaic/layout_switch.h" // the layout on screen and its theme, which the panels ask for along with the rest
 #include "mosaic/units.h"
+#include "health/hrv_choices.h"
 
 /**
  * @addtogroup gridlock_settings
@@ -50,25 +51,11 @@ const GridlockBlock *gridlock_block(uint8_t index);
 uint8_t gridlock_hrv_count(void);
 
 /**
- * @brief The most the wrist may move for an HRV burst to be still.
+ * @brief The wearer's four HRV picks, each as its menu choice, for hrv_config_from.
  *
- * @return The limit, in milli-g a sample.
+ * @return The picks.
  */
-int gridlock_hrv_still_mg(void);
-
-/**
- * @brief The steps through an HRV burst that make it a walk.
- *
- * @return The step count.
- */
-int gridlock_hrv_walk_steps(void);
-
-/**
- * @brief The beat gaps an HRV burst leaves out at its start while the sensor settles.
- *
- * @return The gap count, from 1 to 20.
- */
-int gridlock_hrv_settle_gaps(void);
+HrvSettings gridlock_hrv_settings(void);
 
 /**
  * @brief How the weather panels show the wind's direction.

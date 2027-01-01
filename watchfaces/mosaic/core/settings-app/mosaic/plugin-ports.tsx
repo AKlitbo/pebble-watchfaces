@@ -66,7 +66,6 @@ export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleD
     chars: FAMILY_READING_CHARS,
     panelPx: (size) => SIZE_PX[size],
     layoutName,
-    jobs: (doc) => ({ day: doc.day, night: doc.night, quiet: doc.quiet }),
     spotFor: (doc, layout, at, size) => spotFor(face, doc.layouts[layout].blocks, at, size),
     noRoom: (size) => noRoomText(face, size),
     sizeNote: (doc, panel) => sizeNote(face, doc, panel),
@@ -76,7 +75,6 @@ export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleD
       return { face: outcome.doc, note: outcome.note };
     },
     write: (doc, last = null) => writeFace(face, doc, last),
-    savePanel: (panel) => ({ type: 'savePanel', panel }),
     savePlace: (panel, layout, at) => ({ type: 'savePlace', panel, layout, row: at.row, col: at.col }),
     add: (layout, tile, note) => ({ type: 'add', layout, tile, note }),
     takeOff: (doc, layout, panel) => {
@@ -84,8 +82,6 @@ export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleD
 
       return block ? { type: 'remove', layout, id: block.id } : null;
     },
-    deletePanel: (id) => ({ type: 'deletePanel', id }),
-    duplicatePanel: (id) => ({ type: 'duplicatePanel', id }),
     // Rows gives every field its own line, so only Big Value is held to its caption lines
     captionRoom: (view, panel) => (panel.style === 'rows' ? Math.max(0, view.fields.length - 1) : boxCaption(view, panel.size, shape.round !== null).room),
     boxColours: (doc, layout, colours) => boxColours(colours, doc.layouts[layout].theme),

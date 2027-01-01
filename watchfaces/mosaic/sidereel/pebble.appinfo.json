@@ -19,7 +19,6 @@
       "round-mono-black-hilo-1x2.png": "resources/round/mono-black/hilo-1x2.png",
       "face-square.png": "resources/face-square.png"
     },
-    "plugins": "../paf/plugins/settings/page-plugins.ts",
     "tsconfig": "../paf/plugins/settings/tsconfig.settings.json"
   },
   "targetPlatforms": [

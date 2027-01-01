@@ -1,7 +1,7 @@
 /**
  * Mosaic's side of the full backup: its Layouts and Look groups, the keys that belong to this phone, and how a
- * backup's layouts and Plugin panel library are checked and read. The shell's backup.ts does the rest, and the
- * write is the one mosaic's model saves with.
+ * backup's layouts are checked and read. The shell's backup.ts does the rest, the Plugin panel library included,
+ * and the write is the one mosaic's model saves with.
  *
  * Layouts holds the five layouts with their roles and themes, the Plugin panel library, and the Layout section's
  * own rows. A layout names its Plugin panels by watch number, and the numbers only mean something next to the
@@ -9,17 +9,15 @@
  * section's rows. Settings holds every other row on the page.
  *
  * Left out always: the pin, the readings handout, and the pick each complication panel was made for, which
- * belong to this phone. Neither mosaic face draws an API key row, so a backup holds no keys.
+ * belong to this phone.
  */
 
-import { PAGE_KEYS_FIELD } from '../../../paf/ts/pkjs/provider-keys';
-import { PANELS_FORMAT } from '../../../paf/ts/readings/plugin-panels';
 import type { FaceSetup } from '../face';
 import { fitBlocks, fitNote, sizesLine, takesSize } from '../layout/fit';
 import { LAYOUT_NOUN } from '../layout/library';
 import { LAYOUT_SECTION, LOOK_SECTION } from '../mosaic/sections';
 import * as shell from '../../../paf/plugins/settings/app/backup/backup';
-import { KEPT_KEY, LIBRARY_KEY, PANELS_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
+import { KEPT_KEY, PANELS_KEY } from '../../../paf/plugins/settings/app/plugins/numbered-panels';
 import type { BackupModel } from '../../../paf/plugins/settings/app/backup/backup';
 import type { SettingValue } from '../../../paf/plugins/settings/app/store/values';
 import { joinNames } from '../../../paf/plugins/settings/app/words';
@@ -32,17 +30,16 @@ const LAYOUTS_KEY = 'LAYOUT_SLOTS';
 const LOOK_KEY = 'APPEARANCE_CUSTOM_COLORS';
 
 /**
- * The keys no backup carries, whatever a row says: the pin, the readings handout, and the hidden store the
- * page's save carries every provider's key in. The watch's own layout and theme values are left out too, since
- * the save works them out of the layout library again.
+ * The keys no backup carries, whatever a row says: the pin and the readings handout. The watch's own layout and
+ * theme values are left out too, since the save works them out of the layout library again.
  */
-export const LOCAL_KEYS = ['LAYOUT_PIN', PANELS_KEY, KEPT_KEY, PAGE_KEYS_FIELD, 'LAYOUT', 'LAYOUT_NIGHT', 'LAYOUT_QUIET', 'APPEARANCE_THEME', 'LAYOUT_NIGHT_THEME', 'LAYOUT_QUIET_THEME'];
+export const LOCAL_KEYS = ['LAYOUT_PIN', PANELS_KEY, KEPT_KEY, 'LAYOUT', 'LAYOUT_NIGHT', 'LAYOUT_QUIET', 'APPEARANCE_THEME', 'LAYOUT_NIGHT_THEME', 'LAYOUT_QUIET_THEME'];
 
 /**
- * Why the layout library or the Plugin panel library in a Layouts group cannot be read, or null when both read.
- * On a face with Plugin panels the two go together, since the layouts name their panels by watch number.
+ * Why the layout library in a Layouts group cannot be read, or null when it reads. The shell checks the Plugin
+ * panel library that goes with it.
  */
-function libraryError(face: FaceSetup, layouts: Record<string, SettingValue>): string | null {
+function layoutsError(layouts: Record<string, SettingValue>): string | null {
   if (layouts[LAYOUTS_KEY] !== undefined) {
     let parsed: unknown;
 
@@ -57,7 +54,7 @@ function libraryError(face: FaceSetup, layouts: Record<string, SettingValue>): s
     }
   }
 
-  return shell.libraryError({ name: face.name, library: layouts[LIBRARY_KEY], looks: { noun: LAYOUT_NOUN, held: layouts[LAYOUTS_KEY] !== undefined } });
+  return null;
 }
 
 /** The Layouts group's line: what it replaces, and how much the backup holds. */
@@ -118,12 +115,9 @@ export function mosaicBackup(face: FaceSetup): BackupModel<MosaicFace> {
       {
         id: 'layouts',
         label: 'Layouts',
-        keys: [LAYOUTS_KEY, LIBRARY_KEY],
+        keys: [LAYOUTS_KEY],
         sections: [LAYOUT_SECTION],
-        // an imported panel id can name a different panel on this phone, so the read takes each panel's watch
-        // number from the backup's own library
-        clears: { READINGS_PANELS: '', READINGS_PANELS_KEPT: '' },
-        fresh: true,
+        library: { looks: LAYOUTS_KEY },
         line: layoutsLine,
         take: (part, read) => ({ ...part, layouts: read.layouts, day: read.day, night: read.night, quiet: read.quiet, library: read.library }),
       },
@@ -138,9 +132,8 @@ export function mosaicBackup(face: FaceSetup): BackupModel<MosaicFace> {
     ],
     local: LOCAL_KEYS,
     holds: 'every layout, colour, and setting',
-    waits: 'Export waits until your layouts can save.',
-    otherFormat: { format: PANELS_FORMAT, words: shell.PANELS_NOT_A_BACKUP },
-    refuse: (group, values) => (group === 'layouts' ? libraryError(face, values) : null),
+    noun: LAYOUT_NOUN,
+    refuse: (group, values) => (group === 'layouts' ? layoutsError(values) : null),
     // a Look string has to be the empty table or tagged and whole records, since the read takes an untagged one,
     // or one with a space in front, as no colours, which would wipe every panel's
     holdsValue: (key, value) => (key === LOOK_KEY ? value === '' || value === '0' || (typeof value === 'string' && savedTag(value) !== null && looksLikeAppearance(value)) : undefined),

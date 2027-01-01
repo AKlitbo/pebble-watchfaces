@@ -13,7 +13,7 @@ import { complicationPanel, complicationReason, newComplicationPanel, tileReason
 import { PALETTE_GROUPS, PLUGIN_ICON } from '../../layout/palette-groups';
 import { GROUP_ICONS } from '../../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
-import type { PaletteGroup } from '../../../../paf/ts/clay/builder/ts/shared/palette';
+import type { PaletteGroup } from '../../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import { mosaicBudget, waitingPicks } from '../../mosaic/plugin-budget';
 import { ALL_GROUP, COMPLICATIONS_CHIP, PLUGIN_GROUP, modulesFor, pictureOf } from '../../model/catalogue';
 import { firstSpot } from '../../model/grid';

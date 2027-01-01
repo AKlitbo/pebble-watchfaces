@@ -260,7 +260,7 @@
     },
     {
       "step": "make a two field panel that only saves",
-      "toast": "Saved Garage but did not place it. No room on the watch. Swap or remove a panel first. Or pick a smaller size.",
+      "toast": "Saved Garage. No room on the watch. Swap or remove a panel first. Or pick a smaller size.",
       "sent": [
         {
           "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[{\"name\":\"Lounge\",\"size\":\"1x2\",\"style\":\"big\",\"header\":\"own\",\"ownText\":\"HOME\",\"colours\":{\"accent\":\"#FF0000\",\"value\":\"#FFFF00\",\"icon\":\"#0000FF\",\"sub\":\"#00FF00\",\"background\":\"#000055\"},\"border\":false,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"living\",\"label\":\"Living Room\"},\"fields\":[\"temperature\"]},\"gauges\":[{\"mode\":\"off\"}],\"id\":\"p1\",\"number\":1},{\"name\":\"Garage\",\"size\":\"2x2\",\"style\":\"big\",\"header\":\"name\",\"ownText\":\"\",\"colours\":{\"accent\":\"theme\",\"value\":\"theme\",\"icon\":\"theme\",\"sub\":\"theme\",\"background\":\"theme\"},\"border\":true,\"from\":{\"plugin\":{\"uuid\":\"8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f\",\"name\":\"Home Hub\"},\"source\":\"home/sensors\",\"instance\":{\"id\":\"garage\",\"label\":\"Garage\"},\"fields\":[\"temperature\",\"humidity\"]},\"gauges\":[{\"mode\":\"off\"},{\"mode\":\"plugin\"}],\"id\":\"p2\"}]}"
@@ -269,7 +269,7 @@
     },
     {
       "step": "make room for a complication",
-      "toast": "Saved Garage but did not place it. No room on the watch. Swap or remove a panel first. Or pick a smaller size.",
+      "toast": "Saved Garage. No room on the watch. Swap or remove a panel first. Or pick a smaller size.",
       "sent": []
     },
     {

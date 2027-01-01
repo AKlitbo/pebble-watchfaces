@@ -7,7 +7,7 @@ import type { ModuleGroup } from '../pkjs/types';
 
 export type { Block, ModuleGroup, SizeKey } from '../pkjs/types';
 
-import type { RawOption } from '../../paf/ts/clay/builder/ts/types';
+import type { RawOption } from '../../paf/ts/clay/types';
 
 /** One themeRows entry: a size mapped to the module whose screenshot it shows. */
 export interface ThemeRow {

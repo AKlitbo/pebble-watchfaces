@@ -83,7 +83,7 @@ const config = [
   weatherSection(),
   // straight under Weather, since every row in it only feeds the weather
   // GPS starts on, so a fresh watch has weather wherever the wearer is
-  locationSection({ location: { gpsDefault: true }, ownPage: true }) as ClayConfigItem,
+  locationSection({ location: { gpsDefault: true } }) as ClayConfigItem,
   phoneSection(),
   healthSection(),
   bluetoothSection(),

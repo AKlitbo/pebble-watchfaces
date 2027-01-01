@@ -6,7 +6,7 @@
  * Each icon is drawn on blocks, the way the watch draws its own, in the colour its group's panels wear.
  */
 
-import type { PaletteGroup } from '../../../paf/ts/clay/builder/ts/shared/palette';
+import type { PaletteGroup } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import { GROUP_ICONS as SHARED } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import type { ModuleGroup } from '../types';
 
