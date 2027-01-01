@@ -1,6 +1,6 @@
 /**
- * The Build page's shared state for the setup open in the page: the slot whose readout sheet is open, and
- * the chip the sheet shows.
+ * The Build page's shared state for the setup open in the page: the slot whose readout sheet is open, the chip
+ * the sheet shows, and the library and the phone's readings a plugin readout's slot draws from.
  *
  * BuildProvider holds it for the watch and the readout sheet, so the app's frame can place each where it
  * wants. Every edit is one of the model's changes on the open setup, so Undo steps back through each.
@@ -8,11 +8,13 @@
 
 import { createContext } from 'preact';
 import type { ComponentChildren } from 'preact';
-import { useContext, useEffect, useState } from 'preact/hooks';
+import { useContext, useEffect, useMemo, useState } from 'preact/hooks';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { OpenAction, OpenState } from '../../../paf/plugins/settings/app/library/open-setup';
+import type { PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import type { RuntimeLook } from '../model/look';
+import type { PluginWords } from '../plugins/plugin-shows';
 import { chipFor } from './palette';
 import { openLook, pickChange, slotViews, swapChange } from './slots';
 
@@ -24,13 +26,22 @@ export interface Build {
   look: RuntimeLook | null;
   /** The slot whose readout sheet is open, or -1. */
   slot: number;
-  /** The chip the readout sheet shows. */
-  chip: string;
+  /**
+   * The chip the readout sheet shows.
+   *
+   * @param waiting Whether a complication picked in the Pebble app waits for a slot on the open setup.
+   * @return The chip's name.
+   */
+  chipOf(waiting: boolean): string;
+  /** The library and the phone's readings, which a slot holding a plugin readout draws. */
+  words: PluginWords;
   openSlot(slot: number): void;
   closeSlot(): void;
   pickChip(chip: string): void;
   /** Puts a readout in the sheet's slot and closes the sheet. */
   pick(pick: number): void;
+  /** Puts a complication or a library panel in the sheet's slot and closes the sheet. */
+  pickPanel(tile: PanelTile): void;
   /** Trades the sheet's slot with another and closes the sheet. */
   swap(other: number): void;
 }
@@ -65,8 +76,9 @@ interface Held {
  * @return The provider.
  */
 export function BuildProvider({ children }: { children: ComponentChildren }) {
-  const { state, doc, change } = useShell<RuntimeFace, RuntimeChange, OpenState, OpenAction>();
+  const { state, doc, change, catalogue } = useShell<RuntimeFace, RuntimeChange, OpenState, OpenAction>();
   const face = doc.face;
+  const words = useMemo(() => ({ library: face.library, catalogue }), [face.library, catalogue]);
   const open = state.open;
   const look = openLook(face, open);
   const [held, hold] = useState<Held>({ open, slot: -1 });
@@ -89,7 +101,8 @@ export function BuildProvider({ children }: { children: ComponentChildren }) {
     open,
     look,
     slot,
-    chip: chipFor(chip),
+    chipOf: (waiting) => chipFor(chip, waiting),
+    words,
     openSlot: (tapped) => hold({ open, slot: tapped }),
     closeSlot,
     pickChip: setChip,
@@ -97,14 +110,23 @@ export function BuildProvider({ children }: { children: ComponentChildren }) {
       // a tap on what the slot already shows changes nothing, so the model hands the same part back and no
       // undo step is taken
       if (look && slot >= 0) {
-        change(pickChange(open, slot, pick, slotViews(look)[slot].shown));
+        const here = slotViews(look, face.library)[slot];
+
+        change(pickChange(open, slot, pick, here.shown, here.name));
+      }
+
+      closeSlot();
+    },
+    pickPanel: (tile) => {
+      if (look && slot >= 0) {
+        change({ type: 'placePanel', setup: open, tile, slot });
       }
 
       closeSlot();
     },
     swap: (other) => {
       if (look && slot >= 0) {
-        const views = slotViews(look);
+        const views = slotViews(look, face.library);
 
         change(swapChange(open, views[slot], views[other]));
       }

@@ -8,6 +8,7 @@ import type { Host } from '../../paf/plugins/settings/app/host/host';
 import { startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
 import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
 import { MODEL, NAME, UUID, reduce, startState } from './face';
+import type { RuntimeToast } from './face';
 import type { RuntimeChange, RuntimeFace } from './model/doc';
 import { RuntimeApp } from './runtime-app.tsx';
 import { KEPT_TYPES } from './sections';
@@ -26,11 +27,12 @@ export function startRuntime(host: Host, root: HTMLElement): Promise<void> {
       name: NAME,
       skin: RUNTIME_SKIN,
       keptTypes: KEPT_TYPES,
-      // the slots show Runtime's own readouts alone until plugin readouts reach them
-      plugins: false,
+      // the readout sheet's Complications and Plugins tiles read the phone's plugins, so the page asks for them
+      // before it opens
+      plugins: true,
       model: () => MODEL,
       draw: (opened) => (
-        <ShellProvider model={MODEL} reduce={reduce} start={() => startState(opened.doc, opened.toast)} host={host} platform={opened.platform} page={opened.page} notKept={opened.notKept} assignment={opened.handout} catalogue={opened.catalogue}>
+        <ShellProvider model={MODEL} reduce={reduce} start={() => startState(opened.doc, opened.toast as RuntimeToast | null)} host={host} platform={opened.platform} page={opened.page} notKept={opened.notKept} assignment={opened.handout} catalogue={opened.catalogue}>
           <RuntimeApp />
         </ShellProvider>
       ),

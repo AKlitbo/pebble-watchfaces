@@ -17,6 +17,9 @@ import type { Rect } from '../data/slots.g';
 import { glyphPicture, paintSlots } from './paint-slots';
 import type { SlotShow, SlotSources, Stencil } from './paint-slots';
 import type { RuntimeLook } from '../model/look';
+import { isPluginPick } from '../model/plugins';
+import { pluginShow } from '../plugins/plugin-shows';
+import type { PluginWords } from '../plugins/plugin-shows';
 import { READOUT_NOTHING } from './readouts';
 import { sampleText } from './samples';
 
@@ -61,16 +64,24 @@ export function slotSources(stencils: ReadonlyMap<string, Stencil>): SlotSources
 }
 
 /**
- * What each slot shows, with the page's sample reading for each.
+ * What each slot shows, with the page's sample reading for each of Runtime's own readouts and the phone's last
+ * reading for a plugin readout.
  *
  * @param desktop The look's desktop.
  * @param shown The readout each slot shows, in slot order, Default already worked out.
+ * @param words The library and the phone's readings, for a slot holding a plugin readout.
  * @return The four slots as paintSlots takes them.
  */
-export function slotShows(desktop: number, shown: readonly number[]): SlotShow[] {
+export function slotShows(desktop: number, shown: readonly number[], words: PluginWords): SlotShow[] {
   const form = desktopSlots(desktop).form;
 
-  return shown.map((readout) => ({ readout, text: readout === READOUT_NOTHING ? '' : sampleText(readout, form) }));
+  return shown.map((readout) => {
+    if (isPluginPick(readout)) {
+      return pluginShow(readout, form, words);
+    }
+
+    return { readout, text: readout === READOUT_NOTHING ? '' : sampleText(readout, form) };
+  });
 }
 
 /**

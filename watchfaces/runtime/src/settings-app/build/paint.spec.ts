@@ -24,6 +24,7 @@ import { READOUTS, SLOT_ZONES } from '../data/slots.g';
 import { GLYPH_ICONS, paintLook, screenOf, slotBox, slotShows, stencilOf, tileBox } from './paint';
 import type { Stencil } from './paint-slots';
 import { READOUT_NOTHING } from './readouts';
+import { NO_PLUGINS } from '../plugins/plugin-shows';
 
 /** The face's root, where the pictures are read from. */
 const ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -55,7 +56,7 @@ describe('paintLook', () => {
     const stencils = await readStencils();
     const screen = await readPicture(path.join(ROOT, 'resources/settings/watch', stem + '.png'));
     const card = await readPicture(path.join(ROOT, 'resources/settings/cards', stem + '.png'));
-    const painted = paintLook(screen, look, slotShows(look.desktop, SLOT_ZONES[look.desktop].defaults), stencils);
+    const painted = paintLook(screen, look, slotShows(look.desktop, SLOT_ZONES[look.desktop].defaults, NO_PLUGINS), stencils);
     let differing = 0;
 
     [0, 1, 2, 3].forEach((slot) => {
@@ -88,7 +89,7 @@ describe('tileBox', () => {
 
     READOUTS.forEach((_, readout) => {
       const shown = [0, 1, 2, 3].map((each) => (each === slot ? readout : READOUT_NOTHING));
-      const painted = paintLook(screen, look, slotShows(desktop, shown), stencils);
+      const painted = paintLook(screen, look, slotShows(desktop, shown, NO_PLUGINS), stencils);
 
       painted.rgb.forEach((colour, pixel) => {
         const x = pixel % screen.width;

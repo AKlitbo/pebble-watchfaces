@@ -10,6 +10,10 @@
  * the first of its slot's fonts it fits with 2 px to spare, measured as the watch's zone does, and the last
  * when none fits. Nothing here touches node, so the page paints with it and the specs check it against the
  * watch's own screens.
+ *
+ * A plugin readout or a complication brings its own words, which readout.c has no names for. Its label is the
+ * panel's header shaped to the desktop's form, and on VS Code and NetBeans its glyph is the plug icon. Its value
+ * takes the look's colour for the plugin kind.
  */
 import { layoutLine, lineWidth, type TextBox } from '../glyphs/layout.ts';
 import { paintTextIndexed } from '../glyphs/paint.ts';
@@ -17,7 +21,7 @@ import type { GlyphSheet } from '../glyphs/sheet.ts';
 import { rgbFromHex } from '../../../paf/plugins/thumbnails/masks/colours.ts';
 import type { Picture } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 import type { Colour, DesktopColours } from '../data/desktop-colours.g.ts';
-import type { DesktopSlots, ReadoutInfo, Rect } from '../data/slots.g.ts';
+import type { DesktopSlots, Form, ReadoutInfo, Rect } from '../data/slots.g.ts';
 
 /** The Conditions readout, whose glyph follows the weather. */
 const READOUT_CONDITIONS = 1;
@@ -56,8 +60,50 @@ export interface SlotSources {
   glyphStencil(picture: string): Stencil | null;
 }
 
-/** What one slot shows: a readout, never Default, and the value the page writes for it. */
-export type SlotShow = { readout: number; text: string };
+/** The kind a plugin readout's value is drawn in, READOUT_KIND_PLUGIN in readout.h. */
+export const PLUGIN_KIND = 3;
+
+/** READOUT_KIND_OTHER, whose colour every look gives the plugin kind to begin with. */
+const OTHER_KIND = 2;
+
+/** The icon a plugin readout's glyph is drawn from, as settingsPage.assets serves it. */
+export const PLUGIN_ICON = 'readout-plug.png';
+
+/**
+ * What one slot shows: a readout, never Default, and the value the page writes for it. A plugin readout also
+ * carries its label's words, the panel's header, or null for a panel with its header off.
+ */
+export type SlotShow = { readout: number; text: string; plugin?: { label: string | null } };
+
+/** How many letters a code or a variable keeps of a plugin readout's label. */
+const CODE_LETTERS = 3;
+const VARIABLE_LETTERS = 4;
+
+/**
+ * A plugin readout's label in a desktop's form: three capitals for a code, the words as they are for a title, the
+ * words in lowercase for a word, and four lowercase letters and a colon for a variable. Spaces never count toward
+ * the letters, so GARAGE DOOR is GAR and garag: rather than GA and gara.
+ *
+ * @param label The panel's header words.
+ * @param form The desktop's form.
+ * @return The label, or empty on a glyph desktop, which draws an icon in its place.
+ */
+export function pluginLabel(label: string, form: Form): string {
+  const letters = label.replace(/\s+/g, '');
+
+  switch (form) {
+    case 'code':
+      return letters.slice(0, CODE_LETTERS).toUpperCase();
+    case 'title':
+      return label;
+    case 'word':
+      return label.toLowerCase();
+    case 'variable':
+      return letters.slice(0, VARIABLE_LETTERS).toLowerCase() + ':';
+    default:
+      return '';
+  }
+}
 
 /**
  * The icon a readout's glyph is drawn from, as resources/icons names it.
@@ -121,15 +167,21 @@ export function paintSlots(screen: Picture, desktop: number, look: number, shows
   const colours = sources.colours[desktop][look];
   const layout = sources.slots[desktop];
 
+  // a look table with no colour for the plugin kind gives it the other kind's, which is where every look starts it
+  const valueOf = (show: SlotShow) => (show.plugin ? (colours.values[PLUGIN_KIND] ?? colours.values[OTHER_KIND]) : colours.values[sources.readouts[show.readout].kind]);
+
   // every label goes on before any value, since the overlays draw under the text layers
   shows.forEach((show, slot) => {
     const label = layout.slots[slot].label;
-    const info = sources.readouts[show.readout];
+    const ink = label.ink === 'value' ? rgbOf(valueOf(show), 'value') : rgbOf(colours.label, 'label');
 
-    const ink = label.ink === 'value' ? rgbOf(colours.values[info.kind], 'value') : rgbOf(colours.label, 'label');
+    // a plugin readout with its header off draws no label, so no glyph either
+    if (show.plugin && show.plugin.label === null) {
+      return;
+    }
 
     if (layout.form === 'glyph') {
-      const file = glyphPicture(sources.readouts, show.readout);
+      const file = show.plugin ? PLUGIN_ICON : glyphPicture(sources.readouts, show.readout);
       const stencil = file ? sources.glyphStencil(file) : null;
 
       if (stencil) {
@@ -139,7 +191,7 @@ export function paintSlots(screen: Picture, desktop: number, look: number, shows
       return;
     }
 
-    const name = info[layout.form];
+    const name = show.plugin ? pluginLabel(show.plugin.label as string, layout.form) : sources.readouts[show.readout][layout.form];
 
     if (name && label.font) {
       paintText(picture, sources.sheetFor(label.font), name, label.rect, ink);
@@ -157,7 +209,7 @@ export function paintSlots(screen: Picture, desktop: number, look: number, shows
     const fits = (tier: (typeof zone.tiers)[number]) => lineWidth(sources.sheetFor(tier.font), show.text) <= tier.rect.w - 2;
     const tier = zone.tiers.find(fits) ?? zone.tiers[zone.tiers.length - 1];
 
-    paintText(picture, sources.sheetFor(tier.font), show.text, tier.rect, rgbOf(colours.values[sources.readouts[show.readout].kind], 'value'));
+    paintText(picture, sources.sheetFor(tier.font), show.text, tier.rect, rgbOf(valueOf(show), 'value'));
   });
 
   return picture;

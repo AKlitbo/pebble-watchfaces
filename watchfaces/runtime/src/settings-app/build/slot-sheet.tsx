@@ -2,32 +2,68 @@
  * The readout sheet a slot's button opens: what the slot shows now, Swap With for the other three slots three
  * across, Put Back for Default and Nothing, then the readouts to pick from with their chips. Swap With and Put
  * Back sit over the palette, so they are never buried under its tiles, and they stay compact, so the first
- * tiles still show on a phone without scrolling. A tap on a swap, a Put Back, or a readout makes
- * one change on the open setup and closes the sheet.
+ * tiles still show on a phone without scrolling. A tap on a swap, a Put Back, or a tile makes one change on the
+ * open setup and closes the sheet.
+ *
+ * The Complications and Plugins chips hold the complications picked in the Pebble app and the library's plugin
+ * readouts, each drawn as this slot would show it. New Plugin Readout opens the plugin editor, whose Save &
+ * Place puts the new readout in this slot.
  */
 
+import { useMemo } from 'preact/hooks';
 import { Sheet } from '../../../paf/plugins/settings/app/components/sheet/sheet.tsx';
 import { TilePalette } from '../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
 import type { PaletteTileView } from '../../../paf/plugins/settings/app/components/tile-palette/tile-palette.tsx';
+import { newEditId } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
+import { IN_SPOT, isOnLayoutRow, newHereOf } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.ts';
+import { usePlugins } from '../../../paf/plugins/settings/app/plugins/ports';
+import { waitingPicks } from '../../../paf/plugins/settings/app/plugins/tabs';
+import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
+import { desktopSlots } from '../data/looks';
+import type { PickAt } from '../face';
+import type { RuntimeFace } from '../model/doc';
 import type { RuntimeLook } from '../model/look';
+import { PLUGIN_PICK_FIRST, SLOT_SIZE } from '../model/plugins';
+import { ON_SETUP } from '../plugins/pick-list';
+import type { SlotRow } from '../plugins/pick-list';
+import { panelShow } from '../plugins/plugin-shows';
+import type { PluginWords } from '../plugins/plugin-shows';
+import type { RuntimePorts } from '../plugins/runtime-ports';
 import { useBuild } from './build.tsx';
-import { ALL, PALETTE_CHIPS, countText, emptyText, showAllText, tilesFor } from './palette';
+import { ALL, COMPLICATIONS, PLUGINS, chipsWith, countText, emptyText, isPanelChip, showAllText, tilesFor } from './palette';
 import type { Readout } from './readouts';
-import { PUT_BACK, defaultLine, readoutName, slotTitle, slotViews } from './slots';
+import { PUT_BACK, defaultLine, slotTitle, slotViews } from './slots';
 import { PaintedTile, tileAspect, tileScale } from './painted.tsx';
 
 /**
  * A readout as the slot draws it in the look.
  *
- * @param props The readout, the look and slot it is drawn in, and its scale, as PaintedTile takes it.
+ * @param props The readout and its name, the look and slot it is drawn in, the library and the phone's readings,
+ *   and its scale, as PaintedTile takes it.
  * @return The picture.
  */
-function TilePicture({ id, look, slot, scale }: { id: number; look: RuntimeLook; slot: number; scale?: number }) {
-  return <PaintedTile class="rb-tile-shot" readout={id} name={readoutName(id)} look={look} slot={slot} scale={scale} />;
+function TilePicture({ id, name, look, slot, words, scale }: { id: number; name: string; look: RuntimeLook; slot: number; words: PluginWords; scale?: number }) {
+  return <PaintedTile class="rb-tile-shot" readout={id} name={name} look={look} slot={slot} words={words} scale={scale} />;
+}
+
+/**
+ * A complication or a library panel as the slot would draw it, for one the library may not hold yet.
+ *
+ * @param props The panel, the look and slot it is drawn in, and the phone's readings.
+ * @return The picture.
+ */
+function PanelPicture({ panel, look, slot, words }: { panel: PanelDef; look: RuntimeLook; slot: number; words: PluginWords }) {
+  const form = desktopSlots(look.desktop).form;
+  const show = useMemo(() => panelShow(panel, PLUGIN_PICK_FIRST, form, words.catalogue), [panel, form, words.catalogue]);
+
+  return <PaintedTile class="rb-tile-shot" readout={PLUGIN_PICK_FIRST} name={panel.name} look={look} slot={slot} words={words} show={show} />;
 }
 
 /** The widest the Now tile draws beside its name on a 360 px phone. */
 const NOW_MOST = 180;
+
+/** One tile on the sheet: one of Runtime's own readouts, or a complication or a library panel. */
+type SheetTile = { readout: Readout } | { row: SlotRow };
 
 /**
  * The readout sheet, or nothing while no slot's sheet is open.
@@ -36,35 +72,74 @@ const NOW_MOST = 180;
  */
 export function SlotSheet() {
   const build = useBuild();
-  const { look, slot, chip } = build;
+  const plugins = usePlugins();
+  const ports = plugins.ports as unknown as RuntimePorts;
+  const face = plugins.face as RuntimeFace;
+  const { look, slot, open, words } = build;
+  const at: PickAt = useMemo(() => ({ slot }), [slot]);
+  const rows = useMemo(() => (look && slot >= 0 ? ports.pickList(face, open, at, plugins.catalogue, plugins.written) : null), [ports, face, open, at, plugins.catalogue, plugins.written, look, slot]);
+  const waiting = look ? waitingPicks(ports, face, open, plugins.catalogue).length : 0;
 
-  if (!look || slot < 0) {
+  if (!look || slot < 0 || !rows) {
     return null;
   }
 
-  const views = slotViews(look);
+  const chip = build.chipOf(waiting > 0);
+  const views = slotViews(look, face.library);
   const here = views[slot];
-  const tiles = tilesFor(chip);
+  const section = (name: string) => (rows.sections.find((each) => each.name === name)?.rows || []) as SlotRow[];
+  const tiles: SheetTile[] = isPanelChip(chip) ? section(chip === COMPLICATIONS ? COMPLICATIONS : PLUGINS).map((row) => ({ row })) : tilesFor(chip).map((readout) => ({ readout }));
+  const newHere = chip === PLUGINS ? newHereOf(ports, face, open, at, SLOT_SIZE, plugins.catalogue) : null;
   const showAll = showAllText(chip);
-  const view = (readout: Readout): PaletteTileView => {
-    const picked = !here.isDefault && readout.id === here.pick;
+  const view = (tile: SheetTile): PaletteTileView => {
+    if ('readout' in tile) {
+      const readout = tile.readout;
+      const picked = !here.isDefault && readout.id === here.pick;
+
+      return {
+        key: 'readout-' + readout.id,
+        title: readout.name,
+        spoken: readout.name + (picked ? ', in this slot' : ''),
+        picture: <TilePicture id={readout.id} name={readout.name} look={look} slot={slot} words={words} />,
+        placed: false,
+        noRoom: false,
+        picked,
+      };
+    }
+
+    const row = tile.row;
+    const on = isOnLayoutRow(row, ON_SETUP);
+    const picked = row.reason === IN_SPOT;
+    const reason = on || picked ? undefined : row.reason;
 
     return {
-      key: 'readout-' + readout.id,
-      title: readout.name,
-      spoken: readout.name + (picked ? ', in this slot' : ''),
-      picture: <TilePicture id={readout.id} look={look} slot={slot} />,
-      placed: false,
+      key: 'panel-' + row.key,
+      title: row.title,
+      spoken: row.title + (row.reason ? ', ' + row.reason : ''),
+      picture: <PanelPicture panel={row.draw()} look={look} slot={slot} words={words} />,
+      placed: on,
+      reason,
       noRoom: false,
       picked,
     };
+  };
+  const activate = (tile: SheetTile) => {
+    if ('readout' in tile) {
+      build.pick(tile.readout.id);
+    } else if (tile.row.tile) {
+      build.pickPanel(tile.row.tile);
+    }
+  };
+  const startNew = () => {
+    build.closeSlot();
+    plugins.dispatch({ type: 'edit', id: newEditId(SLOT_SIZE), at: slot });
   };
 
   return (
     <Sheet title={slotTitle(slot)} onClose={build.closeSlot}>
       <div class="rb-sheet">
         <div class="rb-now">
-          <TilePicture id={here.shown} look={look} slot={slot} scale={tileScale(look.desktop, slot, NOW_MOST)} />
+          <TilePicture id={here.shown} name={here.name} look={look} slot={slot} words={words} scale={tileScale(look.desktop, slot, NOW_MOST)} />
           <span class="rb-now-text">
             <span class="rb-now-name">{here.name}</span>
             {here.isDefault && <span class="rb-now-tag">Default</span>}
@@ -78,7 +153,7 @@ export function SlotSheet() {
               .filter((other) => other.slot !== slot)
               .map((other) => (
                 <button key={other.slot} type="button" class="rb-swap" data-part="button" aria-label={slotTitle(other.slot) + ': ' + other.name} onClick={() => build.swap(other.slot)}>
-                  <TilePicture id={other.shown} look={look} slot={other.slot} scale={1} />
+                  <TilePicture id={other.shown} name={other.name} look={look} slot={other.slot} words={words} scale={1} />
                   <span class="rb-swap-name" aria-hidden="true">
                     {other.slot + 1 + ': ' + other.short}
                   </span>
@@ -99,21 +174,22 @@ export function SlotSheet() {
           <p class="rb-help">{defaultLine(look, slot)}</p>
         </div>
 
-        <TilePalette<Readout>
+        <TilePalette<SheetTile>
           sizes={[]}
           size=""
           pickSize={() => undefined}
-          chips={PALETTE_CHIPS}
+          chips={chipsWith(waiting)}
           chip={chip}
           pickChip={build.pickChip}
+          action={newHere && !newHere.reason ? { label: 'New Plugin Readout', onClick: startNew } : undefined}
           noRoom={null}
           wide={false}
           aspect={tileAspect(look.desktop, slot)}
           tiles={tiles}
-          empty={emptyText(chip)}
+          empty={emptyText(chip, newHere !== null)}
           view={view}
           onPress={() => undefined}
-          onActivate={(readout) => build.pick(readout.id)}
+          onActivate={activate}
           status={{ text: countText(chip, tiles.length), all: showAll ? { label: showAll, onClick: () => build.pickChip(ALL) } : undefined }}
         />
       </div>

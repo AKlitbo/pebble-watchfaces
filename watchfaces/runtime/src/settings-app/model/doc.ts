@@ -9,6 +9,7 @@
 
 import type { SavedSetup, SetupJobs } from '../../../paf/plugins/settings/app/library/setup-library';
 import type { SetupChange } from '../../../paf/plugins/settings/app/library/setups';
+import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { RuntimeLook } from './look';
 
 /** One saved setup: the name the wearer gave it, empty for one called by its look, and the look. */
@@ -24,6 +25,11 @@ export interface RuntimeFace extends SetupJobs<RuntimeLook> {
   night: number;
   /** Which setup the watch wears in Quiet Time, ROLE_NONE for none. */
   quiet: number;
+  /**
+   * The plugin readout library. Each panel in a slot anywhere holds its watch number, which its slots' picks
+   * carry, as plugins.ts keeps it.
+   */
+  library: LibraryPanel[];
 }
 
 /**
@@ -48,4 +54,19 @@ export type RuntimeChange =
    * other slot. Left out, it trades the picks as they are.
    */
   | { type: 'swap'; setup: number; from: number; to: number; shown?: [number, number] }
+  /** Puts a plugin readout or a complication in a slot, making the complication's panel when there is none. */
+  | { type: 'placePanel'; setup: number; tile: PanelTile; slot: number }
+  /** Puts a plugin readout or a complication in the first slot on Nothing, with the toast's line. */
+  | { type: 'addPanel'; setup: number; tile: PanelTile; note?: string }
+  /** Takes a library panel out of every slot of one setup. */
+  | { type: 'takeOff'; setup: number; panel: string }
+  /** Saves a panel into the library, new or over the one with its id. */
+  | { type: 'savePanel'; panel: LibraryPanel }
+  /** Saves a new panel and puts it in a slot, as one step. */
+  | { type: 'savePlace'; panel: LibraryPanel; setup: number; slot: number }
+  /** Deletes a library panel, and takes it out of every setup. */
+  | { type: 'deletePanel'; id: string }
+  | { type: 'duplicatePanel'; id: string }
+  /** Puts in a whole library, as an import of panels does. */
+  | { type: 'library'; library: LibraryPanel[]; note: string }
   | SetupChange;

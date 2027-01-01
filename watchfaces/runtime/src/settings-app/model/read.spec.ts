@@ -31,6 +31,7 @@ describe('a wearer coming from the Clay page', () => {
       day: 0,
       night: ROLE_NONE,
       quiet: ROLE_NONE,
+      library: [],
     });
   });
 

@@ -143,7 +143,7 @@ export function readFace(values: Record<string, unknown>): ReadFace {
   }
 
   return {
-    face: { setups, day, night: library.night, quiet: library.quiet },
+    face: { setups, day, night: library.night, quiet: library.quiet, library: [] },
     replaced,
   };
 }

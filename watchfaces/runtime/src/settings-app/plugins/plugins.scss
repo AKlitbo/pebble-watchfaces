@@ -1,0 +1,12 @@
+// the plugin pages' picture of a plugin readout: the slot's own tile, as wide as the box it is given and
+// centred in it, since a slot is far wider than it is tall
+.rp-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+
+  .rb-tile-shot {
+    width: 100%;
+  }
+}

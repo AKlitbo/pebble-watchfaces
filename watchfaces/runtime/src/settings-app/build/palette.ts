@@ -1,9 +1,10 @@
 /**
  * The readout sheet's chips and the tiles each one offers, in Gridlock's order: Complications and Plugins
- * first, then Runtime's own groups, then All.
+ * first, then Runtime's own groups, then All, which holds every one of Runtime's own readouts.
  *
- * The sheet opens on the first of Runtime's own groups, as Gridlock's palette does while no picked
- * complication is waiting to be placed. The chip picked stays picked from one slot's sheet to the next.
+ * The sheet opens on Complications while a complication picked in the Pebble app waits for a slot on the open
+ * setup, and on the first of Runtime's own groups otherwise, as Gridlock's palette does. The chip picked stays
+ * picked from one slot's sheet to the next. The Complications and Plugins tiles come from pick-list.ts.
  */
 
 import { GROUP_ICONS } from '../../../paf/plugins/settings/app/components/tile-palette/group-icons';
@@ -23,35 +24,71 @@ export const ALL = 'All' as const;
 /** Every chip, in the order they show. */
 export const CHIPS: readonly GroupIconName[] = [COMPLICATIONS, PLUGINS, ...READOUT_GROUPS, ALL];
 
+/** A chip as the palette draws it, with a count of what waits under it. */
+export interface Chip {
+  name: string;
+  label: string;
+  icon: string;
+  iconSvg: string;
+  count?: { value: number; spoken: string };
+}
+
 /**
  * The chips as the palette draws them, each with the drawing every face's chip of that kind wears. The
  * drawings take the chip's black ink rather than their own colours, which are made for a dark chip and fade
  * into the 95 grey.
  */
-export const PALETTE_CHIPS: { name: string; label: string; icon: string; iconSvg: string }[] = CHIPS.map((name) => ({ name, label: name, icon: GROUP_ICONS[name].icon, iconSvg: GROUP_ICONS[name].iconSvg }));
+export const PALETTE_CHIPS: Chip[] = CHIPS.map((name) => ({ name, label: name, icon: GROUP_ICONS[name].icon, iconSvg: GROUP_ICONS[name].iconSvg }));
 
-/** The chip the sheet opens on. */
+/**
+ * The chips with the count of complications waiting for a slot on the Complications chip.
+ *
+ * @param waiting How many complications picked in the Pebble app the open setup does not show yet.
+ * @return The chips.
+ */
+export function chipsWith(waiting: number): Chip[] {
+  const spoken = waiting + (waiting === 1 ? ' complication' : ' complications') + ' to place';
+
+  return PALETTE_CHIPS.map((chip) => (chip.name === COMPLICATIONS && waiting > 0 ? { ...chip, count: { value: waiting, spoken } } : chip));
+}
+
+/** The chip the sheet opens on with nothing waiting. */
 export const FIRST_CHIP: string = READOUT_GROUPS[0];
 
 /**
- * The chip to show: the one picked, or the first of Runtime's own groups for a name the sheet does not offer.
+ * The chip to show: the one picked, or for nothing picked yet or a name the sheet does not offer, Complications
+ * while one waits for a slot and the first of Runtime's own groups otherwise.
  *
  * @param picked The chip picked last.
+ * @param waiting Whether a complication picked in the Pebble app waits for a slot on the open setup.
  * @return The chip's name.
  */
-export function chipFor(picked: string | null): string {
-  return picked !== null && (CHIPS as readonly string[]).includes(picked) ? picked : FIRST_CHIP;
+export function chipFor(picked: string | null, waiting: boolean = false): string {
+  if (picked !== null && (CHIPS as readonly string[]).includes(picked)) {
+    return picked;
+  }
+
+  return waiting ? COMPLICATIONS : FIRST_CHIP;
 }
 
 /**
- * The readouts a chip offers.
+ * Whether a chip offers complications or plugin readouts rather than Runtime's own readouts.
  *
  * @param chip The chip.
- * @return The readouts, in their list order.
+ * @return True for Complications and Plugins.
+ */
+export function isPanelChip(chip: string): boolean {
+  return chip === COMPLICATIONS || chip === PLUGINS;
+}
+
+/**
+ * Runtime's own readouts a chip offers.
+ *
+ * @param chip The chip.
+ * @return The readouts, in their list order, and none for Complications and Plugins.
  */
 export function tilesFor(chip: string): Readout[] {
-  // TODO: offer the complications and the library's plugin readouts once plugin readouts reach the slots
-  if (chip === COMPLICATIONS || chip === PLUGINS) {
+  if (isPanelChip(chip)) {
     return [];
   }
 
@@ -62,14 +99,19 @@ export function tilesFor(chip: string): Readout[] {
  * What a chip with no tiles says.
  *
  * @param chip The chip.
+ * @param phonePlugins Whether the phone has a plugin a new plugin readout can read from.
  * @return The line.
  */
-export function emptyText(chip: string): string {
+export function emptyText(chip: string, phonePlugins: boolean = false): string {
   if (chip === COMPLICATIONS) {
-    return 'Complications come to the slots soon. Set each one up in the Pebble app, under Watch Settings, Complications.';
+    return 'No complications to show. Assign one in the Pebble app under Watch Settings, Complications.';
   }
 
-  return chip === PLUGINS ? 'Plugin readouts come to the slots soon.' : 'Nothing here.';
+  if (chip === PLUGINS) {
+    return phonePlugins ? 'No plugin readouts yet. New Plugin Readout makes one from a plugin on your phone.' : 'No plugin readouts yet. Install a plugin on your phone to show its readings here.';
+  }
+
+  return 'Nothing here.';
 }
 
 /**
@@ -90,6 +132,10 @@ export function showAllText(chip: string): string | null {
  * @return The line.
  */
 export function countText(chip: string, count: number): string {
+  if (chip === COMPLICATIONS) {
+    return count + (count === 1 ? ' complication' : ' complications');
+  }
+
   const readouts = count + (count === 1 ? ' readout' : ' readouts');
 
   return chip === ALL ? readouts : readouts + ' in ' + chip;

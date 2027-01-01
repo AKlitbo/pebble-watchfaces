@@ -15,8 +15,9 @@ import type { Picture } from '../../../paf/plugins/thumbnails/masks/scheme';
 import { desktopSlots, lookPlace } from '../data/looks';
 import { watchPicture } from '../data/pictures';
 import type { RuntimeLook } from '../model/look';
+import type { PluginWords } from '../plugins/plugin-shows';
 import { GLYPH_ICONS, cropPicture, paintLook, rgbaOf, screenOf, slotShows, stencilOf, tileBox } from './paint';
-import type { Stencil } from './paint-slots';
+import type { SlotShow, Stencil } from './paint-slots';
 import { READOUT_NOTHING } from './readouts';
 
 /** A picture's pixels straight off a canvas. */
@@ -180,13 +181,14 @@ function PlainPicture({ name }: { name: string }) {
  * The watch in a look with the four readouts it shows painted in. The box keeps its shape while the screen is
  * on its way, so nothing jumps as it lands.
  *
- * @param props The look, the readout each slot shows with Default worked out, and the class of its box.
+ * @param props The look, the readout each slot shows with Default worked out, the library and the phone's
+ *   readings for a slot holding a plugin readout, and the class of its box.
  * @return The picture.
  */
-export function PaintedWatch({ look, shown, class: className }: { look: RuntimeLook; shown: readonly number[]; class: string }) {
+export function PaintedWatch({ look, shown, words, class: className }: { look: RuntimeLook; shown: readonly number[]; words: PluginWords; class: string }) {
   const ground = useGround(look);
   const key = shown.join(',');
-  const painted = useMemo(() => (ground && ground !== 'failed' ? paintLook(ground.screen, look, slotShows(lookPlace(look).desktop, shown), ground.stencils) : null), [ground, key]);
+  const painted = useMemo(() => (ground && ground !== 'failed' ? paintLook(ground.screen, look, slotShows(lookPlace(look).desktop, shown, words), ground.stencils) : null), [ground, key, words.library, words.catalogue]);
 
   return (
     <span class={className} style={{ aspectRatio: '200 / 228' }}>
@@ -227,10 +229,12 @@ export function tileScale(desktop: number, slot: number, most: number): number {
  * when the screen could not be read back to paint over. Given a scale, the tile draws at that many phone
  * pixels a watch pixel, no wider than its box. Left out, it fills its box.
  *
- * @param props The readout and its name, the look and slot it is drawn in, the class of its box, and its scale.
+ * @param props The readout and its name, the look and slot it is drawn in, the library and the phone's readings
+ *   for a plugin readout, the class of its box, and its scale. A show, such as a plugin readout the editor has
+ *   not saved yet, is drawn in the readout's place.
  * @return The picture.
  */
-export function PaintedTile({ readout, name, look, slot, class: className, scale }: { readout: number; name: string; look: RuntimeLook; slot: number; class: string; scale?: number }) {
+export function PaintedTile({ readout, name, look, slot, words, show, class: className, scale }: { readout: number; name: string; look: RuntimeLook; slot: number; words: PluginWords; show?: SlotShow; class: string; scale?: number }) {
   const ground = useGround(look);
   const desktop = lookPlace(look).desktop;
   const painted = useMemo(() => {
@@ -239,9 +243,14 @@ export function PaintedTile({ readout, name, look, slot, class: className, scale
     }
 
     const shown = [0, 1, 2, 3].map((each) => (each === slot ? readout : READOUT_NOTHING));
+    const shows = slotShows(desktop, shown, words);
 
-    return cropPicture(paintLook(ground.screen, look, slotShows(desktop, shown), ground.stencils), tileBox(desktop, slot));
-  }, [ground, readout, slot, desktop]);
+    if (show) {
+      shows[slot] = show;
+    }
+
+    return cropPicture(paintLook(ground.screen, look, shows, ground.stencils), tileBox(desktop, slot));
+  }, [ground, readout, slot, desktop, words.library, words.catalogue, show]);
 
   if (ground === 'failed') {
     return <span class="rb-tile-stand-in">{name}</span>;

@@ -10,6 +10,7 @@ import { Section } from '../../../paf/plugins/settings/app/components/section/se
 import { SETUPS_SHEET } from '../../../paf/plugins/settings/app/library/setups';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import type { RuntimeLook } from '../model/look';
+import type { PluginWords } from '../plugins/plugin-shows';
 import { useBuild } from './build.tsx';
 import { slotTitle, slotViews } from './slots';
 import { PaintedWatch } from './painted.tsx';
@@ -18,8 +19,11 @@ import './build.scss';
 /** What the Watch section says over the watch. */
 export const WATCH_HINT = 'Tap a slot below to pick what it shows.';
 
-/** What the Watch section says under the watch, which paints made up readings rather than the wearer's. */
-export const WATCH_SAMPLE = 'Your readings show on your watch. The picture here keeps a standard sample.';
+/**
+ * What the Watch section says under the watch, which paints made up readings for Runtime's own readouts. A plugin
+ * readout shows the phone's last copy of its reading.
+ */
+export const WATCH_SAMPLE = "Your readings show on your watch. The picture keeps a standard sample of Runtime's own readouts.";
 
 /** What the Watch section says for an empty setup. */
 export const EMPTY_SETUP = 'This setup is empty. Start it from a desktop or a copy in the Setups sheet.';
@@ -27,13 +31,13 @@ export const EMPTY_SETUP = 'This setup is empty. Start it from a desktop or a co
 /**
  * The watch in a look, at the screen's own shape, with the readout each slot shows painted in.
  *
- * @param props The look.
+ * @param props The look, and the library and the phone's readings for a slot holding a plugin readout.
  * @return The picture.
  */
-export function WatchPicture({ look }: { look: RuntimeLook }) {
-  const shown = slotViews(look).map((view) => view.shown);
+export function WatchPicture({ look, words }: { look: RuntimeLook; words: PluginWords }) {
+  const shown = slotViews(look, words.library).map((view) => view.shown);
 
-  return <PaintedWatch class="rb-watch-shot" look={look} shown={shown} />;
+  return <PaintedWatch class="rb-watch-shot" look={look} shown={shown} words={words} />;
 }
 
 /**
@@ -61,11 +65,11 @@ export function WatchSection() {
     <Section id="watch" title="Watch">
       <p class="rb-hint">{WATCH_HINT}</p>
       <div class="rb-watch">
-        <WatchPicture look={look} />
+        <WatchPicture look={look} words={build.words} />
       </div>
       <p class="rb-hint">{WATCH_SAMPLE}</p>
       <div class="rb-slots" role="group" aria-label="Slots">
-        {slotViews(look).map((view) => (
+        {slotViews(look, build.words.library).map((view) => (
           <button
             key={view.slot}
             type="button"

@@ -1,20 +1,34 @@
 /**
  * Specs for the readout sheet's chips and tiles.
  *
- * The sheet opens on Runtime's first own group, since no complication can go in a slot yet. What is worth
- * pinning is that a chip name the sheet does not offer still lands on tiles, that All offers every reading but
- * leaves Default and Nothing to Put Back, and that Show All counts them.
+ * The sheet opens on Complications while a picked complication waits for a slot, and on Runtime's first own group
+ * otherwise. What is worth pinning is that choice, that a chip name the sheet does not offer still lands on tiles,
+ * that All offers every reading but leaves Default and Nothing to Put Back, and that Show All counts them.
  */
 
 import { describe, expect, test } from 'vitest';
 import { ALL, chipFor, showAllText, tilesFor } from './palette';
 
 describe('chipFor', () => {
-  /** A sheet opening on Complications would show an empty box while no complication can go in a slot. */
-  test('opens on Weather when nothing was picked', () => {
+  /** A sheet opening on Complications with none waiting would greet the wearer with tiles they never asked for. */
+  test('opens on Weather when nothing was picked and no complication waits', () => {
     const result = chipFor(null);
 
     expect(result).toBe('Weather');
+  });
+
+  /** A complication picked in the Pebble app and shown nowhere is what the wearer came to place, as on Gridlock. */
+  test('opens on Complications while one waits for a slot', () => {
+    const result = chipFor(null, true);
+
+    expect(result).toBe('Complications');
+  });
+
+  /** A chip the wearer picked stays picked, so a waiting complication never pulls them off it. */
+  test('keeps a chip the wearer picked while a complication waits', () => {
+    const result = chipFor('Health', true);
+
+    expect(result).toBe('Health');
   });
 
   /** A chip name kept from somewhere else must still land on tiles rather than an empty box. */

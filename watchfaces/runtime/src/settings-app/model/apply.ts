@@ -4,20 +4,49 @@
  * A change that is refused, or that would leave the part as it was, hands the same part back, so it takes no
  * undo step. A change keeps every setup it does not touch as the same object, which is how an undo finds the
  * setup it changed and opens it. The Setups sheet's changes go to the settings plugin's setups over Runtime's
- * rules, and the look changes are Runtime's own.
+ * rules, the plugin readout changes to the settings plugin's library edits, and the look changes are Runtime's
+ * own.
  */
 
 import { libraryNotes } from '../../../paf/plugins/settings/app/library/library-words';
-import { SETUP_NOUN, SETUP_TAKES_AWAY, applySetupChange, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
+import { SETUP_NOUN, SETUP_TAKES_AWAY, applySetupChange, fullSetupName, isSetupChange } from '../../../paf/plugins/settings/app/library/setups';
+import { deletePanel, duplicatePanel, savePanel, savePlace, secondCopy, tilePanel, tileSize } from '../../../paf/plugins/settings/app/plugins/library-edits';
+import { NUMBERS_FULL, placedLine } from '../../../paf/plugins/settings/app/plugins/model';
+import type { LibraryPanel, PanelTile } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
+import { READOUT_NOTHING } from '../build/readouts';
 import { SETUP_COUNT } from './codec';
 import type { RuntimeChange, RuntimeFace, RuntimeSetup } from './doc';
 import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, sameLook } from './look';
 import type { RuntimeLook } from './look';
+import { PICK_COUNT, layoutIds, numbered, offEverywhere, panelOfPick, pickOfNumber, placedIn } from './plugins';
 import { SETUP_RULES } from './setups';
 
-/** The changes that take something away, whose line carries Undo. A slot change only has one when Nothing takes a readout out. */
-export const TAKES_AWAY: readonly RuntimeChange['type'][] = [...SETUP_TAKES_AWAY, 'slot'];
+/** The changes to the plugin readout library or a plugin readout in a slot. */
+type PanelChange = Extract<RuntimeChange, { type: 'placePanel' | 'addPanel' | 'takeOff' | 'savePanel' | 'savePlace' | 'deletePanel' | 'duplicatePanel' | 'library' }>;
+
+/** The panel changes by type, for telling one apart from the look changes. */
+const PANEL_CHANGES: readonly string[] = ['placePanel', 'addPanel', 'takeOff', 'savePanel', 'savePlace', 'deletePanel', 'duplicatePanel', 'library'];
+
+/** Whether a change is one of the plugin readout changes. */
+function isPanelChange(change: RuntimeChange): change is PanelChange {
+  return PANEL_CHANGES.includes(change.type);
+}
+
+/**
+ * The changes that take something away, whose line carries Undo. A slot change only has one when Nothing takes a
+ * readout out. Placing a plugin readout takes whatever the slot showed before.
+ */
+export const TAKES_AWAY: readonly RuntimeChange['type'][] = [...SETUP_TAKES_AWAY, 'slot', 'placePanel', 'addPanel', 'takeOff', 'savePlace', 'deletePanel', 'library'];
+
+/** Why a setup turns away a second copy of a plugin readout, which would only show the same reading twice. */
+export const ALREADY_ON = 'Already on this setup.';
+
+/** Why a plugin readout finds no slot to go in. */
+export const NO_FREE_SLOT = 'No slot on Nothing. Tap a slot on Build to put it there, or set one to Nothing first.';
+
+/** Why a placed plugin readout keeps its size, which is the only one Runtime has. */
+export const KEEPS_SIZE = 'A plugin readout always fills one slot.';
 
 const NOTES = libraryNotes(SETUP_NOUN);
 
@@ -64,6 +93,7 @@ function lookChange(look: RuntimeLook, change: RuntimeChange): RuntimeLook | nul
       next.desktopTheme = change.desktopTheme;
       return next;
 
+    // a slot change only picks Runtime's own readouts, so a plugin readout always comes in numbered
     case 'slot':
       if (!inRange(change.slot, SLOT_COUNT) || !inRange(change.pick, READOUT_COUNT) || look.slots[change.slot] === change.pick) {
         return null;
@@ -80,7 +110,7 @@ function lookChange(look: RuntimeLook, change: RuntimeChange): RuntimeLook | nul
 
       const [from, to] = change.shown || [look.slots[change.from], look.slots[change.to]];
 
-      if (!inRange(from, READOUT_COUNT) || !inRange(to, READOUT_COUNT) || from === to) {
+      if (!inRange(from, PICK_COUNT) || !inRange(to, PICK_COUNT) || from === to) {
         return null;
       }
 
@@ -91,6 +121,167 @@ function lookChange(look: RuntimeLook, change: RuntimeChange): RuntimeLook | nul
 
     default:
       return null;
+  }
+}
+
+/** The setup a change names, or null for one out of range or empty. */
+function setupAt(face: RuntimeFace, index: number): RuntimeSetup | null {
+  return inRange(index, SETUP_COUNT) ? face.setups[index] : null;
+}
+
+/**
+ * The first slot of a setup on Nothing, where a plugin readout placed from the Plugins page goes.
+ *
+ * @param look The setup's look.
+ * @return The slot, or -1 for none.
+ */
+export function firstFreeSlot(look: RuntimeLook): number {
+  return look.slots.indexOf(READOUT_NOTHING);
+}
+
+/**
+ * Whether a setup already shows a tile's panel, or another panel following the same complication.
+ *
+ * @param face The part.
+ * @param index The setup.
+ * @param tile The tile.
+ * @param slot A slot whose panel is about to go, which does not count, or -1.
+ * @return True when the setup already has it.
+ */
+export function alreadyOn(face: RuntimeFace, index: number, tile: PanelTile, slot: number = -1): boolean {
+  const setup = setupAt(face, index);
+
+  if (!setup) {
+    return false;
+  }
+
+  const others = setup.look.slots.filter((_pick, each) => each !== slot);
+
+  return secondCopy(face.library, placedIn(face.library, others), tile) !== null;
+}
+
+/**
+ * Puts a tile's panel in a slot of a setup, over whatever the slot shows. A plugin tile places its library panel,
+ * and a complication tile its panel, made when the library has none. The panel takes a watch number if it has
+ * none.
+ */
+function placeTile(face: RuntimeFace, index: number, tile: PanelTile, slot: number): FaceOutcome<RuntimeFace> {
+  const setup = setupAt(face, index);
+
+  if (!setup || !inRange(slot, SLOT_COUNT) || !tileSize(face.library, tile)) {
+    return { face };
+  }
+
+  if (alreadyOn(face, index, tile, slot)) {
+    return { face, note: ALREADY_ON };
+  }
+
+  const made = tilePanel(face.library, tile);
+
+  if (!('panel' in made)) {
+    return { face, note: made.note };
+  }
+
+  const held = numbered({ ...face, library: made.library }, made.panel);
+
+  if (!held) {
+    return { face, note: NUMBERS_FULL };
+  }
+
+  const pick = pickOfNumber(held.number);
+
+  // a tap on the panel the slot already shows changes nothing, so it takes no undo step
+  if (setup.look.slots[slot] === pick && held.face.library === face.library) {
+    return { face };
+  }
+
+  const look = copyLook(setup.look);
+
+  look.slots[slot] = pick;
+  return { face: withLook(held.face, index, setup, look), placed: made.panel };
+}
+
+/** A panel with the number the library holds for its id, or none for a panel the library does not hold yet. */
+function withPageNumber(library: readonly LibraryPanel[], panel: LibraryPanel): LibraryPanel {
+  const held = library.find((each) => each.id === panel.id);
+  const kept: LibraryPanel = { ...panel };
+
+  delete kept.number;
+  return held && held.number !== undefined ? { ...kept, number: held.number } : kept;
+}
+
+/** Makes one change to the plugin readout library or a plugin readout in a slot. */
+function applyPanel(face: RuntimeFace, change: PanelChange): FaceOutcome<RuntimeFace> {
+  switch (change.type) {
+    case 'placePanel':
+      return placeTile(face, change.setup, change.tile, change.slot);
+
+    case 'addPanel': {
+      const setup = setupAt(face, change.setup);
+      const slot = setup ? firstFreeSlot(setup.look) : -1;
+
+      if (slot < 0) {
+        return { face, note: setup ? NO_FREE_SLOT : undefined };
+      }
+
+      const placed = placeTile(face, change.setup, change.tile, slot);
+
+      return placed.face !== face && change.note ? { ...placed, note: change.note } : placed;
+    }
+
+    case 'takeOff': {
+      const setup = setupAt(face, change.setup);
+      const panel = face.library.find((each) => each.id === change.panel);
+
+      if (!setup || !panel || !setup.look.slots.some((pick) => panelOfPick(face.library, pick) === panel)) {
+        return { face };
+      }
+
+      const look = copyLook(setup.look);
+
+      look.slots = look.slots.map((pick) => (panelOfPick(face.library, pick) === panel ? READOUT_NOTHING : pick));
+      return { face: withLook(face, change.setup, setup, look), note: NOTES.removed(panel.name) };
+    }
+
+    // the slots find their panel by the number the page holds, so a saved panel keeps the library's number
+    // whatever the editor's copy carries
+    case 'savePanel': {
+      const saved = savePanel(face.library, layoutIds(face), withPageNumber(face.library, change.panel), () => KEEPS_SIZE);
+
+      return saved.library ? { face: { ...face, library: saved.library } } : { face, note: saved.note };
+    }
+
+    case 'savePlace': {
+      const save = (part: RuntimeFace) => applyPanel(part, { type: 'savePanel', panel: change.panel });
+      const place = (saved: RuntimeFace) => placeTile(saved, change.setup, { kind: 'plugin', panel: change.panel.id as string }, change.slot);
+
+      return savePlace(face, save, place, placedLine(change.panel.name, fullSetupName(SETUP_RULES, face, change.setup)));
+    }
+
+    // the panel comes out of every slot while the library still holds its number, so its slots can be found
+    case 'deletePanel': {
+      const deleted = deletePanel(face.library, change.id);
+
+      return deleted.library ? { face: { ...offEverywhere(face, change.id), library: deleted.library }, note: deleted.note } : { face };
+    }
+
+    case 'duplicatePanel': {
+      const copied = duplicatePanel(face.library, change.id);
+
+      return copied.library ? { face: { ...face, library: copied.library }, note: copied.note } : { face, note: copied.note };
+    }
+
+    // a panel the new library leaves out comes out of every slot first, while its number still finds its slots.
+    // a panel the page already has keeps its number, and one new to it comes in with none
+    case 'library': {
+      const gone = face.library.filter((panel) => panel.id && !change.library.some((each) => each.id === panel.id));
+      const off = gone.reduce((part, panel) => offEverywhere(part, panel.id as string), face);
+
+      return { face: { ...off, library: change.library.map((panel) => withPageNumber(face.library, panel)) }, note: change.note };
+    }
+
+    default:
+      return { face };
   }
 }
 
@@ -106,7 +297,11 @@ export function applyChange(face: RuntimeFace, change: RuntimeChange): FaceOutco
     return applySetupChange(SETUP_RULES, face, change);
   }
 
-  const setup = inRange(change.setup, SETUP_COUNT) ? face.setups[change.setup] : null;
+  if (isPanelChange(change)) {
+    return applyPanel(face, change);
+  }
+
+  const setup = setupAt(face, change.setup);
   const look = setup ? lookChange(setup.look, change) : null;
 
   if (!setup || !look) {

@@ -81,7 +81,7 @@ describe('Swap With', () => {
   /** A swap is the only way to move a pick, so both slots have to trade in one step. */
   test('trades two picked slots as one undo step', () => {
     const state = startStore('app-five-full');
-    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook);
+    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook, []);
 
     const result = run(state, { type: 'change', change: swapChange(0, views[0], views[1]) });
 
@@ -94,7 +94,7 @@ describe('Swap With', () => {
    */
   test('trades what two slots on Default show', () => {
     const state = startStore('fresh');
-    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook);
+    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook, []);
 
     const result = run(state, { type: 'change', change: swapChange(0, views[0], views[1]) });
 
@@ -104,7 +104,7 @@ describe('Swap With', () => {
   /** A slot on Default hands over the desktop's own readout, or the other slot would show its own Default instead. */
   test('hands over what a slot on Default shows to a picked slot', () => {
     const state = run(startStore('fresh'), { type: 'change', change: pickChange(0, 2, 4) });
-    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook);
+    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook, []);
 
     const result = run(state, { type: 'change', change: swapChange(0, views[0], views[2]) });
 
@@ -117,9 +117,9 @@ describe('Swap With', () => {
    */
   test('puts Steps back on Default when it lands where every desktop shows it', () => {
     const state = startStore('fresh');
-    const first = slotViews(faceOf(state).setups[0]?.look as RuntimeLook);
+    const first = slotViews(faceOf(state).setups[0]?.look as RuntimeLook, []);
     const swapped = run(state, { type: 'change', change: swapChange(0, first[0], first[3]) });
-    const again = slotViews(faceOf(swapped).setups[0]?.look as RuntimeLook);
+    const again = slotViews(faceOf(swapped).setups[0]?.look as RuntimeLook, []);
 
     const result = run(swapped, { type: 'change', change: swapChange(0, again[0], again[3]) });
 
@@ -132,7 +132,7 @@ describe('Swap With', () => {
   /** Two slots showing the same readout swap to the same look, so the swap must not leave an Undo that does nothing. */
   test('of two slots showing the same readout takes no undo step', () => {
     const state = run(startStore('fresh'), { type: 'change', change: pickChange(0, 2, 1) });
-    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook);
+    const views = slotViews(faceOf(state).setups[0]?.look as RuntimeLook, []);
 
     const result = run(state, { type: 'change', change: swapChange(0, views[0], views[2]) });
 
@@ -143,7 +143,7 @@ describe('Swap With', () => {
 describe('slotViews', () => {
   /** A slot on Default shows the desktop's own readout, and the button has to name that reading, tagged Default. */
   test('names the desktop own readout for a slot on Default', () => {
-    const result = slotViews(DESKTOP_95)[3];
+    const result = slotViews(DESKTOP_95, [])[3];
 
     expect(result).toEqual({ slot: 3, pick: 0, shown: 4, name: 'Steps', short: 'Steps', isDefault: true });
   });

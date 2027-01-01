@@ -7,9 +7,11 @@
  * undo step, and a tap on what the slot already shows takes none.
  */
 
+import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import { DESKTOP_NAMES, READOUT_DEFAULT, SLOT_COUNT } from '../model/look';
 import type { RuntimeLook } from '../model/look';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
+import { isPluginPick, panelOfPick } from '../model/plugins';
 import { READOUT_NOTHING, readoutOf } from './readouts';
 import { desktopSlots } from '../data/looks';
 
@@ -32,7 +34,15 @@ export interface SlotView {
   short: string;
   /** Whether the slot is on Default. */
   isDefault: boolean;
+  /** The library panel the slot shows, for a plugin readout or a complication, or undefined. */
+  panel?: LibraryPanel;
 }
+
+/** The most letters a plugin readout's name keeps on a narrow button. */
+const SHORT_NAME = 8;
+
+/** What a slot whose plugin readout the library lost is called, which only happens after the library was lost. */
+const LOST_PANEL = 'Plugin readout';
 
 /**
  * A readout's short name, or its number for an id past the list, which the model never holds.
@@ -72,15 +82,24 @@ export function openLook(face: RuntimeFace, open: number): RuntimeLook | null {
 }
 
 /**
- * Each slot of a look as the page shows it.
+ * Each slot of a look as the page shows it. A slot holding a plugin readout or a complication goes by its library
+ * panel's name.
  *
  * @param look The look.
+ * @param library The plugin readout library.
  * @return The four slots, in order.
  */
-export function slotViews(look: RuntimeLook): SlotView[] {
+export function slotViews(look: RuntimeLook, library: readonly LibraryPanel[]): SlotView[] {
   return look.slots.slice(0, SLOT_COUNT).map((pick, slot) => {
     const isDefault = pick === READOUT_DEFAULT;
     const shown = isDefault ? defaultReadout(look.desktop, slot) : pick;
+
+    if (isPluginPick(shown)) {
+      const panel = panelOfPick(library, shown);
+      const name = panel ? panel.name : LOST_PANEL;
+
+      return { slot, pick, shown, name, short: name.length > SHORT_NAME ? name.slice(0, SHORT_NAME - 1).trimEnd() + '.' : name, isDefault, panel };
+    }
 
     return { slot, pick, shown, name: readoutName(shown), short: readoutShort(shown), isDefault };
   });
@@ -94,12 +113,14 @@ export function slotViews(look: RuntimeLook): SlotView[] {
  * @param slot The slot the sheet is open on.
  * @param pick The readout tapped, Default and Nothing included.
  * @param shown The readout the slot draws now, the desktop's own for a slot on Default.
+ * @param shownName What that readout is called, its library panel's name for a plugin readout. Left out, it is
+ *   the readout's own name.
  * @return The change.
  */
-export function pickChange(open: number, slot: number, pick: number, shown: number = READOUT_NOTHING): RuntimeChange {
+export function pickChange(open: number, slot: number, pick: number, shown: number = READOUT_NOTHING, shownName: string = readoutName(shown)): RuntimeChange {
   const change: RuntimeChange = { type: 'slot', setup: open, slot, pick };
 
-  return pick === READOUT_NOTHING && shown !== READOUT_NOTHING ? { ...change, removed: readoutName(shown) } : change;
+  return pick === READOUT_NOTHING && shown !== READOUT_NOTHING ? { ...change, removed: shownName } : change;
 }
 
 /**
