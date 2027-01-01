@@ -83,7 +83,7 @@ const config = [
   },
   clockSection({
     date: { default: '%b %d' },
-    clock: { timeZone: true, beats: false },
+    clock: { timeZone: true, timeZonePanel: 'Time Zone 1', beats: false },
     hourlyVibe: {},
     clockItems: [
       select('CLOCK_WEEK_START', 'Week Starts On', [
