@@ -57,8 +57,8 @@ export type SlotShow = { readout: number; text: string; plugin?: PluginShow };
  * How the page sets one of the watch's fonts: the web font and its size and weight, how far down its box the
  * line starts so the capitals sit where the watch puts them, the room between letters that gives the watch's
  * own advance, and the rows its letters and digits ink, from the top of the box. A monospaced font carries its
- * advance, which picks a value's size. Gothic is the firmware's and has no web font, so Runtime Gothic, a cut of
- * News Cycle sized to Gothic's capitals, stands in for it.
+ * advance, which picks a value's size. Gothic is the firmware's own, so the page draws Renaissance, a pixel remake
+ * of it with the same line positions, at its own size.
  */
 export interface SlotFont {
   family: string;
@@ -75,8 +75,8 @@ export const SLOT_FONTS: Record<string, SlotFont> = {
   FONT_VT_20: { family: "'VT323'", size: 20, weight: 400, top: 3, spacing: 0, advance: 8, ink: [7, 23] },
   FONT_STM_14: { family: "'Runtime Mono'", size: 14, weight: 400, top: 3, spacing: 0.44, advance: 8, ink: [3, 16] },
   FONT_STM_12: { family: "'Runtime Mono'", size: 12, weight: 400, top: 1, spacing: -0.48, advance: 6, ink: [2, 14] },
-  GOTHIC_14: { family: "'Runtime Gothic'", size: 12.2, weight: 400, top: 2.6, spacing: -0.5, advance: null, ink: [4, 16] },
-  GOTHIC_18_BOLD: { family: "'Runtime Gothic'", size: 15, weight: 700, top: 4, spacing: -0.2, advance: null, ink: [6, 21] },
+  GOTHIC_14: { family: "'Renaissance 14'", size: 14, weight: 400, top: 0, spacing: 0, advance: null, ink: [5, 16] },
+  GOTHIC_18_BOLD: { family: "'Renaissance 18'", size: 18, weight: 700, top: 0, spacing: 0, advance: null, ink: [7, 21] },
 };
 
 /** A colour as 0xRRGGBB, as the settings data gives it. */

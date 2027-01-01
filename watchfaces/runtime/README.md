@@ -92,7 +92,7 @@ Want OpenWeatherMap or WeatherAPI.com? Install the **Weather Enhanced** plugin (
 
 ## Credits
 
-- **Typography:** [Teko](https://fonts.google.com/specimen/Teko), [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono), [VT323](https://fonts.google.com/specimen/VT323), and [Cousine](https://fonts.google.com/specimen/Cousine).
+- **Typography:** [Teko](https://fonts.google.com/specimen/Teko), [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono), [VT323](https://fonts.google.com/specimen/VT323), [Cousine](https://fonts.google.com/specimen/Cousine), and [Renaissance](https://github.com/pebble-dev/renaissance).
 - **Icons:** Open folder, save, and hammer icons from [UXWing](https://uxwing.com). All other icons are drawn for Runtime.
 - **Weather Data:** [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Built With:** [Pebble SDK](https://developer.repebble.com) and [Clay](https://github.com/pebble-dev/clay).

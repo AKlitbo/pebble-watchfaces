@@ -43,9 +43,10 @@ Runtime's fonts share one [OFL.txt](watchfaces/runtime/resources/fonts/OFL.txt),
 - **[Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono)**: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'. The settings page carries a Latin subset built by `watchfaces/runtime/tools/settings-fonts.py` (along with a subset of VT323) and renamed Runtime Mono, as the licence requires for a modified version under a Reserved Font Name.
 - **[VT323](https://fonts.google.com/specimen/VT323)**: Copyright 2011, The VT323 Project Authors
 - **[Cousine](https://fonts.google.com/specimen/Cousine)**: Copyright 2026 The Cousine Project Authors
-- **[News Cycle](https://fonts.google.com/specimen/News+Cycle)**: Copyright (c) 2010-2011, Nathan Willis, with Reserved Font Name "News Cycle." Only the settings page carries it, as ASCII subsets of the Regular and Bold renamed Runtime Gothic, built by `watchfaces/runtime/tools/settings-fonts.py`. It stands in for the watch's own Gothic in the picture of Desktop 2000, and its licence and notice are in the page's [OFL.txt](watchfaces/runtime/resources/settings/OFL.txt)
 
-The settings page also cuts a slot's words to fit the way PebbleOS's own text layout does, following its code in `watchfaces/runtime/src/settings-app/glyphs/layout.ts`, under the same [Apache License 2.0](https://github.com/coredevices/PebbleOS/blob/main/LICENSE).
+One more Runtime font is not under the OFL:
+
+- **[Renaissance](https://github.com/pebble-dev/renaissance)**: A remake of Raster Gothic Condensed, the font behind the watch's built-in Gothic, dual-licensed under the [WTFPL](http://www.wtfpl.net/) and [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Only the settings page carries it, converted to pixel web fonts at 14 and 18 Bold for Desktop 2000's readouts.
 
 ## Icons
 

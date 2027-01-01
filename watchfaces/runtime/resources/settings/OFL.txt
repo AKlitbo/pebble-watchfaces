@@ -1,21 +1,20 @@
 This directory contains Latin subsets of the VT323 and Share Tech Mono fonts,
-cut from resources/fonts, and ASCII subsets of News Cycle Regular and Bold, all
-cut by tools/settings-fonts.py and licensed under the SIL Open Font License
-Version 1.1 (OFL 1.1). The Share Tech Mono and News Cycle subsets are modified
-versions, so they are renamed Runtime Mono and Runtime Gothic, as their
-Reserved Font Names ask. Their copyright notices are listed below.
+cut from resources/fonts by tools/settings-fonts.py, both licensed under the
+SIL Open Font License Version 1.1 (OFL 1.1). The Share Tech Mono subset is a
+modified version, so it is renamed Runtime Mono, as its Reserved Font Name
+asks. Their copyright notices are listed below.
 
   Share Tech Mono (as Runtime Mono)
     Copyright (c) 2012, Carrois Type Design, Ralph du Carrois
     (post@carrois.com www.carrois.com),
     with Reserved Font Name 'Share'
 
-  News Cycle (as Runtime Gothic)
-    Copyright (c) 2010-2011, Nathan Willis (nwillis@glyphography.com),
-    with Reserved Font Name "News Cycle."
-
   VT323
     Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
+
+renaissance-14.woff2 and renaissance-18-bold.woff2 are not covered by the
+SIL Open Font License. They are made from Renaissance, which is dual-licensed
+under the WTFPL and CC0 1.0. See NOTICES.md.
 
 The full text of the SIL Open Font License Version 1.1 is reproduced
 below. It is also available, together with an FAQ, at:
