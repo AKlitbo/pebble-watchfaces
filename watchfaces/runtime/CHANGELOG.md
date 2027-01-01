@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-31
+
 ### Added
 
 - Added five saved setups, each with its own environment, look, and readouts. Give one to Night, to swap in at sunset or at times you set, and one to Quiet Time.
