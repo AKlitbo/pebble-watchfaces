@@ -74,4 +74,4 @@ body:
     id: extras
     attributes:
       label: Screenshots or Settings Backup
-      description: Drag and drop watch photos/screenshots, or paste a Gridlock/Sidereel backup export. A backup includes your manual location, so remove it first if you'd rather not share it. Keep API keys out of screenshots.
+      description: Drag and drop watch photos/screenshots, or paste a Gridlock, Sidereel, or Runtime backup export. A backup includes your manual location, so remove it first if you'd rather not share it. Keep API keys out of screenshots.

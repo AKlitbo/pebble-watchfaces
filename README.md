@@ -63,14 +63,15 @@ paf typecheck
 paf check              # verify generated icons, theme previews, and ring letters are current
 ```
 
-CI also runs panel-kit's C specs. Run them with `make spec` in `libs/panel-kit` from WSL. They build against the copy of Unity in `paf/`.
+CI also runs the C specs for panel-kit and Runtime. Run them with `make spec` in `libs/panel-kit` or `watchfaces/runtime` from WSL. They build against the copy of Unity in the unit's `paf/`.
 
 Use `paf pin <unit> <tag>` to move a unit to another framework release. It prints breaking changes between the two tags first.
 
 > [!NOTE]
 > Never edit `*.g.*` files by hand. Rerun the matching `paf gen <face> <kind>` command. `paf check` reports stale icons, theme previews, and ring letters. A few generated files follow separate paths:
 > - `paf test` checks panel-kit's own generators (vibrant tables, settings data, dials, mask probes, and `value_sides.g.h`).
-> - Runtime's page font and previews come from `paf run runtime gen:page-font` and `gen:previews`, and Sketchbook Horizon's page font from `paf run sketchbook-horizon gen:page-font`. `paf check` does not cover them.
+> - `paf test` also checks Runtime's settings data, slot table, and desktop colours, which come from `paf run runtime gen:settings-data`.
+> - Sketchbook Horizon's page font comes from `paf run sketchbook-horizon gen:page-font`. `paf check` does not cover it.
 
 ### Project Structure
 
@@ -78,7 +79,7 @@ Each standalone watchface under `watchfaces/` and each lib under `libs/` is a [p
 
 Every watchface sits at `watchfaces/<face>/` in a folder holding its `pebble.appinfo.json`. A face in a lib has no `paf.config.json` of its own.
 
-* **`watchfaces/<face>/`:** One watchface, containing `pebble.appinfo.json` (UUID, version, message keys, resources), `src/c/` (watch firmware), `src/pkjs/` (phone-side JS and Clay config), `resources/` (fonts and PNGs), `README.md` (user docs), and `CHANGELOG.md` (release history). Some faces also include `src/settings-app/` (entry point for the [panel-kit settings app](libs/panel-kit/src/settings-app/)), `frame/` (HTML templates used to bake backgrounds), or `tools/` and `src/tools/` (face-specific generators).
+* **`watchfaces/<face>/`:** One watchface, containing `pebble.appinfo.json` (UUID, version, message keys, resources), `src/c/` (watch firmware), `src/pkjs/` (phone-side JS and Clay config), `resources/` (fonts and PNGs), `README.md` (user docs), and `CHANGELOG.md` (release history). Some faces also include `src/settings-app/` (the face's settings app, either its entry point for the [panel-kit settings app](libs/panel-kit/src/settings-app/) or, in Runtime, an app of its own on the framework's settings plugin), `frame/` (HTML templates used to bake backgrounds), or `tools/` and `src/tools/` (face-specific generators).
 * **`libs/<lib>/`:** Code shared by the faces listed in its `paf.lib.json`. `paf` stages its `src/c/` into each face's build, where faces include it as `<lib>/...`. Gridlock and Sidereel share their panel library and most of their settings page through `libs/panel-kit/`.
 * **`paf.config.json` or `paf.lib.json`, and `package.json`:** Per-unit framework tag, enabled plugins, and npm scripts.
 * **`paf.dev.config.json`:** Each face's own settings for the dev plugin's walks and panel pictures.
@@ -110,7 +111,7 @@ Before building, the workflow checks that the tag matches `version` in `pebble.a
 
 ## The Settings Site
 
-A copy of each supported watchface's settings page runs at [aklitbo.github.io/pebble-watchface-configuration](https://aklitbo.github.io/pebble-watchface-configuration/), with each face at its own path (such as `/pebble-watchface-configuration/gridlock/`). Faces appear on the site once they move from Clay to the [panel-kit settings app](libs/panel-kit/src/settings-app/).
+A copy of each supported watchface's settings page runs at [aklitbo.github.io/pebble-watchface-configuration](https://aklitbo.github.io/pebble-watchface-configuration/), with each face at its own path (such as `/pebble-watchface-configuration/gridlock/`). Faces appear on the site once they move from Clay to the framework's settings plugin, as Gridlock and Sidereel have through the [panel-kit settings app](libs/panel-kit/src/settings-app/) and Runtime has with its own.
 
 The site lives in [pebble-watchface-configuration](https://github.com/AKlitbo/pebble-watchface-configuration), which builds each face from its latest release with the unit's `settings:site` script, writes the home page, and rebuilds weekly. When I publish a release here, [release.yml](.github/workflows/release.yml) asks for an immediate rebuild if this repo has a `CONFIGURATION_DISPATCH_TOKEN` secret, a fine-grained token with Contents read and write on `pebble-watchface-configuration` only. Without it, the site picks up the release on its weekly run.
 
@@ -124,7 +125,7 @@ To preview a face's page locally, run this from WSL in `libs/panel-kit`:
 npm run settings:site -- gridlock --serve     # build Gridlock's page into targets/settings-site/ and serve it
 ```
 
-Then open `http://localhost:8080/gridlock/`. Omit the face name to build every panel-kit face, or pass `--out <folder>`, `--port <port>`, or `--base <path>` to override the defaults. The script also writes a sample `plugins.json` to the output root. The full site and home page build in `pebble-watchface-configuration`.
+Then open `http://localhost:8080/gridlock/`. Omit the face name to build every panel-kit face, or pass `--out <folder>`, `--port <port>`, or `--base <path>` to override the defaults. The script also writes a sample `plugins.json` to the output root. For Runtime, run `npm run settings:site -- --serve` in `watchfaces/runtime` and open `http://localhost:8080/runtime/`. The full site and home page build in `pebble-watchface-configuration`.
 
 ---
 

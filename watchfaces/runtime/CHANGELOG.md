@@ -6,13 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Added five saved setups, each with its own desktop, look, and readouts. Give one to Night, to swap in at sunset or at times you set, and one to Quiet Time.
+- Added plugin readouts. A slot can show a reading from any plugin on your phone or one of your Pebble app complications, with a label of your own, and readouts can be shared as text.
+- Added a backup to the Settings page that exports your setups, readouts, and settings as text and imports them on any phone.
+
 ### Changed
 
+- Changed the settings page to a new one in the style of Desktop 95. It saves as you go, shows each change on the watch as you make it, and has Undo and Redo.
 - Moved Data Source to the top of the Weather settings, above the units it hides.
+- Renamed Location Settings to Weather Location and Enable Phone GPS to Use Phone GPS. Fall Back to Manual Location now shows only while Use Phone GPS is on.
+- Dropped the list of supported plugins from the foot of the settings page.
 
 ### Fixed
 
 - Fixed the settings page pointing to a plugins switch the Pebble app no longer has. It now says to update the Pebble app, or to enable the weather plugin from its page in the Pebble app. A Preferred Source with no plugin to serve it now reads Not Offered.
+
+### Notes
+
+- Your desktop, theme, and readouts carry over as the setup the watch wears by day. Night and Quiet Time stay off until you give a setup to them.
 
 ## [3.0.0] - 2026-12-16
 

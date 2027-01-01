@@ -29,7 +29,7 @@ Every other HTML file defines a standalone desktop linked to its own `css/deskto
 - `css/desktop_<name>_terminal.css` (Terminal greens)
 - `css/desktop_<name>_amber.css` (Amber)
 
-Because the frame plugin currently bakes one theme at a time, each non-VS Code desktop is baked per theme and copied into `resources/images/` by hand. Baking with `--theme light` keeps Classic colours because `theme_light.css` sets VS Code variables only, while `theme_dark.css`, `theme_terminal.css`, and `theme_amber.css` import every desktop's matching override sheet:
+Runtime's `frame.config.json` sets no `frameThemes`, so each non-VS Code desktop is baked per theme and copied into `resources/images/` by hand. Baking with `--theme light` keeps Classic colours because `theme_light.css` sets VS Code variables only, while `theme_dark.css`, `theme_terminal.css`, and `theme_amber.css` import every desktop's matching override sheet:
 
 ```sh
 paf gen runtime background --frame win95 --theme light --out targets/bake/win95.png
@@ -43,6 +43,6 @@ cp targets/bake/win95-amber~emery.png resources/images/background-win95-amber~em
 ```
 
 > [!NOTE]
-> `paf gen runtime all` does not support this face because it combines multiple frames with themes. Use the per-frame commands above instead.
+> `paf gen runtime all` refuses this face, since it has themes and more than one frame and sets no `frameThemes`. Use the per-frame commands above instead.
 
-**TODO:** Bake all desktops directly through the frame plugin once it supports per-frame themes, and drop the manual copy step.
+**TODO:** Set `frameThemes` and `bareFrameTheme` in `frame.config.json` so the frame plugin bakes every desktop under its own names, and drop the manual copy step.

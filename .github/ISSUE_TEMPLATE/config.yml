@@ -2,7 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: Web Settings Site
     url: https://aklitbo.github.io/pebble-watchface-configuration/
-    about: Configure Gridlock or Sidereel layouts in your browser without a phone attached.
+    about: Set up Gridlock, Sidereel, or Runtime in your browser without a phone attached.
   - name: LCARS Stardate Releases & Docs
     url: https://github.com/AKlitbo/pebble-watchface-lcars
     about: Download LCARS Stardate .pbw releases from its repository (open bugs and requests here using the forms above).
