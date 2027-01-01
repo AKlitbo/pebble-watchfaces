@@ -13,8 +13,11 @@
  * @{
  */
 
+/// the box a line is measured in, wider than any line a reading makes, so a long one measures whole on one line
+#define LETTER_MEASURE_W 1000
+
 /**
- * @brief How wide a short line of text letters in Hand 16, measured in a 120 by 26 box.
+ * @brief How wide a short line of text letters in Hand 16, measured in a LETTER_MEASURE_W by 26 box.
  *
  * @param text The text.
  * @return Its width in pixels.

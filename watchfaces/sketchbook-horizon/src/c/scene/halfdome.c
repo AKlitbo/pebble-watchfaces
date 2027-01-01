@@ -76,6 +76,7 @@ static const GPoint s_headlamps[] = {{LM_X(133), LM_Y(72)}, {LM_X(133), LM_Y(84)
 // the reading on its board
 #define SIGN_X 50          ///< The board's centre line, left of where the river comes in
 #define SIGN_PAD 10        ///< Air either side of the reading, inside the board
+#define SIGN_TEXT_MAX 56   ///< The widest reading the board takes, with the posts still clear of the glass
 #endif
 
 /**
@@ -155,7 +156,7 @@ void half_dome_draw_front(GContext *ctx, GRect bounds, const SceneFrame *frame)
     // other way round. drawn after the weather, because the reading is the one thing on the face
     // that has to stay readable in every condition. the posts stand in the meadow, so they take
     // the dim every other mark on the ground does
-    landmarks_draw_sign(ctx, SIGN_X, SIGN_PAD, 1, pal->dim, pal->ink, pal->sky_hi);
+    landmarks_draw_sign(ctx, SIGN_X, SIGN_PAD, SIGN_TEXT_MAX, 1, pal->dim, pal->ink, pal->sky_hi);
 }
 #endif
 

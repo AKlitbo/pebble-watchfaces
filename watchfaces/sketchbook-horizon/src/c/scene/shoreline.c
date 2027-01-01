@@ -11,13 +11,12 @@
 #include "fx/fx.h"
 #include "sky/sky.h"
 #include "io/stores/time_store.h"
-#include "io/stores/weather_store.h"
-#include "ui/readouts.h"
 #include "ui/fonts.h"
 #include "draw/fonts.h"
 #include "draw/marks.h"
 #include "draw/measure.h"
 #include "clock/tide.h"
+#include "scene/reading.h"
 #include "theme/shoreline.h"
 
 /**
@@ -32,13 +31,16 @@
 #define HORIZON_Y 76    ///< Where the sea meets the sky, and the arc's baseline
 #endif
 
-// the round boat, which is big enough to fly the temperature on a pennant
+// the round boat, which is big enough to fly the first spot's reading on a pennant
 #define BOAT_MAST_H 25     ///< Mast height above the hull
-#define BOAT_FLAG_W 39     ///< Four characters with margin: "120F" and "-12C" both sit clear of the edge
+#define BOAT_FLAG_W 39     ///< The narrowest the pennant flies: "120F" and "-12C" both sit clear of the edge
 #define BOAT_FLAG_H 15
-// how far in from each edge the boat's run stops. it has to clear its own pennant, which flies
-// off one side, so this is wider than the hull alone would need
+#define BOAT_FLAG_PAD 5    ///< Air either side of a reading too long for the narrowest pennant
+#define BOAT_FLAG_TEXT_MAX 80 ///< The widest reading the pennant takes, so the boat keeps a run to sail
+// how far in from each edge the boat's run stops. it has to clear its own pennant, so this is wider
+// than the hull alone would need, and a pennant grown for a long reading pulls it in further
 #define BOAT_MARGIN PBL_IF_ROUND_ELSE(56, 20)
+#define BOAT_FLAG_CLEAR 37 ///< How far the run stops past half a grown pennant, as far as the narrowest one keeps
 
 // the water's edge is a curve, not a rule. the tide slides the whole curve up and down between
 // these two, and every column of water is measured off wherever the curve has got to at that x.
@@ -472,6 +474,52 @@ static void draw_waves(GContext *ctx, const ShorelineGround *ground, const int8_
     }
 }
 
+#if defined(PBL_ROUND)
+/**
+ * @brief The reading the pennant flies and how wide the pennant is for it.
+ *
+ * The hull and the pennant are drawn at different points in the frame, and the boat's run depends
+ * on the pennant's width, so both read it from here.
+ *
+ * @param out Where the reading's text goes.
+ * @param n How big out is.
+ * @param flag_w Where the pennant's width goes, 0 with no reading.
+ * @return True when there is a reading to fly.
+ */
+static bool pennant_reading(char *out, size_t n, int *flag_w)
+{
+    int width;
+    if (!reading_spot(out, n, BOAT_FLAG_TEXT_MAX, &width))
+    {
+        *flag_w = 0;
+        return false;
+    }
+
+    // a short reading keeps the pennant it always had, and a long one grows it
+    *flag_w = width + BOAT_FLAG_PAD * 2 > BOAT_FLAG_W ? width + BOAT_FLAG_PAD * 2 : BOAT_FLAG_W;
+    return true;
+}
+#endif
+
+/**
+ * @brief How far in from each edge the boat's run stops, for a pennant this wide.
+ *
+ * @param flag_w The pennant's width, 0 for none.
+ * @return The margin either side of the run.
+ */
+static int boat_margin(int flag_w)
+{
+    // no pennant, as on the rectangle or with a sail up, keeps the run the boat always had
+    if (flag_w == 0)
+    {
+        return BOAT_MARGIN;
+    }
+
+    int margin = flag_w / 2 + BOAT_FLAG_CLEAR;
+
+    return margin > BOAT_MARGIN ? margin : BOAT_MARGIN;
+}
+
 /**
  * @brief Where the boat sits: its drift across the water and its bob on the swell.
  *
@@ -482,13 +530,14 @@ static void draw_waves(GContext *ctx, const ShorelineGround *ground, const int8_
  * @param level How far in the tide has come, 0 to 100.
  * @param minute The current minute, which is what the bob rides on.
  * @param anim Where the burst has got to. The boat rides the swell up and down twice.
+ * @param margin How far in from each edge the run stops, from boat_margin.
  * @return The boat's anchor point.
  */
-static GPoint boat_anchor(int base, int level, int minute, AnimPhase anim)
+static GPoint boat_anchor(int base, int level, int minute, AnimPhase anim, int margin)
 {
     // the drift spans the screen it is on, so a wider watch sails the whole width rather than
     // stopping where a 200px one used to
-    int x = BOAT_MARGIN + (level * (SCREEN_W - BOAT_MARGIN * 2)) / 100;
+    int x = margin + (level * (SCREEN_W - margin * 2)) / 100;
     int band = base + shore_offset(x) - HORIZON_Y;
 
     // sat in the near water rather than on the line where the far water gives way to it, so the
@@ -518,7 +567,14 @@ static GPoint boat_anchor(int base, int level, int minute, AnimPhase anim)
 static void draw_boat(GContext *ctx, const CommonPalette *pal, const ShorelineGround *ground,
     int base, int level, bool rising, int minute, AnimPhase anim)
 {
-    GPoint at = boat_anchor(base, level, minute, anim);
+#if defined(PBL_ROUND)
+    char reading[READING_TEXT_LEN];
+    int flag_w;
+    pennant_reading(reading, sizeof(reading), &flag_w);
+#else
+    int flag_w = 0;
+#endif
+    GPoint at = boat_anchor(base, level, minute, anim, boat_margin(flag_w));
     int x = at.x, y = at.y;
 
 #if defined(PBL_ROUND)
@@ -615,14 +671,15 @@ static void draw_surf(GContext *ctx, const ShorelineGround *ground, const int8_t
 static void draw_pennant(GContext *ctx, const CommonPalette *pal, const ShorelineGround *ground,
     int base, int level, bool rising, int minute, AnimPhase anim)
 {
-    GPoint at = boat_anchor(base, level, minute, anim);
-    int x = at.x, y = at.y;
-
     // there is room out here for a proper boat, so it gets one: a taller mast flying a pennant
-    // with the temperature on it. that is the reading found somewhere it belongs rather than
-    // stacked under the date as a third line of text
-    char temp[8];
-    readout_weather_temp(temp, sizeof(temp));
+    // with the reading on it. that is the reading found somewhere it belongs rather than stacked
+    // under the date as a third line of text
+    char temp[READING_TEXT_LEN];
+    int flag_w;
+    bool flies = pennant_reading(temp, sizeof(temp), &flag_w);
+
+    GPoint at = boat_anchor(base, level, minute, anim, boat_margin(flag_w));
+    int x = at.x, y = at.y;
 
     int mast_top = y - BOAT_MAST_H;
 
@@ -630,9 +687,9 @@ static void draw_pennant(GContext *ctx, const CommonPalette *pal, const Shorelin
     graphics_context_set_stroke_width(ctx, 1);
     graphics_draw_line(ctx, GPoint(x, mast_top), GPoint(x, y - 4));
 
-    // no location and no reading means no pennant, but a mast on its own is a stick rather than
-    // a boat, so it carries a sail instead. the rectangle's boat sails the same way
-    if (weather_store_temp() == WEATHER_NO_TEMP)
+    // nothing to show means no pennant, but a mast on its own is a stick rather than a boat, so it
+    // carries a sail instead. the rectangle's boat sails the same way
+    if (!flies)
     {
         int lean = rising ? 1 : -1;
         int rows = BOAT_MAST_H - 7;
@@ -658,18 +715,18 @@ static void draw_pennant(GContext *ctx, const CommonPalette *pal, const Shorelin
     // line in this scene is drawn in ink over that sky, so the pennant inherits the same contrast
     // in every theme. filling with the sea instead leaves the reading nearly invisible wherever a
     // theme pairs dark water with dark linework, which several of them do
-    GRect flag = GRect(x - BOAT_FLAG_W / 2, mast_top, BOAT_FLAG_W, BOAT_FLAG_H);
+    GRect flag = GRect(x - flag_w / 2, mast_top, flag_w, BOAT_FLAG_H);
     graphics_context_set_fill_color(ctx, pal->sky_hi);
     graphics_fill_rect(ctx, flag, 0, GCornerNone);
     graphics_draw_rect(ctx, flag);
 
     // the reading sits centred on the pennant. the hand font's line box is taller than the
     // letters in it, so the height is measured and the difference split rather than guessed
-    // the reading only moves when the weather does, so its measurement is kept between repaints
+    // the reading mostly holds between repaints, so its measurement is kept. the pennant's width
+    // follows the text, so the memo's box is always the same one for the same text
     static MeasureMemo s_flag_memo;
     GFont flag_font = fonts_get(FONT_HAND_16);
-    GSize reading = measure_size(&s_flag_memo, temp, flag_font, GRect(0, 0, BOAT_FLAG_W, 40),
-        GTextAlignmentCenter);
+    GSize reading = measure_size(&s_flag_memo, temp, flag_font, GRect(0, 0, flag_w, 40), GTextAlignmentCenter);
 
     graphics_context_set_text_color(ctx, pal->ink);
     graphics_draw_text(ctx, temp, flag_font,

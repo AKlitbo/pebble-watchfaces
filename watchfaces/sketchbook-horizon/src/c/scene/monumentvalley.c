@@ -95,6 +95,7 @@ static const GPoint s_scrub[] = {
 // a highway sign on two posts beside the road, with the reading on its board
 #define SIGN_X 196         ///< The board's centre line, clear of the road's end for a wide reading
 #define SIGN_PAD 8         ///< Air either side of the reading, inside the board
+#define SIGN_TEXT_MAX 88   ///< The widest reading the board takes, with its right post still clear of the glass
 #endif
 
 /**
@@ -158,7 +159,7 @@ void monument_valley_draw_front(GContext *ctx, GRect bounds, const SceneFrame *f
     // guarantees. drawn after the weather, because the reading is the one thing on the face that
     // has to stay readable in every condition. the posts stand in the desert, so they take the dim
     // the road and the scrub do
-    landmarks_draw_sign(ctx, SIGN_X, SIGN_PAD, 2, pal->dim, pal->sky_hi, pal->ink);
+    landmarks_draw_sign(ctx, SIGN_X, SIGN_PAD, SIGN_TEXT_MAX, 2, pal->dim, pal->sky_hi, pal->ink);
 }
 #endif
 

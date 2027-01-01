@@ -1,10 +1,9 @@
 /**
  * @file palette_active.c
- * @brief Picking the live palette from the mode and the day/night and Quiet Time readings.
+ * @brief Picking the live palette from the look on show.
  *
- * The two real decisions, the rotation and which of day/night/quiet wins, are the framework's
- * `rotate_index` and `role_pick`, both host-tested. This is the thin bit that joins them to the
- * face's own settings.
+ * The rotation is the framework's `rotate_index`, host-tested there. Which look is on show is the
+ * role switch's, so this is the thin bit that joins the rotation to the look's palette.
  *
  * @ingroup watchface-sketchbook
  */
@@ -12,7 +11,6 @@
 
 #include "theme/palette.h"
 #include "clock/rotate.h"
-#include "role/role.h"
 
 /** How many minutes a Shuffle choice holds a palette for. */
 static int interval_minutes(uint8_t choice)
@@ -31,28 +29,10 @@ static int interval_minutes(uint8_t choice)
 
 uint8_t sketchbook_active_theme(const PalettePick *pick, int year, int yday, int hour, int minute)
 {
-    if (pick->mode == PALETTE_MODE_SHUFFLE)
+    if (pick->shuffle)
     {
         return (uint8_t)rotate_index(year, yday, hour, minute, interval_minutes(pick->shuffle_interval), THEME_COUNT);
     }
 
-    if (pick->mode == PALETTE_MODE_DAYNIGHT)
-    {
-        Role role = role_pick(pick->quiet_on, pick->use_quiet, pick->night_on, pick->use_night);
-
-        if (role == ROLE_QUIET)
-        {
-            return pick->quiet_theme;
-        }
-
-        if (role == ROLE_NIGHT)
-        {
-            return pick->night_theme;
-        }
-
-        return pick->day_theme;
-    }
-
-    // PALETTE_MODE_FIXED, and anything out of range falls back to the one chosen palette
-    return pick->day_theme;
+    return pick->theme;
 }

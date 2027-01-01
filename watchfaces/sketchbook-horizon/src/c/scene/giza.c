@@ -71,6 +71,7 @@ static const GPoint s_dune_far[] = {
 #define CARTOUCHE_TOP 139  ///< Top of the cartouche
 #define CARTOUCHE_H 18     ///< How tall the cartouche is, room for the hand font's low-hanging digits
 #define CARTOUCHE_PAD 8    ///< Air either side of the reading, clear of the rounded ends
+#define CARTOUCHE_TEXT_MAX 90 ///< The widest reading the cartouche takes, with the slab still between the pyramids
 #endif
 
 /**
@@ -146,9 +147,9 @@ static void draw_palm(GContext *ctx, const CommonPalette *pal, GPoint foot, int 
  */
 static void draw_stele(GContext *ctx, const CommonPalette *pal, const RidgelineGround *ground)
 {
-    char temp[16];
+    char temp[READING_TEXT_LEN];
     int width;
-    if (!reading_temp(temp, sizeof(temp), &width))
+    if (!reading_spot(temp, sizeof(temp), CARTOUCHE_TEXT_MAX, &width))
     {
         return;  // no reading, no stele, rather than a cartouche reading "--"
     }

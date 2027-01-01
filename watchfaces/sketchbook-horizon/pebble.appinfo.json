@@ -4,6 +4,24 @@
   "version": "1.2.1",
   "watchface": true,
   "uuid": "1e5c651c-afd0-472e-8f87-f0ff31656657",
+  "settingsPage": {
+    "entry": "src/settings-app/page.ts",
+    "assets": {
+      "sketchbook-hand.woff2": "resources/settings/sketchbook-hand.woff2",
+      "ridgeline": "../../.github/images/sketchbook-horizon/ridgeline",
+      "shoreline": "../../.github/images/sketchbook-horizon/shoreline",
+      "skyline": "../../.github/images/sketchbook-horizon/skyline",
+      "treeline": "../../.github/images/sketchbook-horizon/treeline",
+      "fuji": "../../.github/images/sketchbook-horizon/fuji",
+      "giza": "../../.github/images/sketchbook-horizon/giza",
+      "half-dome": "../../.github/images/sketchbook-horizon/half-dome",
+      "uluru": "../../.github/images/sketchbook-horizon/uluru",
+      "niagara": "../../.github/images/sketchbook-horizon/niagara",
+      "table-mountain": "../../.github/images/sketchbook-horizon/table-mountain",
+      "monument-valley": "../../.github/images/sketchbook-horizon/monument-valley"
+    },
+    "tsconfig": "config/tsconfig.settings.json"
+  },
   "targetPlatforms": [
     "emery",
     "gabbro"
@@ -11,7 +29,8 @@
   "defines": {
     "ENGINE_SLOTS_MAX": 7,
     "ICON_CACHE_MAX": 8,
-    "PLUGIN_WEATHER": 1
+    "PLUGIN_WEATHER": 1,
+    "PLUGIN_READINGS": 1
   },
   "providers": {
     "weather": ["plugin", "openmeteo"]
@@ -48,12 +67,30 @@
     "CLOCK_MERIDIEM",
     "HEALTH_STEPS_MODE",
     "CLOCK_TIME_FORMAT",
-    "CLOCK_HOURLY_VIBE",
     "CONNECTION_BLUETOOTH_ICON",
     "CONNECTION_VIBE_CONNECT",
-    "CONNECTION_VIBE_DISCONNECT",
     "APPEARANCE_ANIMATION",
-    "APPEARANCE_RAISE_DELAY"
+    "APPEARANCE_RAISE_DELAY",
+    "STATS_SPOT_1",
+    "STATS_SPOT_2",
+    "STATS_SPOT_3",
+    "SETTINGS_PREVIEW",
+    "WEATHER_WIND_UNIT",
+    "WEATHER_UV_INDEX",
+    "WEATHER_TEMP_MAX",
+    "WEATHER_TEMP_MIN",
+    "WEATHER_PRECIP_CHANCE",
+    "WEATHER_FEELS_LIKE",
+    "WEATHER_PRESSURE",
+    "WEATHER_DEW_POINT",
+    "APPEARANCE_QUICK_VIEW",
+    "APPEARANCE_NIGHT_MODE",
+    "APPEARANCE_NIGHT_START",
+    "APPEARANCE_NIGHT_END",
+    "APPEARANCE_NIGHT_SETUP",
+    "APPEARANCE_QUIET_SETUP",
+    "APPEARANCE_SETUPS",
+    "APPEARANCE_LOW_BATTERY_REST"
   ],
   "resources": {
     "media": [
@@ -64,6 +101,24 @@
       { "type": "bitmap", "name": "ICON_HEART", "file": "icons/heart.png", "targetPlatforms": ["emery"] },
       { "type": "bitmap", "name": "ICON_FEET", "file": "icons/feet.png", "targetPlatforms": ["emery"] },
       { "type": "bitmap", "name": "ICON_THERMOMETER", "file": "icons/thermometer.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_BATTERY", "file": "icons/battery.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_WEATHER", "file": "icons/weather.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_CALENDAR", "file": "icons/calendar.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_MUSIC", "file": "icons/music.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_FINANCE", "file": "icons/finance.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_HUMIDITY", "file": "icons/humidity.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_WIND", "file": "icons/wind.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_UV", "file": "icons/uv.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_RAIN", "file": "icons/rain.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_PRESSURE", "file": "icons/pressure.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_DEW", "file": "icons/dew.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_SUNRISE", "file": "icons/sunrise.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_SUNSET", "file": "icons/sunset.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_SLEEP", "file": "icons/sleep.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_CALORIES", "file": "icons/calories.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_ACTIVE", "file": "icons/active.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_ALARM", "file": "icons/alarm.png", "targetPlatforms": ["emery"] },
+      { "type": "bitmap", "name": "ICON_PLUGIN", "file": "icons/plugin.png", "targetPlatforms": ["emery"] },
       {
         "type": "font",
         "name": "FONT_HAND_72",
@@ -107,13 +162,13 @@
         "type": "font",
         "name": "FONT_HAND_18",
         "file": "fonts/PatrickHand-Regular.ttf",
-        "characterRegex": "[A-Z0-9 ./-]"
+        "characterRegex": "[A-Z0-9 .:/%°'+,-]"
       },
       {
         "type": "font",
         "name": "FONT_HAND_16",
         "file": "fonts/PatrickHand-Regular.ttf",
-        "characterRegex": "[A-Z0-9 ./-]"
+        "characterRegex": "[A-Z0-9 .:/%°'+,-]"
       }
     ]
   }

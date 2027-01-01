@@ -83,12 +83,13 @@ void landmarks_draw_water(GContext *ctx, GRect bounds, GColor water, GColor bank
  * @param ctx The graphics context.
  * @param x The board's centre line.
  * @param pad Air either side of the reading, inside the board.
+ * @param max_width The widest the reading may letter, the room the scene leaves the board.
  * @param radius How round the board's corners are.
  * @param post The posts' colour.
  * @param board The board's fill.
  * @param ink The board's rim and its lettering.
  */
-void landmarks_draw_sign(GContext *ctx, int x, int pad, int radius, GColor post, GColor board, GColor ink);
+void landmarks_draw_sign(GContext *ctx, int x, int pad, int max_width, int radius, GColor post, GColor board, GColor ink);
 #endif
 
 /**

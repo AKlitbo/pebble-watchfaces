@@ -67,6 +67,7 @@
 // the boat rather than standing on a post of its own
 #define CABIN_BOARD_INSET 4
 #define CABIN_BOARD_H 17
+#define CABIN_BOARD_MARGIN 14  ///< How much wider the board is than its reading, air either side
 #else
 #define CABIN_LEFT 14
 #define CABIN_RIGHT 74
@@ -500,17 +501,19 @@ static void draw_temp_board(GContext *ctx, const CommonPalette *pal)
 {
     // no location and no reading means no board at all, rather than a plaque lettered "--".
     // a blank cabin front is a cabin, an empty sign is a fault
-    char temp[16];
+    // the board is held to the wall, so a longer reading is fitted to what the wall leaves it
+    char temp[READING_TEXT_LEN];
     int reading;
-    if (!reading_temp(temp, sizeof(temp), &reading))
+    int board_max = CABIN_RIGHT - CABIN_LEFT - CABIN_BOARD_INSET * 2;
+    if (!reading_spot(temp, sizeof(temp), board_max - CABIN_BOARD_MARGIN, &reading))
     {
         return;
     }
 
     // sized to the reading rather than the wall, so it reads as a plaque over the door and leaves
     // the logs either side of it showing. a floor keeps a short reading from looking like a chip,
-    // and a ceiling keeps "120F" from running into the eaves
-    int board_w = clamp_int(reading + 14, 44, CABIN_RIGHT - CABIN_LEFT - CABIN_BOARD_INSET * 2);
+    // and a ceiling keeps it from running into the eaves
+    int board_w = clamp_int(reading + CABIN_BOARD_MARGIN, 44, board_max);
 
     GRect board = GRect(CABIN_MID - board_w / 2, CABIN_WALL_TOP + 2, board_w, CABIN_BOARD_H);
 

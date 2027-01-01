@@ -1,7 +1,7 @@
 /**
  * @file widgets.h
- * @brief The painted chrome: the battery gauge, the bluetooth glyph, and the three little
- * marks that label the stats row.
+ * @brief The painted chrome: the battery gauge, the bluetooth glyph, and the little marks that
+ * label the stats row.
  *
  * All stateless draws the scene's overlay slot calls. The bluetooth glyph comes from the
  * shared icon cache and the engine owns the layer.
@@ -17,7 +17,6 @@
 
 #include "theme/palette.h"
 #include "ui/fonts.h"  // FontId, for the clock font the marker is measured against
-#include "ui/zone.h"   // Zone, for the boxes the stats row landed in
 
 /**
  * @addtogroup watchface-sketchbook
@@ -56,38 +55,39 @@ void widgets_draw_top_bar(GContext *ctx, GRect bounds);
  */
 void widgets_draw_bt(GContext *ctx, GColor color, bool connected);
 
-// a round screen has no stats row, so these two are the rectangle's alone
+// a round screen has no stats row, so these are the rectangle's alone
 #if !defined(PBL_ROUND)
 /**
  * @brief Whether this watch can report a heart rate, so the stats row knows how many to place.
  *
  * False on hardware with no sensor and on a watch whose wearer has turned theirs off. Either way
- * the row drops to two readouts and re-centres rather than keeping a slot that can only ever say
- * "--". The layout asks at each rebuild, and the clock's tick rebuilds when the answer changes,
- * since a sensor can come and go while the face is up.
+ * the row drops a Heart Rate spot and spreads the rest out rather than keeping a slot that can only
+ * ever say "--". The layout asks at each rebuild, and the clock's tick rebuilds when the answer
+ * changes, since a sensor can come and go while the face is up.
  *
  * @return True when a reading is obtainable.
  */
 bool sketchbook_has_hr(void);
 
 /**
- * @brief Draw the stats row's marks: a thermometer, a heart, and a pair of tracks.
+ * @brief How wide a mark's visible art draws, for laying the row out around it.
+ *
+ * @param res The mark's icon resource.
+ * @return The width in pixels, with the icon's clear border left out.
+ */
+int widgets_mark_width(uint32_t res);
+
+/**
+ * @brief Draw the stats row's marks, one beside each spot's text.
  *
  * The bundled glyphs are white masters, so each is recoloured to the palette on the way out
- * and reads in the same ink as the number beside it.
- *
- * The two zones come in rather than being read off the chrome macros, because with no heart rate
- * the layout moves the temperature and steps into centred boxes. Taking the boxes the numbers
- * actually drew in is what keeps each mark with its own number.
+ * and reads in the same ink as the text beside it. Each mark takes the box its text actually drew in,
+ * which is what keeps it with its own text whichever font the text landed in.
  *
  * @param ctx The graphics context.
  * @param pal The palette in use.
- * @param weather The temperature's zone.
- * @param steps The steps zone.
- * @param has_hr Whether the row was laid out with a heart rate, so the marks match the numbers.
  */
-void widgets_draw_stat_glyphs(GContext *ctx, const CommonPalette *pal, const Zone *weather, const Zone *steps,
-    bool has_hr);
+void widgets_draw_stat_glyphs(GContext *ctx, const CommonPalette *pal);
 #endif
 
 /**

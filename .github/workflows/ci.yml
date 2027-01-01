@@ -92,6 +92,11 @@ jobs:
         working-directory: watchfaces/runtime
         run: make spec
 
+      # Sketchbook Horizon's unit has Unity in paf/
+      - name: Sketchbook Horizon C Specs
+        working-directory: watchfaces/sketchbook-horizon
+        run: make spec
+
   lint:
     runs-on: ubuntu-latest
     steps:

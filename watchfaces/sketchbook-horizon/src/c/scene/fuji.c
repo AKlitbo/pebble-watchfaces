@@ -110,6 +110,7 @@ static const GPoint s_tufts[] = {
 #define SAIL_TOP 133       ///< Top of the sail, under its yard
 #define SAIL_H 16          ///< How tall the sail is
 #define SAIL_PAD 6         ///< Air either side of the reading, inside the sail
+#define SAIL_TEXT_MAX 90   ///< The widest reading the sail takes, with the hull and its wake still on the lake
 #define HULL_TOP 151       ///< The gunwale
 #define HULL_H 5           ///< How deep the hull sits
 #endif
@@ -192,9 +193,9 @@ static void draw_lake(GContext *ctx, GRect bounds, const CommonPalette *pal, con
  */
 static void draw_boat(GContext *ctx, const CommonPalette *pal, const RidgelineGround *ground, AnimPhase anim)
 {
-    char temp[16];
+    char temp[READING_TEXT_LEN];
     int width;
-    if (!reading_temp(temp, sizeof(temp), &width))
+    if (!reading_spot(temp, sizeof(temp), SAIL_TEXT_MAX, &width))
     {
         return;  // no reading, no boat, rather than a sail lettered "--"
     }

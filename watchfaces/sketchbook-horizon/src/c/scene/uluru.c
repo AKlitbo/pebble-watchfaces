@@ -74,6 +74,7 @@ static const int8_t s_oak[][4] = {
 #define TANK_LEGS 160      ///< Where the stand's legs reach the ground
 #define PANEL_H 16         ///< How tall the painted panel is, room for the hand font's low-hanging digits
 #define PANEL_PAD 6        ///< Air either side of the reading, inside the panel
+#define PANEL_TEXT_MAX 38  ///< The widest reading the panel takes, with the tank still clear of the glass
 #else
 #define TANK_X 16          ///< The tank's centre line
 #define TANK_ROOF 92       ///< The point of its roof
@@ -98,9 +99,9 @@ static const int8_t s_oak[][4] = {
 static void draw_tank(GContext *ctx, const CommonPalette *pal, const RidgelineGround *ground)
 {
 #if defined(PBL_ROUND)
-    char temp[16];
+    char temp[READING_TEXT_LEN];
     int width;
-    if (!reading_temp(temp, sizeof(temp), &width))
+    if (!reading_spot(temp, sizeof(temp), PANEL_TEXT_MAX, &width))
     {
         return;
     }

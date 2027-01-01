@@ -23,15 +23,15 @@
  */
 
 // the engine text-slot ids, one per live readout a scene shows. the same for every scene: the
-// clock, the date, the temperature, heart rate and steps. there is no condition word, since the
-// scene itself says what the weather is doing
+// clock, the date, and the stats row's places from the left, each holding whichever spot the row
+// put there. there is no condition word, since the scene itself says what the weather is doing
 enum
 {
     ZONE_TIME,
     ZONE_DATE,
-    ZONE_WEATHER,
-    ZONE_HR,
-    ZONE_STEPS,
+    ZONE_SPOT_1,
+    ZONE_SPOT_2,
+    ZONE_SPOT_3,
     ZONE_COUNT
 };
 
@@ -60,6 +60,17 @@ void sketchbook_setup(Window *window);
 uint8_t sketchbook_build(EngineSlot *out, uint8_t max, GRect bounds);
 
 /**
+ * @brief Take up where a Quick View card's top edge is, and say whether the face has to move.
+ *
+ * The next build moves everything below the status bar up for the card, by as much as
+ * quick_view_plan works out. Follow a true return with a rebuild.
+ *
+ * @param open_bottom One past the last row the card leaves open, or the screen's height with no card.
+ * @return True when the face sits somewhere else for this card than it does now.
+ */
+bool sketchbook_quick_view_open(int16_t open_bottom);
+
+/**
  * @brief Re-read the theme and daylight and re-colour the zones.
  */
 void sketchbook_apply_theme(void);
@@ -68,7 +79,9 @@ void sketchbook_apply_theme(void);
  * @brief Re-pick the palette for this tick, re-colouring the zones, and say whether the slots need
  * rebuilding.
  *
- * @return True when the palette moved, or a heart rate came or went since the row was laid out.
+ * @return True when the palette moved, or the stats row would lay out otherwise than it was, such as
+ * a heart rate coming or going or a complication taking another mark, or the clock or date under a
+ * Quick View card now needs the face lifted by another amount.
  */
 bool sketchbook_palette_changed(void);
 

@@ -31,11 +31,11 @@ void landmarks_draw_water(GContext *ctx, GRect bounds, GColor water, GColor bank
 }
 
 #if defined(PBL_ROUND)
-void landmarks_draw_sign(GContext *ctx, int x, int pad, int radius, GColor post, GColor board, GColor ink)
+void landmarks_draw_sign(GContext *ctx, int x, int pad, int max_width, int radius, GColor post, GColor board, GColor ink)
 {
-    char temp[16];
+    char temp[READING_TEXT_LEN];
     int width;
-    if (!reading_temp(temp, sizeof(temp), &width))
+    if (!reading_spot(temp, sizeof(temp), max_width, &width))
     {
         return;
     }

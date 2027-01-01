@@ -32,6 +32,7 @@
 #define SIGN_BOARD_H 17    ///< How tall the board is
 #define SIGN_BASE_Y 146    ///< Where the post meets the slope
 #define SIGN_PAD 6         ///< Air either side of the reading, inside the board
+#define SIGN_TEXT_MAX 100  ///< The widest reading the board takes, clear of the far ridge
 #endif
 
 // the round screen's stars are in sky/sky.c, since its scenes share one field
@@ -329,9 +330,9 @@ static void draw_trail_sign(GContext *ctx, const CommonPalette *pal)
 {
     // no location and no reading means no sign at all, post included, rather than a board
     // lettered "--". a trail with nothing to say carries no sign
-    char temp[16];
+    char temp[READING_TEXT_LEN];
     int width;
-    if (!reading_temp(temp, sizeof(temp), &width))
+    if (!reading_spot(temp, sizeof(temp), SIGN_TEXT_MAX, &width))
     {
         return;
     }

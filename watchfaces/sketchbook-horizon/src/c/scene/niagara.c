@@ -81,6 +81,7 @@ static const struct
 #define BARREL_H 20        ///< How tall the barrel lies
 #define LABEL_H 16         ///< How tall the label is, room for the hand font's low-hanging digits
 #define LABEL_PAD 4        ///< Air either side of the reading, inside the label
+#define LABEL_TEXT_MAX 90  ///< The widest reading the label takes, with the barrel still clear of the glass
 #endif
 
 /**
@@ -133,9 +134,9 @@ static void draw_rainbow(GContext *ctx, const CommonPalette *pal)
  */
 static void draw_barrel(GContext *ctx, const CommonPalette *pal, const SkylineGround *ground, AnimPhase anim)
 {
-    char temp[16];
+    char temp[READING_TEXT_LEN];
     int width;
-    if (!reading_temp(temp, sizeof(temp), &width))
+    if (!reading_spot(temp, sizeof(temp), LABEL_TEXT_MAX, &width))
     {
         return;  // no reading, no barrel, rather than a label reading "--"
     }

@@ -27,6 +27,7 @@ static uint8_t (*s_length)(void);
 
 #if !DEV_MODE
 static AnimTrigger s_trigger;  ///< What is being watched for, besides the opening
+static bool s_low_battery_rest = true;  ///< The bursts rest at low battery, off the charger
 
 // the settings page saves the trigger as the wake service's own values, so the cast is safe
 _Static_assert(ANIM_ON_FLICK == (int)WAKE_FLICK && ANIM_ON_RAISE == (int)WAKE_RAISE,
@@ -137,12 +138,13 @@ void anim_init(void (*repaint)(void), uint8_t (*length)(void))
     s_bursts = (uint8_t)(time(NULL) % ANIM_EXTRAS_EVERY);
 }
 
-void anim_enable(AnimTrigger trigger, uint8_t raise_delay)
+void anim_enable(AnimTrigger trigger, uint8_t raise_delay, bool low_battery_rest)
 {
 #if DEV_MODE
     // the dev walk steps on the same tap and pins its frames itself, so it keeps the face still
     (void)trigger;
     (void)raise_delay;
+    (void)low_battery_rest;
 #else
     if (trigger == ANIM_OFF)
     {
@@ -166,10 +168,11 @@ void anim_enable(AnimTrigger trigger, uint8_t raise_delay)
     }
 
     s_trigger = trigger;
+    s_low_battery_rest = low_battery_rest;
     // the same trigger only takes the new Raise Delay, so a save leaves a raise in progress alone
     wake_start(&(WakeConfig){.trigger = (WakeTrigger)trigger,
                              .raise_delay = raise_delay,
-                             .rest_on_low_battery = true,
+                             .rest_on_low_battery = low_battery_rest,
                              .woke = start});
 #endif
 }
@@ -191,7 +194,7 @@ void anim_deinit(void)
 
 void anim_burst(uint8_t ticks)
 {
-    if (s_timer || ticks < 2 || wake_resting(true))
+    if (s_timer || ticks < 2 || wake_resting(s_low_battery_rest))
     {
         return;
     }

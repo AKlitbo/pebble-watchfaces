@@ -17,10 +17,12 @@
 
 int letter_width(const char *text)
 {
-    // the one thing measured here is the temperature, which holds for half an hour at a time
+    // the one thing measured here is the round spot's reading, which mostly holds between paints.
+    // fitting a long one measures a few texts in a row, and those miss the memo
     static MeasureMemo s_memo;
 
-    return measure_width(&s_memo, text, fonts_get(FONT_HAND_16), GRect(0, 0, 120, 26), GTextAlignmentCenter);
+    return measure_width(&s_memo, text, fonts_get(FONT_HAND_16), GRect(0, 0, LETTER_MEASURE_W, 26),
+        GTextAlignmentCenter);
 }
 
 void letter_board(GContext *ctx, const char *text, GRect board, GColor color)

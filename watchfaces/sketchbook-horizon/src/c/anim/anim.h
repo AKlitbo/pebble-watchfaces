@@ -69,8 +69,9 @@ void anim_init(void (*repaint)(void), uint8_t (*length)(void));
  * @param trigger What starts a burst.
  * @param raise_delay How long a raise has to settle, 0 for short, 1 for medium, 2 for long. Only
  * ANIM_ON_RAISE reads it, and anything past 2 takes medium, which the settings page never sends.
+ * @param low_battery_rest Whether the bursts rest at low battery while the watch is off the charger.
  */
-void anim_enable(AnimTrigger trigger, uint8_t raise_delay);
+void anim_enable(AnimTrigger trigger, uint8_t raise_delay, bool low_battery_rest);
 
 /** @brief Stop any burst that is running, with no repaint, and stop watching for what starts one. */
 void anim_deinit(void);

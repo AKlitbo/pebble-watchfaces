@@ -21,6 +21,7 @@
  */
 #include "layout/engine.h"
 
+#include "layout/quick_view.h"
 #include "layout/zones.h"
 #include "scene/scene.h"
 
@@ -52,8 +53,8 @@ static const SceneDef *s_scene;
 static CommonPalette s_pal;
 static const void *s_ground;
 static bool s_night;
-// the theme index the palette was chosen for, so a Shuffle rollover or a day/night/Quiet swap that
-// lands on a different one is noticed and repainted
+// the theme index the palette was chosen for, so a Shuffle rollover that lands on a different one is
+// noticed and repainted
 static uint8_t s_theme;
 
 /**
@@ -73,14 +74,25 @@ typedef struct
 
 static StillCache s_still;
 
+// the window's root, for the area a Quick View card leaves open, and where that card's top edge is
+// now. a screen with no card leaves its whole height open
+static Layer *s_root;
+static int16_t s_open_bottom = INT16_MAX;
+
+// where the face sits for the card, as of the last build, and the lowest ink it measured then. the
+// scene's slot is built taller by the lift and hung above the screen by as much, so the scene moves
+// up whole and its ground carries on into the strip it opens at the bottom
+static QuickViewPlan s_plan;
+static int16_t s_lowest;
+
 /**
  * @brief Point the palette at the current theme and daylight, and colour the zones from it.
  *
- * Which theme is up depends on the palette mode: the fixed one, a Shuffle that rotates with the
- * clock, or a day/night/Quiet Time swap. Whichever it lands on still takes its day or night colours
- * from the actual daylight. The sky comes from the shared table and the readouts from the scene's
- * ground row, and the two go together into the palette the frame paints with. The clock sits on the
- * scene's ground, which is why it takes `text` and the readouts beside it take `dim`.
+ * Which theme is up depends on the look on show: its own palette, or a Shuffle that rotates with the
+ * clock. Whichever it lands on still takes its day or night colours from the actual daylight. The sky
+ * comes from the shared table and the readouts from the scene's ground row, and the two go together
+ * into the palette the frame paints with. The clock sits on the scene's ground, which is why it takes
+ * `text` and the readouts beside it take `dim`.
  */
 static void apply_theme_colors(void)
 {
@@ -88,8 +100,6 @@ static void apply_theme_colors(void)
 
     PalettePick pick;
     sketchbook_palette_pick(&pick);
-    pick.night_on = s_night;
-    pick.quiet_on = quiet_time_is_active();
 
     const struct tm *now = time_store_tm();
     s_theme = sketchbook_active_theme(&pick, now->tm_year, now->tm_yday, now->tm_hour, now->tm_min);
@@ -106,9 +116,9 @@ static void apply_theme_colors(void)
 
     Zone *zones = layout_zones();
     zones[ZONE_TIME].color = cp->text;
-    zones[ZONE_WEATHER].color = cp->dim;
-    zones[ZONE_HR].color = cp->dim;
-    zones[ZONE_STEPS].color = cp->dim;
+    zones[ZONE_SPOT_1].color = cp->dim;
+    zones[ZONE_SPOT_2].color = cp->dim;
+    zones[ZONE_SPOT_3].color = cp->dim;
 
     // the date-up layouts move it off the ground onto the strip, so it takes the strip's ink
     zones[ZONE_DATE].color = sketchbook_layout() != LAYOUT_STANDARD ? cp->bar_ink : cp->dim;
@@ -176,6 +186,39 @@ static bool still_restore(GContext *ctx, const SceneFrame *frame)
 }
 
 /**
+ * @brief Carry the scene's ground on down into the strip a Quick View lift opens at the bottom.
+ *
+ * The scenes draw for the screen's own height, and the ones whose ground stops at a fixed row leave
+ * the sky's colour under it. So the strip takes the colour covering most of the picture's last row,
+ * read back off the screen, which is the ground or the water in every scene and every palette.
+ *
+ * @param ctx The graphics context.
+ * @param picture The scene's own box, the screen's size, in the slot's coordinates.
+ * @param lift How far the slot hangs above the screen, which is how tall the strip is.
+ */
+static void fill_open_strip(GContext *ctx, GRect picture, int16_t lift)
+{
+    GBitmap *fb = graphics_capture_frame_buffer(ctx);
+    if (!fb)
+    {
+        return;
+    }
+
+    // the framebuffer counts from the screen's top and the slot from the picture's, lift rows higher
+    GColor fill = GColorClear;
+    GBitmapFormat format = gbitmap_get_format(fb);
+    if (format == GBitmapFormat8Bit || format == GBitmapFormat8BitCircular)
+    {
+        GBitmapDataRowInfo row = gbitmap_get_data_row_info(fb, picture.size.h - 1 - lift);
+        fill.argb = quick_view_fill(row.data + row.min_x, row.max_x - row.min_x + 1);
+    }
+    graphics_release_frame_buffer(ctx, fb);
+
+    graphics_context_set_fill_color(ctx, fill);
+    graphics_fill_rect(ctx, GRect(0, picture.size.h, picture.size.w, lift), 0, GCornerNone);
+}
+
+/**
  * @brief Scene draw-slot: the whole painted background, from the sky to the scene's front.
  *
  * The sky, the clouds, the scene's ground, the weather and the scene's front, in that order. Night
@@ -185,12 +228,18 @@ static bool still_restore(GContext *ctx, const SceneFrame *frame)
  * A lightning strike paints its frame with the sky and the clouds a step lighter, from a copy of
  * the palette, so the next frame and the chrome still paint with the real one.
  *
+ * The slot runs the lift taller than the screen for a Quick View card. The scene paints its own
+ * screen-sized picture at the top of it, and the strip under that takes the ground's colour.
+ *
  * @param ctx The graphics context.
- * @param bounds The slot bounds (the full window).
+ * @param bounds The slot bounds, the full window plus the lift.
  * @param data Unused.
  */
 static void draw_scene(GContext *ctx, GRect bounds, const void *data)
 {
+    int16_t lift = s_plan.lift;
+    GRect picture = GRect(0, 0, bounds.size.w, bounds.size.h - lift);
+
     WxCond cond = sketchbook_cond_parse(weather_store_cond());
     SceneFrame frame = {
         .palette = &s_pal,
@@ -226,7 +275,7 @@ static void draw_scene(GContext *ctx, GRect bounds, const void *data)
 
     if (!still || !still_restore(ctx, &frame))
     {
-        sketchbook_sky_draw(ctx, bounds, &frame);
+        sketchbook_sky_draw(ctx, picture, &frame);
 
         // clouds sit in front of the disc but behind the scene's ground, so a low sun still goes
         // down behind the mountains, the sea, the city or the landmark
@@ -238,7 +287,12 @@ static void draw_scene(GContext *ctx, GRect bounds, const void *data)
             sketchbook_fx_draw_birds(ctx, &frame);
         }
 
-        s_scene->ground(ctx, bounds, &frame);
+        s_scene->ground(ctx, picture, &frame);
+
+        if (lift > 0)
+        {
+            fill_open_strip(ctx, picture, lift);
+        }
 
         if (still)
         {
@@ -250,7 +304,7 @@ static void draw_scene(GContext *ctx, GRect bounds, const void *data)
 
     if (s_scene->front)
     {
-        s_scene->front(ctx, bounds, &frame);
+        s_scene->front(ctx, picture, &frame);
     }
 }
 
@@ -274,10 +328,9 @@ static void draw_chrome(GContext *ctx, GRect bounds, const void *data)
 
     // the row's marks go with the row, and only the big clock drops it. a round screen has no row
 #if !defined(PBL_ROUND)
-    if (sketchbook_layout() != LAYOUT_BIG_CLOCK)
+    if (sketchbook_layout() != LAYOUT_BIG_CLOCK && !s_plan.hide_row)
     {
-        widgets_draw_stat_glyphs(ctx, cp, &layout_zones()[ZONE_WEATHER], &layout_zones()[ZONE_STEPS],
-            layout_zones_has_hr());
+        widgets_draw_stat_glyphs(ctx, cp);
     }
 #endif
 
@@ -295,7 +348,7 @@ static void draw_chrome(GContext *ctx, GRect bounds, const void *data)
         // it joins the other two
         if (PBL_IF_ROUND_ELSE(false, sketchbook_layout() == LAYOUT_STANDARD))
         {
-            widgets_draw_meridiem_beside(ctx, cp->dim, slot, font, LAYOUT_MERIDIEM_BESIDE_TOP);
+            widgets_draw_meridiem_beside(ctx, cp->dim, slot, font, layout_meridiem_beside_top());
         }
         else
         {
@@ -354,6 +407,7 @@ const BoltSpots *sketchbook_scene_bolts(void)
 void sketchbook_setup(Window *window)
 {
     s_scene = sketchbook_scene_def(sketchbook_scene());
+    s_root = window_get_root_layer(window);
     apply_theme_colors();
     load_fonts();
 
@@ -361,6 +415,26 @@ void sketchbook_setup(Window *window)
     // half-built frame flashing white on the way in
     window_set_background_color(window, GColorBlack);
 }
+
+#if !defined(PBL_ROUND)
+/** @brief The row's left place, as an engine text slot, which takes no argument of its own. */
+static void spot_text_1(char *out, size_t n)
+{
+    layout_spot_text(0, out, n);
+}
+
+/** @brief The row's second place. */
+static void spot_text_2(char *out, size_t n)
+{
+    layout_spot_text(1, out, n);
+}
+
+/** @brief The row's third place. */
+static void spot_text_3(char *out, size_t n)
+{
+    layout_spot_text(2, out, n);
+}
+#endif
 
 // a build writes up to seven slots, and the appinfo sets ENGINE_SLOTS_MAX to exactly seven. this
 // stops the build if the cap ever drops below them. a new slot past seven is caught by next_slot
@@ -391,6 +465,57 @@ static EngineSlot *next_slot(EngineSlot *out, uint8_t max, uint8_t *count)
     return &out[(*count)++];
 }
 
+/**
+ * @brief Whether the stats row is on the face, for a Quick View card to keep or step aside.
+ *
+ * @return True with at least one spot showing, below a clock that is not Clock Only.
+ */
+static bool row_on_face(void)
+{
+    return PBL_IF_ROUND_ELSE(false, sketchbook_layout() != LAYOUT_BIG_CLOCK && layout_spot_row()->count > 0);
+}
+
+/**
+ * @brief Where the face sits for the card as things stand.
+ *
+ * @param screen_h The screen's height.
+ * @return The plan.
+ */
+static QuickViewPlan plan_now(int16_t screen_h)
+{
+    int16_t open_bottom = s_open_bottom < screen_h ? s_open_bottom : screen_h;
+    return quick_view_plan(screen_h, open_bottom, row_on_face(), sketchbook_quick_view(), s_lowest);
+}
+
+/**
+ * @brief Whether the clock or the date now inks lower or higher than when the face was lifted for a
+ * card, such as a new date dropping to its smaller font, so the lift is worked out again.
+ *
+ * Only a card up costs the measuring, since a face with no card never moves.
+ *
+ * @return True when the face needs building again for the card.
+ */
+static bool quick_view_stale(void)
+{
+    if (s_open_bottom >= layer_get_bounds(s_root).size.h)
+    {
+        return false;
+    }
+
+    // the slots hold their lifted boxes, so the lift goes back on to compare with the measure taken
+    // before it
+    return layout_quick_view_lowest() + s_plan.lift != s_lowest;
+}
+
+bool sketchbook_quick_view_open(int16_t open_bottom)
+{
+    s_open_bottom = open_bottom;
+
+    int16_t screen_h = layer_get_bounds(s_root).size.h;
+    QuickViewPlan plan = plan_now(screen_h);
+    return plan.lift != s_plan.lift || plan.hide_row != s_plan.hide_row;
+}
+
 uint8_t sketchbook_build(EngineSlot *out, uint8_t max, GRect bounds)
 {
     uint8_t i = 0;
@@ -398,12 +523,19 @@ uint8_t sketchbook_build(EngineSlot *out, uint8_t max, GRect bounds)
     Zone *zones = layout_zones();
     layout_zones_apply(s_scene->clock_only_y);
 
+    // the clock and date are measured where they sit with no card, then everything below the status
+    // bar moves up together for one
+    s_lowest = layout_quick_view_lowest();
+    s_plan = plan_now(bounds.size.h);
+    layout_zones_lift(s_plan.lift);
+    GRect scene = GRect(bounds.origin.x, bounds.origin.y - s_plan.lift, bounds.size.w, bounds.size.h + s_plan.lift);
+
     // the scene is the background, so it goes down first and the chrome sits on it
     // the scene carries its own tag, so a burst's frame repaints it alone and leaves the readouts as
     // they are. the SDK still redraws every layer on the window, so the chrome reads the battery and
     // Bluetooth again, but the text slots draw the text they hold rather than reading their stores
     // and fitting it again
-    *next_slot(out, max, &i) = (EngineSlot){.frame = bounds, .draw = draw_scene, .tags = SKETCHBOOK_TAG_SCENE};
+    *next_slot(out, max, &i) = (EngineSlot){.frame = scene, .draw = draw_scene, .tags = SKETCHBOOK_TAG_SCENE};
     *next_slot(out, max, &i) = (EngineSlot){.frame = bounds, .draw = draw_chrome, .tags = SKETCHBOOK_TAG_REST};
 
     *next_slot(out, max, &i) = (EngineSlot){.zone = &zones[ZONE_TIME], .text = readout_time,
@@ -411,23 +543,19 @@ uint8_t sketchbook_build(EngineSlot *out, uint8_t max, GRect bounds)
     *next_slot(out, max, &i) = (EngineSlot){.zone = &zones[ZONE_DATE], .text = readout_date,
                                             .tags = SKETCHBOOK_TAG_REST};
 
-    // dropped rather than blanked in big-clock mode, so they cost nothing: no layer, no store
-    // pull, no fit
+    // one slot for each spot the row shows, and none in big-clock mode or for a spot picked as
+    // Nothing, so a spot left off costs nothing: no layer, no store pull, no fit
     //
-    // a round screen has no row down here at all. its temperature is written into the scene, its
-    // steps have no room, and it has no heart rate sensor
+    // a round screen has no row down here at all. its one spot is written into the scene
 #if !defined(PBL_ROUND)
-    if (sketchbook_layout() != LAYOUT_BIG_CLOCK)
-    {
-        *next_slot(out, max, &i) = (EngineSlot){.zone = &zones[ZONE_WEATHER], .text = readout_weather_temp,
-                                                .tags = SKETCHBOOK_TAG_REST};
+    static void (*const s_spot_text[SPOT_COUNT])(char *, size_t) = {spot_text_1, spot_text_2, spot_text_3};
 
-        if (layout_zones_has_hr())
-        {
-            *next_slot(out, max, &i) = (EngineSlot){.zone = &zones[ZONE_HR], .text = readout_hr,
-                                                    .tags = SKETCHBOOK_TAG_REST};
-        }
-        *next_slot(out, max, &i) = (EngineSlot){.zone = &zones[ZONE_STEPS], .text = readout_steps,
+    // the row steps aside while a Quick View card shows, when the wearer picked Hide Readouts
+    const SpotRow *row = layout_spot_row();
+    uint8_t places = s_plan.hide_row ? 0 : row->count;
+    for (uint8_t place = 0; place < places; place++)
+    {
+        *next_slot(out, max, &i) = (EngineSlot){.zone = &zones[ZONE_SPOT_1 + place], .text = s_spot_text[place],
                                                 .tags = SKETCHBOOK_TAG_REST};
     }
 #endif
@@ -446,16 +574,13 @@ bool sketchbook_palette_changed(void)
     uint8_t was_theme = s_theme;
     apply_theme_colors();
 
-    // a repaint is enough unless the palette really moved, which is the sun coming up or going down,
-    // a Shuffle rolling to the next theme, or a day/night/Quiet swap landing on a different one
+    // a repaint is enough unless the palette really moved, which is the sun coming up or going down
+    // or a Shuffle rolling to the next theme. a Night or Quiet Time look coming on is main.c's rebuild
     bool palette_moved = s_night != was_night || s_theme != was_theme;
 
-#if defined(PBL_ROUND)
-    return palette_moved;
-#else
-    // a sensor that came or went since the row was laid out means three readouts or two
-    return palette_moved || sketchbook_has_hr() != layout_zones_has_hr();
-#endif
+    // a sensor that came or went since the row was laid out, or a complication taking another mark,
+    // moves the row's boxes
+    return palette_moved || layout_row_stale() || quick_view_stale();
 }
 
 bool sketchbook_scene_reselect(void)

@@ -83,6 +83,7 @@ static const Block s_city[] = {
 #define CAR_WINDOWS 6      ///< How tall the band of windows is
 #define CAR_TEXT_H 16      ///< How tall the band the reading goes in is
 #define CAR_PAD 6          ///< Air either side of the reading, inside the car
+#define CAR_TEXT_MAX 90    ///< The widest reading the car takes, clear of the glass at the top of its ride
 #else
 #define CAR_ALONG 40
 #define CAR_DROP 4
@@ -185,9 +186,9 @@ static GRect draw_car(GContext *ctx, const CommonPalette *pal, const SkylineGrou
 static void draw_car_with_reading(GContext *ctx, const CommonPalette *pal, const SkylineGround *ground,
     AnimPhase anim)
 {
-    char temp[16];
+    char temp[READING_TEXT_LEN];
     int width;
-    if (!reading_temp(temp, sizeof(temp), &width))
+    if (!reading_spot(temp, sizeof(temp), CAR_TEXT_MAX, &width))
     {
         return;
     }

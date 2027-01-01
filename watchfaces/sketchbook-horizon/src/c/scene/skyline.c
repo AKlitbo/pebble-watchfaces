@@ -38,6 +38,7 @@
 #define BUOY_TOP 143     ///< Top of the body, clear of the deck so it floats rather than hangs
 #define BUOY_H 17        ///< How tall the body is
 #define BUOY_MAST 7      ///< How far the topmark stands above it
+#define BUOY_TEXT_MAX 100 ///< The widest reading the buoy takes, with its wake still on the river
 #else
 #define CITY_BASE 108    ///< The far bank, which the city stands on and the river starts at
 #define DECK_Y 102       ///< The bridge deck, crossing in front of the bank and over the river
@@ -502,9 +503,9 @@ static void draw_water(GContext *ctx, GRect bounds, const CommonPalette *pal,
 static void draw_buoy(GContext *ctx, const CommonPalette *pal, AnimPhase anim)
 {
     // no location and no reading means no buoy, rather than one lettered "--"
-    char temp[16];
+    char temp[READING_TEXT_LEN];
     int reading;
-    if (!reading_temp(temp, sizeof(temp), &reading))
+    if (!reading_spot(temp, sizeof(temp), BUOY_TEXT_MAX, &reading))
     {
         return;
     }

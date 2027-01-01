@@ -10,6 +10,9 @@
 #include <time.h>
 
 #include "layout/chrome.h"
+#include "layout/engine.h"
+#include "layout/zones.h"
+#include "stats/spot_readout.h"
 #include "theme/battery.h"
 #include "draw/fonts.h"
 #include "draw/measure.h"
@@ -74,10 +77,10 @@ void widgets_draw_top_bar(GContext *ctx, GRect bounds)
 /**
  * @brief Draw one white master glyph recoloured to the palette.
  *
- * Every icon the face draws comes through here. The rectangle draws seven: the bluetooth pair, the
- * Quiet Time pair, and the stats row's thermometer, heart, and feet. The round screen draws the two
- * pairs. The appinfo's ICON_CACHE_MAX of 8 holds all seven with one to spare, so raise it with any
- * new icon or the cache starts reloading on every repaint.
+ * Every icon the face draws comes through here. The rectangle draws at most seven at once: the
+ * bluetooth pair, the Quiet Time pair, and a mark for each of the three stats spots. The round screen
+ * draws the two pairs. The appinfo's ICON_CACHE_MAX of 8 holds all seven with one to spare, so raise
+ * it if a screen ever draws more at once, or the cache starts reloading on every repaint.
  *
  * @param ctx The graphics context.
  * @param res The icon resource.
@@ -140,8 +143,7 @@ static int stat_metrics(const char *text, GRect big, GRect small, GRect *used, M
     return measure_width(&memo[1], text, fonts_get(FONT_HAND_16), measure, GTextAlignmentLeft);
 }
 
-/** @brief The width of a glyph's visible art, with its transparent padding backed out. */
-static int glyph_art_width(uint32_t res)
+int widgets_mark_width(uint32_t res)
 {
     IconMargins margins = icon_margins(res);
     return icon_size(res).w - margins.e - margins.w;
@@ -167,16 +169,16 @@ static GRect glyph_on_line(uint32_t res, int art_left, int baseline)
     return GRect(art_left - margins.w, baseline - art_h - margins.n, size.w, size.h);
 }
 
-/** @brief The row's own baseline, for a mark that sits beside its number. */
+/** @brief The row's own baseline, moved up with the row for a Quick View card, for a mark beside its number. */
 static GRect glyph_on_baseline(uint32_t res, int art_left)
 {
-    return glyph_on_line(res, art_left, STAT_BASELINE);
+    return glyph_on_line(res, art_left, STAT_BASELINE - layout_lift());
 }
 
 /** @brief Sit a glyph's art on the baseline, ending a gap short of where its number starts. */
 static GRect glyph_before(uint32_t res, int text_left)
 {
-    return glyph_on_baseline(res, text_left - STAT_GLYPH_GAP - glyph_art_width(res));
+    return glyph_on_baseline(res, text_left - STAT_GLYPH_GAP - widgets_mark_width(res));
 }
 
 bool sketchbook_has_hr(void)
@@ -191,60 +193,39 @@ bool sketchbook_has_hr(void)
 #endif
 }
 
-void widgets_draw_stat_glyphs(GContext *ctx, const CommonPalette *pal, const Zone *weather, const Zone *steps,
-    bool has_hr)
+void widgets_draw_stat_glyphs(GContext *ctx, const CommonPalette *pal)
 {
-    // each reading keeps its last measurement in both fonts, so a repaint that leaves the number
-    // alone skips the text layout
-    static MeasureMemo s_temp_memo[2];
-    static MeasureMemo s_hr_memo[2];
-    static MeasureMemo s_steps_memo[2];
+    // each place keeps its last measurement in both fonts, so a repaint that leaves the text alone
+    // skips the text layout
+    static MeasureMemo s_memo[SPOT_COUNT][2];
 
-    char text[16];
+    const SpotRow *row = layout_spot_row();
+    const Zone *zones = layout_zones();
+    char text[SPOT_TEXT_LEN];
 
     graphics_context_set_compositing_mode(ctx, GCompOpSet);
 
-    GRect slot;
+    for (uint8_t index = 0; index < row->count; index++)
+    {
+        uint32_t res = spot_mark_resource(layout_spot_mark(index));
 
-    // every mark follows the box its number landed in, so it keeps up with a font fallback. with
-    // no heart rate that box comes back off the zone, which the layout moved to its centred pair
-    readout_weather_temp(text, sizeof(text));
-    if (has_hr)
-    {
-        // three across, and the thermometer is the fixed one: its number is left-aligned off it,
-        // so it has nothing to follow
-        draw_glyph(ctx, RESOURCE_ID_ICON_THERMOMETER,
-            glyph_on_baseline(RESOURCE_ID_ICON_THERMOMETER, STAT_TEMP_GLYPH_X), pal->dim);
-    }
-    else
-    {
-        int temp_w = stat_metrics(text, weather->rect, weather->rect_fallback, &slot, s_temp_memo);
-        int temp_mid = slot.origin.x + slot.size.w / 2;
-        draw_glyph(ctx, RESOURCE_ID_ICON_THERMOMETER,
-            glyph_before(RESOURCE_ID_ICON_THERMOMETER, temp_mid - temp_w / 2), pal->dim);
-    }
+        // three across, the left mark is the fixed one: its text is left-aligned off it, so it has
+        // nothing to follow
+        if (row->count == SPOT_COUNT && index == 0)
+        {
+            draw_glyph(ctx, res, glyph_on_baseline(res, STAT_TEMP_GLYPH_X), pal->dim);
+            continue;
+        }
 
-    if (has_hr)
-    {
-        readout_hr(text, sizeof(text));
-        int hr_w = stat_metrics(text, SLOT_HR, SLOT_HR_SM, &slot, s_hr_memo);
-        int hr_left = slot.origin.x + slot.size.w / 2 - hr_w / 2;  // centred
-        draw_glyph(ctx, RESOURCE_ID_ICON_HEART, glyph_before(RESOURCE_ID_ICON_HEART, hr_left), pal->dim);
-    }
+        // every other mark follows the box its text landed in, so it keeps up with a font fallback
+        const Zone *zone = &zones[ZONE_SPOT_1 + index];
+        layout_spot_text(index, text, sizeof(text));
 
-    readout_steps(text, sizeof(text));
-    if (has_hr)
-    {
-        int steps_w = stat_metrics(text, SLOT_STEPS, SLOT_STEPS_SM, &slot, s_steps_memo);
-        int steps_left = slot.origin.x + slot.size.w - steps_w;  // right-aligned
-        draw_glyph(ctx, RESOURCE_ID_ICON_FEET, glyph_before(RESOURCE_ID_ICON_FEET, steps_left), pal->dim);
-    }
-    else
-    {
-        int steps_w = stat_metrics(text, steps->rect, steps->rect_fallback, &slot, s_steps_memo);
-        int steps_mid = slot.origin.x + slot.size.w / 2;
-        draw_glyph(ctx, RESOURCE_ID_ICON_FEET,
-            glyph_before(RESOURCE_ID_ICON_FEET, steps_mid - steps_w / 2), pal->dim);
+        GRect slot;
+        int width = stat_metrics(text, zone->rect, zone->rect_fallback, &slot, s_memo[index]);
+        int left = zone->align == GTextAlignmentRight ? slot.origin.x + slot.size.w - width
+                                                      : slot.origin.x + slot.size.w / 2 - width / 2;
+        draw_glyph(ctx, res, glyph_before(res, left), pal->dim);
     }
 }
 #endif
