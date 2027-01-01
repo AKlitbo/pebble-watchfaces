@@ -6,10 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Added saved setups. Keep up to five looks, each with its own scene, palette, layout, stats spots, and Quick View choice, and pick one for the day, one for the night, and one for Quiet Time.
+- Added Rest on Low Battery, so you can keep the animation going at 20% battery or less.
+- Added a pick for each stats spot: a complication from the Pebble app, one of 22 readings such as Sunrise or Next Alarm, or Nothing, which spreads the others out over the row.
+- Added Quick View. The face moves up out of the way of a Quick View card, and on the Pebble Time 2 it can hide the stats row to keep more of the sky.
+
 ### Changed
 
+- Changed Palette Mode into saved setups. A setup can shuffle the palettes, and Shuffle Every sets the pace for every setup.
 - Dropped OpenWeatherMap and WeatherAPI.com as weather sources. The Weather Enhanced plugin offers both.
 - Changed the Weather section of the settings page to open on Data Source, and renamed Location Settings to Weather Location.
+- Removed Hourly Vibration and Vibrate on Disconnect, since the watch has both built in.
+- Changed Raise Delay to show how long each choice needs the watch held up.
+- Changed Tracks Readout into the third stats spot's pick, which keeps your steps or distance.
 
 ### Fixed
 
@@ -17,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Notes
 
+- If you used Hourly Vibration or Vibrate on Disconnect, turn on Hourly Notice or On Disconnect in the watch's Settings, under Sounds & Haptics or Vibrations, to keep the buzz.
+- A Night Palette or Quiet Time Palette carries over as a setup with that job, so the watch shows the same palettes at the same hours with nothing to do.
 - If your weather came from OpenWeatherMap or WeatherAPI.com, it comes from Open-Meteo after this update, with nothing to do. To keep your source, install the Weather Enhanced plugin, enter your key in its settings, and pick Pebble App: Preferred Source as the Data Source. The key saved in the watchface is cleared the next time you save your settings.
 
 ## [1.2.1] - 2026-12-16
