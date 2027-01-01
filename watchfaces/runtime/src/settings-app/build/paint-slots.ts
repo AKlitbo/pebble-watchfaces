@@ -11,8 +11,8 @@
  * when none fits. Nothing here touches node, so the page paints with it and the specs check it against the
  * watch's own screens.
  *
- * A plugin readout or a complication brings its own words, which readout.c has no names for. Its label is the
- * panel's header shaped to the desktop's form, and on VS Code and NetBeans its glyph is the plug icon. Its value
+ * A plugin readout or a complication brings its own words, which readout.c has no names for. Its label is its
+ * first field's name shaped to the desktop's form, whatever header the panel saves, and on VS Code and NetBeans its glyph is the plug icon. Its value
  * takes the look's colour for the plugin kind.
  */
 import { layoutLine, lineWidth, type TextBox } from '../glyphs/layout.ts';
@@ -70,39 +70,96 @@ const OTHER_KIND = 2;
 export const PLUGIN_ICON = 'readout-plug.png';
 
 /**
- * What one slot shows: a readout, never Default, and the value the page writes for it. A plugin readout also
- * carries its label's words, the panel's header, or null for a panel with its header off.
+ * What one slot shows: a readout, never Default, and the value the page writes for it. A plugin readout carries its
+ * label's words and its reading instead, and the painter fits them to the slot as plugin_readout.c does.
  */
-export type SlotShow = { readout: number; text: string; plugin?: { label: string | null } };
+export type SlotShow = { readout: number; text: string; plugin?: PluginShow };
 
-/** How many letters a code or a variable keeps of a plugin readout's label. */
+/** A plugin readout's words: what its label is made from, and its reading and the reading's unit. */
+export interface PluginShow {
+  label: string;
+  value: string;
+  unit: string;
+}
+
+/** The words a label takes for a panel with nothing to name it by, which each desktop shapes as it does a header. */
+export const PLUGIN_WORDS = 'Plugin';
+
+/** How many letters a code, a word, and a variable keep of a plugin readout's first word, as plugin_text.h has them. */
 const CODE_LETTERS = 3;
+const WORD_LETTERS = 7;
 const VARIABLE_LETTERS = 4;
 
+/** The first word of some words, skipping anything before its first letter and ending at the first that is not a letter or a digit. */
+function firstWord(words: string): string {
+  const match = /[A-Za-z0-9]+/.exec(words);
+
+  return match ? match[0] : '';
+}
+
 /**
- * A plugin readout's label in a desktop's form: three capitals for a code, the words as they are for a title, the
- * words in lowercase for a word, and four lowercase letters and a colon for a variable. Spaces never count toward
- * the letters, so GARAGE DOOR is GAR and garag: rather than GA and gara.
+ * A plugin readout's label in a desktop's form, as plugin_text.c writes it: the first word's first three letters in
+ * capitals for a code, its first seven in lowercase for a word, its first four in lowercase and a colon for a
+ * variable, and the words as they are for a title. So Garage Door is GAR, garage, and gara:.
  *
- * @param label The panel's header words.
+ * @param label The words the label is made from.
  * @param form The desktop's form.
  * @return The label, or empty on a glyph desktop, which draws an icon in its place.
  */
 export function pluginLabel(label: string, form: Form): string {
-  const letters = label.replace(/\s+/g, '');
+  const word = firstWord(label);
 
   switch (form) {
     case 'code':
-      return letters.slice(0, CODE_LETTERS).toUpperCase();
+      return word.slice(0, CODE_LETTERS).toUpperCase();
+    case 'word':
+      return word.slice(0, WORD_LETTERS).toLowerCase();
+    case 'variable':
+      return word ? word.slice(0, VARIABLE_LETTERS).toLowerCase() + ':' : '';
     case 'title':
       return label;
-    case 'word':
-      return label.toLowerCase();
-    case 'variable':
-      return letters.slice(0, VARIABLE_LETTERS).toLowerCase() + ':';
     default:
       return '';
   }
+}
+
+/**
+ * Cuts a text from its end until it fits, keeping at least one character, as plugin_text_cut does.
+ *
+ * @param text The text.
+ * @param fits Whether a text fits.
+ * @return The text, cut.
+ */
+export function cutToFit(text: string, fits: (text: string) => boolean): string {
+  const chars = [...text];
+
+  while (chars.length > 1 && !fits(chars.join(''))) {
+    chars.pop();
+  }
+
+  return chars.join('');
+}
+
+/**
+ * A plugin readout's value with its unit, fitted to the slot as plugin_text_value does. The value keeps its unit
+ * while the two fit together, joined straight on for a tight desktop or a one character unit, with a space
+ * otherwise. One that does not fit drops the unit, and then loses characters from its end until it fits.
+ *
+ * @param show The readout's reading and unit.
+ * @param tight Whether the desktop keeps its values tight.
+ * @param fits Whether a text fits the slot at any of its fonts.
+ * @return The text the slot shows.
+ */
+export function pluginText(show: PluginShow, tight: boolean, fits: (text: string) => boolean): string {
+  if (show.unit) {
+    const joined = show.value + (tight || [...show.unit].length === 1 ? '' : ' ') + show.unit;
+
+    if (fits(joined)) {
+      return joined;
+    }
+  }
+
+  return cutToFit(show.value, fits);
 }
 
 /**
@@ -175,11 +232,6 @@ export function paintSlots(screen: Picture, desktop: number, look: number, shows
     const label = layout.slots[slot].label;
     const ink = label.ink === 'value' ? rgbOf(valueOf(show), 'value') : rgbOf(colours.label, 'label');
 
-    // a plugin readout with its header off draws no label, so no glyph either
-    if (show.plugin && show.plugin.label === null) {
-      return;
-    }
-
     if (layout.form === 'glyph') {
       const file = show.plugin ? PLUGIN_ICON : glyphPicture(sources.readouts, show.readout);
       const stencil = file ? sources.glyphStencil(file) : null;
@@ -191,25 +243,32 @@ export function paintSlots(screen: Picture, desktop: number, look: number, shows
       return;
     }
 
-    const name = show.plugin ? pluginLabel(show.plugin.label as string, layout.form) : sources.readouts[show.readout][layout.form];
+    const font = label.font;
+    // a plugin readout's label is cut to its box, as the watch cuts it
+    const name =
+      show.plugin && font
+        ? cutToFit(pluginLabel(show.plugin.label || PLUGIN_WORDS, layout.form), (text) => lineWidth(sources.sheetFor(font), text) <= label.rect.w)
+        : sources.readouts[show.readout][layout.form];
 
-    if (name && label.font) {
-      paintText(picture, sources.sheetFor(label.font), name, label.rect, ink);
+    if (name && font) {
+      paintText(picture, sources.sheetFor(font), name, label.rect, ink);
     }
   });
 
   shows.forEach((show, slot) => {
     const zone = layout.slots[slot];
+    // the zone measures in a box far wider than any slot, so the width is the text's own
+    const fitsTier = (tier: (typeof zone.tiers)[number], text: string) => lineWidth(sources.sheetFor(tier.font), text) <= tier.rect.w - 2;
+    const tight = layout.form === 'code' || layout.form === 'word' || layout.form === 'variable';
+    const text = show.plugin ? pluginText(show.plugin, tight, (each) => zone.tiers.some((tier) => fitsTier(tier, each))) : show.text;
 
-    if (!show.text) {
+    if (!text) {
       return;
     }
 
-    // the zone measures in a box far wider than any slot, so the width is the text's own
-    const fits = (tier: (typeof zone.tiers)[number]) => lineWidth(sources.sheetFor(tier.font), show.text) <= tier.rect.w - 2;
-    const tier = zone.tiers.find(fits) ?? zone.tiers[zone.tiers.length - 1];
+    const tier = zone.tiers.find((each) => fitsTier(each, text)) ?? zone.tiers[zone.tiers.length - 1];
 
-    paintText(picture, sources.sheetFor(tier.font), show.text, tier.rect, rgbOf(valueOf(show), 'value'));
+    paintText(picture, sources.sheetFor(tier.font), text, tier.rect, rgbOf(valueOf(show), 'value'));
   });
 
   return picture;

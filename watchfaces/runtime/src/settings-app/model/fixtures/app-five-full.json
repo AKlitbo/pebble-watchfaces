@@ -13,5 +13,8 @@
   "APPEARANCE_QUIET_SETUP": "0,5,0,0,0,0,0",
   "APPEARANCE_SETUPS": "{\"v\":2,\"setups\":[{\"name\":\"\",\"code\":\"2,4,2,8,3,22,21\"},{\"name\":\"Bedside\",\"code\":\"3,0,1,21,21,15,0\"},{\"name\":\"Meetings\",\"code\":\"0,5,0,0,0,0,0\"},{\"name\":\"\",\"code\":\"1,0,0,1,2,3,4\"},{\"name\":\"Weekend\",\"code\":\"5,0,3,13,14,9,18\"}],\"day\":0,\"night\":1,\"quiet\":2}",
   "BATTERY_DISPLAY": "1",
-  "CONNECTION_BLUETOOTH_ICON": true
+  "CONNECTION_BLUETOOTH_ICON": true,
+  "READINGS_PANELS": "------------------------------------------------------------------------------------------------------------------------------------------------",
+  "READINGS_PANELS_KEPT": "",
+  "READINGS_PANEL_LIBRARY": "{\"format\":\"pebble-plugin-panels\",\"version\":1,\"panels\":[]}"
 }

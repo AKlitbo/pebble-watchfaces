@@ -7,6 +7,7 @@
  */
 
 import type { Starter } from '../../../paf/plugins/settings/app/library/types';
+import { WIRE_CAPS } from '../../../paf/ts/pkjs/wire';
 
 /** How many desktops the watch draws, so the highest is 5. */
 export const DESKTOP_COUNT = 6;
@@ -17,8 +18,14 @@ export const THEME_COUNT = 7;
 /** How many looks every other desktop has. */
 export const DESKTOP_THEME_COUNT = 4;
 
-/** How many readout picks a slot takes, Default included. */
+/** How many of Runtime's own readouts a slot takes, Default included. */
 export const READOUT_COUNT = 24;
+
+/**
+ * How many picks a slot takes: Runtime's own readouts, then one for each of the framework's watch numbers, which
+ * show a plugin readout. readout.h's READOUT_PICKS.
+ */
+export const PICK_COUNT = READOUT_COUNT + WIRE_CAPS.READINGS_PANELS_MAX;
 
 /** How many slots a look has. */
 export const SLOT_COUNT = 4;

@@ -3,14 +3,14 @@
  * keeps in the library.
  *
  * A code is the desktop, the VS Code theme, the Desktop Theme, and the four slot picks, seven whole numbers
- * split by commas, such as `1,0,3,0,5,23,0`. The watch's `look_code_parse` refuses the whole code when any
- * number is missing, extra, past its limit, or not plain digits, and the reader here refuses exactly the same
- * codes. A code that reads on one side and not the other would show a setup on the page that the watch never
+ * split by commas, such as `1,0,3,0,5,23,0`. A slot holding a plugin readout is its pick, 24 to 39. The
+ * watch's `look_code_parse` refuses the whole code when any number is missing, extra, past its limit, or not
+ * plain digits, and the reader here refuses exactly the same codes. A code that reads on one side and not the other would show a setup on the page that the watch never
  * wears.
  */
 
 import type { SetupCodes } from '../../../paf/plugins/settings/app/library/setup-library';
-import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT } from './look';
+import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, PICK_COUNT, SLOT_COUNT, THEME_COUNT } from './look';
 import type { RuntimeLook } from './look';
 
 /** How many setups the library keeps. */
@@ -24,7 +24,7 @@ export const CODE_LIMITS: readonly number[] = [
   DESKTOP_COUNT,
   THEME_COUNT,
   DESKTOP_THEME_COUNT,
-  ...Array.from({ length: SLOT_COUNT }, () => READOUT_COUNT),
+  ...Array.from({ length: SLOT_COUNT }, () => PICK_COUNT),
 ];
 
 /**

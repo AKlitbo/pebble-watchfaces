@@ -30,6 +30,7 @@ import { appinfoPath } from '../../../paf/tools/shared/faces.ts';
 import { stubModuleLoad } from '../../../paf/ts/testing/module-load.ts';
 import { withFakePebble } from '../../../paf/ts/testing/pebble.ts';
 import { installFakeXhr } from '../../../paf/ts/testing/xhr.ts';
+import { PANEL_CATALOGUE_TYPE } from '../../../paf/ts/readings/plugin-panels.ts';
 import type { Scene } from './scenes.ts';
 
 const FACE = 'runtime';
@@ -272,6 +273,19 @@ export async function runScene(phone: Phone, scene: Scene, pages: PageStep[]): P
 
     // the real Clay, keeping the page each open hands it
     recording = class RecordingClay extends RealClay {
+      constructor(...args: unknown[]) {
+        super(...args);
+
+        // the settings app draws the plugin readout catalogue's row itself, and no Clay component does. the
+        // phone folds the app's page with no Clay components at all, so a stand in for this one keeps the fold
+        // here from falling back to the page Clay was built with, which the phone never opens for the app
+        const components = (this as unknown as { components?: Record<string, unknown> }).components;
+
+        if (components) {
+          components[PANEL_CATALOGUE_TYPE] = { name: PANEL_CATALOGUE_TYPE, template: '<div></div>' };
+        }
+      }
+
       generateUrl(): string {
         opened.push(JSON.parse(JSON.stringify(this.config)));
 

@@ -90,8 +90,15 @@ describe('a shared setup code', () => {
   test('leaves its plugin readouts out', () => {
     const look = { desktop: 1, theme: 0, desktopTheme: 0, slots: [PICK_1, 3, PICK_3, 21] };
 
-    const result = (SETUP_RULES.exportCode as (look: typeof look) => string)(look);
+    const result = SETUP_RULES.exportCode?.(look);
 
     expect(result).toBe('1,0,0,0,3,0,21');
+  });
+
+  /** A pasted code from a phone that sends plugin readouts reads with those slots on Default. */
+  test('reads a pasted code with its plugin readouts on Default', () => {
+    const result = SETUP_RULES.readPasted?.('1,0,0,24,3,26,21');
+
+    expect(result).toEqual({ desktop: 1, theme: 0, desktopTheme: 0, slots: [0, 3, 0, 21] });
   });
 });

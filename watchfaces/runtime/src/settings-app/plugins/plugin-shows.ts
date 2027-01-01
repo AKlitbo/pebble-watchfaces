@@ -8,8 +8,8 @@
 import { panelView } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { LibraryPanel, ReadingChars } from '../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
+import { PLUGIN_WORDS } from '../build/paint-slots';
 import type { SlotShow } from '../build/paint-slots';
-import type { Form } from '../data/slots.g';
 import { panelOfPick } from '../model/plugins';
 
 /**
@@ -17,9 +17,6 @@ import { panelOfPick } from '../model/plugins';
  * Share Tech Mono, VT323, Cousine, and the firmware's Gothic, and printable ASCII is what all of them draw.
  */
 export const RUNTIME_CHARS: ReadingChars = { label: '[ -~]', digitGroup: '' };
-
-/** How many letters a tight form's value keeps, as Runtime's own readouts do. */
-const TIGHT_LETTERS = 7;
 
 /** What a slot shows with no reading. */
 export const NO_READING = '--';
@@ -34,46 +31,36 @@ export interface PluginWords {
 export const NO_PLUGINS: PluginWords = { library: [], catalogue: { plugins: [], copy: {}, complications: [] } };
 
 /**
- * A plugin readout's value as a desktop writes it. A code, a word, or a variable sits in a tight column, so the
- * spaces come out and it keeps seven letters, as Runtime's own readouts do there.
- *
- * @param value The reading with its unit, as the phone sends it.
- * @param form The desktop's form.
- * @return The value.
- */
-export function pluginValue(value: string, form: Form): string {
-  const tight = form === 'code' || form === 'word' || form === 'variable';
-
-  return tight ? value.replace(/ /g, '').slice(0, TIGHT_LETTERS) : value;
-}
-
-/**
- * What a slot shows for a panel: its header and its first reading.
+ * What a slot shows for a panel: the words its label is made from, and its first reading with the unit apart,
+ * which the painter fits to the slot.
  *
  * @param panel The panel, saved or the editor's draft.
  * @param pick The slot's pick, which the painter only needs to tell the slot holds a plugin readout.
- * @param form The desktop's form.
  * @param catalogue The phone's readings.
  * @return The slot as the painter takes it.
  */
-export function panelShow(panel: PanelDef, pick: number, form: Form, catalogue: PanelCatalogue): SlotShow {
+export function panelShow(panel: PanelDef, pick: number, catalogue: PanelCatalogue): SlotShow {
   const view = panelView(panel, catalogue, RUNTIME_CHARS);
   const field = view.fields[0];
+  const unit = field && field.unit ? field.unit : '';
+  // the view writes the unit after the reading, and the slot decides for itself whether it has room for it
+  const value = field ? (unit ? field.value.slice(0, field.value.length - unit.length).trimEnd() : field.value) : NO_READING;
 
-  return { readout: pick, text: pluginValue(field ? field.value : NO_READING, form), plugin: { label: view.header } };
+  // the label is the field's own name whatever header the panel saves, then the instance's name before the field
+  // has one, as plugin_text_words picks them, and the painter shapes it the desktop's way
+  return { readout: pick, text: '', plugin: { label: (field && field.label) || view.named, value, unit } };
 }
 
 /**
- * What a slot holding a plugin readout shows: its panel's header and its first reading. A pick whose number no
- * library panel holds shows a dash with no label, as the watch does with no record for it.
+ * What a slot holding a plugin readout shows: its first field's name and its first reading. A pick whose number no
+ * library panel holds shows a dash under the word Plugin, as the watch does with no record for it.
  *
  * @param pick The slot's pick, one of the plugin picks.
- * @param form The desktop's form.
  * @param words The library and the phone's readings.
  * @return The slot as the painter takes it.
  */
-export function pluginShow(pick: number, form: Form, words: PluginWords): SlotShow {
+export function pluginShow(pick: number, words: PluginWords): SlotShow {
   const panel = panelOfPick(words.library, pick);
 
-  return panel ? panelShow(panel, pick, form, words.catalogue) : { readout: pick, text: NO_READING, plugin: { label: null } };
+  return panel ? panelShow(panel, pick, words.catalogue) : { readout: pick, text: '', plugin: { label: PLUGIN_WORDS, value: NO_READING, unit: '' } };
 }

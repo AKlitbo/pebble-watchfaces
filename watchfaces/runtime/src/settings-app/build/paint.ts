@@ -14,7 +14,7 @@ import { sheetFor } from '../data/fonts';
 import { desktopSlots, lookPlace } from '../data/looks';
 import { READOUTS, SLOT_ZONES } from '../data/slots.g';
 import type { Rect } from '../data/slots.g';
-import { glyphPicture, paintSlots } from './paint-slots';
+import { PLUGIN_ICON, glyphPicture, paintSlots } from './paint-slots';
 import type { SlotShow, SlotSources, Stencil } from './paint-slots';
 import type { RuntimeLook } from '../model/look';
 import { isPluginPick } from '../model/plugins';
@@ -25,9 +25,9 @@ import { sampleText } from './samples';
 
 /**
  * Each glyph icon the page can ask for, by the name settingsPage.assets serves it under, the icon's own file
- * name such as `readout-temp.png`.
+ * name such as `readout-temp.png`, the plug a plugin readout draws among them.
  */
-export const GLYPH_ICONS: readonly string[] = [...new Set(READOUTS.map((_, readout) => glyphPicture(READOUTS, readout)).filter((file) => file !== null))];
+export const GLYPH_ICONS: readonly string[] = [...new Set([...READOUTS.map((_, readout) => glyphPicture(READOUTS, readout)).filter((file) => file !== null), PLUGIN_ICON])];
 
 /**
  * An icon's shape from its pixels.
@@ -77,7 +77,7 @@ export function slotShows(desktop: number, shown: readonly number[], words: Plug
 
   return shown.map((readout) => {
     if (isPluginPick(readout)) {
-      return pluginShow(readout, form, words);
+      return pluginShow(readout, words);
     }
 
     return { readout, text: readout === READOUT_NOTHING ? '' : sampleText(readout, form) };

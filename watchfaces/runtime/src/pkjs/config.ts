@@ -9,6 +9,7 @@
  */
 import buildConfig from '../../paf/ts/pkjs/config-builder';
 import { nightScheduleRows } from '../../paf/ts/clay/night-schedule-rows';
+import { pluginPanelRows } from '../../paf/ts/readings/plugin-panels';
 import type { ClayOption } from '../../paf/ts/clay/types';
 
 // what a readout slot can show, grouped the way the dropdown lists them. each value is the watch's
@@ -134,6 +135,20 @@ const config = buildConfig({
         slot(2),
         slot(3),
         slot(4),
+      ],
+    },
+    // the plugin readout stores and the list the plugin editor reads the phone's plugins from, which the settings
+    // app writes. the phone puts its notes on the plugins under the marked line, and the Plugins tab shows them
+    {
+      'type': 'section',
+      'items': [
+        { 'type': 'heading', 'defaultValue': 'Plugin Readouts' },
+        ...pluginPanelRows(),
+        {
+          'type': 'text',
+          'defaultValue': 'A slot can show a reading from any plugin on your phone, or one you picked in the Pebble app under Watch Settings, Complications.',
+          'pluginSourceRows': 'readings',
+        },
       ],
     },
     // one setting for the whole face, which the Look page draws under Style for every setup. spelled out here,

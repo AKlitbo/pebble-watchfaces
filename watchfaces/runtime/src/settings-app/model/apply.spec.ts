@@ -122,7 +122,7 @@ describe('a setup change', () => {
   test('that imports a code the watch refuses is refused', () => {
     const face = full();
 
-    const result = after(face, { type: 'importSetup', setup: 3, code: '1,0,3,0,5,24,0' });
+    const result = after(face, { type: 'importSetup', setup: 3, code: '1,0,3,0,5,40,0' });
 
     expect(result).toBe(face);
   });

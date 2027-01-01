@@ -19,7 +19,6 @@ import { IN_SPOT, isOnLayoutRow, newHereOf } from '../../../paf/plugins/settings
 import { usePlugins } from '../../../paf/plugins/settings/app/plugins/ports';
 import { waitingPicks } from '../../../paf/plugins/settings/app/plugins/tabs';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
-import { desktopSlots } from '../data/looks';
 import type { PickAt } from '../face';
 import type { RuntimeFace } from '../model/doc';
 import type { RuntimeLook } from '../model/look';
@@ -53,8 +52,7 @@ function TilePicture({ id, name, look, slot, words, scale }: { id: number; name:
  * @return The picture.
  */
 function PanelPicture({ panel, look, slot, words }: { panel: PanelDef; look: RuntimeLook; slot: number; words: PluginWords }) {
-  const form = desktopSlots(look.desktop).form;
-  const show = useMemo(() => panelShow(panel, PLUGIN_PICK_FIRST, form, words.catalogue), [panel, form, words.catalogue]);
+  const show = useMemo(() => panelShow(panel, PLUGIN_PICK_FIRST, words.catalogue), [panel, words.catalogue]);
 
   return <PaintedTile class="rb-tile-shot" readout={PLUGIN_PICK_FIRST} name={panel.name} look={look} slot={slot} words={words} show={show} />;
 }

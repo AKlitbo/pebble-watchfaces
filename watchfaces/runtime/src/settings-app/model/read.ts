@@ -24,7 +24,7 @@ import {
   DEFAULT_LOOK,
   DESKTOP_COUNT,
   DESKTOP_THEME_COUNT,
-  READOUT_COUNT,
+  PICK_COUNT,
   THEME_COUNT,
   sameLook,
 } from './look';
@@ -55,7 +55,8 @@ export interface ReadFace {
  * The look the watch wears by day, read the way the watch stores the ordinary keys.
  *
  * An unknown desktop reads as VS Code and an unknown pick as Default, the watch's defaults for a choice it does
- * not offer. A 2.x save has no slot keys, and the watch starts each slot on Default.
+ * not offer. A pick past Runtime's own readouts shows a plugin readout, which the library is checked for after.
+ * A 2.x save has no slot keys, and the watch starts each slot on Default.
  *
  * @param values The settings the phone keeps.
  * @return The look.
@@ -65,7 +66,7 @@ export function readDayLook(values: Record<string, unknown>): RuntimeLook {
     desktop: readChoice(values, LOOK_KEYS.desktop, DESKTOP_COUNT, DEFAULT_LOOK.desktop),
     theme: readChoice(values, LOOK_KEYS.theme, THEME_COUNT, DEFAULT_LOOK.theme),
     desktopTheme: readChoice(values, LOOK_KEYS.desktopTheme, DESKTOP_THEME_COUNT, DEFAULT_LOOK.desktopTheme),
-    slots: LOOK_KEYS.slots.map((key, slot) => readChoice(values, key, READOUT_COUNT, DEFAULT_LOOK.slots[slot])),
+    slots: LOOK_KEYS.slots.map((key, slot) => readChoice(values, key, PICK_COUNT, DEFAULT_LOOK.slots[slot])),
   };
 }
 

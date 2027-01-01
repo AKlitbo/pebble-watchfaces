@@ -17,9 +17,9 @@ import type { FaceOutcome } from '../../../paf/plugins/settings/app/types';
 import { READOUT_NOTHING } from '../build/readouts';
 import { SETUP_COUNT } from './codec';
 import type { RuntimeChange, RuntimeFace, RuntimeSetup } from './doc';
-import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, sameLook } from './look';
+import { DESKTOP_COUNT, DESKTOP_THEME_COUNT, PICK_COUNT, READOUT_COUNT, SLOT_COUNT, THEME_COUNT, copyLook, sameLook } from './look';
 import type { RuntimeLook } from './look';
-import { PICK_COUNT, layoutIds, numbered, offEverywhere, panelOfPick, pickOfNumber, placedIn } from './plugins';
+import { layoutIds, numbered, offEverywhere, panelOfPick, pickOfNumber, placedIn } from './plugins';
 import { SETUP_RULES } from './setups';
 
 /** The changes to the plugin readout library or a plugin readout in a slot. */

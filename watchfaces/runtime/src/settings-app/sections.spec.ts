@@ -91,14 +91,15 @@ describe('the night schedule', () => {
 describe('the backup groups', () => {
   /**
    * A key in both groups comes back twice, Battery under Setups stays behind when only Settings is taken, and
-   * the night schedule under Settings would bring back the Night setup without when it comes.
+   * the night schedule under Settings would bring back the Night setup without when it comes. Where each reading
+   * sits on this watch belongs to the watch and stays out of both.
    */
   test('file every model key and the night schedule under Setups and Battery under Settings, and no key under both', () => {
     const groups = filedGroups(MODEL.backup, PAGE);
     const setups = groups.find((group) => group.id === 'setups')?.keys ?? [];
     const settings = groups.find((group) => group.id === 'settings')?.keys ?? [];
 
-    const result = [[...MODEL_KEYS, ...NIGHT_KEYS].filter((key) => !setups.includes(key)), settings.filter((key) => setups.includes(key)), settings.includes('BATTERY_DISPLAY')];
+    const result = [[...MODEL_KEYS, ...NIGHT_KEYS].filter((key) => !setups.includes(key) && !MODEL.backup.local.includes(key)), settings.filter((key) => setups.includes(key)), settings.includes('BATTERY_DISPLAY')];
 
     expect(result).toEqual([[], [], true]);
   });

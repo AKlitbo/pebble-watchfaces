@@ -1,11 +1,13 @@
 /**
- * Runtime's model, its part of the Doc as the settings shell sees it: the setups and their jobs read out of the
- * saved settings, written back to the keys the watch reads, and each change made to them.
+ * Runtime's model, its part of the Doc as the settings shell sees it: the setups, their jobs, and the plugin
+ * readout library read out of the saved settings, written back to the keys the watch reads, and each change made
+ * to them.
  */
 
 import type { FaceModel } from '../../../paf/plugins/settings/app/types';
 import { TAKES_AWAY, applyChange } from './apply';
 import type { RuntimeChange, RuntimeFace } from './doc';
+import { PANEL_KEYS, readHandout, readPanels, writePanels } from './panel-stores';
 import { LIBRARY_KEY, LOOK_KEYS, ROLE_KEYS, readFace } from './read';
 import { writeFace } from './write';
 
@@ -18,6 +20,7 @@ export const MODEL_KEYS: readonly string[] = [
   ROLE_KEYS.night,
   ROLE_KEYS.quiet,
   LIBRARY_KEY,
+  ...PANEL_KEYS,
 ];
 
 /**
@@ -38,17 +41,26 @@ export function replacedLine(index: number): string {
  */
 export function runtimeModel(): FaceModel<RuntimeFace, RuntimeChange> {
   return {
-    read(values) {
+    read(values, _page, _platform, catalogue) {
       const read = readFace(values);
+      const face = readPanels(read.face, values, catalogue);
 
-      return { face: read.face, toast: read.replaced >= 0 ? { text: replacedLine(read.replaced), undo: false } : null };
+      return { face, toast: read.replaced >= 0 ? { text: replacedLine(read.replaced), undo: false } : null, handout: readHandout(face, values) };
     },
-    write(face) {
-      const values = writeFace(face);
+    // the stores and the codes go out from one handout, so a setup and READINGS_PANELS always name the same panel.
+    // a save past the watch's readings leaves both out, so the watch keeps the last setups that fit
+    write(face, _settings, handout) {
+      const panels = writePanels(face, handout);
+
+      if (panels.refused) {
+        return { values: {}, refused: panels.refused, readings: panels.readings, assignment: null };
+      }
+
+      const values = writeFace(panels.face);
 
       return values
-        ? { values, refused: null, readings: 0, assignment: null }
-        : { values: {}, refused: 'There is no Day setup to save.', readings: 0, assignment: null };
+        ? { values: { ...values, ...panels.values }, refused: null, readings: panels.readings, assignment: panels.assignment }
+        : { values: {}, refused: 'There is no Day setup to save.', readings: panels.readings, assignment: null };
     },
     apply: (face, change) => applyChange(face, change),
     offersUndo: (change) => TAKES_AWAY.includes(change.type),

@@ -1,22 +1,22 @@
 /**
  * Specs for what a slot holding a plugin readout shows on the page's watch.
  *
- * The label is the panel's header cut to the desktop's form, and a value in a tight column loses its spaces and
- * keeps seven letters. Both have to match what readout.c draws on the wrist, or the page shows a label the watch
- * never writes.
+ * The label is the first field's name cut to the desktop's form, and the value keeps its unit only while the two fit
+ * the slot. Both have to match what plugin_text.c draws on the wrist, or the page shows a label or a value the
+ * watch never writes.
  */
 
 import { describe, expect, test } from 'vitest';
-import { pluginLabel } from '../build/paint-slots';
+import { PLUGIN_WORDS, pluginLabel, pluginText } from '../build/paint-slots';
 import { CATALOGUE, PICK_1, PICK_2, plugin } from '../model/testing/plugins';
-import { NO_READING, pluginShow, pluginValue } from './plugin-shows';
+import { NO_READING, pluginShow } from './plugin-shows';
 
 describe('pluginLabel', () => {
-  /** Spaces counting toward the letters would write GA for GARAGE DOOR, which reads as nothing. */
+  /** The watch takes a code, a word, or a variable from the first word alone, so the page has to as well. */
   test.each([
     ['code', 'GAR'],
     ['title', 'Garage Door'],
-    ['word', 'garage door'],
+    ['word', 'garage'],
     ['variable', 'gara:'],
     ['glyph', ''],
   ] as const)('writes Garage Door in the %s form as %j', (form, label) => {
@@ -26,27 +26,47 @@ describe('pluginLabel', () => {
   });
 });
 
-describe('pluginValue', () => {
-  /** A tight column fits seven letters, so a longer value would run into the next slot. */
-  test('squeezes the spaces out and keeps seven letters in a tight form', () => {
-    const result = [pluginValue('1016.4 hPa', 'code'), pluginValue('1016.4 hPa', 'title')];
+describe('pluginText', () => {
+  /** A one letter unit joins straight on, the way the face writes its own 21C, and a longer one takes a space. */
+  test('joins a unit on while the two fit', () => {
+    const fits = () => true;
 
-    expect(result).toEqual(['1016.4h', '1016.4 hPa']);
+    const result = [pluginText({ label: '', value: '21', unit: 'C' }, false, fits), pluginText({ label: '', value: '1016', unit: 'hPa' }, false, fits), pluginText({ label: '', value: '1016', unit: 'hPa' }, true, fits)];
+
+    expect(result).toEqual(['21C', '1016 hPa', '1016hPa']);
+  });
+
+  /** A value too long for the slot drops its unit and then its last letters, keeping at least one. */
+  test('drops the unit and then cuts the value until it fits', () => {
+    const fits = (text: string) => text.length <= 4;
+
+    const result = [pluginText({ label: '', value: '1016', unit: 'hPa' }, false, fits), pluginText({ label: '', value: 'Unlocked', unit: '' }, false, () => false)];
+
+    expect(result).toEqual(['1016', 'U']);
   });
 });
 
 describe('pluginShow', () => {
-  /** The phone's last reading is what the wrist shows, so the slot paints it under the panel's header. */
-  test('shows the panel header and the phone reading', () => {
-    const result = pluginShow(PICK_1, 'title', { library: [plugin('p1', 'Garage', 1)], catalogue: CATALOGUE });
+  /** The phone's last reading is what the wrist shows, so the slot paints it beside its field's name. */
+  test('shows the field name and the phone reading', () => {
+    const result = pluginShow(PICK_1, { library: [plugin('p1', 'Garage', 1)], catalogue: CATALOGUE });
 
-    expect(result).toEqual({ readout: PICK_1, text: 'OPEN', plugin: { label: 'GARAGE DOOR' } });
+    expect(result).toEqual({ readout: PICK_1, text: '', plugin: { label: 'VALUE', value: 'OPEN', unit: '' } });
   });
 
-  /** A pick whose panel the library lost has no record on the watch either, which draws a dash and no label. */
-  test('shows a dash with no label for a number no panel holds', () => {
-    const result = pluginShow(PICK_2, 'title', { library: [plugin('p1', 'Garage', 1)], catalogue: CATALOGUE });
+  /** The watch ignores the header a panel saves, so a header saved off or custom on another face changes nothing. */
+  test('names the reading the same whatever header the panel saves', () => {
+    const label = (header: 'off' | 'own' | 'name') => pluginShow(PICK_1, { library: [plugin('p1', 'Garage', 1, { header, ownText: 'Door' })], catalogue: CATALOGUE }).plugin?.label;
 
-    expect(result).toEqual({ readout: PICK_2, text: NO_READING, plugin: { label: null } });
+    const result = [label('off'), label('own'), label('name')];
+
+    expect(result).toEqual(['VALUE', 'VALUE', 'VALUE']);
+  });
+
+  /** A pick whose panel the library lost has no record on the watch either, which draws a dash under Plugin. */
+  test('shows a dash under Plugin for a number no panel holds', () => {
+    const result = pluginShow(PICK_2, { library: [plugin('p1', 'Garage', 1)], catalogue: CATALOGUE });
+
+    expect(result).toEqual({ readout: PICK_2, text: '', plugin: { label: PLUGIN_WORDS, value: NO_READING, unit: '' } });
   });
 });

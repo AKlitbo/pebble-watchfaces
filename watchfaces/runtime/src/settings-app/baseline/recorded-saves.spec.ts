@@ -47,8 +47,8 @@ function read(...parts: string[]): unknown {
   return JSON.parse(fs.readFileSync(path.join(BASELINE, ...parts), 'utf8'));
 }
 
-/** The keys the night schedule's rows add to main's page, in order. */
-const NIGHT_KEYS = ['APPEARANCE_NIGHT_END', 'APPEARANCE_NIGHT_MODE', 'APPEARANCE_NIGHT_START'];
+/** The keys the night schedule's rows and the plugin readout stores add to main's page, in order. */
+const ADDED_KEYS = ['APPEARANCE_NIGHT_END', 'APPEARANCE_NIGHT_MODE', 'APPEARANCE_NIGHT_START', 'READINGS_PANELS', 'READINGS_PANELS_KEPT', 'READINGS_PANEL_LIBRARY'];
 
 /** One keyed row of a folded page as the watch and a restore meet it: its default, and the value of each choice. */
 interface KeyedRow {
@@ -124,17 +124,18 @@ describe('recorded saves', () => {
     });
 
     /**
-     * The night schedule is the only setting main's page never had, which the Setups sheet draws. Any other key
-     * the page gains is one a restore or a fresh install sends the watch for the first time.
+     * The night schedule, which the Setups sheet draws, and the plugin readout stores, which the settings app
+     * writes, are the only keys main's page never had. Any other key the page gains is one a restore or a fresh
+     * install sends the watch for the first time.
      */
-    test.runIf(scene.folded)(`${name} adds only the night schedule to main's page`, () => {
+    test.runIf(scene.folded)(`${name} adds only the night schedule and the plugin readout stores to main's page`, () => {
       const main = keyedRows(read('folded', name + '.json'));
 
       const result = Object.keys(keyedRows(run.folded))
         .filter((key) => !(key in main))
         .sort();
 
-      expect(result).toEqual(NIGHT_KEYS);
+      expect(result).toEqual(ADDED_KEYS);
     });
   }
 });

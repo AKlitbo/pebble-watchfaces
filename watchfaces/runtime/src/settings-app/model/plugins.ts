@@ -16,23 +16,22 @@ import type { PanelControls } from '../../../paf/plugins/settings/app/plugins/po
 import type { PanelSize } from '../../../paf/ts/readings/plugin-panels';
 import { READOUT_NOTHING } from '../build/readouts';
 import type { RuntimeFace } from './doc';
-import { READOUT_COUNT } from './look';
+import { PICK_COUNT, READOUT_COUNT, READOUT_DEFAULT } from './look';
 
 /** The one size a plugin readout comes in, which the shared editor's grid counts as a 1x2. */
 export const SLOT_SIZE: PanelSize = '1x2';
 
-/** The pick for watch number 1, the first past Runtime's own readouts. */
+/** The pick for watch number 1, the first past Runtime's own readouts, plugin_picks.h's PLUGIN_PICK_FIRST. */
 export const PLUGIN_PICK_FIRST = READOUT_COUNT;
 
-/** How many picks a slot takes, Runtime's own readouts and one for each watch number. */
-export const PICK_COUNT = PLUGIN_PICK_FIRST + PANEL_NUMBERS;
+
 
 /**
- * The plugin editor's look controls Runtime leaves out. A slot is one line in the desktop's own colours with no
- * box around it, so a border, a colour, Rows, or a gauge picked on the page would change nothing on the wrist.
- * The header stays, since Source Name, Reading, and Custom are how a wearer fixes a label that cuts badly.
+ * The plugin editor's look controls Runtime leaves out, which is all of them. A slot draws in the desktop's own
+ * style, its label shaped the desktop's way, one line in the desktop's own colours with no box around it, so a
+ * header, a border, a colour, Rows, or a gauge picked on the page would change nothing on the wrist.
  */
-export const RUNTIME_CONTROLS: PanelControls = { border: false, colours: false, style: false, gauges: false };
+export const RUNTIME_CONTROLS: PanelControls = { header: false, border: false, colours: false, style: false, gauges: false };
 
 /**
  * Whether a slot's pick is a plugin readout's.
@@ -169,20 +168,20 @@ export function numbered(face: RuntimeFace, id: string): { face: RuntimeFace; nu
  * @return The picks, each plugin readout as Default.
  */
 export function withoutPlugins(slots: readonly number[]): number[] {
-  return slots.map((pick) => (isPluginPick(pick) ? 0 : pick));
+  return slots.map((pick) => (isPluginPick(pick) ? READOUT_DEFAULT : pick));
 }
 
 /**
- * A setup's slots with every plugin readout whose number no library panel holds put on Nothing, which is how the
- * page reads a setup after the library was lost. The watch finds no record to draw for such a number, so its
- * slot shows only a dash.
+ * A setup's slots with every plugin readout whose number no library panel holds put back to Default, which is how
+ * the page reads a setup after the library was lost, or a pick a Clay page saved past its list. A watch from before
+ * plugin readouts stored such a pick as Default, and the save then writes what it holds.
  *
  * @param slots The slots' picks.
  * @param library The library.
  * @return The picks.
  */
 export function keptPlugins(slots: readonly number[], library: readonly LibraryPanel[]): number[] {
-  return slots.map((pick) => (isPluginPick(pick) && !panelOfPick(library, pick) ? READOUT_NOTHING : pick));
+  return slots.map((pick) => (isPluginPick(pick) && !panelOfPick(library, pick) ? READOUT_DEFAULT : pick));
 }
 
 /**

@@ -7,13 +7,12 @@
 
 import { describe, expect, test } from 'vitest';
 import { exportPanels } from '../../../paf/ts/readings/plugin-panels';
-import { RUNTIME_CONTROLS } from '../model/plugins';
 import { plugin } from '../model/testing/plugins';
 import { RUNTIME_SIZES } from './runtime-ports';
 import { readImport } from './panel-import';
 
 /** What the import reads of the face's ports. */
-const PORTS = { sizes: RUNTIME_SIZES, controls: RUNTIME_CONTROLS };
+const PORTS = { sizes: RUNTIME_SIZES };
 
 describe('readImport', () => {
   /** A Gridlock panel of three readings would otherwise be refused, and Runtime could take nothing from those faces. */
@@ -25,12 +24,12 @@ describe('readImport', () => {
     expect([result.library?.map((panel) => [panel.size, panel.style, panel.from?.fields]), result.words]).toEqual([[['1x2', 'big', ['temp']]], 'Took 1 panel. 1 came in as a Slot with its first reading.']);
   });
 
-  /** Runtime draws a slot in the desktop's own colours, so a colour brought in would sit in the library doing nothing. */
-  test('brings a panel in at the look controls Runtime leaves out', () => {
+  /** Runtime ignores a panel's look, so the border and colours another face saved stay for a face that draws them. */
+  test('keeps the look another face saved a panel with', () => {
     const coloured = plugin('x', 'Garage', undefined, { border: false, colours: { accent: '#FF0000', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } });
 
     const result = readImport(PORTS, [], exportPanels([coloured])).library?.[0];
 
-    expect([result?.border, result?.colours.accent]).toEqual([true, 'theme']);
+    expect([result?.border, result?.colours.accent]).toEqual([false, '#FF0000']);
   });
 });

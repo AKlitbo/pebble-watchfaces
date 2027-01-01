@@ -7,7 +7,6 @@ import { useMemo } from 'preact/hooks';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { PaintedTile } from '../build/painted.tsx';
-import { desktopSlots } from '../data/looks';
 import type { RuntimeAction, RuntimeState } from '../face';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import { firstFreeSlot } from '../model/apply';
@@ -51,8 +50,7 @@ export function PluginPreview({ panel, width, height }: { panel: PanelDef; width
   const setup = face.setups[state.open] || face.setups[face.day];
   const look = setup ? setup.look : null;
   const slot = look ? previewSlot(look, face.library, panel, state.editAt) : 0;
-  const form = look ? desktopSlots(look.desktop).form : 'glyph';
-  const show = useMemo(() => panelShow(panel, PLUGIN_PICK_FIRST, form, catalogue), [panel, form, catalogue]);
+  const show = useMemo(() => panelShow(panel, PLUGIN_PICK_FIRST, catalogue), [panel, catalogue]);
 
   if (!look) {
     return null;
