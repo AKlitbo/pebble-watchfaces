@@ -12,6 +12,7 @@
   },
   "scripts": {
     "gen:page-font": "python tools/page-font.py",
+    "settings:site": "paf tool sketchbook-horizon settings-site",
     "test": "vitest run --config config/vitest.config.ts --passWithNoTests",
     "test:watch": "vitest --config config/vitest.config.ts",
     "test:coverage": "vitest run --config config/vitest.config.ts --coverage --passWithNoTests"

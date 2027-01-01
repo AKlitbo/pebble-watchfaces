@@ -6,6 +6,9 @@
  * than on most faces, since the condition is what the picture is drawn from.
  */
 import buildConfig from '../../paf/ts/pkjs/config-builder';
+import { nightScheduleRows } from '../../paf/ts/clay/night-schedule-rows';
+import type { ClayConfigItem } from '../../paf/ts/clay/types';
+import { SPOT_DEFAULTS, SPOT_KEYS, SPOT_OPTIONS } from '../settings-app/models/spots';
 
 // the eight palettes, shared by the Scene Palette picker and the night and Quiet Time pickers
 const paletteOptions = [
@@ -19,9 +22,7 @@ const paletteOptions = [
   { label: 'Mono (Black & White)', value: 5 },
 ];
 
-// the scenes, in the Scene picker's order: the four landscapes, then the landmarks. a new scene also
-// needs a key in resources/theme-previews.json naming its folder of shots under
-// .github/images/sketchbook-horizon, and config.spec.ts checks the keys match this list
+// the scenes, in the Scene picker's order: the four landscapes, then the landmarks
 export const sceneOptions = [
   { label: 'Ridgeline', value: 0 },
   { label: 'Shoreline', value: 1 },
@@ -35,6 +36,107 @@ export const sceneOptions = [
   { label: 'Table Mountain', value: 9 },
   { label: 'Monument Valley', value: 10 },
 ];
+
+/** One stats spot's row, offering every pick. */
+function spotRow(spot: number, label: string, description: string, extra: Partial<ClayConfigItem>): ClayConfigItem {
+  return {
+    'type': 'select',
+    'messageKey': SPOT_KEYS[spot],
+    'label': label,
+    'description': description,
+    'defaultValue': SPOT_DEFAULTS[spot],
+    'options': SPOT_OPTIONS,
+    ...extra,
+  };
+}
+
+/**
+ * The Stats Spots: what each spot in the stats row shows. The watch spreads out the spots that are left when
+ * one picks Nothing. A round build has one spot, the reading the scene carries, so the second and third rows
+ * are left off there. The first row is marked for the notes on the Pebble app's complications.
+ */
+function statsSpotsSection(): ClayConfigItem {
+  return {
+    'type': 'section',
+    'items': [
+      { 'type': 'heading', 'defaultValue': 'Stats Spots' },
+      spotRow(0, 'Spot 1', 'What the first spot in the stats row shows. On the Pebble Round 2 it is the reading the scene carries, and Heart Rate shows the temperature there.', {
+        'pluginSourceRows': 'readings',
+      }),
+      spotRow(1, 'Spot 2', 'What the second spot shows. Nothing leaves it off, and the spots left spread out to fill the row.', {
+        'capabilities': ['NOT_PLATFORM_GABBRO'],
+      }),
+      spotRow(2, 'Spot 3', 'What the third spot shows.', {
+        'capabilities': ['NOT_PLATFORM_GABBRO'],
+      }),
+    ],
+  };
+}
+
+/** The Animations: what plays the scene's animation, and how long a raise has to last. */
+function animationSection(): ClayConfigItem {
+  return {
+    'type': 'section',
+    'items': [
+      { 'type': 'heading', 'defaultValue': 'Animations' },
+      {
+        'type': 'select',
+        'messageKey': 'APPEARANCE_ANIMATION',
+        'label': 'Animation',
+        'description': 'Play a short animation of the scene when you open the watchface, and when you flick your wrist or raise it to look at the watch. The weather moves, and so do the details of the scene you picked. It holds still during Quiet Time and when the battery is low. Raise to Look uses a little more battery than a flick.',
+        'defaultValue': 0,
+        'options': [
+          { 'label': 'Off', 'value': 0 },
+          { 'label': 'Flick of the Wrist', 'value': 1 },
+          { 'label': 'Raise to Look', 'value': 2 },
+        ],
+      },
+      {
+        'type': 'select',
+        'messageKey': 'APPEARANCE_RAISE_DELAY',
+        'visibleWhen': { 'key': 'APPEARANCE_ANIMATION', 'in': [2] },
+        'label': 'Raise Delay',
+        'description': 'How long the watch has to stay raised before the scene moves. Short starts sooner. Long ignores more arm swings. The watch checks for a raise twice a second, so the scene can start up to half a second after that.',
+        'defaultValue': 1,
+        'options': [
+          // the watch has to stay raised for 2, 3, or 5 readings at 10 a second. they arrive in batches every half
+          // second, which is the extra wait the description owns up to
+          { 'label': 'Short (0.2 s)', 'value': 0 },
+          { 'label': 'Medium (0.3 s)', 'value': 1 },
+          { 'label': 'Long (0.5 s)', 'value': 2 },
+        ],
+      },
+      // worded as LCARS's, so the two faces' settings read the same
+      {
+        'type': 'toggle',
+        'messageKey': 'APPEARANCE_LOW_BATTERY_REST',
+        'visibleWhen': { 'key': 'APPEARANCE_ANIMATION', 'in': [1, 2] },
+        'label': 'Rest on Low Battery',
+        'description': 'Pauses the animation at 20% battery or less, unless the watch is charging.',
+        'defaultValue': true,
+      },
+    ],
+  };
+}
+
+/**
+ * The Saved Setups: when night comes, for the Night setup. The settings app's Setups sheet draws these rows under
+ * Use For. They open on At Sunset & Sunrise, with 18:00 and 06:00 standing in until the weather brings the sun's
+ * times, which is when the sky turns and when the Night Palette always came in.
+ */
+function savedSetupsSection(): ClayConfigItem {
+  return {
+    'type': 'section',
+    'items': [
+      { 'type': 'heading', 'defaultValue': 'Saved Setups' },
+      ...nightScheduleRows({
+        keys: { mode: 'APPEARANCE_NIGHT_MODE', start: 'APPEARANCE_NIGHT_START', end: 'APPEARANCE_NIGHT_END' },
+        noun: { one: 'Setup', many: 'Setups' },
+        defaults: { mode: 1, start: 36, end: 12 },
+      }),
+    ],
+  };
+}
 
 export default buildConfig({
   heading: 'Sketchbook Horizon',
@@ -50,8 +152,7 @@ export default buildConfig({
       'defaultValue': 0,
       'options': sceneOptions,
     },
-    // one palette picker, owning APPEARANCE_THEME. its previews are filed by scene and previewsByKey
-    // points it at the Scene control, so the shots under it follow whichever scene is chosen
+    // one palette picker, owning APPEARANCE_THEME. the settings app's Look tab draws its pictures
     {
       'type': 'themePreview',
       'messageKey': 'APPEARANCE_THEME',
@@ -59,11 +160,6 @@ export default buildConfig({
       'description': 'Colours for the sky, the ground, and the linework. Each one has a day and a night version, and the face swaps between them at sunrise and sunset.',
       'defaultValue': 0,
       'options': paletteOptions,
-      // required inside the function, so the pictures are only built into a map once the settings
-      // page opens. the bundle still carries them
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      'previews': () => require('./clay/theme-previews-scene-palette.g'),
-      'previewsByKey': 'APPEARANCE_SCENE',
     },
     {
       'type': 'select',
@@ -80,9 +176,8 @@ export default buildConfig({
     {
       'type': 'select',
       'messageKey': 'APPEARANCE_SHUFFLE_INTERVAL',
-      'visibleWhen': { 'key': 'APPEARANCE_PALETTE_MODE', 'in': [1] },
       'label': 'Shuffle Every',
-      'description': 'How long each palette stays up in Shuffle mode. It has no effect in the other modes.',
+      'description': 'How long each palette stays up on a setup that shuffles.',
       'defaultValue': 2,
       'options': [
         { 'label': '15 Minutes', 'value': 0 },
@@ -143,30 +238,19 @@ export default buildConfig({
     },
     {
       'type': 'select',
-      'messageKey': 'APPEARANCE_ANIMATION',
-      'label': 'Animation',
-      'description': 'Play a short animation of the scene when you open the watchface, and when you flick your wrist or raise it to look at the watch. The weather moves, and so do the details of the scene you picked. It holds still during Quiet Time and when the battery is low. Raise to Look uses a little more battery than a flick.',
+      'messageKey': 'APPEARANCE_QUICK_VIEW',
+      // the round watch has one way to make room, so the choice is Pebble Time 2's alone
+      'capabilities': ['NOT_PLATFORM_GABBRO'],
+      'label': 'Quick View',
+      'description': 'What the face does when a Quick View card covers the bottom of the screen. Keep Readouts moves the whole face up above the card. Hide Readouts hides the stats row while the card shows, so the face moves up less and more of the sky stays.',
       'defaultValue': 0,
       'options': [
-        { 'label': 'Off', 'value': 0 },
-        { 'label': 'Flick of the Wrist', 'value': 1 },
-        { 'label': 'Raise to Look', 'value': 2 },
-      ],
-    },
-    {
-      'type': 'select',
-      'messageKey': 'APPEARANCE_RAISE_DELAY',
-      'visibleWhen': { 'key': 'APPEARANCE_ANIMATION', 'in': [2] },
-      'label': 'Raise Delay',
-      'description': 'How long the watch has to stay raised before the scene moves. Short starts sooner. Long ignores more arm swings.',
-      'defaultValue': 1,
-      'options': [
-        { 'label': 'Short', 'value': 0 },
-        { 'label': 'Medium', 'value': 1 },
-        { 'label': 'Long', 'value': 2 },
+        { 'label': 'Keep Readouts', 'value': 0 },
+        { 'label': 'Hide Readouts', 'value': 1 },
       ],
     },
   ],
+  layoutSections: [statsSpotsSection(), animationSection(), savedSetupsSection()],
   clockItems: [
     {
       'type': 'toggle',
@@ -179,8 +263,11 @@ export default buildConfig({
   quietTime: {
     description: 'Show a speaker next to bluetooth in the top bar, muted during Quiet Time.',
   },
+  // the watch's own vibration settings buzz when the phone drops, so Bluetooth offers only Vibrate on
+  // Connect. the watch has no buzz for a reconnect
   bluetooth: {
     description: 'Show a bluetooth glyph in the top bar, slashed when the phone drops.',
+    disconnectVibe: false,
   },
   // the date line runs through readout_date, so it can end in a .beats reading. it opens on a
   // readout-style "SAT 19 JUN" rather than the numeric default, which suits the hand-drawn lettering
@@ -188,7 +275,7 @@ export default buildConfig({
   location: { gpsDefault: true, placeholder: 'Search a city, e.g. Phoenix' },
   weather: {},
   temperature: {},
-  hourlyVibe: {},
+  wind: {},
   steps: {
     label: 'Tracks Readout',
     description: 'What the tracks in the stats row show: step count, or distance walked.',
