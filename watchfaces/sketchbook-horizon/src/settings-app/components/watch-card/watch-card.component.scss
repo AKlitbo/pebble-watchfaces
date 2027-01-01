@@ -1,0 +1,32 @@
+@use 'tokens' as *;
+
+// the watch's screen at its own shape, as big as the column lets it
+.watch-card-shot {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: $space-2 auto 0;
+  overflow: hidden;
+  aspect-ratio: 200 / 228;
+  border-radius: 6px;
+  background: #000;
+
+  &.is-round {
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+}
+
+.watch-card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.watch-card-names {
+  @include help;
+
+  margin: $space-2 0;
+  text-align: center;
+}

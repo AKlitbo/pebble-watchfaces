@@ -1,0 +1,41 @@
+@use 'tokens' as *;
+
+// three scenes a row on a phone and six on a wide screen. the palettes go two a row, each card a pair of shots,
+// and four on a wide screen
+.look-cards {
+  display: grid;
+  gap: $space-3 $space-2;
+
+  &.is-scenes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @include wide {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  &.is-palettes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include wide {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+.look-help {
+  @include help;
+
+  margin: $space-2 0 $space-3;
+}
+
+.look-help:last-child {
+  margin-bottom: $space-2;
+}
+
+.look-button {
+  @include secondary-button;
+  @include focus-ring;
+
+  margin-bottom: $space-2;
+}

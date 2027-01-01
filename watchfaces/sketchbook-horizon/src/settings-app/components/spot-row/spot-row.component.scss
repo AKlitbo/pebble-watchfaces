@@ -1,0 +1,78 @@
+@use 'tokens' as *;
+
+// a well set into the card, with the row drawn large in the hand font along its foot
+.spot-row {
+  margin: 0 0 $space-3;
+  padding: $space-3 $space-3 $space-2;
+  border: 2px solid var(--hz-edge);
+  border-radius: $radius-control;
+  background: $inset;
+  color: $ink;
+}
+
+// the watch's row: three spots across, two in halves, one across the middle. it keeps its height with none,
+// so the card does not jump as a spot comes and goes
+.spot-row-line {
+  display: grid;
+  align-items: end;
+  min-height: 36px;
+  font-family: $font-display;
+  font-size: 27px;
+  line-height: 30px;
+  white-space: nowrap;
+
+  &.is-1 {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  &.is-2 {
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+  }
+
+  &.is-3 {
+    grid-template-columns: auto 1fr auto;
+
+    > :nth-child(2) {
+      justify-self: center;
+    }
+  }
+}
+
+// a mark sits a gap ahead of its text on the shared baseline, as the watch draws it
+.spot-row-spot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  .spot-mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  // the watch steps a long reading down to its smaller hand
+  &.is-small {
+    font-size: 23px;
+  }
+}
+
+// the round watch's reading on a board, the way a scene's sign carries it
+.spot-row.is-round .spot-row-text {
+  padding: 0 10px;
+  border: 2px solid var(--hz-edge);
+  border-radius: 4px;
+}
+
+// the Layout leaves the row off, so it greys behind the line saying so
+.spot-row.is-off .spot-row-line {
+  opacity: 0.35;
+}
+
+.spot-row-caption {
+  @include help;
+
+  margin-top: $space-2;
+  text-align: center;
+}

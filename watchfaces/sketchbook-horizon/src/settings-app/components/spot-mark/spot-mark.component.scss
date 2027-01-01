@@ -1,0 +1,16 @@
+// a mark is a line drawing in the ink of the words beside it, sized to the words
+.spot-mark {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spot-mark-dot {
+  fill: currentColor;
+  stroke: none;
+}

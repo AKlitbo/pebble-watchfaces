@@ -1,0 +1,69 @@
+@use 'tokens' as *;
+
+// a palette card's shape, so it sits in the palettes' grid as one more card
+.shuffle-card {
+  @include bare-button;
+  @include focus-ring;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: $space-1 2px 6px;
+  text-align: center;
+}
+
+.shuffle-card-pair {
+  display: flex;
+  gap: $space-1;
+}
+
+// one screen, 200 by 228, or the round watch's as a circle, split into a left and a right half
+.shuffle-card-shot {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 200 / 228;
+  overflow: hidden;
+  background: $inset;
+
+  &.is-round {
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+}
+
+.shuffle-card-patch {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// each half holds the whole screen at twice its width, so it shows its own half of the scene undistorted
+.shuffle-card-img {
+  display: block;
+  width: 200%;
+  height: 100%;
+  image-rendering: pixelated;
+
+  .shuffle-card-patch + .shuffle-card-patch & {
+    margin-left: -100%;
+  }
+}
+
+.shuffle-card[aria-pressed='true'] .shuffle-card-pair {
+  outline: 3px solid $picked;
+  outline-offset: 2px;
+}
+
+.shuffle-card-name {
+  color: $ink-2;
+  font-size: $text-help;
+  font-weight: 600;
+  line-height: 1.2;
+
+  .shuffle-card[aria-pressed='true'] & {
+    color: $ink;
+  }
+}

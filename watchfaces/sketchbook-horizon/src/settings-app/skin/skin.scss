@@ -1,0 +1,318 @@
+// the sketchbook skin over the settings shell: warm paper with a faint dot grid, each section a paper card with
+// an ink edge and a soft drop, hand lettered headings, and ink controls. the page has a day and a night the way
+// the scenes do, so when the phone is set to dark the paper turns to a deep night blue, the ink to a cool
+// off-white, and the sun's gold to a moonlit blue. Sketchbook Hand sets every word. it styles only the shell's
+// tokens and its data-part pieces
+
+@use 'tokens' as *;
+
+:root {
+  color-scheme: light dark;
+
+  // the paper behind the cards, which also sits under the words drawn on the page itself
+  --sa-page: #f1e8d4;
+  --sa-strip: #f1e8d4;
+  --sa-card: #fcf7ea;
+  --sa-panel: #f6efdf;
+  --sa-inset: #fffdf5;
+  --sa-raise: #ece0c6;
+  --sa-raise-press: #e2d3b2;
+  --sa-line: #d3c49f;
+  // a field's or an outlined button's edge, the ink of the cards' edge
+  --sa-line-control: #35322b;
+  --sa-ink: #2c2a24;
+  --sa-ink-2: #46413a;
+  --sa-ink-muted: #625a4b;
+  --sa-ink-off: #756c5b;
+  // the ink stamp: a picked card's edge, the tab showing, and the primary button's fill
+  --sa-accent: #35322b;
+  --sa-accent-press: #1f1d19;
+  // words in the accent take the deep gold the Clay page wrote its links in
+  --sa-accent-ink: #7a5b10;
+  --sa-accent-tint: rgba(232, 184, 75, 0.28);
+  --sa-edited-tint: rgba(232, 184, 75, 0.12);
+  --sa-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%2335322b'/%3E%3C/svg%3E");
+  --sa-on-accent: #fcf7ea;
+  --sa-picked: #5e470c;
+  --sa-info-line: #b98a22;
+  --sa-info-tint: rgba(232, 184, 75, 0.18);
+  --sa-danger-line: #a33a2b;
+  --sa-danger-ink: #9c2f20;
+  --sa-warn: #7f5300;
+  --sa-warn-tint: rgba(232, 184, 75, 0.2);
+  --sa-on-warn: #fcf7ea;
+  --sa-on-danger: #fcf7ea;
+  --sa-backdrop: radial-gradient(rgba(120, 108, 84, 0.18) 1.3px, transparent 1.4px) -6px -6px / 20px 20px fixed;
+  --sa-font: 'Sketchbook Hand', 'Segoe UI', system-ui, sans-serif;
+  --sa-font-display: var(--sa-font);
+  --sa-radius-card: 12px;
+  --sa-radius-control: 10px;
+  --sa-radius-chip: 999px;
+  --sa-head-case: none;
+  --sa-tab-bar-height: 60px;
+
+  // the skin's own colours: the cards' ink edge and the drop under it, the band a picked tab or a header
+  // sits on, and the sun a switch turns on in
+  --hz-edge: #35322b;
+  --hz-shadow: rgba(53, 50, 43, 0.16);
+  --hz-band: #ece0c6;
+  --hz-sun: #e8b84b;
+  --hz-on-sun: #2c2a24;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sa-page: #0f1521;
+    --sa-strip: #0f1521;
+    --sa-card: #182234;
+    --sa-panel: #1f2c43;
+    --sa-inset: #0e1522;
+    --sa-raise: #1f2c43;
+    --sa-raise-press: #273650;
+    --sa-line: #30405c;
+    // lighter than the cards' edge, so a field or a button still stands out at 3 to 1 on the night blue
+    --sa-line-control: #8fa0bd;
+    --sa-ink: #dde5f2;
+    --sa-ink-2: #c3cfe2;
+    --sa-ink-muted: #a3b0c8;
+    --sa-ink-off: #8593ab;
+    // the stamp inverts to the moonlit blue, so it still reads on the dark paper
+    --sa-accent: #8fb3e4;
+    --sa-accent-press: #a9c5ec;
+    --sa-accent-ink: #8fb3e4;
+    --sa-accent-tint: rgba(92, 143, 212, 0.28);
+    --sa-edited-tint: rgba(92, 143, 212, 0.1);
+    --sa-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%238fb3e4'/%3E%3C/svg%3E");
+    --sa-on-accent: #0f1521;
+    --sa-picked: #b9cff0;
+    --sa-info-line: #5c8fd4;
+    --sa-info-tint: rgba(92, 143, 212, 0.15);
+    --sa-danger-line: #d0685a;
+    --sa-danger-ink: #ff9a8e;
+    --sa-warn: #e8b84b;
+    --sa-warn-tint: rgba(232, 184, 75, 0.12);
+    --sa-on-warn: #0f1521;
+    --sa-on-danger: #0f1521;
+    --sa-backdrop: radial-gradient(rgba(150, 170, 205, 0.14) 1.3px, transparent 1.4px) -6px -6px / 20px 20px fixed;
+
+    --hz-edge: #30405c;
+    --hz-shadow: rgba(0, 0, 0, 0.4);
+    --hz-band: #1f2c43;
+    --hz-sun: #5c8fd4;
+    --hz-on-sun: #0f1521;
+  }
+}
+
+// the face's name along the top in the hand, with no block behind it
+[data-part='title-area'] {
+  background: var(--sa-card);
+  border-bottom: 2px solid var(--hz-edge);
+}
+
+:root [data-part='title-label'] {
+  background: none;
+  color: var(--sa-ink);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+[data-part='status-bar'] {
+  border-bottom: 2px solid var(--hz-edge);
+}
+
+// each section is a paper card with an ink edge and a soft drop, as a sketchbook page pinned down
+[data-part='section'] {
+  border: 2px solid var(--hz-edge);
+  box-shadow: 2px 3px 0 var(--hz-shadow);
+}
+
+// the section's name is lettered in the hand rather than set in a block, ruled off from the rows under it
+[data-part='section-head'] {
+  border-bottom: 1px dashed var(--sa-line);
+}
+
+:root [data-part='section-label'],
+:root [data-part='page-label'] {
+  padding: 6px $gap 0;
+  background: none;
+  color: var(--sa-ink);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+// the section's badge, such as the scene picked, as a pencilled tag
+:root [data-part='section-badge'] {
+  padding: 0 10px;
+  border: 1.5px solid var(--sa-line-control);
+  border-radius: var(--sa-radius-chip);
+  background: var(--sa-card);
+  color: var(--sa-ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+// a row's name in the hand, at a size it reads well at, since the hand runs small for its size. the hand has
+// one weight, so a bold the shell asks for draws smeared, and these rules take :root to win over the shell's own
+:root [data-part='row-name'] {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+:root [data-part='select'],
+:root [data-part='text-field'] {
+  border-width: 1.5px;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+// a switch is a round pill with an ink knob, lit in the sun while it is on
+:root [data-part='switch-track'] {
+  border: 2px solid var(--sa-line-control);
+  border-radius: 999px;
+  background: var(--sa-card);
+
+  &::after {
+    top: 2px;
+    left: 2px;
+    border-radius: 50%;
+    background: var(--sa-ink);
+  }
+}
+
+:root [data-part='switch'][aria-checked='true'] [data-part='switch-track'] {
+  border-color: var(--sa-line-control);
+  background: var(--hz-sun);
+
+  &::after {
+    background: var(--hz-on-sun);
+  }
+}
+
+:root [data-part='button'],
+:root [data-part='button-primary'] {
+  border-width: 2px;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+// a picture card's picked edge in the ink stamp, and its name in the hand
+:root [data-part='picture-card-name'] {
+  font-size: 17px;
+  font-weight: 400;
+}
+
+// the tabs along the foot, lettered in the hand on the card's paper, the one showing on the band
+[data-part='tab-bar'] {
+  background: var(--sa-card);
+  border-top: 2px solid var(--hz-edge);
+}
+
+:root [data-part='tab'] {
+  font-size: 18px;
+  font-weight: 400;
+
+  &[aria-current='page'] {
+    background: var(--hz-band);
+    color: var(--sa-ink);
+    font-weight: 400;
+  }
+}
+
+[data-part='tab-number'] {
+  display: none;
+}
+
+[data-part='toast'] {
+  border: 2px solid var(--hz-edge);
+  font-size: 17px;
+}
+
+// the top bar's controls are pencilled boxes with round corners like every other control on the page, and the
+// hand has one weight, so the words on them stay regular
+:root [data-part='library-pill'],
+:root [data-part='undo'],
+:root [data-part='redo'],
+:root [data-part='save-state'] {
+  border-radius: var(--sa-radius-control);
+  font-weight: 400;
+}
+
+:root [data-part='library-pill'],
+:root [data-part='undo'],
+:root [data-part='redo'] {
+  border-width: 1.5px;
+}
+
+:root [data-part='library-pill'] {
+  font-size: 17px;
+}
+
+:root [data-part='save-state'] {
+  font-size: 15px;
+}
+
+// a sheet is a paper card rising from the foot, with the cards' ink edge and round top corners. wide, it is a
+// dialog edged and rounded on every side
+:root [data-part='sheet'] {
+  border: 2px solid var(--hz-edge);
+  border-bottom: 0;
+  border-radius: var(--sa-radius-card) var(--sa-radius-card) 0 0;
+
+  @include wide {
+    border-bottom: 2px solid var(--hz-edge);
+    border-radius: var(--sa-radius-card);
+  }
+}
+
+// its title is lettered in the hand like a section's, ruled off from the body under it, rather than set in a block
+:root [data-part='sheet-head'] {
+  align-items: center;
+  margin: 0;
+  padding: $space-2 $gap;
+  border-bottom: 1px dashed var(--sa-line);
+}
+
+:root [data-part='sheet-label'] {
+  padding: 0 52px 0 0;
+  background: none;
+  color: var(--sa-ink);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+// the close sits in the title's row as an outlined button, the same shape and edge as the sheet's own buttons
+:root [data-part='sheet-close'] {
+  top: 50%;
+  right: $gap;
+  bottom: auto;
+  width: $target;
+  height: $target;
+  transform: translateY(-50%);
+  border: 2px solid var(--sa-line-control);
+  border-radius: var(--sa-radius-control);
+  background: var(--sa-inset);
+  color: var(--sa-ink);
+  font-size: 18px;
+}
+
+// a sheet's box for a code or a backup is a field like the rest, with round corners
+:root [data-part='sheet'] textarea {
+  border: 1.5px solid var(--sa-line-control);
+  border-radius: var(--sa-radius-control);
+}
+
+// the Setups sheet's setups, jobs, and part titles in the hand, at its one weight
+:root [data-part='chip'],
+:root [data-part='library-tab'],
+:root [data-part='set-in-title'],
+:root [data-part='starter-heading'] {
+  font-weight: 400;
+}
+
+:root [data-part='set-in-title'],
+:root [data-part='starter-heading'] {
+  font-size: 18px;
+}

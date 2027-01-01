@@ -1,0 +1,57 @@
+@use 'tokens' as *;
+
+// the settings plugin's picture card with two shots in it. the skin styles it as a picture card by its part
+.palette-card {
+  @include bare-button;
+  @include focus-ring;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: $space-1 2px 6px;
+  text-align: center;
+}
+
+.palette-card-pair {
+  display: flex;
+  gap: $space-1;
+}
+
+// the watch's screen, 200 by 228, or the round watch's as a circle
+.palette-card-shot {
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 200 / 228;
+  overflow: hidden;
+  background: $inset;
+
+  &.is-round {
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+}
+
+.palette-card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.palette-card[aria-pressed='true'] .palette-card-pair {
+  outline: 3px solid $picked;
+  outline-offset: 2px;
+}
+
+.palette-card-name {
+  color: $ink-2;
+  font-size: $text-help;
+  font-weight: 600;
+  line-height: 1.2;
+
+  .palette-card[aria-pressed='true'] & {
+    color: $ink;
+  }
+}

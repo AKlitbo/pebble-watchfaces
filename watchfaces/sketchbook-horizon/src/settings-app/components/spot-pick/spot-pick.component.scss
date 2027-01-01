@@ -1,0 +1,60 @@
+@use 'tokens' as *;
+@use 'controls' as *;
+
+// the name over the line, the mark a fixed square at its start so every select lines up under the last
+.spot-pick {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  padding: $space-2 0;
+}
+
+.spot-pick-name {
+  @include row-title;
+}
+
+.spot-pick-line {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.spot-pick-mark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: $target;
+  color: $ink;
+
+  .spot-mark {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+// the settings rows' select, a target tall with the accent caret, stretched across the line
+.spot-pick-select {
+  @include text-field;
+
+  flex: 1 1 auto;
+  min-width: 0;
+  height: $target;
+  padding: 0 32px 0 10px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: $inset $caret no-repeat right 12px center / 10px 6px;
+  color: $picked;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  option {
+    background: $panel;
+    color: $ink;
+  }
+
+  &::picker-icon {
+    display: none;
+  }
+}
