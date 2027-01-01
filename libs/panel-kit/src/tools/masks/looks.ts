@@ -1,5 +1,5 @@
 /**
- * The looks a mosaic panel's reference shots were taken in, so a mask can be painted in them and checked
+ * The looks a panel-kit panel's reference shots were taken in, so a mask can be painted in them and checked
  * against the shots: Mono (White on Black), Vibrant, and Mono (Black on White), all with no Look colours.
  *
  * Under Vibrant each slot takes the table colours of its module's colour group, the way grid_ctx_use_colors_of

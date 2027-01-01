@@ -1,6 +1,6 @@
 /**
  * The palette's group tabs, the order they show in and the icon on each. Each one takes the shape of the
- * framework's palette group, and this list is the mosaic family's own. A group every face has takes the
+ * framework's palette group, and this list is panel-kit's own. A group every face has takes the
  * settings plugin's shared drawing, and the family draws its own groups the same way.
  *
  * Each icon is drawn on blocks, the way the watch draws its own, in the colour its group's panels wear.

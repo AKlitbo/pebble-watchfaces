@@ -8,7 +8,7 @@ import { argbOfCss, argbToCss, byteCss, cssByName } from '../../../paf/plugins/s
 import { BLACK, THEME_VIBRANT, baseLook, labelColourFor } from '../../tools/masks/roles.ts';
 import type { ChannelKey, ColorRecord } from '../types';
 import type { SettingsData } from '../data';
-import type { MosaicFace } from '../store/doc';
+import type { PanelKitFace } from '../store/doc';
 import { colourGroupOf, innerOf, moduleOf } from './catalogue';
 
 export { THEME_COUNT, THEME_CUSTOM, THEME_MONO, THEME_MONO_INVERSE, THEME_VIBRANT } from '../../tools/masks/roles.ts';
@@ -60,7 +60,7 @@ function themeColours(data: SettingsData, theme: number, module: number): PanelC
  * @param module The panel's id.
  * @return The five channels as css.
  */
-export function panelColours(data: SettingsData, doc: Pick<MosaicFace, 'colors'>, theme: number, module: number): PanelCss {
+export function panelColours(data: SettingsData, doc: Pick<PanelKitFace, 'colors'>, theme: number, module: number): PanelCss {
   const record = doc.colors[module];
   const followed = record && record.subtitle === null && record.accent !== null ? { ...record, subtitle: record.accent } : record;
 
@@ -77,7 +77,7 @@ export function panelColours(data: SettingsData, doc: Pick<MosaicFace, 'colors'>
  * @param module The panel's id.
  * @return The panel's five channels, then each part's.
  */
-export function panelSlots(data: SettingsData, doc: Pick<MosaicFace, 'colors'>, theme: number, module: number): PanelCss[] {
+export function panelSlots(data: SettingsData, doc: Pick<PanelKitFace, 'colors'>, theme: number, module: number): PanelCss[] {
   return [module, ...innerOf(data, module)].map((each) => panelColours(data, doc, theme, each));
 }
 

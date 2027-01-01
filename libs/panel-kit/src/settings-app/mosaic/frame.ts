@@ -1,5 +1,5 @@
 /**
- * Mosaic's side of the frame: its tabs and what a tap on one does.
+ * Panel-kit's side of the frame: its tabs and what a tap on one does.
  */
 
 import { waitingPicks } from './plugin-budget';

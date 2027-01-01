@@ -20,7 +20,7 @@ import { KEPT_TYPES } from '../mosaic/sections';
 import type { ColorMap, ColorRecord } from '../types';
 import { openDoc } from './codec';
 import { applyChange, placedFrom } from './doc';
-import type { MosaicDoc } from './doc';
+import type { PanelKitDoc } from './doc';
 import { BRING_BACK, SPREAD_NOTE, migrateLook, openingToast } from './migrate';
 import { emptyDoc, writeValues } from '../testing/fixtures';
 
@@ -36,7 +36,7 @@ const BLUE = colours(195);
 const GREEN = colours(204);
 
 /** A Doc with these layouts in its first places, each a layout string and whether it was on Custom. */
-function layoutsDoc(layouts: Array<[string, boolean]>, colors: ColorMap, more: Partial<MosaicDoc['face']> = {}): MosaicDoc {
+function layoutsDoc(layouts: Array<[string, boolean]>, colors: ColorMap, more: Partial<PanelKitDoc['face']> = {}): PanelKitDoc {
   const doc = emptyDoc();
 
   layouts.forEach(([text, custom], index) => {

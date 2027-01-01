@@ -18,11 +18,11 @@ import type { FaceSetup } from '../face';
 import { panelsFor } from '../layout/watch';
 import { shapeOf } from '../model/shape';
 import { applyChange, placedFrom } from '../store/doc';
-import type { MosaicFace } from '../store/doc';
+import type { PanelKitFace } from '../store/doc';
 import { makeReducer, startState } from '../store/store';
 import type { PickAt, State } from '../store/store';
 import { pickChange, pickList, startSize } from './pick-list';
-import { mosaicPorts } from './plugin-ports.tsx';
+import { panelKitPorts } from './plugin-ports.tsx';
 import { newHereOf } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.ts';
 import { docOf, emptyDoc } from '../testing/fixtures';
 
@@ -48,9 +48,9 @@ function rowOf(list: ReturnType<typeof pickList>, key: string) {
   return list.sections.flatMap((section) => section.rows).find((row) => row.key === key);
 }
 
-/** What New Plugin Panel Here starts from on a store's first layout, through mosaic's answers. */
+/** What New Plugin Panel Here starts from on a store's first layout, through panel-kit's answers. */
 function newHereAt(store: ReturnType<typeof storeWith>, at: PickAt, size: '1x2' | '2x2') {
-  return newHereOf(mosaicPorts(store.face, store.shape, store.offered), store.doc, 0, at, size, store.catalogue);
+  return newHereOf(panelKitPorts(store.face, store.shape, store.offered), store.doc, 0, at, size, store.catalogue);
 }
 
 /** The id of the block at a spot on a store's first layout. */
@@ -228,7 +228,7 @@ describe('swap through the picker', () => {
   const reduce = makeReducer(gridlock);
 
   /** The state with a layout's blocks on the first layout, and the library given. */
-  function stateWith(text: string, library: MosaicFace['library'] = []): State {
+  function stateWith(text: string, library: PanelKitFace['library'] = []): State {
     const doc = emptyDoc();
 
     doc.layouts[0] = { ...doc.layouts[0], blocks: placedFrom(gridlock.parse(text)) };
@@ -249,7 +249,7 @@ describe('swap through the picker', () => {
   }
 
   /** The block at a spot on a Doc's first layout. */
-  function blockAt(doc: MosaicFace, row: number, col: number) {
+  function blockAt(doc: PanelKitFace, row: number, col: number) {
     return doc.layouts[0].blocks.find((block) => block.row === row && block.col === col);
   }
 

@@ -78,7 +78,7 @@ describe('readLayout', () => {
   });
 
   /**
-   * An LCARS or a Runtime setup code read as a layout, and its first numbers came in as a stray panel. Mosaic
+   * An LCARS or a Runtime setup code read as a layout, and its first numbers came in as a stray panel. Panel-kit
    * writes blocks of five numbers, so a code of another shape is refused whole, naming the face.
    */
   test.each([
@@ -91,7 +91,7 @@ describe('readLayout', () => {
   });
 
   /**
-   * A layout from the other mosaic face is still a layout, so Sidereel's code comes onto Gridlock. A code a chat
+   * A layout from the other panel-kit face is still a layout, so Sidereel's code comes onto Gridlock. A code a chat
    * handed back with a space or a line break in it is still the same code.
    */
   test.each([

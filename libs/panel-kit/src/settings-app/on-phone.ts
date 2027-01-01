@@ -1,4 +1,4 @@
-/** Starts a mosaic face's settings app on the phone, inside the framework's loader page. */
+/** Starts a panel-kit face's settings app on the phone, inside the framework's loader page. */
 
 import { startSettings } from './main';
 import type { FaceSetup } from './face';

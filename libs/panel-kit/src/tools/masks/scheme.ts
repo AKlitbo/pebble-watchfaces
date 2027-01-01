@@ -1,6 +1,6 @@
 /**
- * Mosaic's mask scheme: everything the thumbnails plugin's mask machinery needs to decode, check, and write a
- * mosaic face's panel masks. roles.ts holds the formulas, probes.ts the probes, and looks.ts the reference looks.
+ * Panel-kit's mask scheme: everything the thumbnails plugin's mask machinery needs to decode, check, and write a
+ * panel-kit face's panel masks. roles.ts holds the formulas, probes.ts the probes, and looks.ts the reference looks.
  * The unit's paf.config.json names this file as the plugin's masks setting, and `paf tool <face> masks` runs with
  * its default export.
  *
@@ -36,7 +36,7 @@ import path from 'node:path';
 import { faceDir } from '../../../paf/tools/shared/faces.ts';
 import { BORDER, RIM_STEPS, THEME_MONO, THEME_MONO_INVERSE, THEME_VIBRANT, formatFormula, type Formula, type Look, type PlainFormula } from './roles.ts';
 import { savePalettes } from '../../../paf/plugins/thumbnails/masks/probe-file.ts';
-import { MOSAIC_PROBES, PROBE_FILE, dropMosaicAliases, readPalettes } from './probes.ts';
+import { PANEL_KIT_PROBES, PROBE_FILE, dropPanelKitAliases, readPalettes } from './probes.ts';
 import { panelIds, referenceLook } from './looks.ts';
 import type { FaceMasks, MaskRun, MaskScheme, MaskSet } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 
@@ -73,22 +73,22 @@ function blendsOf(shown: Formula[], rims: boolean): Formula[] {
     }
   }
 
-  return dropMosaicAliases(blends);
+  return dropPanelKitAliases(blends);
 }
 
 /**
- * Mosaic's scheme for one face on one watch.
+ * Panel-kit's scheme for one face on one watch.
  *
  * @param face The face, whose panels block in paf.dev.config.json names each panel's module.
  * @param round Whether the crops are the round watch's strips. They have no bare set, and their rim words are
  *   read as nine sample mixes.
  * @return The scheme.
  */
-export function mosaicScheme(face: string, round = false): MaskScheme<Formula, Look> {
+export function panelKitScheme(face: string, round = false): MaskScheme<Formula, Look> {
   let ids: Record<string, number> | null = null;
 
   return {
-    ...MOSAIC_PROBES,
+    ...PANEL_KIT_PROBES,
     mixes: (shown) => blendsOf(shown, round),
     palettes: readPalettes,
     sets: round ? { mask: MASK_SETS.mask } : MASK_SETS,
@@ -110,12 +110,12 @@ export function mosaicScheme(face: string, round = false): MaskScheme<Formula, L
 
 
 /**
- * What `paf tool <face> masks` runs with for a mosaic face.
+ * What `paf tool <face> masks` runs with for a panel-kit face.
  *
  * @param run The face, and whether the crops are the round watch's.
  * @return The scheme, the face's resources/thumbnails or resources/round folder, and where a search keeps its
  *   palettes.
  */
-export default function mosaicMasks({ face, round }: MaskRun): FaceMasks<Formula, Look> {
-  return { scheme: mosaicScheme(face, round), out: path.join(faceDir(face), 'resources', round ? 'round' : 'thumbnails'), savePalettes: (palettes) => savePalettes(PROBE_FILE, palettes) };
+export default function panelKitMasks({ face, round }: MaskRun): FaceMasks<Formula, Look> {
+  return { scheme: panelKitScheme(face, round), out: path.join(faceDir(face), 'resources', round ? 'round' : 'thumbnails'), savePalettes: (palettes) => savePalettes(PROBE_FILE, palettes) };
 }

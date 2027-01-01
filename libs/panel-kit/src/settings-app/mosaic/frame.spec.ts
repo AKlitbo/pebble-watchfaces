@@ -1,7 +1,7 @@
 /**
- * Specs for mosaic's tab taps.
+ * Specs for panel-kit's tab taps.
  *
- * The plugin pages' own closing and opening are the framework's. Mosaic adds a placed panel's sheet, which has
+ * The plugin pages' own closing and opening are the framework's. Panel-kit adds a placed panel's sheet, which has
  * to close before a tab opens, or it stays up over the page the wearer asked for.
  */
 

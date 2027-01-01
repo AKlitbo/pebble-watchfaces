@@ -13,13 +13,13 @@ import modulePanels from '../../pkjs/module-panels.ts';
 import { OUT_H, renderHeader } from './generate-probes.ts';
 import { collisions, searchPalettes } from '../../../paf/plugins/thumbnails/masks/probes.ts';
 import { probeFileText } from '../../../paf/plugins/thumbnails/masks/probe-file.ts';
-import { MOSAIC_PROBES, PROBE_FILE, dropMosaicAliases, readPalettes } from './probes.ts';
+import { PANEL_KIT_PROBES, PROBE_FILE, dropPanelKitAliases, readPalettes } from './probes.ts';
 import { formatFormula, parseFormula } from './roles.ts';
 
 describe('the committed palettes', () => {
   /** A pair that reads the same under every probe decodes as whichever comes first, painting the other's pixels in its colour. */
   test('tell every guaranteed formula apart', () => {
-    const result = collisions(MOSAIC_PROBES, readPalettes());
+    const result = collisions(PANEL_KIT_PROBES, readPalettes());
 
     expect(result).toEqual([]);
   });
@@ -28,13 +28,13 @@ describe('the committed palettes', () => {
 describe('searchPalettes', () => {
   /** A change to the search that finds other palettes would make the next --search shoot every mask wrong without a word. */
   test('finds the committed palettes from the committed seed', () => {
-    const result = probeFileText(PROBE_FILE, searchPalettes(MOSAIC_PROBES, 1).palettes);
+    const result = probeFileText(PROBE_FILE, searchPalettes(PANEL_KIT_PROBES, 1).palettes);
 
     expect(result).toBe(fs.readFileSync(PROBE_FILE.file, 'utf8'));
   });
 });
 
-describe('dropMosaicAliases', () => {
+describe('dropPanelKitAliases', () => {
   /**
    * The background over itself is the background, and lit then a third over the background is the same as
    * bright a third over it. A band can take its dimmed branch, so it stays apart from the step 1 blend it
@@ -43,7 +43,7 @@ describe('dropMosaicAliases', () => {
   test('drops only the formulas that paint the same as an earlier one everywhere', () => {
     const formulas = ['bg', 'a0/bg@1', 'n:a0', 'bg/bg@1', 'B/bg@1', 'l:a0/bg@1'].map(parseFormula);
 
-    const result = dropMosaicAliases(formulas).map(formatFormula);
+    const result = dropPanelKitAliases(formulas).map(formatFormula);
 
     expect(result).toEqual(['bg', 'a0/bg@1', 'n:a0', 'B/bg@1']);
   });

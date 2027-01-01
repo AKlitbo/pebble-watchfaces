@@ -5,7 +5,7 @@
  * coordinates, so it opts into the plain weather feature. The stocks and calendar features read
  * their panels from plugins, the phone feature brings the phone's battery, the music feature brings the
  * track and its art for Now Playing, and the readings feature brings what the Plugin panels show.
- * The settings page is the mosaic settings app, which the build makes from settingsPage in the appinfo,
+ * The settings page is the panel-kit settings app, which the build makes from settingsPage in the appinfo,
  * so no Clay components register here. config.ts stays the list of settings, their keys, and their
  * defaults, which the phone reads for the save and the restore.
  */

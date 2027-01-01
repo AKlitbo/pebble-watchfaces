@@ -1,5 +1,5 @@
 /**
- * The grid every mosaic face's layout builder draws, four columns by five rows. Each face keeps its own rules
+ * The grid every panel-kit face's layout builder draws, four columns by five rows. Each face keeps its own rules
  * for which cells a panel may sit on.
  */
 

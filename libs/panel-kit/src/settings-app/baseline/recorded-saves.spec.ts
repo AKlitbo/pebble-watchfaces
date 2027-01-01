@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Specs for the recorded saves: the settings the app hands the phone for a fixed script of edits, recorded
- * from main before the settings shell was split out of the mosaic core.
+ * from main before the settings shell was split out of panel-kit.
  *
  * Gridlock and Sidereel wearers have to see nothing change while the app is cut in two and lifted into the
  * framework. What the page sends is the whole of what reaches the watch and the phone, so every step's save

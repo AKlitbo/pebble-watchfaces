@@ -1,5 +1,5 @@
 /**
- * Gridlock's settings app: the mosaic core's app with this face's panels, grid rules, starters, and layout
+ * Gridlock's settings app: panel-kit's app with this face's panels, grid rules, starters, and layout
  * reader.
  */
 

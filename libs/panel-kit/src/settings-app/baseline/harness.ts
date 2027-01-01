@@ -22,7 +22,7 @@ import { browserHost, storageKey } from '../../../paf/plugins/settings/app/host/
 import type { KeptStorage } from '../../../paf/plugins/settings/app/host/browser-host';
 import { BackupCard } from '../../../paf/plugins/settings/app/backup/backup-card.tsx';
 import { backupApp } from '../../../paf/plugins/settings/app/backup/backup';
-import { mosaicBackup } from '../store/backup';
+import { panelKitBackup } from '../store/backup';
 import { LayoutsSheet } from '../components/layouts-sheet/layouts-sheet.tsx';
 import { editorKey, usePluginEditor } from '../../../paf/plugins/settings/app/plugins/editor/plugin-editor.ts';
 import { SettingsRows } from '../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.tsx';
@@ -34,11 +34,11 @@ import type { Host } from '../../../paf/plugins/settings/app/host/host';
 import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { KEPT_TYPES } from '../mosaic/sections';
 import type { Page, Row } from '../../../paf/plugins/settings/app/rows/page';
-import { mosaicModel } from '../mosaic/model';
+import { panelKitModel } from '../mosaic/model';
 import { FRESH_HANDOUT } from '../../../paf/plugins/settings/app/plugins/handouts';
 import { readSettings } from '../../../paf/plugins/settings/app/store/values';
 import { StoreProvider, useStore } from '../store/context';
-import { MosaicPlugins } from '../mosaic/plugin-ports.tsx';
+import { PanelKitPlugins } from '../mosaic/plugin-ports.tsx';
 import type { Store } from '../store/context';
 import type { Toast } from '../store/store';
 
@@ -231,7 +231,7 @@ export async function runScene(scene: Scene): Promise<SceneRecord> {
   await vi.advanceTimersByTimeAsync(1000);
 
   const catalogue = await reading;
-  const read = mosaicModel(face).read(opened.values, page, opened.platform, catalogue);
+  const read = panelKitModel(face).read(opened.values, page, opened.platform, catalogue);
   const doc = { settings: readSettings(page, opened.values), face: read.face };
   let store: Store | null = null;
   let editor: Editor | null = null;
@@ -278,7 +278,7 @@ export async function runScene(scene: Scene): Promise<SceneRecord> {
           notKept: opened.notKept,
           assignment: read.handout || FRESH_HANDOUT,
           catalogue,
-          children: h(MosaicPlugins, { children: [h(Probe, { key: 'probe' }), h(Sheets, { key: 'sheets' }), ...sections, h('div', { key: 'backup', 'data-section': 'backup' }, h(BackupCard, { app: backupApp(face.name, face.uuid), backup: mosaicBackup(face) }))] }),
+          children: h(PanelKitPlugins, { children: [h(Probe, { key: 'probe' }), h(Sheets, { key: 'sheets' }), ...sections, h('div', { key: 'backup', 'data-section': 'backup' }, h(BackupCard, { app: backupApp(face.name, face.uuid), backup: panelKitBackup(face) }))] }),
         }),
         root
       );

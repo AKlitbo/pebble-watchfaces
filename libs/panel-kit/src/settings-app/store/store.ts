@@ -1,5 +1,5 @@
 /**
- * Mosaic's half of the store: what the page is showing, such as the open layout, the selected panel, and the
+ * Panel-kit's half of the store: what the page is showing, such as the open layout, the selected panel, and the
  * plugin editor, beside the shell's Doc, undo history, toast, page, and sheet.
  *
  * The reducer here is plain, so the specs drive it without a page. The shell answers the Doc's steps and
@@ -7,14 +7,14 @@
  */
 
 import type { FaceSetup } from '../face';
-import { mosaicModel } from '../mosaic/model';
+import { panelKitModel } from '../mosaic/model';
 import { makeShellReducer, startShell } from '../../../paf/plugins/settings/app/store/shell';
 import type { ShellAction, ShellState } from '../../../paf/plugins/settings/app/store/shell';
 import type { ShellChange } from '../../../paf/plugins/settings/app/store/doc';
 import { stepEntry } from '../../../paf/plugins/settings/app/library/open-setup';
 import { editorGone, isPluginPageAction, pluginCanStep, pluginPageAfter, reducePluginPage, startPluginPage } from '../../../paf/plugins/settings/app/plugins/page-state';
 import type { PluginPageAction, PluginPageState, PluginRules, PluginToast } from '../../../paf/plugins/settings/app/plugins/page-state';
-import type { Change, MosaicDoc, MosaicFace } from './doc';
+import type { Change, PanelKitDoc, PanelKitFace } from './doc';
 import type { SizeKey } from '../../pkjs/types';
 
 /** A popup the page can show over everything. */
@@ -37,7 +37,7 @@ export interface PickAt {
 }
 
 /**
- * The line along the foot, with what a delete from the open plugin editor took. Mosaic's staying toast is the
+ * The line along the foot, with what a delete from the open plugin editor took. Panel-kit's staying toast is the
  * opening Bring Back, which stays until the colours change or a change that takes something away goes in.
  */
 export type Toast = PluginToast<Change>;
@@ -46,7 +46,7 @@ export type Toast = PluginToast<Change>;
  * The state after an undo or a redo, opened on the layout the step changed, with no panel selected on a switch. A
  * step that lands on a layout out of view would look like it did nothing.
  */
-function onStep(state: State, before: MosaicFace, after: MosaicFace): Pick<State, 'open' | 'selected'> {
+function onStep(state: State, before: PanelKitFace, after: PanelKitFace): Pick<State, 'open' | 'selected'> {
   const open = stepEntry(before.layouts, after.layouts, state.open);
 
   return { open, selected: open === state.open ? state.selected : null };
@@ -61,9 +61,9 @@ export interface Spot {
 /**
  * The page state: the shell's, the plugin pages' (the panel open in the plugin editor and where it opened from,
  * the picker's spot, the Plugins & Complications tab, its tinted card, and the headers this visit turned off),
- * and mosaic's own.
+ * and panel-kit's own.
  */
-export interface State extends ShellState<MosaicFace, Change, Toast>, PluginPageState<Spot, PickAt> {
+export interface State extends ShellState<PanelKitFace, Change, Toast>, PluginPageState<Spot, PickAt> {
   /** The layout being edited. */
   open: number;
   /** The placed panel whose editor shows, by its block id. */
@@ -78,7 +78,7 @@ export interface State extends ShellState<MosaicFace, Change, Toast>, PluginPage
   palette: { size: SizeKey | null; chosen: Partial<Record<SizeKey, string>> };
 }
 
-/** The page's own actions, which the shell leaves to mosaic, the plugin pages' among them. */
+/** The page's own actions, which the shell leaves to panel-kit, the plugin pages' among them. */
 export type PageAction =
   | { type: 'open'; layout: number }
   | { type: 'select'; id: string | null }
@@ -86,7 +86,7 @@ export type PageAction =
   | { type: 'palette'; size?: SizeKey; chip?: string };
 
 /** Every action the store answers: the shell's, and the page's own. */
-export type Action = ShellAction<MosaicFace, Change> | PageAction;
+export type Action = ShellAction<PanelKitFace, Change> | PageAction;
 
 /**
  * The state a page opens on.
@@ -95,12 +95,12 @@ export type Action = ShellAction<MosaicFace, Change> | PageAction;
  * @param toast The line the page opens with, such as what reading an older Look string left off, or null.
  * @return The state, on the day layout with nothing open.
  */
-export function startState(doc: MosaicDoc, toast: Toast | null = null): State {
-  return { ...startShell<MosaicFace, Change, Toast>(doc, toast), ...startPluginPage<Spot, PickAt>(), page: null, sheet: null, sheetBack: null, open: doc.face.day, selected: null, landed: null, palette: { size: null, chosen: {} } };
+export function startState(doc: PanelKitDoc, toast: Toast | null = null): State {
+  return { ...startShell<PanelKitFace, Change, Toast>(doc, toast), ...startPluginPage<Spot, PickAt>(), page: null, sheet: null, sheetBack: null, open: doc.face.day, selected: null, landed: null, palette: { size: null, chosen: {} } };
 }
 
 /**
- * What the plugin pages' half of the reducer asks of mosaic's changes: the header a Look page toggle sets. The
+ * What the plugin pages' half of the reducer asks of panel-kit's changes: the header a Look page toggle sets. The
  * pages count the plugin editor's save themselves, so Header On after either brings back the same header.
  */
 const PLUGIN_RULES: PluginRules<Change> = {
@@ -114,7 +114,7 @@ const PLUGIN_RULES: PluginRules<Change> = {
  * @return The reducer.
  */
 export function makeReducer(face: FaceSetup): (state: State, action: Action) => State {
-  const reduce = makeShellReducer<MosaicFace, Change, Toast, State, PageAction>(mosaicModel(face), { reduce: reducePage, canStep, after: pageAfter });
+  const reduce = makeShellReducer<PanelKitFace, Change, Toast, State, PageAction>(panelKitModel(face), { reduce: reducePage, canStep, after: pageAfter });
 
   return (state: State, action: Action) => settle(reduce(state, action));
 }
@@ -131,8 +131,8 @@ export function canStep(state: State, step: 'undo' | 'redo'): boolean {
   return pluginCanStep(state, step);
 }
 
-/** The page's half of each of the shell's steps, mosaic's own on top of the plugin pages'. */
-function pageAfter(after: State, before: State, action: ShellAction<MosaicFace, Change>, outcome: { placed?: string } | null): State {
+/** The page's half of each of the shell's steps, panel-kit's own on top of the plugin pages'. */
+function pageAfter(after: State, before: State, action: ShellAction<PanelKitFace, Change>, outcome: { placed?: string } | null): State {
   const next = pluginPageAfter(after, before, action, PLUGIN_RULES);
 
   switch (action.type) {
@@ -212,9 +212,9 @@ function reducePage(state: State, action: PageAction): State {
  * set, which takes no undo step and puts it on every Doc in the history, so an undo never flips it back.
  *
  * @param on Whether the watch stays in view.
- * @return The change to mosaic's part.
+ * @return The change to panel-kit's part.
  */
-export function pinned(on: boolean): (face: MosaicFace) => MosaicFace {
+export function pinned(on: boolean): (face: PanelKitFace) => PanelKitFace {
   return (face) => ({ ...face, pin: on });
 }
 

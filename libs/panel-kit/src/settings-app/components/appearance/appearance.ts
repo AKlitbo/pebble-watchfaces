@@ -26,7 +26,7 @@ import { sizeKey } from '../../layout/grid';
 import { innerOf, pictureOf } from '../../model/catalogue';
 import { writeLook } from '../../store/codec';
 import { useStore } from '../../store/context';
-import type { MosaicFace, Placed } from '../../store/doc';
+import type { PanelKitFace, Placed } from '../../store/doc';
 import type { FaceSetup } from '../../face';
 import { UNSET } from '../../../../paf/plugins/settings/app/colour/colour-picker/colour-picker.ts';
 import { defaultPaint, squarePicture } from '../panel-picture/panel-picture.ts';
@@ -202,7 +202,7 @@ export function lookPicture(data: SettingsData, module: ModuleData, size: string
  * @param staged The picker's staged values, each a css hex or UNSET.
  * @return The mask picture, or null for a size with no mask, and the paint the stand-in takes its colours from.
  */
-export function pickerExample(data: SettingsData, doc: Pick<MosaicFace, 'colors' | 'headerless' | 'borderless'>, theme: number, module: ModuleData, size: string, staged: Record<ChannelKey, string>): { picture: Picture | null; paint: PanelPaint } {
+export function pickerExample(data: SettingsData, doc: Pick<PanelKitFace, 'colors' | 'headerless' | 'borderless'>, theme: number, module: ModuleData, size: string, staged: Record<ChannelKey, string>): { picture: Picture | null; paint: PanelPaint } {
   const colors = { ...doc.colors, [module.value]: colourRecordOf(staged) };
   const paint = defaultPaint(data, { ...doc, colors }, theme, module.value, size);
   const picture = lookPicture(data, module, size, paint);

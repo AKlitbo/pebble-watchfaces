@@ -1,5 +1,5 @@
 /**
- * Mosaic's three probe palettes, the looks a panel is decoded under, and the formulas the probes have to tell
+ * Panel-kit's three probe palettes, the looks a panel is decoded under, and the formulas the probes have to tell
  * apart. The search itself is the thumbnails plugin's.
  *
  * Each probe gives every slot's four picks a colour through the Look string. Probe A is shot on the black
@@ -24,7 +24,7 @@ import type { ProbeFileLayout } from '../../../paf/plugins/thumbnails/masks/prob
 import { dropAliases, seededRandom } from '../../../paf/plugins/thumbnails/masks/probes.ts';
 import type { ProbePalettes, ProbeScheme, ProbeShape } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 import {
-  MOSAIC_FORMULAS,
+  PANEL_KIT_FORMULAS,
   PICKS,
   SLOT_COUNT,
   THEME_MONO,
@@ -148,8 +148,8 @@ function looksForAliases(): Look[] {
  * @param formulas The formulas, earliest first.
  * @return The formulas with the later name of each pair left out.
  */
-export function dropMosaicAliases(formulas: Formula[]): Formula[] {
-  return dropAliases(formulas, MOSAIC_FORMULAS, looksForAliases());
+export function dropPanelKitAliases(formulas: Formula[]): Formula[] {
+  return dropAliases(formulas, PANEL_KIT_FORMULAS, looksForAliases());
 }
 
 let guaranteed: Formula[] | null = null;
@@ -179,9 +179,9 @@ export function guaranteedFormulas(): Formula[] {
     }
   }
 
-  guaranteed = dropMosaicAliases([...base, ...blends]);
+  guaranteed = dropPanelKitAliases([...base, ...blends]);
   return guaranteed;
 }
 
-/** What the probe search needs from mosaic. */
-export const MOSAIC_PROBES: ProbeScheme<Formula, Look> = { ...MOSAIC_FORMULAS, formulas: guaranteedFormulas, decodeLooks, probes: PROBE_SHAPE };
+/** What the probe search needs from panel-kit. */
+export const PANEL_KIT_PROBES: ProbeScheme<Formula, Look> = { ...PANEL_KIT_FORMULAS, formulas: guaranteedFormulas, decodeLooks, probes: PROBE_SHAPE };

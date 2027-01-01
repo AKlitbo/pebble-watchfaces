@@ -1,8 +1,8 @@
 /**
- * Specs for Sidereel's settings page. page-checks.ts in the mosaic core holds the checks it shares with Gridlock,
+ * Specs for Sidereel's settings page. page-checks.ts in panel-kit holds the checks it shares with Gridlock,
  * and the rest are about what only this page has.
  *
- * watch-catalogue.ts in the mosaic core reads the C beside the page's panels, so the colours each panel borrows
+ * watch-catalogue.ts in panel-kit reads the C beside the page's panels, so the colours each panel borrows
  * and the parts it paints inside it stay the same on both sides. It also checks that the colours for every panel
  * fit the watch, and that both sides leave out the same heart panels on a round watch.
  *

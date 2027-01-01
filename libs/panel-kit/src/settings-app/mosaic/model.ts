@@ -1,5 +1,5 @@
 /**
- * Mosaic's model, the face's part of the Doc as the shell sees it: how a grid face reads its layouts, panels,
+ * Panel-kit's model, the face's part of the Doc as the shell sees it: how a grid face reads its layouts, panels,
  * and colours out of the saved settings, writes them back, and makes each change.
  *
  * Everything here hands off to the grid builder's own code in store/, so the shell never reads a layout or a
@@ -11,9 +11,9 @@ import type { FaceModel } from '../../../paf/plugins/settings/app/types';
 import type { BackupModel } from '../../../paf/plugins/settings/app/backup/backup';
 import { openDoc, readAssignment, writeFace } from '../store/codec';
 import { applyChange } from '../store/doc';
-import type { Change, MosaicFace } from '../store/doc';
+import type { Change, PanelKitFace } from '../store/doc';
 import { openingToast } from '../store/migrate';
-import { mosaicBackup } from '../store/backup';
+import { panelKitBackup } from '../store/backup';
 
 /**
  * The changes whose toast offers Undo. A colour change only has a toast when it resets a channel, and a resize
@@ -31,7 +31,7 @@ const GIVES_WAY: Change['type'][] = ['swap', 'remove', 'start', 'clear', 'clearA
  * @param face The face, for its grid rules, its starters, and its panels.
  * @return The model.
  */
-export function mosaicModel(face: FaceSetup): FaceModel<MosaicFace, Change> & { backup: BackupModel<MosaicFace> } {
+export function panelKitModel(face: FaceSetup): FaceModel<PanelKitFace, Change> & { backup: BackupModel<PanelKitFace> } {
   return {
     read(values, page, _platform, catalogue) {
       const moved = openDoc(face, page, values, catalogue);
@@ -48,6 +48,6 @@ export function mosaicModel(face: FaceSetup): FaceModel<MosaicFace, Change> & { 
     givesWay: (change) => GIVES_WAY.includes(change.type),
     // the opening Bring Back is about the colours an older Look string left off, so it stays until they change
     keepsToast: (before, after) => before.colors === after.colors,
-    backup: mosaicBackup(face),
+    backup: panelKitBackup(face),
   };
 }

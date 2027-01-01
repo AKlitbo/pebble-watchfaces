@@ -1,5 +1,5 @@
 /**
- * Mosaic's drag and drop, on the shell's pointer machine: where a spot on the watch would drop a tile or a
+ * Panel-kit's drag and drop, on the shell's pointer machine: where a spot on the watch would drop a tile or a
  * placed panel, and what letting go does. The watch lights the cells the panel would land in, and letting go
  * of a placed panel off the watch removes it, with Undo on the toast.
  */

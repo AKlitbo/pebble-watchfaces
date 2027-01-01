@@ -1,7 +1,7 @@
 /**
  * Specs for the value font's blank edges.
  *
- * The table is written once into the core, while each face carries its own copy of the font. The stale check
+ * The table is written once into the lib, while each face carries its own copy of the font. The stale check
  * reads every face's copy, so a font changed in one face without a rerun, or changed in only one of them,
  * fails here rather than leaving a reading a pixel off on the watch.
  */

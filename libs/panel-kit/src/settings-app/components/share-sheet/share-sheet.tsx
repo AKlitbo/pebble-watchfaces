@@ -1,4 +1,4 @@
-/** Mosaic's share sheets: plugin panels, a layout, and the panel colours, each with its own words, and the shell's backup export. */
+/** Panel-kit's share sheets: plugin panels, a layout, and the panel colours, each with its own words, and the shell's backup export. */
 
 import { useStore } from '../../store/context';
 import { ShareSheet as ShellShareSheet } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.tsx';
@@ -7,9 +7,9 @@ import { entryShareWords } from '../../../../paf/plugins/settings/app/library/li
 import { panelShareWords } from '../../../../paf/plugins/settings/app/plugins/panel-share.tsx';
 import type { ShareWords } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.tsx';
 import { LAYOUT_NOUN } from '../../layout/library';
-import { useMosaicShare } from './share-sheet.ts';
+import { usePanelKitShare } from './share-sheet.ts';
 
-/** The panel colours' words, which only mosaic shares. */
+/** The panel colours' words, which only panel-kit shares. */
 const COLOUR_WORDS: ShareWords = {
   name: 'Colours',
   out: 'Copy this to keep the panel colours, headers, and borders, or share them.',
@@ -23,7 +23,7 @@ const COLOUR_WORDS: ShareWords = {
  * @return The sheet.
  */
 export function ShareSheet() {
-  const share = useMosaicShare();
+  const share = usePanelKitShare();
   const { host } = useStore();
 
   if (share.kind === 'backup') {

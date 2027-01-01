@@ -1,7 +1,7 @@
 /** What the layout pill in the top bar shows: the layout being edited and its jobs. */
 
 import { layoutName } from '../store/doc';
-import type { MosaicFace } from '../store/doc';
+import type { PanelKitFace } from '../store/doc';
 import { roleTags } from '../../../paf/plugins/settings/app/library/role-library';
 
 /**
@@ -11,6 +11,6 @@ import { roleTags } from '../../../paf/plugins/settings/app/library/role-library
  * @param index The open layout.
  * @return The name, and the jobs joined, empty for a spare layout.
  */
-export function pillLabel(doc: MosaicFace, index: number): { name: string; roles: string } {
+export function pillLabel(doc: PanelKitFace, index: number): { name: string; roles: string } {
   return { name: layoutName(doc, index), roles: roleTags(doc, index).join(', ') };
 }

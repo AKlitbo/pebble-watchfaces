@@ -16,7 +16,7 @@ import type { Noun, Role } from '../../../paf/plugins/settings/app/library/role-
 
 export { ROLE_NONE };
 
-/** What mosaic calls an entry of its library. */
+/** What panel-kit calls an entry of its library. */
 export const LAYOUT_NOUN: Noun = { one: 'Layout', many: 'Layouts' };
 
 /** How many layouts the library holds. Some get used. The rest are somewhere to keep a design. */

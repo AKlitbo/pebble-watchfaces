@@ -21,12 +21,12 @@ import type { SettingsData } from '../data';
 import { colourGroupOf, innerOf } from '../model/catalogue';
 import type { ColorMap } from '../types';
 import { isPluginModule } from './doc';
-import type { LayoutDoc, MosaicDoc } from './doc';
+import type { LayoutDoc, PanelKitDoc } from './doc';
 import type { Toast } from './store';
 
 /** What the move did: the Doc, the colours it left off, and what the page says about it once. */
 export interface Moved {
-  doc: MosaicDoc;
+  doc: PanelKitDoc;
   /** The colours left off, by panel id, which the opening toast's Bring Back puts on Look. */
   leftOff: ColorMap;
   /** The opening toast's line, or null when the move changed nothing the wearer sees. */
@@ -81,7 +81,7 @@ export const BRING_BACK = 'Bring Back';
  * @param leaveOff Whether colours no Custom layout showed come off, which an import the wearer picked skips.
  * @return The Doc on each panel's own colours, what was left off, and the opening toast's line.
  */
-export function migrateLook(face: FaceSetup, doc: MosaicDoc, tag: string, leaveOff = true): Moved {
+export function migrateLook(face: FaceSetup, doc: PanelKitDoc, tag: string, leaveOff = true): Moved {
   const split = splitGroups(face.data, doc.face.colors);
 
   // a ~5 string's colours already showed on every layout, so splitting them changes nothing on screen. an

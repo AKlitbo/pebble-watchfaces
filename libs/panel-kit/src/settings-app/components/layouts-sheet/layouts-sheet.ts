@@ -1,5 +1,5 @@
 /**
- * Mosaic's Layouts sheet: the five layouts handed to the shell's library sheet as entries, with mosaic's
+ * Panel-kit's Layouts sheet: the five layouts handed to the shell's library sheet as entries, with panel-kit's
  * starters, its noun, and the layout's own sharing.
  */
 
@@ -10,7 +10,7 @@ import type { LibraryEntry } from '../../../../paf/plugins/settings/app/library/
 import { libraryNotes } from '../../../../paf/plugins/settings/app/library/library-words';
 import type { LibraryView } from '../../../../paf/plugins/settings/app/library/types';
 import { useStore } from '../../store/context';
-import type { MosaicFace, Placed } from '../../store/doc';
+import type { PanelKitFace, Placed } from '../../store/doc';
 import { isPluginModule, layoutName, placedFrom } from '../../store/doc';
 import type { FaceSetup } from '../../face';
 import { sectionsOf, splitLayoutRows } from '../../mosaic/mosaic-app.ts';
@@ -22,7 +22,7 @@ import { sectionsOf, splitLayoutRows } from '../../mosaic/mosaic-app.ts';
  * @param doc The Doc.
  * @return One entry a layout, in order.
  */
-export function entriesOf(doc: MosaicFace): LibraryEntry[] {
+export function entriesOf(doc: PanelKitFace): LibraryEntry[] {
   return doc.layouts.map((layout, index) => {
     const name = layoutName(doc, index);
 
@@ -38,7 +38,7 @@ export function entriesOf(doc: MosaicFace): LibraryEntry[] {
  * @param open The layout being edited.
  * @return The layout to copy from, or null when there is none worth offering.
  */
-export function copySource(doc: MosaicFace, open: number): number | null {
+export function copySource(doc: PanelKitFace, open: number): number | null {
   return entryToCopy(doc, entriesOf(doc), open);
 }
 

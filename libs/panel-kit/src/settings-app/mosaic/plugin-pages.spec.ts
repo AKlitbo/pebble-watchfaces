@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /**
- * Specs for the settings plugin's plugin pages running on mosaic's answers.
+ * Specs for the settings plugin's plugin pages running on panel-kit's answers.
  *
  * The plugin's own specs pin the editor, the Plugins & Complications page, and the picker over a made up face.
- * What is worth pinning here is where they meet mosaic: a new panel lands in the grid spot the wearer tapped or
+ * What is worth pinning here is where they meet panel-kit: a new panel lands in the grid spot the wearer tapped or
  * the first one free, a size the spot cannot hold is never offered, a Save & Place goes in and back out as one
  * undo step with the layout named, and a variation and its pick stamp come back through a save and a reload. The
- * mounted flows run the pages through mosaic's own store, which keeps their page state beside its own.
+ * mounted flows run the pages through panel-kit's own store, which keeps their page state beside its own.
  */
 
 import { h, render } from 'preact';
@@ -26,15 +26,15 @@ import { panelsFor } from '../layout/watch';
 import { shapeOf } from '../model/shape';
 import { StoreProvider, useStore } from '../store/context';
 import { NO_ROOM, applyChange, noRoomText, placedFrom, placedLine } from '../store/doc';
-import type { MosaicFace } from '../store/doc';
+import type { PanelKitFace } from '../store/doc';
 import { makeReducer, startState } from '../store/store';
 import type { Action, State } from '../store/store';
 import { docOf, emptyDoc, readDoc, writeValues } from '../testing/fixtures';
-import { MosaicPlugins, mosaicPorts } from './plugin-ports.tsx';
+import { PanelKitPlugins, panelKitPorts } from './plugin-ports.tsx';
 import { KEPT_TYPES } from './sections';
 
-/** Mosaic's answers on the square watch. */
-const PORTS = mosaicPorts(face, shapeOf(face, 'emery'), panelsFor(face.data.modules, 'emery'));
+/** Panel-kit's answers on the square watch. */
+const PORTS = panelKitPorts(face, shapeOf(face, 'emery'), panelsFor(face.data.modules, 'emery'));
 
 /** Every cell of the grid taken by built-in panels. */
 const FULL = '1,0,0,4,1;2,1,0,4,1;4,2,0,4,1;5,3,0,4,1;6,4,0,4,1';
@@ -52,7 +52,7 @@ const source = plugin.sources[0];
 const living = source.instances[0];
 
 /** A Doc whose first layout holds these blocks. */
-function docWith(text: string): MosaicFace {
+function docWith(text: string): PanelKitFace {
   const doc = emptyDoc();
 
   doc.layouts[0] = { ...doc.layouts[0], blocks: placedFrom(face.parse(text)) };
@@ -60,8 +60,8 @@ function docWith(text: string): MosaicFace {
   return doc;
 }
 
-/** Mosaic's store as the Plugins page's logic reads it. */
-function area(doc: MosaicFace, catalogue = CATALOGUE) {
+/** Panel-kit's store as the Plugins page's logic reads it. */
+function area(doc: PanelKitFace, catalogue = CATALOGUE) {
   return { ports: PORTS, face: doc, catalogue, written: writeValues(face, docOf(doc)) };
 }
 
@@ -109,7 +109,7 @@ describe('placing on the grid', () => {
   });
 });
 
-describe('Save & Place on mosaic', () => {
+describe('Save & Place on panel-kit', () => {
   /** Undo after Save & Place took back the place and left an unplaced panel behind, so a second Undo was needed. */
   test('saves and places as one undo step', () => {
     const reduce = makeReducer(face);
@@ -142,11 +142,11 @@ describe('Save & Place on mosaic', () => {
   });
 });
 
-describe('variations through mosaic', () => {
+describe('variations through panel-kit', () => {
   const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
 
   /** A Doc with one variation of Complication 2 at Small, placed on the day layout. */
-  function withVariation(catalogue = CATALOGUE): MosaicFace {
+  function withVariation(catalogue = CATALOGUE): PanelKitFace {
     return applyChange(face, emptyDoc(), { type: 'add', layout: 0, tile: stampedTile(catalogue, 2, '1x2') }).doc;
   }
 
@@ -187,9 +187,9 @@ describe('variations through mosaic', () => {
 });
 
 /**
- * The open editor's hook, mounted under mosaic's store for a new panel or the one given, with the store's state.
+ * The open editor's hook, mounted under panel-kit's store for a new panel or the one given, with the store's state.
  */
-function mountEditor(doc: MosaicFace, at: { row: number; col: number } | null, id = newEditId('1x2')) {
+function mountEditor(doc: PanelKitFace, at: { row: number; col: number } | null, id = newEditId('1x2')) {
   const host = { readPlugin: () => Promise.resolve(CATALOGUE), saveSettings: () => Promise.resolve() } as unknown as Host;
   const hook: { editor: ReturnType<typeof usePluginEditor>; dispatch: ((action: Action) => void) | null; state: State | null } = { editor: null, dispatch: null, state: null };
 
@@ -208,7 +208,7 @@ function mountEditor(doc: MosaicFace, at: { row: number; col: number } | null, i
     return store.state.editing ? h(Editor, { key: editorKey(store.state.editing, store.doc.library) }) : null;
   }
 
-  act(() => render(h(StoreProvider, { face, page: { sections: [], defaults: {}, unknown: [] }, host, platform: 'emery', doc: docOf(doc), assignment: assignmentFrom([], []), catalogue: CATALOGUE, children: h(MosaicPlugins, { children: h(Probe, null) }) }), document.body));
+  act(() => render(h(StoreProvider, { face, page: { sections: [], defaults: {}, unknown: [] }, host, platform: 'emery', doc: docOf(doc), assignment: assignmentFrom([], []), catalogue: CATALOGUE, children: h(PanelKitPlugins, { children: h(Probe, null) }) }), document.body));
   act(() => hook.dispatch && hook.dispatch({ type: 'edit', id, at: at || undefined }));
 
   return hook;
@@ -222,7 +222,7 @@ function pickTwo(hook: ReturnType<typeof mountEditor>): ReturnType<typeof mountE
   return hook;
 }
 
-describe('the editor on mosaic', () => {
+describe('the editor on panel-kit', () => {
   afterEach(() => {
     render(null, document.body);
   });

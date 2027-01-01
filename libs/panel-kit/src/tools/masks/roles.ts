@@ -1,5 +1,5 @@
 /**
- * The colours a mosaic panel paints, worked out the way the watch works them out, and the short strings a
+ * The colours a panel-kit panel paints, worked out the way the watch works them out, and the short strings a
  * mask uses to name each one.
  *
  * Every colour here is a 6 bit rgb value from 0 to 63, packed as r << 4 | g << 2 | b with each channel 0 to 3.
@@ -12,7 +12,7 @@
  * colour the watch never shows. paintMask at the end paints a whole mask with them on the machinery's painter.
  * It needs no DOM and no node, since the page runs it too.
  *
- * This is the formula half of mosaic's mask scheme. scheme.ts hands the machinery the rest.
+ * This is the formula half of panel-kit's mask scheme. scheme.ts hands the machinery the rest.
  *
  * A formula string is one of these, with a slot from 0 to 3 and a pick letter of a (accent), v (value),
  * i (icon), or s (subtitle):
@@ -400,8 +400,8 @@ export const BORDER_MARK = '!';
 /** The border, the part of a panel the wearer can turn off. */
 export const BORDER: Toggle = { mark: BORDER_MARK, part: 'the border', leaves: 'bg', leavesName: 'the background' };
 
-/** How mosaic's formulas read, write, and paint, for the mask machinery. */
-export const MOSAIC_FORMULAS: MaskFormulas<Formula, Look> = { evaluate, format: formatFormula, parse: parseFormula };
+/** How panel-kit's formulas read, write, and paint, for the mask machinery. */
+export const PANEL_KIT_FORMULAS: MaskFormulas<Formula, Look> = { evaluate, format: formatFormula, parse: parseFormula };
 
 /**
  * Paints a mask in a look, as 6 bit rgb a pixel.
@@ -412,5 +412,5 @@ export const MOSAIC_FORMULAS: MaskFormulas<Formula, Look> = { evaluate, format: 
  * @return The painted picture.
  */
 export function paintMask(mask: Mask, look: Look, border: boolean): Picture {
-  return paintMachineryMask(MOSAIC_FORMULAS, mask, look, [{ ...BORDER, on: border }]);
+  return paintMachineryMask(PANEL_KIT_FORMULAS, mask, look, [{ ...BORDER, on: border }]);
 }

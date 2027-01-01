@@ -1,5 +1,5 @@
 /**
- * Specs for decoding a panel mask from its probe shots, with mosaic's scheme on the thumbnails plugin's decoder.
+ * Specs for decoding a panel mask from its probe shots, with panel-kit's scheme on the thumbnails plugin's decoder.
  *
  * The shots here are made up a pixel at a time from the committed palettes, so each test says which colour a
  * pixel shows in each shot. What is worth pinning is the decoder naming the right formula from four colours, a
@@ -12,7 +12,7 @@ import { decodeMask as decodeWith, type DecodeShots } from '../../../paf/plugins
 import type { Mask, Picture } from '../../../paf/plugins/thumbnails/masks/scheme.ts';
 import { decodeLooks, readPalettes } from './probes.ts';
 import { BORDER, evaluate, parseFormula, type Look } from './roles.ts';
-import { mosaicScheme } from './scheme.ts';
+import { panelKitScheme } from './scheme.ts';
 
 const PALETTES = readPalettes();
 const LOOKS = decodeLooks(PALETTES);
@@ -25,9 +25,9 @@ function shotsOf(formulas: string[], noBorder?: number[]): DecodeShots {
   return { shots, toggle: { ...BORDER, picture: noBorder ? { width: formulas.length, height: 1, rgb: Uint8Array.from(noBorder) } : shots[0] } };
 }
 
-/** Decodes with mosaic's scheme, as the runner does for the square watch or, with rims, the round one. */
+/** Decodes with panel-kit's scheme, as the runner does for the square watch or, with rims, the round one. */
 function decodeMask(shots: DecodeShots, name: string, rims = false): Mask {
-  return decodeWith(mosaicScheme('gridlock', rims), PALETTES, shots, name);
+  return decodeWith(panelKitScheme('gridlock', rims), PALETTES, shots, name);
 }
 
 describe('decodeMask', () => {

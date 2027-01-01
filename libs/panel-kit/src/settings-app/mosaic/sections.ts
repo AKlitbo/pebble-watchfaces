@@ -1,5 +1,5 @@
 /**
- * Where mosaic's own rows sit on the folded page, and the row types it draws in its own way.
+ * Where panel-kit's own rows sit on the folded page, and the row types it draws in its own way.
  */
 
 /**

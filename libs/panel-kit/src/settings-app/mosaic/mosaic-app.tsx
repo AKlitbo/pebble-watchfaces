@@ -1,5 +1,5 @@
 /**
- * Mosaic's app: Build underneath, with the watch and the palette, and the Plugins, Look, and Settings pages
+ * Panel-kit's app: Build underneath, with the watch and the palette, and the Plugins, Look, and Settings pages
  * that open over it from the bar along the foot, all laid out by the shell's frame.
  */
 
@@ -30,14 +30,14 @@ import { pluginEditorCover, pluginsPage } from '../../../paf/plugins/settings/ap
 import { SettingsPage } from '../../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
 import { ShareSheet } from '../components/share-sheet/share-sheet.tsx';
 import { WatchPin, WatchPreview } from '../components/watch-preview/watch-preview.tsx';
-import { MosaicPlugins } from './plugin-ports.tsx';
+import { PanelKitPlugins } from './plugin-ports.tsx';
 import { tabActions, tabsNow } from './frame';
 import { LayoutPill } from './layout-pill.tsx';
 import { useApp } from './mosaic-app.ts';
 import './mosaic-app.scss';
 import './skin.scss';
 
-/** The sheets mosaic opens by name. Every one past the picker and the Layouts sheet is a share sheet. */
+/** The sheets panel-kit opens by name. Every one past the picker and the Layouts sheet is a share sheet. */
 const SHEETS = {
   pick: PickSheet,
   layouts: LayoutsSheet,
@@ -63,13 +63,13 @@ export function App() {
   const pages: PageDef[] = [
     pluginsPage(app.notes),
     { id: 'appearance', title: 'Look', view: <Appearance section={app.sections.appearance} /> },
-    { id: 'settings', title: 'Settings', view: <MosaicSettings sections={app.sections.rest} /> },
+    { id: 'settings', title: 'Settings', view: <PanelKitSettings sections={app.sections.rest} /> },
   ];
   // the editor covers its page, or stands in the page's place when it opened from the builder
   const cover = pluginEditorCover(state, doc.library, app.leave);
 
   return (
-    <MosaicPlugins>
+    <PanelKitPlugins>
       <AppFrame<State, Action>
         name={face.name}
         className={app.drag && app.drag.moved ? 'is-dragging' : ''}
@@ -102,15 +102,15 @@ export function App() {
         layer={state.selected && <PanelEditor />}
         overlay={app.drag && app.drag.moved && <Ghost drag={app.drag} scale={app.ghostScale} />}
       />
-    </MosaicPlugins>
+    </PanelKitPlugins>
   );
 }
 
 /**
  * The Settings page, the page's remaining sections in the shell's Settings order and then the Backup card with
- * mosaic's groups. The page stays mounted under Build once opened, so a drag on the builder never redraws it.
+ * panel-kit's groups. The page stays mounted under Build once opened, so a drag on the builder never redraws it.
  */
-const MosaicSettings = memo(function MosaicSettingsView({ sections }: { sections: PageSection[] }) {
+const PanelKitSettings = memo(function PanelKitSettingsView({ sections }: { sections: PageSection[] }) {
   const { face, backup } = useStore();
 
   return <SettingsPage sections={sections} backup={{ app: backupApp(face.name, face.uuid), backup }} />;

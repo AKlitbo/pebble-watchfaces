@@ -1,5 +1,5 @@
 /**
- * Puts mosaic's store on the page: the shell's store with the Doc, the undo list, the save, and the plugin
+ * Puts panel-kit's store on the page: the shell's store with the Doc, the undo list, the save, and the plugin
  * catalogue, and beside it the face and the page it draws and the watch's shape.
  */
 
@@ -14,12 +14,12 @@ import { panelsFor } from '../layout/watch';
 import type { Page } from '../../../paf/plugins/settings/app/rows/page';
 import { shapeOf } from '../model/shape';
 import type { WatchShape } from '../model/shape';
-import { mosaicModel } from '../mosaic/model';
+import { panelKitModel } from '../mosaic/model';
 import { ShellProvider, useFace, useShell } from '../../../paf/plugins/settings/app/context';
 import type { ShellChange } from '../../../paf/plugins/settings/app/store/doc';
 import type { Settings, Written } from '../../../paf/plugins/settings/app/types';
 import type { BackupModel } from '../../../paf/plugins/settings/app/backup/backup';
-import type { Change, MosaicDoc, MosaicFace } from './doc';
+import type { Change, PanelKitDoc, PanelKitFace } from './doc';
 import { makeReducer, startState } from './store';
 import type { Action, PageAction, State, Toast } from './store';
 
@@ -33,15 +33,15 @@ export interface Store {
   /** The face's panels the watch can show. */
   offered: ModuleData[];
   state: State;
-  /** Mosaic's part of the Doc as it stands. */
-  doc: MosaicFace;
+  /** Panel-kit's part of the Doc as it stands. */
+  doc: PanelKitFace;
   /** The settings rows' half of the Doc as it stands. */
   settings: Settings;
   dispatch: (action: Action) => void;
-  /** Makes one change, a settings row's or mosaic's, as one undo step. */
+  /** Makes one change, a settings row's or panel-kit's, as one undo step. */
   change: (change: Change | ShellChange) => void;
-  /** Makes a change to mosaic's part that takes no undo step, such as the pin. */
-  set: (update: (face: MosaicFace) => MosaicFace) => void;
+  /** Makes a change to panel-kit's part that takes no undo step, such as the pin. */
+  set: (update: (face: PanelKitFace) => PanelKitFace) => void;
   /** What the Doc writes, worked out once per change, which the readings counter reads. */
   written: Written;
   /** Where the last save the phone took put each reading, which the next save hands out from. */
@@ -50,7 +50,7 @@ export interface Store {
   /** Reads one plugin afresh and keeps the catalogue it hands back. */
   readPlugin: (uuid: string) => Promise<void>;
   /** The backup's groups and how a backup is read. */
-  backup: BackupModel<MosaicFace>;
+  backup: BackupModel<PanelKitFace>;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -75,7 +75,7 @@ interface Props {
   page: Page;
   host: Host;
   platform: string;
-  doc: MosaicDoc;
+  doc: PanelKitDoc;
   /** The line the page opens with, or null for none. */
   toast?: Toast | null;
   /** True when the host cannot keep a save, so the bar says so from the first paint. */
@@ -93,29 +93,29 @@ interface Props {
  * @return The provider.
  */
 export function StoreProvider({ face, page, host, platform, doc, toast = null, notKept = false, assignment, catalogue, children }: Props) {
-  const model = useMemo(() => mosaicModel(face), [face]);
+  const model = useMemo(() => panelKitModel(face), [face]);
   const reduce = useMemo(() => makeReducer(face), [face]);
 
   return (
     <ShellProvider model={model} reduce={reduce} start={() => startState(doc, toast)} host={host} platform={platform} page={page} notKept={notKept} assignment={assignment} catalogue={catalogue}>
-      <MosaicStore face={face} page={page} backup={model.backup}>
+      <PanelKitStore face={face} page={page} backup={model.backup}>
         {children}
-      </MosaicStore>
+      </PanelKitStore>
     </ShellProvider>
   );
 }
 
-interface MosaicProps {
+interface PanelKitProps {
   face: FaceSetup;
   page: Page;
-  backup: BackupModel<MosaicFace>;
+  backup: BackupModel<PanelKitFace>;
   children: ComponentChildren;
 }
 
-/** Mosaic's half of the store, laid over the shell's. */
-function MosaicStore({ face, page, backup, children }: MosaicProps) {
-  const shell = useShell<MosaicFace, Change, State, PageAction>();
-  const { face: doc, change, set } = useFace<MosaicFace, Change>();
+/** Panel-kit's half of the store, laid over the shell's. */
+function PanelKitStore({ face, page, backup, children }: PanelKitProps) {
+  const shell = useShell<PanelKitFace, Change, State, PageAction>();
+  const { face: doc, change, set } = useFace<PanelKitFace, Change>();
   const shape = useMemo(() => shapeOf(face, shell.platform), [face, shell.platform]);
   // the panels this watch can show, which the palette, the picker, and the Look page offer. a layout saved on
   // the other watch still names its panels by the face's full list

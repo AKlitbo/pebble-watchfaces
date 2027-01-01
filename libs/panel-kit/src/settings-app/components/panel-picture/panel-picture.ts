@@ -23,7 +23,7 @@ import type { BoxColours } from '../../../../paf/plugins/settings/app/plugins/po
 import { FAMILY_READING_CHARS } from '../../../pkjs/reading-chars';
 import type { PanelView } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { MonoFiles, MonoSet, SettingsData } from '../../data';
-import type { MosaicFace, Placed } from '../../store/doc';
+import type { PanelKitFace, Placed } from '../../store/doc';
 import type { Store } from '../../store/context';
 import type { FaceSetup } from '../../face';
 
@@ -523,7 +523,7 @@ function modulePicture(data: SettingsData, module: number, size: SizeKey, paint:
  * @param size The size.
  * @return The paint.
  */
-export function defaultPaint(data: SettingsData, doc: Pick<MosaicFace, 'colors' | 'headerless' | 'borderless'>, theme: number, module: number, size: string): PanelPaint {
+export function defaultPaint(data: SettingsData, doc: Pick<PanelKitFace, 'colors' | 'headerless' | 'borderless'>, theme: number, module: number, size: string): PanelPaint {
   return { theme, slots: panelSlots(data, doc, theme, module), border: !flagOn(doc.borderless, module, size), header: !flagOn(doc.headerless, module, size) };
 }
 
@@ -537,7 +537,7 @@ export function defaultPaint(data: SettingsData, doc: Pick<MosaicFace, 'colors' 
  * @param block The placed panel.
  * @return The paint.
  */
-export function placedPaint(data: SettingsData, doc: MosaicFace, layout: number, block: Placed): PanelPaint {
+export function placedPaint(data: SettingsData, doc: PanelKitFace, layout: number, block: Placed): PanelPaint {
   return defaultPaint(data, doc, doc.layouts[layout].theme, block.module, sizeKey(block.w, block.h));
 }
 

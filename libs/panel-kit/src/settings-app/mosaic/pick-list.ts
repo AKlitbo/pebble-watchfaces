@@ -1,5 +1,5 @@
 /**
- * Mosaic's rows for the picker: what fits in one spot on the grid, under the chips the palette uses, and the
+ * Panel-kit's rows for the picker: what fits in one spot on the grid, under the chips the palette uses, and the
  * change a tap sends. An open spot places a panel there, and a placed panel's Swap puts another in its place.
  * The rows for the complications and the library's plugin panels come from the picker's own builder, which
  * this hands the grid's spots.

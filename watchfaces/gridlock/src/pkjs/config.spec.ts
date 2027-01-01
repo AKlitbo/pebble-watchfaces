@@ -1,17 +1,17 @@
 /**
- * Specs for Gridlock's settings page. page-checks.ts in the mosaic core holds the checks it shares with
+ * Specs for Gridlock's settings page. page-checks.ts in panel-kit holds the checks it shares with
  * Sidereel, and the rest are about what only this page has.
  *
  * Picking the Pebble app as the weather source has to take every row that only feeds the
  * phone's own fetch off the page, and fold the Weather Location card away whole. The marks that do
- * it sit in the face and the family core, and one unmarked row added to the card leaves it on screen
+ * it sit in the face and panel-kit, and one unmarked row added to the card leaves it on screen
  * doing nothing. Running the framework's page hook over the real page catches that here.
  *
  * The page saves each panel by its id and offers it at the sizes it lists, and the watch draws that
  * id from its own catalogue at the sizes its C allows. Both compile on their own, so a panel added to
  * one and not the other, or at different sizes, leaves a blank tile where the wearer placed it.
- * Reading the C catalogue beside the page's panel list catches that. watch-catalogue.ts in the mosaic
- * core reads the C, and checks for both faces the colours each panel borrows and paints inside it, that
+ * Reading the C catalogue beside the page's panel list catches that. watch-catalogue.ts in
+ * panel-kit reads the C, and checks for both faces the colours each panel borrows and paints inside it, that
  * the colours for every panel fit the watch, and that both sides leave out the same heart panels on a
  * round watch.
  */

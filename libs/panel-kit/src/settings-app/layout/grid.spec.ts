@@ -1,5 +1,5 @@
 /**
- * Specs for the grid every mosaic face shares. Each face's own geometry.spec.ts covers where its panels may sit.
+ * Specs for the grid every panel-kit face shares. Each face's own geometry.spec.ts covers where its panels may sit.
  */
 
 import { describe, expect, test } from 'vitest';

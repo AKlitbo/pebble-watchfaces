@@ -1,5 +1,5 @@
 /**
- * Specs for a mosaic face's settings kept by the browser host the settings site and the dev page run on.
+ * Specs for a panel-kit face's settings kept by the browser host the settings site and the dev page run on.
  *
  * A backup carried in from a phone holds plugin panels the browser cannot read, and they have to go back to
  * the phone as they came, or the wearer loses panels they made there.
@@ -15,7 +15,7 @@ import { readPage } from '../../../paf/plugins/settings/app/rows/page';
 import { KEPT_TYPES } from './sections';
 import { openDoc } from '../store/codec';
 import { applyChange } from '../store/doc';
-import type { MosaicDoc } from '../store/doc';
+import type { PanelKitDoc } from '../store/doc';
 import { readDoc, writeValues } from '../testing/fixtures';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
@@ -41,7 +41,7 @@ function hostFor(storage: KeptStorage) {
 }
 
 /** A plugin panel from a plugin this browser does not have, and a complication panel, both placed, as a phone backup brings them. */
-function phoneDoc(): MosaicDoc {
+function phoneDoc(): PanelKitDoc {
   const from = { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home Hub' }, source: 'home/sensors', instance: { id: 'living', label: 'Living Room' }, fields: ['temperature'] };
   const colours = { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' };
   const read = readDoc(face, page, {});

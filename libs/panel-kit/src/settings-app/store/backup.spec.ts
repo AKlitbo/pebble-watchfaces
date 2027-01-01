@@ -1,8 +1,8 @@
 /**
- * Specs for mosaic's side of the full backup.
+ * Specs for panel-kit's side of the full backup.
  *
  * A backup is the wearer's only way to carry everything to another phone or back after a reset, so a round
- * trip of mosaic's layouts, panels, and colours has to lose nothing, and Look has to take only the colours,
+ * trip of panel-kit's layouts, panels, and colours has to lose nothing, and Look has to take only the colours,
  * headers, and borders. Layouts that do not read are turned away whole, since half an import is worse than
  * none. What belongs to this phone (the pin, the readings handout, and each complication panel's pick) never
  * goes out. The shell's own reading, ticking, and refusals are pinned in the framework.
@@ -21,17 +21,17 @@ import type { ShellChange } from '../../../paf/plugins/settings/app/store/doc';
 import { BACKUP_BYTES_MAX, applyImport, backupApp, backupWith, exportBackup, planImport, readBackup } from '../../../paf/plugins/settings/app/backup/backup';
 import type { BackupFile, FullBackup } from '../../../paf/plugins/settings/app/backup/backup';
 import type { FaceSetup } from '../face';
-import { mosaicModel } from '../mosaic/model';
+import { panelKitModel } from '../mosaic/model';
 import { applyChange } from './doc';
-import type { Change, MosaicDoc, MosaicFace } from './doc';
+import type { Change, PanelKitDoc, PanelKitFace } from './doc';
 import { readDoc, writeValues } from '../testing/fixtures';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
 const sidereelPage = readPage(sidereelConfig as ClayConfigItem[], 'emery', KEPT_TYPES);
 
 /** A face's backup with the write its model saves with, as the Backup card runs it. */
-function backupOf(of: FaceSetup): FullBackup<MosaicFace> {
-  const model = mosaicModel(of);
+function backupOf(of: FaceSetup): FullBackup<PanelKitFace> {
+  const model = panelKitModel(of);
 
   return backupWith(model.backup, model);
 }
@@ -41,13 +41,13 @@ const BACKUP = backupOf(face);
 /** A Plugin panel following complication 2. */
 const HOME = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, complication: 2 };
 
-/** A whole Doc with one change made, a settings row's or mosaic's. */
-function edit(doc: MosaicDoc, change: Change | ShellChange): MosaicDoc {
+/** A whole Doc with one change made, a settings row's or panel-kit's. */
+function edit(doc: PanelKitDoc, change: Change | ShellChange): PanelKitDoc {
   return isShellChange(change) ? applySetting(doc, change).doc : { ...doc, face: applyChange(face, doc.face, change).doc };
 }
 
 /** A Doc a wearer has worked on: a plugin panel placed on the day layout, a renamed layout, a coloured panel, a header off, and a setting changed. */
-function workedDoc(): MosaicDoc {
+function workedDoc(): PanelKitDoc {
   let doc = readDoc(face, page, {});
 
   doc = edit(doc, { type: 'clearAll', layout: doc.face.day });
@@ -65,7 +65,7 @@ function workedDoc(): MosaicDoc {
 }
 
 /** The values a save writes for a Doc, which is what a backup is made from and what an import has to match. */
-function valuesOf(doc: MosaicDoc): Record<string, string | number | boolean> {
+function valuesOf(doc: PanelKitDoc): Record<string, string | number | boolean> {
   return writeValues(face, doc).values;
 }
 
@@ -80,7 +80,7 @@ function read(text: string) {
 }
 
 /** Exports a Doc and reads the text back, as a wearer copying and pasting it would. */
-function roundTrip(doc: MosaicDoc, values: Record<string, string | number | boolean> = valuesOf(doc)): BackupFile {
+function roundTrip(doc: PanelKitDoc, values: Record<string, string | number | boolean> = valuesOf(doc)): BackupFile {
   const taken = read(exported(values));
 
   if (!taken.file) {
@@ -91,12 +91,12 @@ function roundTrip(doc: MosaicDoc, values: Record<string, string | number | bool
 }
 
 /** What a backup would change on a Doc. */
-function planOn(onto: MosaicDoc, file: BackupFile) {
+function planOn(onto: PanelKitDoc, file: BackupFile) {
   return planImport(BACKUP, { page, platform: 'emery', doc: onto, values: valuesOf(onto) }, file);
 }
 
 /** Imports a file onto a Doc with the given groups ticked. */
-function imported(onto: MosaicDoc, file: BackupFile, picked: string[]): MosaicDoc {
+function imported(onto: PanelKitDoc, file: BackupFile, picked: string[]): PanelKitDoc {
   return applyImport(BACKUP, page, onto, planOn(onto, file), picked);
 }
 

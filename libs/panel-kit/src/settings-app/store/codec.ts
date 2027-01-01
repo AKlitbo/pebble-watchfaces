@@ -1,9 +1,9 @@
 /**
- * Turns the settings the phone keeps into the Doc the app edits, and mosaic's part back into those settings.
+ * Turns the settings the phone keeps into the Doc the app edits, and panel-kit's part back into those settings.
  *
  * Every key keeps the value form the Clay page writes, so a wearer moving from the Clay page to the app
  * finds their layouts, panels, theme, and settings as they left them. The shell reads the settings rows, and
- * this file reads mosaic's part. The readers and writers of the layout library, the appearance string, and
+ * this file reads panel-kit's part. The readers and writers of the layout library, the appearance string, and
  * the Plugin panel stores live in layout/, theme/, and plugins/, and this file calls them.
  */
 
@@ -23,7 +23,7 @@ import type { Page } from '../../../paf/plugins/settings/app/rows/page';
 import { keptText, keptValue, readSettings } from '../../../paf/plugins/settings/app/store/values';
 import type { Written } from '../../../paf/plugins/settings/app/types';
 import { isPluginModule, placedFrom } from './doc';
-import type { MosaicDoc, MosaicFace, Placed } from './doc';
+import type { PanelKitDoc, PanelKitFace, Placed } from './doc';
 import { migrateLook } from './migrate';
 import type { Moved } from './migrate';
 import { moduleOf } from '../model/catalogue';
@@ -130,7 +130,7 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
   const colours = text(COLOURS_KEY);
   const tag = savedTag(colours);
   const appearance = parseAppearance(tag === null ? '' : colours);
-  const doc: MosaicDoc = {
+  const doc: PanelKitDoc = {
     settings: readSettings(page, kept),
     face: {
       layouts: library.layouts.map((layout, index) => ({
@@ -162,7 +162,7 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
  * @param doc The Doc, for its colours and switches.
  * @return The string, tagged ~6, or ~7 once a panel has a background, or 0 when nothing is set.
  */
-export function writeLook(face: FaceSetup, doc: Pick<MosaicFace, 'colors' | 'headerless' | 'borderless'>): string {
+export function writeLook(face: FaceSetup, doc: Pick<PanelKitFace, 'colors' | 'headerless' | 'borderless'>): string {
   return serializeAppearance(doc.colors, doc.headerless, doc.borderless, (id) => isPluginModule(face, id) || id === 0 || moduleOf(face.data, id) === undefined);
 }
 
@@ -189,17 +189,17 @@ function blocksOf(face: FaceSetup, blocks: Block[], library: PanelDef[]): Placed
  * Where the watch reads each placed Plugin panel from, as the last save left it, which the next save
  * hands out from so a reading keeps its slot.
  *
- * @param doc Mosaic's part as read.
+ * @param doc Panel-kit's part as read.
  * @param page The page as the phone folded it, for its defaults.
  * @param kept The settings by key, as the host hands them over.
  * @return The assignment the phone's `READINGS_PANELS` describes.
  */
-export function readAssignment(doc: MosaicFace, page: Page, kept: Record<string, unknown>): SlotAssignment {
+export function readAssignment(doc: PanelKitFace, page: Page, kept: Record<string, unknown>): SlotAssignment {
   return assignmentFrom(doc.library, readReadingsPanels(keptText(page, kept, 'READINGS_PANELS')));
 }
 
 /**
- * Every key mosaic's part stands for, in the form the Clay page writes them. The shell lays them over the
+ * Every key panel-kit's part stands for, in the form the Clay page writes them. The shell lays them over the
  * settings rows.
  *
  * Plugin panels take their watch numbers here, from the slot handout that also writes their three
@@ -209,11 +209,11 @@ export function readAssignment(doc: MosaicFace, page: Page, kept: Record<string,
  * and the Look string are left out, so the watch keeps the last ones that fit.
  *
  * @param face The face.
- * @param doc Mosaic's part.
+ * @param doc Panel-kit's part.
  * @param last What the last save handed out, or null to start from the library's own numbers.
  * @return The values by key, and whether the layouts were left out.
  */
-export function writeFace(face: FaceSetup, doc: MosaicFace, last: SlotAssignment | null = null): Written {
+export function writeFace(face: FaceSetup, doc: PanelKitFace, last: SlotAssignment | null = null): Written {
   const values: Record<string, SettingValue> = {};
   const firstId = face.data.pluginFirstId;
   let numbers: Record<string, number> = {};

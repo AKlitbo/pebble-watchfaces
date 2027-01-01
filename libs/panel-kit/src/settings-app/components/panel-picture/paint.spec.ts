@@ -14,7 +14,7 @@ import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 import { face } from '../../../../../../watchfaces/gridlock/src/settings-app/main';
 import { placedFrom } from '../../store/doc';
-import type { MosaicFace, Placed } from '../../store/doc';
+import type { PanelKitFace, Placed } from '../../store/doc';
 import type { ColorRecord } from '../../types';
 import { THEME_MONO } from '../../model/colours';
 import { roundGrid } from '../../layout/round';
@@ -30,7 +30,7 @@ const RED = [0xe3, 0x54, 0x62, 255];
 const BLUE = [0x00, 0x68, 0xca, 255];
 
 /** Watch & Phone Battery, which draws the Phone Battery inside it, alone on a Mono layout. */
-function batteryDoc(): MosaicFace {
+function batteryDoc(): PanelKitFace {
   const doc = emptyDoc();
 
   doc.layouts[0] = { ...doc.layouts[0], theme: THEME_MONO, blocks: placedFrom(face.parse('76,0,0,2,1')) };
@@ -41,12 +41,12 @@ function batteryDoc(): MosaicFace {
 const RED_RECORD: ColorRecord = { accent: 0xf0, value: null, icon: null, subtitle: null };
 
 /** The Doc with Look colours on a panel. */
-function coloured(doc: MosaicFace, module: number, record: ColorRecord): MosaicFace {
+function coloured(doc: PanelKitFace, module: number, record: ColorRecord): PanelKitFace {
   return { ...doc, colors: { ...doc.colors, [module]: record } };
 }
 
 /** A row of pixels, one formula each, painted for a placed panel. */
-function paintRow(doc: MosaicFace, block: Placed, formulas: string[]): number[] | null {
+function paintRow(doc: PanelKitFace, block: Placed, formulas: string[]): number[] | null {
   const look = maskLook(placedPaint(face.data, doc, 0, block));
   const pixels = { width: formulas.length, height: 1, indices: Uint8Array.from(formulas, (_formula, index) => index) };
   const painted = paintPanel(pixels, formulas, look);
@@ -163,7 +163,7 @@ describe('paintPanel', () => {
 
 describe('cropMask', () => {
   /** Battery alone in a spot on the round watch, given as `row,col`, on a Mono layout. */
-  function roundBatteryDoc(spot: string): MosaicFace {
+  function roundBatteryDoc(spot: string): PanelKitFace {
     const doc = emptyDoc();
 
     doc.layouts[0] = { ...doc.layouts[0], theme: THEME_MONO, blocks: placedFrom(face.parse('2,' + spot + ',2,1')) };

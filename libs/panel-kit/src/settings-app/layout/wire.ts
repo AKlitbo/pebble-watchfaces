@@ -3,7 +3,7 @@
  * semicolons. It is a free grid so each block keeps its own position and nothing has to collapse into a fixed
  * row shape.
  *
- * Every mosaic face writes it and reads it back the same way. Reading it moves a block onto the face's own
+ * Every panel-kit face writes it and reads it back the same way. Reading it moves a block onto the face's own
  * grid by the face's sizes and its snapDrop, the rule a drop follows.
  */
 

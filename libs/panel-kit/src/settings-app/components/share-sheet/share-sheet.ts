@@ -18,7 +18,7 @@ import type { Taken } from '../../../../paf/plugins/settings/app/components/shar
 export type ShareKind = 'panels' | 'layout' | 'colours' | 'backup';
 
 /**
- * A layout code as mosaic writes it: blocks of five whole numbers joined with semicolons. A trailing semicolon is
+ * A layout code as panel-kit writes it: blocks of five whole numbers joined with semicolons. A trailing semicolon is
  * taken too, since the framework's emptyPluginRecords ends every block with one.
  */
 const LAYOUT_CODE = /^[0-9]+(,[0-9]+){4}(;[0-9]+(,[0-9]+){4})*;?$/;
@@ -79,12 +79,12 @@ export function readColourImport(face: FaceSetup, text: string): AppearanceMaps 
 }
 
 /**
- * What the share sheet the store has open is for, and how mosaic takes a pasted text: a layout onto the open
+ * What the share sheet the store has open is for, and how panel-kit takes a pasted text: a layout onto the open
  * layout, colours onto Look, or plugin panels into the library.
  *
  * @return The kind, and what taking a pasted text does.
  */
-export function useMosaicShare() {
+export function usePanelKitShare() {
   const { state, doc, face, platform, change } = useStore();
   const sheet = state.sheet || '';
 

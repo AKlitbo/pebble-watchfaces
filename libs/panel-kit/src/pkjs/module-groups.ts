@@ -2,7 +2,7 @@
  * Which palette group each panel sits in, keyed by module label like module-meta.ts so a lookup
  * survives a numeric id drift.
  *
- * One table serves every Mosaic face, since a panel carries the same label on each. A face only
+ * One table serves every panel-kit face, since a panel carries the same label on each. A face only
  * reads the rows for the panels it has. Each face's config.ts merges the group onto its
  * MODULE_OPTIONS, and the layout editor's palette reads it from there.
  */

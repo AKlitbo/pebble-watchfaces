@@ -1,4 +1,4 @@
-/** Mosaic's Layouts sheet, the shell's library sheet over its five layouts. */
+/** Panel-kit's Layouts sheet, the shell's library sheet over its five layouts. */
 
 import { LibrarySheet } from '../../../../paf/plugins/settings/app/library/library-sheet.tsx';
 import { useLayoutsSheet } from './layouts-sheet.ts';

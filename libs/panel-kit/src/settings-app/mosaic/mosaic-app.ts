@@ -1,5 +1,5 @@
 /**
- * Mosaic's half of the page's logic: the sections in order, what a drag does when it lets go, and the watch's
+ * Panel-kit's half of the page's logic: the sections in order, what a drag does when it lets go, and the watch's
  * size for the room its card gives it. The shell's frame keeps the pages, the bars, and the browser's back.
  */
 
@@ -48,7 +48,7 @@ export function splitLayoutRows(layout: Section | undefined): { notes?: Section;
 }
 
 /**
- * Mosaic's half of the app: the drag, the watch's size, and the actions the watch and the palette call.
+ * Panel-kit's half of the app: the drag, the watch's size, and the actions the watch and the palette call.
  *
  * @return The state and actions the builder draws from.
  */

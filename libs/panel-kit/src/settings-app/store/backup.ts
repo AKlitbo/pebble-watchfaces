@@ -1,7 +1,7 @@
 /**
- * Mosaic's side of the full backup: its Layouts and Look groups, the keys that belong to this phone, and how a
+ * Panel-kit's side of the full backup: its Layouts and Look groups, the keys that belong to this phone, and how a
  * backup's layouts are checked and read. The shell's backup.ts does the rest, the Plugin panel library included,
- * and the write is the one mosaic's model saves with.
+ * and the write is the one panel-kit's model saves with.
  *
  * Layouts holds the five layouts with their jobs and themes, the Plugin panel library, and the Layout section's
  * own rows. A layout names its Plugin panels by watch number, and the numbers only mean something next to the
@@ -23,7 +23,7 @@ import type { SettingValue } from '../../../paf/plugins/settings/app/store/value
 import { joinNames } from '../../../paf/plugins/settings/app/words';
 import { looksLikeAppearance, savedTag } from '../theme/codec';
 import { openDoc } from './codec';
-import type { MosaicDoc, MosaicFace } from './doc';
+import type { PanelKitDoc, PanelKitFace } from './doc';
 
 /** The layout library, which the save writes as JSON text. */
 const LAYOUTS_KEY = 'LAYOUT_SLOTS';
@@ -58,14 +58,14 @@ function layoutsError(layouts: Record<string, SettingValue>): string | null {
 }
 
 /** The Layouts group's line: what it replaces, and how much the backup holds. */
-function layoutsLine(read: MosaicFace): string {
+function layoutsLine(read: PanelKitFace): string {
   const used = read.layouts.filter((layout) => layout.blocks.length > 0).length;
 
   return 'Replaces all five layouts with their Day, Night, and Quiet Time jobs and their themes, and the plugin panel library. ' + shell.backupHas(LAYOUT_NOUN, used, read.library);
 }
 
 /** The Look group's line. */
-function lookLine(read: MosaicFace): string {
+function lookLine(read: PanelKitFace): string {
   const coloured = Object.values(read.colors).filter((record) => record && (record.accent !== null || record.value !== null || record.icon !== null || record.subtitle !== null || (record.background ?? null) !== null)).length;
 
   return 'Replaces every panel colour, header, and border, and the rest of the Look settings. The backup has ' + shell.count(coloured, 'coloured panel') + '.';
@@ -77,7 +77,7 @@ function lookLine(read: MosaicFace): string {
  * panel this watch leaves out, one the face does not have, or one overlapping a block before it goes too, as a
  * pasted layout's does.
  */
-function fitImport(face: FaceSetup, doc: MosaicDoc, platform: string): { doc: MosaicDoc; note: string } {
+function fitImport(face: FaceSetup, doc: PanelKitDoc, platform: string): { doc: PanelKitDoc; note: string } {
   const sized = doc.face.library.filter((panel) => !takesSize(face, panel.size));
   const library = doc.face.library.filter((panel) => takesSize(face, panel.size));
   const left = { notOnWatch: [] as string[], overlapped: 0, unknown: 0 };
@@ -104,12 +104,12 @@ function fitImport(face: FaceSetup, doc: MosaicDoc, platform: string): { doc: Mo
 }
 
 /**
- * Mosaic's backup for one face.
+ * Panel-kit's backup for one face.
  *
  * @param face The face, for its sizes and its panels.
  * @return The backup's model.
  */
-export function mosaicBackup(face: FaceSetup): BackupModel<MosaicFace> {
+export function panelKitBackup(face: FaceSetup): BackupModel<PanelKitFace> {
   return {
     groups: [
       {

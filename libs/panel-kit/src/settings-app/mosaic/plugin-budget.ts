@@ -1,5 +1,5 @@
 /**
- * What mosaic's layouts take from the watch's readings, for the palette and the tab bar: the budget a tile checks
+ * What panel-kit's layouts take from the watch's readings, for the palette and the tab bar: the budget a tile checks
  * against and the picked complications a layout still lacks, worked out by the plugin pages' own rules over the
  * layouts' placed panels.
  */
@@ -12,14 +12,14 @@ import type { PluginPorts } from '../../../paf/plugins/settings/app/plugins/port
 import type { FaceSetup } from '../face';
 import type { Store } from '../store/context';
 import { layoutIds } from '../store/doc';
-import type { MosaicFace } from '../store/doc';
+import type { PanelKitFace } from '../store/doc';
 import type { Spot } from '../store/store';
 
 /** The ports that say where a layout has room and what it places, which the budget and the plugin pages share. */
-export type SpotPorts = Pick<PluginPorts<MosaicFace, unknown, Spot, unknown>, 'sizes' | 'firstSpot' | 'layouts'>;
+export type SpotPorts = Pick<PluginPorts<PanelKitFace, unknown, Spot, unknown>, 'sizes' | 'firstSpot' | 'layouts'>;
 
 /**
- * Mosaic's answers for the face's sizes, a layout's first free spot at a size, and the panels each layout places.
+ * Panel-kit's answers for the face's sizes, a layout's first free spot at a size, and the panels each layout places.
  *
  * @param face The face, for its grid rule and its sizes.
  * @return The ports.
@@ -33,12 +33,12 @@ export function spotPorts(face: FaceSetup): SpotPorts {
 }
 
 /**
- * The readings budget a palette tile or a picker row checks against, for mosaic's part as it stands.
+ * The readings budget a palette tile or a picker row checks against, for panel-kit's part as it stands.
  *
  * @param store The Doc and what it writes.
  * @return The budget for tileReason.
  */
-export function mosaicBudget(store: Pick<Store, 'doc' | 'written'>): Budget {
+export function panelKitBudget(store: Pick<Store, 'doc' | 'written'>): Budget {
   return budgetOf(store.doc.library, layoutIds(store.doc), store.written.readings);
 }
 

@@ -1,6 +1,6 @@
 /**
- * Starts a mosaic face's settings app through the shell: the face shaped for the watch the page opened
- * from, its model, and the app under mosaic's store.
+ * Starts a panel-kit face's settings app through the shell: the face shaped for the watch the page opened
+ * from, its model, and the app under panel-kit's store.
  */
 
 import { App } from './mosaic/mosaic-app.tsx';
@@ -8,7 +8,7 @@ import { faceFor } from './face';
 import type { FaceSetup } from './face';
 import type { Host } from '../../paf/plugins/settings/app/host/host';
 import type { SettingsEntry } from '../../paf/plugins/settings/app/types';
-import { mosaicModel } from './mosaic/model';
+import { panelKitModel } from './mosaic/model';
 import { KEPT_TYPES } from './mosaic/sections';
 import { startSettingsApp } from '../../paf/plugins/settings/app/start.tsx';
 import { StoreProvider } from './store/context';
@@ -32,7 +32,7 @@ export function startSettings(face: FaceSetup, host: Host, root: HTMLElement): P
       model: (platform) => {
         shaped = faceFor(face, platform);
 
-        return mosaicModel(shaped);
+        return panelKitModel(shaped);
       },
       draw: (opened) => (
         <StoreProvider face={shaped} page={opened.page} host={host} platform={opened.platform} doc={opened.doc} toast={opened.toast as Toast | null} notKept={opened.notKept} assignment={opened.handout} catalogue={opened.catalogue}>
@@ -46,7 +46,7 @@ export function startSettings(face: FaceSetup, host: Host, root: HTMLElement): P
 }
 
 /**
- * A mosaic face's app as the settings plugin's dev page and site build start it.
+ * A panel-kit face's app as the settings plugin's dev page and site build start it.
  *
  * @param face The face.
  * @return Its name, its uuid, and the start.

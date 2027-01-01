@@ -1,5 +1,5 @@
 /**
- * Mosaic's answers to the plugin pages: the plugin editor, the Plugins & Complications page, and the picker ask
+ * Panel-kit's answers to the plugin pages: the plugin editor, the Plugins & Complications page, and the picker ask
  * these rather than reading the grid, the layouts, or the panel pictures themselves. A spot is a cell on the grid,
  * and the picker opens on a cell or on a placed panel to swap.
  */
@@ -21,14 +21,14 @@ import { boxCaption, boxColours, pluginPicture } from '../components/panel-pictu
 import { writeFace } from '../store/codec';
 import { useStore } from '../store/context';
 import { applyChange, layoutName, noRoomText, sizeNote } from '../store/doc';
-import type { Change, MosaicFace } from '../store/doc';
+import type { Change, PanelKitFace } from '../store/doc';
 import type { PickAt, Spot } from '../store/store';
 import { newHereSpot, pickChange, pickList, startSize } from './pick-list';
 import { spotPorts } from './plugin-budget';
 import type { PickRow } from './pick-list';
 
-/** Mosaic's answers, as the plugin pages type them. */
-export type MosaicPorts = PluginPorts<MosaicFace, Change, Spot, PickAt>;
+/** Panel-kit's answers, as the plugin pages type them. */
+export type PanelKitPorts = PluginPorts<PanelKitFace, Change, Spot, PickAt>;
 
 // the spot the picker reads while it is closed, which never changes so the rows it works out stay put
 const NO_PICK: PickAt = { row: 0, col: 0 };
@@ -39,12 +39,12 @@ const PICTURE_ROOM = { width: 180, height: 64 };
 const PICTURE_MOST = 1.25;
 
 /**
- * A Plugin panel as mosaic draws it in the open layout's theme.
+ * A Plugin panel as panel-kit draws it in the open layout's theme.
  *
  * @param props The panel and the size to draw it at.
  * @return The picture.
  */
-function MosaicPreview({ panel, width, height }: { panel: PanelDef; width: number; height: number }) {
+function PanelKitPreview({ panel, width, height }: { panel: PanelDef; width: number; height: number }) {
   const { doc, state, catalogue, shape } = useStore();
   const theme = doc.layouts[state.open].theme;
 
@@ -52,14 +52,14 @@ function MosaicPreview({ panel, width, height }: { panel: PanelDef; width: numbe
 }
 
 /**
- * Mosaic's answers to the plugin pages for one face on one watch.
+ * Panel-kit's answers to the plugin pages for one face on one watch.
  *
  * @param face The face, for its grid rule, its sizes, and its panels.
  * @param shape The watch the page draws.
  * @param offered The face's panels the watch can show, which the picker offers.
  * @return The ports.
  */
-export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleData[]): MosaicPorts {
+export function panelKitPorts(face: FaceSetup, shape: WatchShape, offered: ModuleData[]): PanelKitPorts {
   return {
     ...spotPorts(face),
     round: shape.round !== null,
@@ -85,7 +85,7 @@ export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleD
     // Rows gives every field its own line, so only Big Value is held to its caption lines
     captionRoom: (view, panel) => (panel.style === 'rows' ? Math.max(0, view.fields.length - 1) : boxCaption(view, panel.size, shape.round !== null).room),
     boxColours: (doc, layout, colours) => boxColours(colours, doc.layouts[layout].theme),
-    Preview: MosaicPreview,
+    Preview: PanelKitPreview,
     pickList: (doc, layout, at, catalogue, written) => pickList({ face, offered, doc, catalogue, written, shape }, layout, at),
     pickSpot: (doc, layout, at, size) => newHereSpot({ face, doc }, layout, at, size),
     picker: {
@@ -104,15 +104,15 @@ export function mosaicPorts(face: FaceSetup, shape: WatchShape, offered: ModuleD
 }
 
 /**
- * Puts mosaic's answers on the page for the plugin pages under it.
+ * Puts panel-kit's answers on the page for the plugin pages under it.
  *
  * @param props What it holds.
  * @return The provider.
  */
-export function MosaicPlugins({ children }: { children: ComponentChildren }) {
+export function PanelKitPlugins({ children }: { children: ComponentChildren }) {
   const store = useStore();
   const { face, shape, offered } = store;
-  const ports = useMemo(() => mosaicPorts(face, shape, offered), [face, shape, offered]);
+  const ports = useMemo(() => panelKitPorts(face, shape, offered), [face, shape, offered]);
 
   return <PluginsProvider value={pluginStoreOf({ ...store, doc: { face: store.doc } }, ports, NO_PICK)}>{children}</PluginsProvider>;
 }

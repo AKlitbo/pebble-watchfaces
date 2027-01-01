@@ -14,7 +14,7 @@ import { PALETTE_GROUPS, PLUGIN_ICON } from '../../layout/palette-groups';
 import { GROUP_ICONS } from '../../../../paf/plugins/settings/app/components/tile-palette/group-icons';
 import type { PanelDef } from '../../../../paf/ts/readings/plugin-panels';
 import type { PaletteGroup } from '../../../../paf/plugins/settings/app/components/tile-palette/group-icons';
-import { mosaicBudget, waitingPicks } from '../../mosaic/plugin-budget';
+import { panelKitBudget, waitingPicks } from '../../mosaic/plugin-budget';
 import { ALL_GROUP, COMPLICATIONS_CHIP, PLUGIN_GROUP, modulesFor, pictureOf } from '../../model/catalogue';
 import { firstSpot } from '../../model/grid';
 import { ASSIGN_IT, complicationIs, isAssigned, stampedTile } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
@@ -133,7 +133,7 @@ export function tilesFor(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalo
   }));
 
   const all = chip === ALL_GROUP.name;
-  const budget = mosaicBudget(store);
+  const budget = panelKitBudget(store);
 
   if (all || chip === COMPLICATIONS_CHIP) {
     for (let complication = 1; complication <= 5; complication++) {

@@ -1,5 +1,5 @@
 /**
- * Every panel the mosaic faces have between them: its id, the sizes it comes in, and the pictures its card on the
+ * Every panel the panel-kit faces have between them: its id, the sizes it comes in, and the pictures its card on the
  * Look page shows.
  *
  * A panel that shares another's Vibrant colour names it in colourOf, the theme_alias its C def carries. An older

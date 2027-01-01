@@ -1,5 +1,5 @@
 /**
- * Specs for reading mosaic's folded pages.
+ * Specs for reading panel-kit's folded pages.
  *
  * Every row type both faces' pages use has to be one the app draws, or the row vanishes from the page.
  */

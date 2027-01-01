@@ -30,12 +30,12 @@ import { readReadingsPanels } from '../../../paf/ts/pkjs/wire';
 import { carryAssignment } from '../../../paf/plugins/settings/app/plugins/handouts';
 import { readAssignment, sizesByNumber } from './codec';
 import { applyChange } from './doc';
-import type { Change, MosaicDoc, MosaicFace } from './doc';
+import type { Change, PanelKitDoc, PanelKitFace } from './doc';
 import { readDoc, writeValues } from '../testing/fixtures';
 import { makeReducer, startState } from './store';
 import { BACKUP_BYTES_MAX, applyImport, backupApp, backupWith, exportBackup, planImport, readBackup } from '../../../paf/plugins/settings/app/backup/backup';
 import type { BackupFile } from '../../../paf/plugins/settings/app/backup/backup';
-import { mosaicModel } from '../mosaic/model';
+import { panelKitModel } from '../mosaic/model';
 
 const page = readPage(config as ClayConfigItem[], 'emery', KEPT_TYPES);
 
@@ -50,18 +50,18 @@ function homePanel(id: string, field: string) {
   return { id, name: id, size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' }, from: { plugin: { uuid: '8a3f4c2e-1d5b-4e7a-9c0f-2b6d8e4a1c3f', name: 'Home' }, source: 'home/sensors', instance: { id: 'a', label: '' }, fields: [field] } };
 }
 
-/** A whole Doc with one change made to mosaic's part. */
-function edit(doc: MosaicDoc, change: Change): MosaicDoc {
+/** A whole Doc with one change made to panel-kit's part. */
+function edit(doc: PanelKitDoc, change: Change): PanelKitDoc {
   return { ...doc, face: applyChange(face, doc.face, change).doc };
 }
 
-/** A whole Doc with mosaic's part swapped for what a call makes of it. */
-function withFace(doc: MosaicDoc, make: (part: MosaicFace) => MosaicFace): MosaicDoc {
+/** A whole Doc with panel-kit's part swapped for what a call makes of it. */
+function withFace(doc: PanelKitDoc, make: (part: PanelKitFace) => PanelKitFace): PanelKitDoc {
   return { ...doc, face: make(doc.face) };
 }
 
 /** A Doc with Plugin panels placed side by side down the day layout, one to a row. */
-function withPanels(ids: string[]): MosaicDoc {
+function withPanels(ids: string[]): PanelKitDoc {
   let doc = withFace(readDoc(face, page, {}), (part) => ({ ...part, layouts: part.layouts.map((layout, index) => (index === part.day ? { ...layout, blocks: [] } : layout)) }));
 
   ids.forEach((id, row) => {
@@ -211,7 +211,7 @@ describe('the slot handout', () => {
 
 describe('a plugin panel look from the sheet or Look', () => {
   /** The day layout with a header off panel and a border off panel, set the way the toggles set them. */
-  function lookDoc(): MosaicDoc {
+  function lookDoc(): PanelKitDoc {
     let doc = withPanels(['a', 'b']);
 
     doc = edit(doc, { type: 'panelLook', id: 'a', look: { header: 'off' } });
@@ -256,7 +256,7 @@ describe('the pick a variation was made for', () => {
   const MADE_FOR = { category: 'phone', item: 'battery', index: 0, property: 'level', value: 'Phone: Battery' };
 
   /** The day layout with Complication 1 placed by a tile stamped for the battery. */
-  function stampedDoc(): MosaicDoc {
+  function stampedDoc(): PanelKitDoc {
     const blank = withFace(readDoc(face, page, {}), (part) => ({ ...part, layouts: part.layouts.map((layout, index) => (index === part.day ? { ...layout, blocks: [] } : layout)) }));
 
     return edit(blank, { type: 'add', layout: blank.face.day, tile: { kind: 'complication', complication: 1, size: '1x2', madeFor: MADE_FOR } });
@@ -347,7 +347,7 @@ describe('a box the phone keeps nothing for', () => {
     const reduce = makeReducer(face);
     const opening = readDoc(face, page, {});
     const values = { ...writeValues(face, opening).values, LOCATION_NAME: '{"name":"Lisbon","lat":38.72,"lon":-9.14}', CLOCK_TIMEZONE_1: '0,Lisbon' };
-    const model = mosaicModel(face);
+    const model = panelKitModel(face);
     const backup = backupWith(model.backup, model);
     const read = readBackup(backup, exportBackup(backup, { app: backupApp(face.name, face.uuid), page, platform: 'emery', values }), backupApp(face.name, face.uuid), BACKUP_BYTES_MAX);
     const plan = planImport(backup, { page, platform: 'emery', doc: opening, values: writeValues(face, opening).values }, read.file as BackupFile);

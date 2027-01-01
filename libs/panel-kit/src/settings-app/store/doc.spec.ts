@@ -15,7 +15,7 @@ import { describe, expect, test } from 'vitest';
 import { face } from '../../../../../watchfaces/gridlock/src/settings-app/main';
 import { face as sidereel } from '../../../../../watchfaces/sidereel/src/settings-app/main';
 import { COMPLICATION_PLACED, SIZE_ON_WATCH, applyChange, panelSizes, placedFrom, sizeNote } from './doc';
-import type { MosaicFace } from './doc';
+import type { PanelKitFace } from './doc';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
 import { makeReducer, startState } from './store';
 import { headerBack } from '../../../paf/plugins/settings/app/plugins/ports';
@@ -27,7 +27,7 @@ import { docOf, emptyDoc } from '../testing/fixtures';
 const PANEL = { id: 'p1', name: 'Home', size: '1x2' as const, style: 'big' as const, header: 'name' as const, ownText: '', colours: { accent: 'theme', value: 'theme', icon: 'theme', sub: 'theme', background: 'theme' } };
 
 /** A Doc whose first layout holds these blocks. */
-function docWith(text: string): MosaicFace {
+function docWith(text: string): PanelKitFace {
   const doc = emptyDoc();
 
   doc.layouts[0] = { ...doc.layouts[0], blocks: placedFrom(face.parse(text)) };
@@ -157,10 +157,10 @@ describe('swap', () => {
 describe('the toast names the panel', () => {
   /** A toast saying only the panel leaves the wearer checking the watch to see which one a drag caught. */
   test.each([
-    ['a removed built-in panel', (doc: MosaicFace) => applyChange(face, doc, { type: 'remove', layout: 0, id: doc.layouts[0].blocks[0].id }), 'Removed Battery'],
-    ['a swapped in built-in panel', (doc: MosaicFace) => applyChange(face, doc, { type: 'swap', layout: 0, id: doc.layouts[0].blocks[1].id, tile: { kind: 'module', module: 4, size: '1x2' } }), 'Swapped in Temperature'],
-    ['a removed plugin panel', (doc: MosaicFace) => applyChange(face, doc, { type: 'remove', layout: 0, id: doc.layouts[0].blocks[2].id }), 'Removed Home'],
-    ['a deleted plugin panel', (doc: MosaicFace) => applyChange(face, doc, { type: 'deletePanel', id: 'p1' }), 'Deleted Home'],
+    ['a removed built-in panel', (doc: PanelKitFace) => applyChange(face, doc, { type: 'remove', layout: 0, id: doc.layouts[0].blocks[0].id }), 'Removed Battery'],
+    ['a swapped in built-in panel', (doc: PanelKitFace) => applyChange(face, doc, { type: 'swap', layout: 0, id: doc.layouts[0].blocks[1].id, tile: { kind: 'module', module: 4, size: '1x2' } }), 'Swapped in Temperature'],
+    ['a removed plugin panel', (doc: PanelKitFace) => applyChange(face, doc, { type: 'remove', layout: 0, id: doc.layouts[0].blocks[2].id }), 'Removed Home'],
+    ['a deleted plugin panel', (doc: PanelKitFace) => applyChange(face, doc, { type: 'deletePanel', id: 'p1' }), 'Deleted Home'],
   ])('for %s', (_, act, expected) => {
     const doc = applyChange(face, { ...docWith('2,0,0,2,1;3,0,2,2,1'), library: [PANEL] }, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 1, col: 0 }).doc;
 
@@ -207,7 +207,7 @@ describe('jobs', () => {
 
 describe('clear and clear all', () => {
   /** A doc whose second layout is named Work, wears a panel, and does the night and Quiet Time jobs. */
-  function workDoc(): MosaicFace {
+  function workDoc(): PanelKitFace {
     const doc = docWith('2,0,0,2,1');
 
     doc.layouts[1] = { ...doc.layouts[1], name: 'Work', blocks: placedFrom(face.parse('3,0,0,2,1')) };
@@ -303,7 +303,7 @@ describe('panelLook', () => {
 
 describe('one plugin panel a layout', () => {
   /** A layout with the Home plugin panel on it in the top left. */
-  function withPanel(): MosaicFace {
+  function withPanel(): PanelKitFace {
     return applyChange(face, { ...emptyDoc(), library: [PANEL] }, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
   }
 
@@ -332,7 +332,7 @@ describe('one plugin panel a layout', () => {
 
 describe('one complication a layout', () => {
   /** A layout with Complication 1 on it at Small, in the top left. */
-  function withComplication(): MosaicFace {
+  function withComplication(): PanelKitFace {
     return applyChange(face, emptyDoc(), { type: 'place', layout: 0, tile: { kind: 'complication', complication: 1, size: '1x2' }, row: 0, col: 0 }).doc;
   }
 
@@ -390,14 +390,14 @@ describe('resizing a plugin panel in place', () => {
   const STYLED = { ...PANEL, complication: 1, header: 'field' as const, colours: { accent: '#FF5500', value: 'theme', icon: 'theme', sub: '#AAAAAA', background: 'theme' }, border: false, gauges: [{ mode: 'goal' as const, goal: 10 }], number: 3 };
 
   /** A Doc whose first layout holds the styled complication in the top left, and the library these panels. */
-  function placedWith(library: PanelDef[]): MosaicFace {
+  function placedWith(library: PanelDef[]): PanelKitFace {
     const doc = { ...emptyDoc(), library };
 
     return applyChange(face, doc, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: library[0].id as string }, row: 0, col: 0 }).doc;
   }
 
   /** The first layout's first block after a resize, and the library panel it shows. */
-  function resized(doc: MosaicFace, size: '1x2' | '1x4' | '2x2' | '2x4') {
+  function resized(doc: PanelKitFace, size: '1x2' | '1x4' | '2x2' | '2x4') {
     const outcome = applyChange(face, doc, { type: 'resize', layout: 0, id: doc.layouts[0].blocks[0].id, size });
     const block = outcome.doc.layouts[0].blocks[0];
 
@@ -524,8 +524,8 @@ describe('resizing a plugin panel in place', () => {
 
 describe('colours', () => {
   /** An Apply in the picker that changes nothing made an undo step and closed the opening Bring Back for good. */
-  test('leaves the MosaicFace as it is when the colours match what the panel has', () => {
-    const doc: MosaicFace = { ...emptyDoc(), colors: { 2: { accent: 0xf0, value: null, icon: null, subtitle: null } } };
+  test('leaves the PanelKitFace as it is when the colours match what the panel has', () => {
+    const doc: PanelKitFace = { ...emptyDoc(), colors: { 2: { accent: 0xf0, value: null, icon: null, subtitle: null } } };
 
     const result = applyChange(face, doc, { type: 'colours', module: 2, record: { accent: 0xf0, value: null, icon: null, subtitle: null } }).doc;
 
@@ -538,7 +538,7 @@ describe('sizeNote', () => {
   const ROWS = { ...PANEL, size: '2x2' as const, style: 'rows' as const, from: { plugin: { uuid: 'u', name: 'Home' }, source: 'sensor/room', instance: { id: '#0', label: 'Lounge' }, fields: ['a', 'b', 'c'] } };
 
   /** A placed panel in one slot, as the editor sees it. */
-  function placedOnce(onFace: typeof face): MosaicFace {
+  function placedOnce(onFace: typeof face): PanelKitFace {
     return applyChange(onFace, { ...emptyDoc(), library: [ROWS] }, { type: 'place', layout: 0, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;
   }
 
