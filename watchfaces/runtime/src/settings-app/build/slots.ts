@@ -8,7 +8,8 @@
  */
 
 import type { LibraryPanel } from '../../../paf/plugins/settings/app/plugins/plugin-view';
-import { DESKTOP_NAMES, READOUT_DEFAULT, SLOT_COUNT } from '../model/look';
+import { DESKTOP_NAMES } from '../../pkjs/look-names';
+import { READOUT_DEFAULT, SLOT_COUNT } from '../model/look';
 import type { RuntimeLook } from '../model/look';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import { PANELS, isPluginPick } from '../model/plugins';

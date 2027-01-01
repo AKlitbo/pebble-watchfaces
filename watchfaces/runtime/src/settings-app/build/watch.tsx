@@ -17,7 +17,7 @@ import { PaintedWatch } from './painted.tsx';
 import './build.scss';
 
 /** What the Watch section says over the watch. */
-export const WATCH_HINT = 'Tap a slot below to pick what it shows.';
+export const WATCH_HINT = 'Tap a slot under Add Readouts to pick what it shows.';
 
 /**
  * What the Watch section says under the watch, which paints made up readings for Runtime's own readouts. A plugin
@@ -70,6 +70,26 @@ export function WatchSection() {
       <div class="rb-watch">
         <WatchPicture look={look} words={build.words} quiet={quiet} />
       </div>
+    </Section>
+  );
+}
+
+/**
+ * The Add Readouts section under the watch, with a tile per slot that opens its sheet. It sits where
+ * the other faces keep Add Panels, so every face's Build page reads the same way down.
+ *
+ * @return The section, or nothing for an empty setup.
+ */
+export function SlotsSection() {
+  const build = useBuild();
+  const { look } = build;
+
+  if (!look) {
+    return null;
+  }
+
+  return (
+    <Section id="add" title="Add Readouts">
       <p class="rb-hint">{WATCH_SAMPLE}</p>
       <div class="rb-slots" role="group" aria-label="Slots">
         {slotViews(look, build.words.library).map((view) => (

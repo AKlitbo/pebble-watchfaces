@@ -302,17 +302,6 @@ $computer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     box-shadow: $raised;
   }
 
-  // the colour picker's colours to edit are property sheet tabs too
-  [data-part='colour-tabs'] {
-    @include sheet-tab-strip;
-  }
-
-  [data-part='colour-tabs-tab'] {
-    @include sheet-tab('[aria-pressed="true"]');
-
-    font-weight: 400;
-  }
-
   // a backup part's checkbox is 95's: a white sunken square with a black tick, the shell's mark hidden
   [data-part='tick-box'] {
     width: 20px;
@@ -704,8 +693,7 @@ $computer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     }
   }
 
-  [data-part='switch-track'],
-  [data-part='flag-track'] {
+  [data-part='switch-track'] {
     width: 24px;
     height: 24px;
     border: 0;
@@ -724,8 +712,7 @@ $computer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     }
   }
 
-  [aria-checked='true'] > [data-part='switch-track'],
-  [aria-pressed='true'] > [data-part='flag-track'] {
+  [aria-checked='true'] > [data-part='switch-track'] {
     border: 0;
     background: var(--sa-inset);
 
@@ -735,8 +722,7 @@ $computer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     }
   }
 
-  :active > [data-part='switch-track'],
-  :active > [data-part='flag-track'] {
+  :active > [data-part='switch-track'] {
     background: var(--rt-face);
   }
 
@@ -747,29 +733,9 @@ $computer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     font-size: 16px;
   }
 
-  // a Header or Border switch is the same checkbox with its name beside it, with no box round the two
-  [data-part='flag'] {
-    border: 0;
-    color: var(--sa-ink);
-    font-size: 14px;
-    font-weight: 400;
-
-    &:focus-visible {
-      outline: 1px dotted var(--rt-dark);
-      outline-offset: -2px;
-    }
-  }
-
-  // a panel's sizes and the Plugins page's two tabs are 95 property sheet tabs
-  [data-part='size-tabs'],
+  // the Plugins page's two tabs are 95 property sheet tabs
   [data-part='area-tabs'] {
     @include sheet-tab-strip;
-  }
-
-  [data-part='size-tabs-tab'] {
-    @include sheet-tab('[aria-selected="true"]');
-
-    font-weight: 400;
   }
 
   [data-part='area-tabs-tab'] {
@@ -778,14 +744,7 @@ $computer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     font-weight: 400;
   }
 
-  [data-part='size-tabs-mark'],
-  [data-part='size-chip-key'] {
-    color: inherit;
-    font-weight: 400;
-  }
-
-  // the plugin editor's size and header choices press in, as the chips do
-  [data-part='size-chip'],
+  // the plugin editor's label choices press in, as the chips do
   [data-part='header-chip'] {
     @include press-toggle('[aria-pressed="true"]');
 
@@ -969,18 +928,10 @@ body {
     }
   }
 
-  // wide, the taskbar's buttons keep a fixed width from the left, as 95's did, each with its drawing beside
+  // wide, the taskbar's buttons share its whole width as the shell lays them out, each with its drawing beside
   // its name
-  [data-part='tab-strip'] {
-    @include wide {
-      display: flex;
-      gap: 4px;
-    }
-  }
-
   [data-part='tab'] {
     @include wide {
-      flex: 0 0 200px;
       flex-direction: row;
       justify-content: flex-start;
       gap: 10px;

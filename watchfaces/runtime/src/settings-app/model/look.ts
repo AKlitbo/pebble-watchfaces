@@ -8,6 +8,7 @@
 
 import type { Starter } from '../../../paf/plugins/settings/app/library/types';
 import { WIRE_CAPS } from '../../../paf/ts/pkjs/wire';
+import { DESKTOP_THEME_NAMES, THEME_NAMES } from '../../pkjs/look-names';
 
 /** How many desktops the watch draws, so the highest is 5. */
 export const DESKTOP_COUNT = 6;
@@ -48,27 +49,11 @@ export interface RuntimeLook {
   slots: number[];
 }
 
-/** Each desktop's name, by its number. */
-export const DESKTOP_NAMES: readonly string[] = [
-  'VSCode IDE',
-  'Desktop 95',
-  'Desktop 2000',
-  'DOS Norton Commander',
-  'DOS Turbo C++ IDE',
-  'NetBeans IDE',
-];
-
 /**
  * Each desktop's short name, by its number, which a setup with no name of its own goes by and the starters
  * lead with. The full names stay on the Look page's cards, where there is room for them.
  */
 export const DESKTOP_SHORT_NAMES: readonly string[] = ['VSCode', 'Desktop 95', 'Desktop 2000', 'DOS', 'Turbo C++', 'NetBeans'];
-
-/** Each VS Code theme's name, by its number. */
-export const THEME_NAMES: readonly string[] = ['Dark', 'Light', 'Terminal', 'Cyberpunk', "Synthwave '84", 'Mono', 'Amber'];
-
-/** Each Desktop Theme's name, by its number. The pickers list Dark before Terminal, but the numbers stay as the watch keeps them. */
-export const DESKTOP_THEME_NAMES: readonly string[] = ['Classic', 'Terminal', 'Dark', 'Amber'];
 
 /** The look the watch wears with nothing saved: VS Code in Dark, every other desktop Classic, and every slot on Default. */
 export const DEFAULT_LOOK: RuntimeLook = { desktop: 0, theme: 0, desktopTheme: 0, slots: [0, 0, 0, 0] };

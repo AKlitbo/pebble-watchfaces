@@ -11,50 +11,42 @@ import buildConfig from '../../paf/ts/pkjs/config-builder';
 import { nightScheduleRows } from '../../paf/ts/clay/night-schedule-rows';
 import { pluginPanelRows } from '../../paf/ts/readings/plugin-panels';
 import type { ClayOption } from '../../paf/ts/clay/types';
+import { DESKTOP_NAMES, DESKTOP_THEME_NAMES, DESKTOP_THEME_ORDER, READOUTS, THEME_NAMES } from './look-names';
 
-// what a readout slot can show, grouped the way the dropdown lists them. each value is the watch's
-// ReadoutId, so these are never renumbered
-const READOUTS = [
-  { 'label': 'Default', 'value': 0 },
-  {
-    'label': 'Weather',
-    'value': [
-      { 'label': 'Weather', 'value': 1 },
-      { 'label': 'Temperature', 'value': 2 },
-      { 'label': 'High and Low', 'value': 5 },
-      { 'label': 'Feels Like', 'value': 6 },
-      { 'label': 'Humidity', 'value': 7 },
-      { 'label': 'Wind', 'value': 8 },
-      { 'label': 'UV Index', 'value': 9 },
-      { 'label': 'Rain Chance', 'value': 10 },
-      { 'label': 'Pressure', 'value': 11 },
-      { 'label': 'Dew Point', 'value': 12 },
-      { 'label': 'Sunrise', 'value': 13 },
-      { 'label': 'Sunset', 'value': 14 },
-    ],
-  },
-  {
-    'label': 'Health',
-    'value': [
-      { 'label': 'Heart Rate', 'value': 3 },
-      { 'label': 'Steps', 'value': 4 },
-      { 'label': 'Distance (Kilometres)', 'value': 22 },
-      { 'label': 'Distance (Miles)', 'value': 23 },
-      { 'label': 'Sleep', 'value': 15 },
-      { 'label': 'Calories', 'value': 16 },
-      { 'label': 'Active Time', 'value': 17 },
-    ],
-  },
-  {
-    'label': 'Clock',
-    'value': [
-      { 'label': 'Next Alarm', 'value': 18 },
-      { 'label': 'Week Number', 'value': 19 },
-      { 'label': 'Day of Year', 'value': 20 },
-    ],
-  },
-  { 'label': 'Nothing', 'value': 21 },
-];
+/** What a readout slot can show, with each group's readouts gathered under it in the order the table lists them. */
+function readoutOptions(): ClayOption[] {
+  const options: unknown[] = [];
+  const groups = new Map<string, { label: string; value: unknown[] }>();
+
+  for (const readout of READOUTS) {
+    const option = { 'label': readout.name, 'value': readout.id };
+
+    if (!readout.group) {
+      options.push(option);
+      continue;
+    }
+
+    let group = groups.get(readout.group);
+
+    if (!group) {
+      group = { 'label': readout.group, 'value': [] };
+      groups.set(readout.group, group);
+      options.push(group);
+    }
+
+    group.value.push(option);
+  }
+
+  // Clay and the framework both read grouped options, which ClayOption has no shape for
+  return options as ClayOption[];
+}
+
+const READOUT_OPTIONS = readoutOptions();
+
+/** A list of names as a select's options, each valued by its number. */
+function namedOptions(names: readonly string[], order: readonly number[] = names.map((_name, value) => value)) {
+  return order.map((value) => ({ 'label': names[value], 'value': value }));
+}
 
 /** One readout slot's dropdown, which starts on what the desktop shows there. */
 function slot(number: number) {
@@ -63,8 +55,7 @@ function slot(number: number) {
     'messageKey': `APPEARANCE_SLOT_${number}`,
     'label': `Slot ${number}`,
     'defaultValue': 0,
-    // Clay and the framework both read grouped options, which ClayOption has no shape for
-    'options': READOUTS as unknown as ClayOption[],
+    'options': READOUT_OPTIONS,
     // the settings app saves a pick past the list for each plugin readout's watch number
     'pluginPicks': true,
   };
@@ -86,14 +77,7 @@ const config = buildConfig({
       'messageKey': 'APPEARANCE_DESKTOP',
       'label': 'Desktop',
       'defaultValue': 0,
-      'options': [
-        { 'label': 'VSCode IDE', 'value': 0 },
-        { 'label': 'Desktop 95', 'value': 1 },
-        { 'label': 'Desktop 2000', 'value': 2 },
-        { 'label': 'DOS Norton Commander', 'value': 3 },
-        { 'label': 'DOS Turbo C++ IDE', 'value': 4 },
-        { 'label': 'NetBeans IDE', 'value': 5 },
-      ],
+      'options': namedOptions(DESKTOP_NAMES),
     },
     // only VS Code has themes, and a setup keeps its choice while it wears another desktop
     {
@@ -101,30 +85,16 @@ const config = buildConfig({
       'messageKey': 'APPEARANCE_THEME',
       'label': 'Editor Theme',
       'defaultValue': 0,
-      'options': [
-        { 'label': 'Dark', 'value': 0 },
-        { 'label': 'Light', 'value': 1 },
-        { 'label': 'Terminal', 'value': 2 },
-        { 'label': 'Cyberpunk', 'value': 3 },
-        { 'label': "Synthwave '84", 'value': 4 },
-        { 'label': 'Mono (Black & White)', 'value': 5 },
-        { 'label': 'Amber', 'value': 6 },
-      ],
+      'options': namedOptions(THEME_NAMES),
     },
     // every other desktop has a Classic, a Dark, a Terminal, and an Amber look, kept apart from the VS
-    // Code theme so each choice survives a switch between desktops. each value is the watch's
-    // DesktopTheme, so these are never renumbered
+    // Code theme so each choice survives a switch between desktops
     {
       'type': 'select',
       'messageKey': 'APPEARANCE_DESKTOP_THEME',
       'label': 'Desktop Theme',
       'defaultValue': 0,
-      'options': [
-        { 'label': 'Classic', 'value': 0 },
-        { 'label': 'Dark', 'value': 2 },
-        { 'label': 'Terminal', 'value': 1 },
-        { 'label': 'Amber', 'value': 3 },
-      ],
+      'options': namedOptions(DESKTOP_THEME_NAMES, DESKTOP_THEME_ORDER),
     },
   ],
   layoutSections: [

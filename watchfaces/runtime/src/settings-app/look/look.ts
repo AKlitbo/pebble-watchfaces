@@ -9,7 +9,8 @@ import { setupName } from '../../../paf/plugins/settings/app/library/setups';
 import type { Page, Row, Section } from '../../../paf/plugins/settings/app/rows/page';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import { DESKTOP_BATTERY } from '../data/desktop-colours.g';
-import { DESKTOP_NAMES, DESKTOP_THEME_NAMES, DESKTOP_VSCODE, THEME_NAMES } from '../model/look';
+import { DESKTOP_NAMES, DESKTOP_THEME_NAMES, DESKTOP_THEME_ORDER, THEME_NAMES } from '../../pkjs/look-names';
+import { DESKTOP_VSCODE } from '../model/look';
 import type { RuntimeLook } from '../model/look';
 import { SETUP_RULES } from '../model/setups';
 import type { LookPictures } from './pictures';
@@ -39,9 +40,6 @@ export const STYLE_KEYS = ['BATTERY_DISPLAY'];
 
 /** The Battery row's key. */
 const BATTERY_KEY = 'BATTERY_DISPLAY';
-
-// the pickers list Dark before Terminal, as the Clay page did, while the numbers stay the watch's
-const DESKTOP_THEME_ORDER: readonly number[] = [0, 2, 1, 3];
 
 /**
  * The badge on the Desktop and theme sections, which says which setup the page is editing by the name the Setups pill

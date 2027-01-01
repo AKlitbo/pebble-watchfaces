@@ -65,8 +65,5 @@ export function runtimeModel(): FaceModel<RuntimeFace, RuntimeChange> {
     },
     apply: (face, change) => applyChange(face, change),
     offersUndo: (change) => TAKES_AWAY.includes(change.type),
-    givesWay: (change) => TAKES_AWAY.includes(change.type),
-    // the opening line is a plain one that goes by itself, so there is no staying toast to keep
-    keepsToast: () => true,
   };
 }

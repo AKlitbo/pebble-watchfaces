@@ -24,7 +24,7 @@ import { pluginTabActions, waitingPicks, withPluginsBadge } from '../../paf/plug
 import { SettingsPage } from '../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
 import { BuildProvider } from './build/build.tsx';
 import { SlotSheet } from './build/slot-sheet.tsx';
-import { WatchSection } from './build/watch.tsx';
+import { SlotsSection, WatchSection } from './build/watch.tsx';
 import { FIRST_PAGE, MODEL, NAME, UUID } from './face';
 import type { RuntimeAction, RuntimeState } from './face';
 import { LookPage } from './look/look.tsx';
@@ -106,7 +106,7 @@ export function RuntimeApp() {
           resting={state.editing !== null}
           undoWorks={state.history.past.length > 0 && pluginCanStep(state, 'undo')}
           watch={{ view: <WatchSection />, pinned: false, card }}
-          home={null}
+          home={<SlotsSection />}
           tabs={withPluginsBadge(TABS, waitingPicks(PAGE_PORTS, store.doc.face, state.open, store.catalogue).length)}
           opensOn={FIRST_PAGE}
           pages={pages}
