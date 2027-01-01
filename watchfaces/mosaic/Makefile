@@ -1,9 +1,8 @@
 # host specs for the family's own C, run from this folder in WSL or any Linux with a C compiler
 # `make spec` builds each spec as its own Unity program and runs it, and stops at the first one that fails
 
-# paf leaves the framework's tests out of paf/, so Unity comes from a framework checkout
-# the default is the framework repo cloned beside this one, and CI passes the copy at the pinned tag
-UNITY ?= ../../../pebble-app-framework/tests/c/spec/unity
+# Unity ships with the framework, so paf puts it in paf/
+UNITY ?= paf/tools/c-spec/unity
 CFLAGS = -std=c11 -Wall -Wextra -Werror
 BUILD = targets/spec
 
@@ -27,7 +26,7 @@ SPECS = look_string layout_places wind_arrow round_rows_gridlock round_rows_side
 spec: $(SPECS)
 
 unity:
-	@test -f $(UNITY)/unity.c || { echo "no Unity at $(UNITY). Pass UNITY=<framework>/tests/c/spec/unity"; exit 1; }
+	@test -f $(UNITY)/unity.c || { echo "no Unity at $(UNITY). Run paf sync first"; exit 1; }
 	@mkdir -p $(BUILD)/inc
 	@ln -sfn $(CURDIR)/core/c $(BUILD)/inc/mosaic
 

@@ -64,7 +64,7 @@ paf typecheck
 paf check              # verify generated Clay components, icons, thumbnails, and theme previews are current
 ```
 
-CI also runs Mosaic's C specs. Run them with `make spec` in `watchfaces/mosaic` from WSL. Unity is picked up from a framework checkout beside this repo, or set `UNITY=<framework>/tests/c/spec/unity`.
+CI also runs Mosaic's C specs. Run them with `make spec` in `watchfaces/mosaic` from WSL. They build against the Unity that paf puts in the unit's `paf/`.
 
 Use `paf pin <unit> <tag>` to move a unit to another framework release. It prints breaking changes between the two tags first.
 
