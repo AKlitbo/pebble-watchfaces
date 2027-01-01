@@ -15,6 +15,7 @@ import type { Action, PageName, State } from '../store/store';
 import { AppFrame } from '../../../paf/plugins/settings/app/app.tsx';
 import type { PageDef } from '../../../paf/plugins/settings/app/app.tsx';
 import { Section } from '../../../paf/plugins/settings/app/components/section/section.tsx';
+import { ClearAll } from '../../../paf/plugins/settings/app/components/section/clear-all.tsx';
 import { Appearance } from '../components/appearance/appearance.tsx';
 import { backupApp } from '../../../paf/plugins/settings/app/backup/backup';
 import { LayoutsSheet } from '../components/layouts-sheet/layouts-sheet.tsx';
@@ -26,10 +27,7 @@ import { headerBar, placedPicture } from '../components/panel-picture/panel-pict
 import type { Picture } from '../components/panel-picture/panel-picture.ts';
 import { PickSheet } from '../../../paf/plugins/settings/app/plugins/pick-sheet/pick-sheet.tsx';
 import { pluginEditorCover, pluginsPage } from '../../../paf/plugins/settings/app/plugins/plugins-page.tsx';
-import { SettingsCard } from '../../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
-import { inSettingsOrder } from '../../../paf/plugins/settings/app/rows/settings-page/settings-order.ts';
-import { BackupCard } from '../../../paf/plugins/settings/app/backup/backup-card.tsx';
-import { FaceRows, holdsFlipped } from './face-rows.tsx';
+import { SettingsPage } from '../../../paf/plugins/settings/app/rows/settings-page/settings-page.tsx';
 import { ShareSheet } from '../components/share-sheet/share-sheet.tsx';
 import { WatchPin, WatchPreview } from '../components/watch-preview/watch-preview.tsx';
 import { MosaicPlugins } from './plugin-ports.tsx';
@@ -59,7 +57,7 @@ const SHEETS = {
  */
 export function App() {
   const app = useApp();
-  const { state, face, doc } = app.store;
+  const { state, face, doc, change } = app.store;
   const editing = state.editing !== null;
   const top = editing ? 'editor' : state.page;
   const pages: PageDef[] = [
@@ -90,7 +88,7 @@ export function App() {
         home={
           // its header scrolls away under the pinned watch, so the riding watch is the only bar over the tiles
           <div class="app-add" inert={app.wide && top !== null}>
-            <Section id="add" title="Add Panels">
+            <Section id="add" title="Add Panels" action={<ClearAll disabled={doc.layouts[state.open].blocks.length === 0} onClear={() => change({ type: 'clearAll', layout: state.open })} />}>
               <Palette onPress={app.start} onActivate={app.activate} />
             </Section>
           </div>
@@ -110,26 +108,12 @@ export function App() {
 
 /**
  * The Settings page, the page's remaining sections in the shell's Settings order and then the Backup card with
- * mosaic's groups. A section with a flipped switch gets mosaic's own card, and the rest the shell's. The page
- * stays mounted under Build once opened, so a drag on the builder never redraws it.
+ * mosaic's groups. The page stays mounted under Build once opened, so a drag on the builder never redraws it.
  */
 const MosaicSettings = memo(function MosaicSettingsView({ sections }: { sections: PageSection[] }) {
   const { face, backup } = useStore();
 
-  return (
-    <>
-      {inSettingsOrder(sections).map((section) =>
-        holdsFlipped(face, section) ? (
-          <Section key={section.id} id={section.id} title={section.title}>
-            <FaceRows section={section} />
-          </Section>
-        ) : (
-          <SettingsCard key={section.id} section={section} />
-        )
-      )}
-      <BackupCard app={backupApp(face.name, face.uuid)} backup={backup} />
-    </>
-  );
+  return <SettingsPage sections={sections} backup={{ app: backupApp(face.name, face.uuid), backup }} />;
 });
 
 /** How far the ghost's hint keeps from the edge of the screen, in px. */

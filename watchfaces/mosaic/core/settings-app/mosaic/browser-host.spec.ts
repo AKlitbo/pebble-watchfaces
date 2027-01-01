@@ -47,7 +47,7 @@ function phoneDoc(): MosaicDoc {
   const read = readDoc(face, page, {});
   let doc = read.face;
 
-  doc = applyChange(face, doc, { type: 'clear', layout: doc.day }).doc;
+  doc = applyChange(face, doc, { type: 'clearAll', layout: doc.day }).doc;
   doc = applyChange(face, doc, { type: 'savePanel', panel: { id: 'p1', name: 'Living Room', size: '1x2', style: 'big', header: 'name', ownText: '', colours, from } }).doc;
   doc = applyChange(face, doc, { type: 'savePanel', panel: { id: 'p2', name: 'Complication 2', size: '1x2', style: 'big', header: 'name', ownText: '', colours, complication: 2 } }).doc;
   doc = applyChange(face, doc, { type: 'place', layout: doc.day, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 }).doc;

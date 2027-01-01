@@ -11,12 +11,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added a picture of your layout in each theme to the theme buttons on the Look page, and a sample panel in the picked header font and panel corners at the top of the Style card.
 - Added a line under a panel's move arrows on the settings page saying why they are greyed out when no spot beside it is free.
 - Added a line under an unassigned complication saying where to assign it.
+- Added Clear All beside Add Panels on the settings page, which takes every panel off the open layout, with Undo.
 
 ### Changed
 
 - Moved Custom Face Colours and the hour pointer's icon switches to a Face card of their own on the Look page.
 - Put the layout starters on the settings page under a Start Fresh heading, which says a starter keeps the layout's name.
-- Put Replace With first on an empty layout in the Layouts sheet, ahead of Name and Use For.
+- Put Replace With first on an empty layout in the Layouts sheet, with Name and Use For greyed out until something is on it.
+- Made Clear in the Layouts sheet empty the layout whole, taking its name and its Night and Quiet Time jobs too. It is greyed out on the Day layout.
+- Put Date Format ahead of Time Format in the Clock settings, with fuller help lines.
+- Changed a panel for an unassigned complication to read UNASSIGNED on the watch, in place of NOT AVAILABLE.
 - Moved the Animations card on the Settings page to between Health and Bluetooth.
 - Renamed Reduce Motion to Animations, a switch that is on while the reel scrolls. Your choice carries over.
 

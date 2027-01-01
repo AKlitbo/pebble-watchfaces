@@ -50,7 +50,7 @@ function edit(doc: MosaicDoc, change: Change | ShellChange): MosaicDoc {
 function workedDoc(): MosaicDoc {
   let doc = readDoc(face, page, {});
 
-  doc = edit(doc, { type: 'clear', layout: doc.face.day });
+  doc = edit(doc, { type: 'clearAll', layout: doc.face.day });
   doc = edit(doc, { type: 'savePanel', panel: HOME });
   doc = edit(doc, { type: 'place', layout: doc.face.day, tile: { kind: 'plugin', panel: 'p1' }, row: 0, col: 0 });
   doc = edit(doc, { type: 'place', layout: doc.face.day, tile: { kind: 'module', module: 3, size: '2x2' }, row: 1, col: 0 });
@@ -247,7 +247,7 @@ describe('what a backup brings to this face and this watch', () => {
   test('leaves out a panel the round watch does not show, and names it', () => {
     let made = readDoc(face, page, {});
 
-    made = edit(made, { type: 'clear', layout: made.face.day });
+    made = edit(made, { type: 'clearAll', layout: made.face.day });
     made = edit(made, { type: 'place', layout: made.face.day, tile: { kind: 'module', module: 5, size: '1x2' }, row: 0, col: 0 });
 
     const file = roundTrip(made);

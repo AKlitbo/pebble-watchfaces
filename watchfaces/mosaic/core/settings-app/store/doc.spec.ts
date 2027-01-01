@@ -205,6 +205,44 @@ describe('jobs', () => {
   });
 });
 
+describe('clear and clear all', () => {
+  /** A doc whose second layout is named Work, wears a panel, and does the night and Quiet Time jobs. */
+  function workDoc(): MosaicFace {
+    const doc = docWith('2,0,0,2,1');
+
+    doc.layouts[1] = { ...doc.layouts[1], name: 'Work', blocks: placedFrom(face.parse('3,0,0,2,1')) };
+
+    return { ...doc, night: 1, quiet: 1 };
+  }
+
+  /** A cleared layout that kept its name and jobs would send the watch an empty grid for the night under its old name. */
+  test('empties a layout whole, its name and jobs with its panels', () => {
+    const doc = workDoc();
+
+    const result = applyChange(face, doc, { type: 'clear', layout: 1 }).doc;
+
+    expect([result.layouts[1].blocks, result.layouts[1].name, result.night, result.quiet]).toEqual([[], '', -1, -1]);
+  });
+
+  /** The watch always wears a Day layout, so clearing it would leave the watch nothing to show by day. */
+  test('refuses to clear the Day layout', () => {
+    const doc = workDoc();
+
+    const result = applyChange(face, doc, { type: 'clear', layout: 0 });
+
+    expect(result.doc).toBe(doc);
+  });
+
+  /** Clear All on Build only takes the panels off, so the layout keeps the name and the jobs the wearer gave it. */
+  test('takes every panel off and keeps the name and jobs', () => {
+    const doc = workDoc();
+
+    const result = applyChange(face, doc, { type: 'clearAll', layout: 1 });
+
+    expect([result.doc.layouts[1].blocks, result.doc.layouts[1].name, result.doc.night, result.note]).toEqual([[], 'Work', 1, 'Cleared every panel']);
+  });
+});
+
 describe('panelLook', () => {
   const reduce = makeReducer(face);
 

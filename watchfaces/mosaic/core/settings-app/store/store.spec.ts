@@ -230,11 +230,11 @@ describe('the opening toast', () => {
     expect(result).toEqual(opened().toast);
   });
 
-  /** Clearing a layout under the opening line would lose its Undo, and that clear takes a whole layout away. */
+  /** Clearing a layout under the opening line would lose its Undo, and Clear All takes every panel away. */
   test('gives way to a change that takes something away, with its Undo', () => {
-    const result = reduce(opened(), { type: 'change', change: { type: 'clear', layout: 0 } }).toast;
+    const result = reduce(opened(), { type: 'change', change: { type: 'clearAll', layout: 0 } }).toast;
 
-    expect(result).toEqual({ text: 'Cleared the layout', undo: true });
+    expect(result).toEqual({ text: 'Cleared every panel', undo: true });
   });
 
   /** A stray Remove and its Undo would otherwise cost the wearer the only way back to their old colours. */

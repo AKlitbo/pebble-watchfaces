@@ -2,13 +2,11 @@ import moduleMeta, { thumbnailSizes } from './clay/module-meta';
 import vibrantByType from './clay/vibrant.g';
 import layoutPresets from '../data/layout-presets.json';
 import type { ClayConfigItem } from '../../../paf/ts/clay/types';
-import { heading, toggle } from '../../../paf/ts/pkjs/config-rows';
+import { heading, select, toggle } from '../../../paf/ts/pkjs/config-rows';
 import { healthSection } from '../../../core/pkjs/health-section';
-import { locationSection } from '../../../paf/ts/pkjs/config-builder';
+import { bluetoothSection, clockSection, locationSection } from '../../../paf/ts/pkjs/config-builder';
 import { weatherSection } from '../../../core/pkjs/weather-section';
-import { clockSection } from '../../../core/pkjs/clock-section';
 import { layoutSection } from '../../../core/pkjs/layout-section';
-import { bluetoothSection } from '../../../core/pkjs/bluetooth-section';
 import { phoneSection } from '../../../core/pkjs/phone-section';
 import { moduleOptions } from '../../../core/pkjs/module-options';
 import { PLUGIN_FIRST_ID, headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
@@ -76,18 +74,32 @@ const config = [
     items: [
       heading('Animations'),
       // the settings app shows this switch the other way round, so it reads on while Reduce Motion is off
-      toggle('APPEARANCE_REDUCE_MOTION', 'Animations',
-        'Scrolls the reel to each new minute. Turned off, the reel jumps straight there.', false),
+      {
+        ...toggle('APPEARANCE_REDUCE_MOTION', 'Animations',
+          'Scrolls the reel to each new minute. Turned off, the reel jumps straight there.', false),
+        inverted: true,
+      },
     ],
   },
-  clockSection({ dateFormat: '%b %d', weekStartHelp: 'The first day of the week for the Weekday Dots panel.' }),
+  clockSection({
+    date: { default: '%b %d' },
+    clock: { timeZone: true, beats: false },
+    hourlyVibe: {},
+    clockItems: [
+      select('CLOCK_WEEK_START', 'Week Starts On', [
+        { label: 'Sunday', value: 0 },
+        { label: 'Monday', value: 1 },
+      ], 0, 'The first day of the week for the Weekday Dots panel.'),
+    ],
+  }),
   weatherSection(),
   // straight under Weather, since every row in it only feeds the weather
   // GPS starts on, so a fresh watch has weather wherever the wearer is
   locationSection({ location: { gpsDefault: true } }) as ClayConfigItem,
   phoneSection(),
   healthSection(),
-  bluetoothSection(),
+  // Show Connection Icon sits with the pointer's look above
+  bluetoothSection({ bluetooth: { icon: false } }),
 ];
 
 export default config;

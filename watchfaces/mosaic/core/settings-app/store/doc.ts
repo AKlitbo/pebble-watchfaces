@@ -82,7 +82,10 @@ export type Change =
   | { type: 'remove'; layout: number; id: string }
   | { type: 'resize'; layout: number; id: string; size: SizeKey }
   | { type: 'start'; layout: number; starter: string }
+  /** Clear in the Layouts sheet, which empties the layout whole, its name and jobs with its panels. */
   | { type: 'clear'; layout: number }
+  /** Clear All on Build, which takes every panel off the layout and keeps the rest. */
+  | { type: 'clearAll'; layout: number }
   | { type: 'rename'; layout: number; name: string }
   | { type: 'theme'; layout: number; theme: number }
   | { type: 'role'; role: LayoutRole; layout: number }
@@ -605,8 +608,22 @@ export function applyChange(face: FaceSetup, doc: MosaicFace, change: Change): O
       return { doc: withLayout(doc, change.layout, { blocks }), note: NOTES.started(name) };
     }
 
-    case 'clear':
-      return { doc: withLayout(doc, change.layout, { blocks: [] }), note: NOTES.cleared };
+    case 'clear': {
+      // the watch always wears a Day layout, so the job has to go to another one first
+      if (change.layout === doc.day) {
+        return { doc };
+      }
+
+      // the layout goes back to empty whole, so a job it held goes with its panels and its name
+      const cleared = withLayout(doc, change.layout, { blocks: [], name: '' });
+
+      cleared.night = doc.night === change.layout ? ROLE_NONE : doc.night;
+      cleared.quiet = doc.quiet === change.layout ? ROLE_NONE : doc.quiet;
+      return { doc: cleared, note: NOTES.cleared };
+    }
+
+    case 'clearAll':
+      return doc.layouts[change.layout].blocks.length === 0 ? { doc } : { doc: withLayout(doc, change.layout, { blocks: [] }), note: NOTES.clearedAll };
 
     case 'rename': {
       const name = cleanName(change.name);

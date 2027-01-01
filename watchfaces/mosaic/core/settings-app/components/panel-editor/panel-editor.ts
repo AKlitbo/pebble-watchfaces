@@ -16,7 +16,6 @@ import { headerlessAt } from '../../theme/model';
 import type { PanelColours } from '../../../../paf/ts/readings/plugin-panels';
 import { moduleOf } from '../../model/catalogue';
 import { flagOn } from '../../theme/codec';
-import { complicationIs } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import { panelSizes } from '../../store/doc';
 import { sizeKey } from '../../layout/grid';
 import type { Change, PanelLook, Placed } from '../../store/doc';
@@ -236,7 +235,7 @@ function raise(raised: { current: number }, by: number): void {
  * @return The sheet's state and actions, or null once the panel is gone.
  */
 export function usePanelEditor() {
-  const { face, offered, doc, state, catalogue, shape, dispatch, change } = useStore();
+  const { face, offered, doc, state, shape, dispatch, change } = useStore();
   // the id of the panel whose colours are open, so another panel's sheet never opens on the picker
   const [picking, setPicking] = useState<string | null>(null);
   const layout = state.open;
@@ -284,7 +283,6 @@ export function usePanelEditor() {
     colours,
     coloursOpen: picking === block.id,
     setPanelColours: (next: PanelColours) => look({ colours: next }),
-    complication: panel && panel.complication !== undefined ? { number: panel.complication, is: complicationIs(catalogue, panel.complication) } : null,
     steps,
     // with every arrow greyed out the card says why
     stepHelp: steps.some((each) => each.to) ? null : NO_STEP_HELP,

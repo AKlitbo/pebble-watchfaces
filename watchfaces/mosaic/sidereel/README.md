@@ -38,7 +38,7 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 
 | Setting | What It Does |
 | :-- | :-- |
-| Watch | Tap a panel under **Add Panels** to drop it in the first free slot above or below the hour pointer, drag it where you want it, or tap an open slot for the panels that fit there, including a new plugin panel. Tap a placed panel to swap, resize, recolour, or remove it. |
+| Watch | Tap a panel under **Add Panels** to drop it in the first free slot above or below the hour pointer, drag it where you want it, or tap an open slot for the panels that fit there, including a new plugin panel. Tap a placed panel to swap, resize, recolour, or remove it. **Clear All** takes every panel off the open layout. |
 | Layouts | Tap the layout pill in the top bar to switch between your 5 layouts, rename the open one, replace it with a starter, or clear, import, or export it. |
 | Use For | Assigns the open layout to Day, Night, or Quiet Time. The watch always has a Day layout. Night and Quiet Time stay off until assigned. |
 | Swap Day & Night Layouts | Choose when the watch switches between Day and Night layouts: Never (default), At Sunset & Sunrise, or At Custom Times. |
@@ -72,8 +72,8 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 
 | Setting | What It Does |
 | :-- | :-- |
-| Time Format | System Default (default), 12-hour (`08:30` or `8:30`), or 24-hour (`20:30`). |
 | Date Format | Date style for the Date panel, such as `JUN 18` (default) or `2026-06-18`. |
+| Time Format | System Default (default), 12-hour (`08:30` or `8:30`), or 24-hour (`20:30`). |
 | Week Starts On | First day of the week for the Weekday Dots panel: Sunday (default) or Monday. |
 | Alternate Time Zone | Time shown on the **Time Zone 1** panel. Search a city or IANA zone (such as `Europe/London`), or enter `UTC` or an offset like `UTC+05:30`. |
 | Hourly Vibration | Short, Long, or Double vibration on the hour (default: None). Muted during Quiet Time. |

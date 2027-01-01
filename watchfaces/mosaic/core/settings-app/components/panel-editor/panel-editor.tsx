@@ -18,6 +18,7 @@ import { Flag } from '../../../../paf/plugins/settings/app/components/flag/flag.
 import { ModuleColourPicker } from '../appearance/appearance.tsx';
 import { FlagNote } from '../flag-note/flag-note.tsx';
 import { PanelColourPicker } from '../../../../paf/plugins/settings/app/plugins/editor/panel-colours.tsx';
+import { FollowsCard, editWords } from '../../../../paf/plugins/settings/app/plugins/follows-card/follows-card.tsx';
 import { sheetBox } from '../appearance/appearance.ts';
 import { usePinnable, useWide } from '../../../../paf/plugins/settings/app/wide';
 import { useLiftPanel, usePanelEditor } from './panel-editor.ts';
@@ -32,7 +33,7 @@ const STEP_ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
  */
 export function PanelEditor() {
   const editor = usePanelEditor();
-  const { doc } = useStore();
+  const { doc, catalogue } = useStore();
   // wide, the sheet sits beside the watch rather than over it, so the panel never needs lifting into view
   const wide = useWide();
   // the watch rides pinned only on an upright phone, so a short window scrolls the page as an unpinned one does
@@ -64,7 +65,7 @@ export function PanelEditor() {
         <div class="panel-editor-foot">
           {editor.panel && (
             <button type="button" class="panel-editor-foot-button is-primary" onClick={editor.editPlugin}>
-              {editor.complication ? 'Edit Complication' : 'Edit This Plugin Panel'}
+              {editWords(editor.panel)}
             </button>
           )}
           <button type="button" class="panel-editor-foot-button" onClick={editor.swap}>
@@ -116,20 +117,8 @@ export function PanelEditor() {
           </div>
         )}
 
-        {editor.complication && (
-          <div class="panel-editor-card">
-            <p class="panel-editor-line">
-              Follows Complication {editor.complication.number} · {editor.complication.is}
-            </p>
-            <p class="panel-editor-help">Pick what it shows in the Pebble app, under Settings, Plugins, Complications.</p>
-          </div>
-        )}
-
-        {editor.panel && !editor.complication && (
-          <div class="panel-editor-card">
-            <p class="panel-editor-line">A plugin panel. Its reading and header text are set in the plugin editor.</p>
-          </div>
-        )}
+        {/* the way into the editor stays in the foot, in view however far the sheet's lines run */}
+        {editor.panel && <FollowsCard panel={editor.panel} catalogue={catalogue} />}
 
         <div class="panel-editor-card" role="group" aria-label="Move">
           <h4 class="panel-editor-card-title">Move on the Watch</h4>

@@ -11,13 +11,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added a picture of your layout in each theme to the theme buttons on the Look page, and a sample panel in the picked header font and panel corners at the top of the Style card.
 - Added a line under a panel's move arrows on the settings page saying why they are greyed out when no spot beside it is free.
 - Added a line under an unassigned complication saying where to assign it.
+- Added Clear All beside Add Panels on the settings page, which takes every panel off the open layout, with Undo.
 
 ### Changed
 
 - Put the layout starters on the settings page under a Start Fresh heading, which says a starter keeps the layout's name.
 - Renamed the HRV settings heading to Heart Rate Variability, and each HRV limit's help now names its column on the HRV Tuning panel.
 - Made the Skip at Start help say that KEPT on the HRV Tuning panel counts each reading out of 100.
-- Put Replace With first on an empty layout in the Layouts sheet, ahead of Name and Use For.
+- Put Replace With first on an empty layout in the Layouts sheet, with Name and Use For greyed out until something is on it.
+- Made Clear in the Layouts sheet empty the layout whole, taking its name and its Night and Quiet Time jobs too. It is greyed out on the Day layout.
+- Put Date Format ahead of Time Format in the Clock settings, with fuller help lines.
+- Changed a panel for an unassigned complication to read UNASSIGNED on the watch, in place of NOT AVAILABLE.
 
 ### Fixed
 

@@ -4,11 +4,9 @@ import layoutPresets from '../data/layout-presets.json';
 import type { ClayConfigItem, ClayOption } from '../../../paf/ts/clay/types';
 import { select, heading } from '../../../paf/ts/pkjs/config-rows';
 import { healthSection } from '../../../core/pkjs/health-section';
-import { locationSection } from '../../../paf/ts/pkjs/config-builder';
+import { bluetoothSection, clockSection, locationSection } from '../../../paf/ts/pkjs/config-builder';
 import { weatherSection } from '../../../core/pkjs/weather-section';
-import { clockSection } from '../../../core/pkjs/clock-section';
 import { layoutSection } from '../../../core/pkjs/layout-section';
-import { bluetoothSection } from '../../../core/pkjs/bluetooth-section';
 import { phoneSection } from '../../../core/pkjs/phone-section';
 import { moduleOptions } from '../../../core/pkjs/module-options';
 import { PLUGIN_FIRST_ID, headerFontItem, panelColoursItem, panelStyleItem } from '../../../core/pkjs/appearance-rows';
@@ -60,8 +58,15 @@ const config = [
     ],
   },
   clockSection({
-    dateFormat: '%a %b %d',
-    weekStartHelp: 'The first day of the week on the Month Grid, Weekday Dots, and Week Progress panels.',
+    date: { default: '%a %b %d' },
+    clock: { timeZone: true, beats: false },
+    hourlyVibe: {},
+    clockItems: [
+      select('CLOCK_WEEK_START', 'Week Starts On', [
+        { label: 'Sunday', value: 0 },
+        { label: 'Monday', value: 1 },
+      ], 0, 'The first day of the week on the Month Grid, Weekday Dots, and Week Progress panels.'),
+    ],
   }),
   weatherSection(),
   // straight under Weather, so the plugin choice folds this card away right below the select that hides it
@@ -77,8 +82,6 @@ const config = [
         type: 'text',
         defaultValue: 'Next Event, Agenda, and Timeline are panels made for your calendar. They show events from a calendar plugin in the Pebble app. Calendar Enhanced + iCal adds your own iCal feeds.',
         pluginSourceRows: 'calendar',
-        // the settings app draws this as a button to our plugin's store page. Clay ignores the field
-        link: { label: 'Get Our Calendar Enhanced + iCal Plugin', url: 'https://apps.repebble.com/calendar-ical_22c2e12ca01244bfac7e2660' },
       },
       select('CALENDAR_VIBE_MODE', 'Event Reminders', CALENDAR_VIBE_MODE_OPTIONS, 0, 'Vibrates before timed events while a calendar panel is on your Day, Night, or Quiet Time layout. Stays quiet during Quiet Time.'),
       // each pattern shows only under the reminder modes that fire it
@@ -97,14 +100,13 @@ const config = [
         type: 'text',
         defaultValue: "Stock and Watchlist are panels made for your stocks. They show the first four tickers on a stock plugin's watchlist. Stocks + Crypto adds crypto, market status, and your own API key.",
         pluginSourceRows: 'stocks',
-        // the settings app draws this as a button to our plugin's store page. Clay ignores the field
-        link: { label: 'Get Our Stocks + Crypto Plugin', url: 'https://apps.repebble.com/stocks-crypto_aabbca2fe4f441deb2b5ace7' },
       },
     ],
   },
   phoneSection({ music: true }),
   healthSection({ hrv: true }),
-  bluetoothSection(),
+  // the face's Connection panel shows the link, so the page carries no icon switch
+  bluetoothSection({ bluetooth: { icon: false } }),
 ];
 
 export default config;

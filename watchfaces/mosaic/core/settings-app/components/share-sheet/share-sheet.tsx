@@ -3,19 +3,17 @@
 import { useStore } from '../../store/context';
 import { ShareSheet as ShellShareSheet } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.tsx';
 import { BackupShareSheet } from '../../../../paf/plugins/settings/app/backup/backup-share.tsx';
+import { entryShareWords } from '../../../../paf/plugins/settings/app/library/library-words';
+import { panelShareWords } from '../../../../paf/plugins/settings/app/plugins/panel-share.tsx';
+import type { ShareWords } from '../../../../paf/plugins/settings/app/components/share-sheet/share-sheet.tsx';
+import { LAYOUT_NOUN } from '../../layout/library';
 import { useMosaicShare } from './share-sheet.ts';
-import type { ShareKind } from './share-sheet.ts';
 
-/** The words for a page on the phone. A page in a browser keeps its words in BROWSER_WORDS where they differ. */
-const WORDS: Record<Exclude<ShareKind, 'backup'>, { name: string; out: string; in?: string }> = {
-  panels: { name: 'Panels', out: 'Send this text to someone, and they can paste it under Import Panels on their Plugins page.', in: 'Paste panels someone exported. A panel whose plugin you do not have yet is still kept.' },
-  layout: { name: 'Layout', out: 'Copy this to keep the layout or share it. Plugin panels stay behind, since they belong to this phone.', in: 'Paste a layout to put it on the open layout in place of what is there. Undo brings the old one back.' },
-  colours: { name: 'Colours', out: 'Copy this to keep the panel colours, headers, and borders, or share them.', in: 'Paste colours exported from Look. They replace every panel colour, header, and border, and Undo brings the old ones back.' },
-};
-
-/** The words that differ in a browser, which keeps its plugin panels apart from any phone. */
-const BROWSER_WORDS: Partial<Record<ShareKind, { out: string }>> = {
-  layout: { out: 'Copy this to keep the layout or share it. Plugin panels stay behind, since they belong to this browser.' },
+/** The panel colours' words, which only mosaic shares. */
+const COLOUR_WORDS: ShareWords = {
+  name: 'Colours',
+  out: 'Copy this to keep the panel colours, headers, and borders, or share them.',
+  in: 'Paste colours exported from Look. They replace every panel colour, header, and border, and Undo brings the old ones back.',
 };
 
 /**
@@ -32,7 +30,7 @@ export function ShareSheet() {
     return <BackupShareSheet />;
   }
 
-  const words = { ...WORDS[share.kind], ...(host.away ? BROWSER_WORDS[share.kind] : undefined) };
+  const words = share.kind === 'panels' ? panelShareWords() : share.kind === 'layout' ? entryShareWords(LAYOUT_NOUN, Boolean(host.away)) : COLOUR_WORDS;
 
   return <ShellShareSheet words={words} take={share.take} />;
 }

@@ -20,10 +20,10 @@ import { mosaicBackup } from '../store/backup';
  * only when it moves a plugin panel to another size. An add only has one when it brings its own line, as a Place
  * on the Plugins page does.
  */
-const OFFERS_UNDO: Change['type'][] = ['swap', 'remove', 'start', 'clear', 'deletePanel', 'appearance', 'importLayout', 'colours', 'flag', 'bringBack', 'library', 'resize', 'savePlace', 'add'];
+const OFFERS_UNDO: Change['type'][] = ['swap', 'remove', 'start', 'clear', 'clearAll', 'deletePanel', 'appearance', 'importLayout', 'colours', 'flag', 'bringBack', 'library', 'resize', 'savePlace', 'add'];
 
 /** The changes whose own line and Undo take the place of the opening Bring Back, the ones that take something away. */
-const GIVES_WAY: Change['type'][] = ['swap', 'remove', 'start', 'clear', 'deletePanel', 'importLayout', 'colours', 'library'];
+const GIVES_WAY: Change['type'][] = ['swap', 'remove', 'start', 'clear', 'clearAll', 'deletePanel', 'importLayout', 'colours', 'library'];
 
 /**
  * The model for one grid face.
