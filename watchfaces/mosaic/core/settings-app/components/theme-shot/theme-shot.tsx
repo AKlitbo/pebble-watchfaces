@@ -1,11 +1,15 @@
 /**
  * A small picture of the open layout in one theme, for a theme chip on the Look page. It draws the same panel
- * pictures as the watch on Build, at a scale that fits a chip, and nothing on it can be pressed.
+ * pictures as the watch on Build, at a scale that fits a chip, and nothing on it can be pressed. An empty layout
+ * draws the face's Default starter instead.
  */
 
+import { useMemo } from 'preact/hooks';
 import { scaled } from '../../model/shape';
 import { THEME_MONO_INVERSE } from '../../model/colours';
 import { useStore } from '../../store/context';
+import type { Placed } from '../../store/doc';
+import type { FaceSetup } from '../../face';
 import { usePicture } from '../../../../paf/plugins/settings/app/pictures/source';
 import { PanelPicture } from '../panel-picture/panel-picture.tsx';
 import { headerBar, placedPicture } from '../panel-picture/panel-picture.ts';
@@ -14,6 +18,13 @@ import './theme-shot.scss';
 
 /** How wide the picture is in page pixels, which fits three chips across a phone. */
 const SHOT_WIDTH = 64;
+
+/** The face's Default starter as placed panels, for the chips of an empty layout. */
+function starterBlocks(face: FaceSetup): Placed[] {
+  const preset = face.presets.default;
+
+  return preset === undefined ? [] : face.parse(preset).map((block, index) => ({ ...block, id: 'starter-' + index }));
+}
 
 /**
  * The open layout drawn in a theme.
@@ -29,7 +40,10 @@ export function ThemeShot({ theme }: { theme: number }) {
   const scale = SHOT_WIDTH / shape.width;
   // the pictures read the theme off the layout, so the open layout takes this chip's theme for them
   const themed = { ...store, doc: { ...doc, layouts: doc.layouts.map((layout, index) => (index === open ? { ...layout, theme } : layout)) } };
-  const blocks = doc.layouts[open].blocks;
+  const own = doc.layouts[open].blocks;
+  // an empty layout would leave every chip the same blank screen, so the chips draw the Default starter to
+  // still show each theme's colours
+  const blocks = useMemo(() => (own.length > 0 ? own : starterBlocks(face)), [own, face]);
   const bar = headerBar(face, blocks);
 
   return (

@@ -60,7 +60,8 @@ export const Appearance = memo(function AppearanceView({ section }: Props) {
   return (
     <div class="appearance">
       {/* the theme is the open layout's own, so the header says which layout is being styled. the picked chip
-          already says which theme, and each chip shows the open layout drawn in its theme */}
+          already says which theme, and each chip shows the open layout drawn in its theme, or the Default
+          starter while the layout is empty */}
       <Section id="look-theme" title="Theme" status={'On ' + look.layout}>
         <div class="appearance-chips" role="group" aria-label="Theme">
           {look.themes.map((theme) => (
