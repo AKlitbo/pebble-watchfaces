@@ -11,7 +11,6 @@
     "node": "^22.18.0 || >=24.2.0"
   },
   "scripts": {
-    "gen:glyphs": "node tools/glyphs/cut-glyphs.ts",
     "gen:settings-data": "node tools/settings-data/generate-settings-data.ts",
     "gen:settings-fonts": "python tools/settings-fonts.py",
     "test": "vitest run --config config/vitest.config.ts --passWithNoTests",

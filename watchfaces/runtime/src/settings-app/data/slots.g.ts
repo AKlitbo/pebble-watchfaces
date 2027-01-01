@@ -14,7 +14,7 @@ export interface Rect {
   h: number;
 }
 
-/** One size a value can be set in: its box and font. A font is a glyph sheet's name, which sheetFor takes. */
+/** One size a value can be set in: its box and font, by the font's resource name. */
 export interface Tier {
   rect: Rect;
   font: string;

@@ -32,17 +32,17 @@ import { useBuild } from './build.tsx';
 import { ALL, COMPLICATIONS, PLUGINS, chipsWith, countText, emptyText, isPanelChip, showAllText, tilesFor } from './palette';
 import type { Readout } from './readouts';
 import { PUT_BACK, defaultLine, slotTitle, slotViews } from './slots';
-import { PaintedTile, tileAspect, tileScale } from './painted.tsx';
+import { SlotTile, tileAspect, tileScale } from './screen.tsx';
 
 /**
  * A readout as the slot draws it in the look.
  *
- * @param props The readout and its name, the look and slot it is drawn in, the library and the phone's readings,
- *   and its scale, as PaintedTile takes it.
+ * @param props The readout, the look and slot it is drawn in, the library and the phone's readings, and its
+ *   scale, as SlotTile takes it.
  * @return The picture.
  */
-function TilePicture({ id, name, look, slot, words, scale }: { id: number; name: string; look: RuntimeLook; slot: number; words: PluginWords; scale?: number }) {
-  return <PaintedTile class="rb-tile-shot" readout={id} name={name} look={look} slot={slot} words={words} scale={scale} />;
+function TilePicture({ id, look, slot, words, scale }: { id: number; look: RuntimeLook; slot: number; words: PluginWords; scale?: number }) {
+  return <SlotTile class="rb-tile-shot" readout={id} look={look} slot={slot} words={words} scale={scale} />;
 }
 
 /**
@@ -54,7 +54,7 @@ function TilePicture({ id, name, look, slot, words, scale }: { id: number; name:
 function PanelPicture({ panel, look, slot, words }: { panel: PanelDef; look: RuntimeLook; slot: number; words: PluginWords }) {
   const show = useMemo(() => panelShow(panel, PLUGIN_PICK_FIRST, words.catalogue), [panel, words.catalogue]);
 
-  return <PaintedTile class="rb-tile-shot" readout={PLUGIN_PICK_FIRST} name={panel.name} look={look} slot={slot} words={words} show={show} />;
+  return <SlotTile class="rb-tile-shot" readout={PLUGIN_PICK_FIRST} look={look} slot={slot} words={words} show={show} />;
 }
 
 /** The widest the Now tile draws beside its name on a 360 px phone. */
@@ -98,7 +98,7 @@ export function SlotSheet() {
         key: 'readout-' + readout.id,
         title: readout.name,
         spoken: readout.name + (picked ? ', in this slot' : ''),
-        picture: <TilePicture id={readout.id} name={readout.name} look={look} slot={slot} words={words} />,
+        picture: <TilePicture id={readout.id} look={look} slot={slot} words={words} />,
         placed: false,
         noRoom: false,
         picked,
@@ -137,7 +137,7 @@ export function SlotSheet() {
     <Sheet title={slotTitle(slot)} onClose={build.closeSlot}>
       <div class="rb-sheet">
         <div class="rb-now">
-          <TilePicture id={here.shown} name={here.name} look={look} slot={slot} words={words} scale={tileScale(look.desktop, slot, NOW_MOST)} />
+          <TilePicture id={here.shown} look={look} slot={slot} words={words} scale={tileScale(look.desktop, slot, NOW_MOST)} />
           <span class="rb-now-text">
             <span class="rb-now-name">{here.name}</span>
             {here.isDefault && <span class="rb-now-tag">Default</span>}
@@ -151,7 +151,7 @@ export function SlotSheet() {
               .filter((other) => other.slot !== slot)
               .map((other) => (
                 <button key={other.slot} type="button" class="rb-swap" data-part="button" aria-label={slotTitle(other.slot) + ': ' + other.name} onClick={() => build.swap(other.slot)}>
-                  <TilePicture id={other.shown} name={other.name} look={look} slot={other.slot} words={words} scale={1} />
+                  <TilePicture id={other.shown} look={look} slot={other.slot} words={words} scale={1} />
                   <span class="rb-swap-name" aria-hidden="true">
                     {other.slot + 1 + ': ' + other.short}
                   </span>

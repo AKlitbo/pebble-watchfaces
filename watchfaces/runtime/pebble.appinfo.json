@@ -22,6 +22,8 @@
     "assets": {
       "vt323.woff2": "resources/settings/vt323.woff2",
       "runtime-mono.woff2": "resources/settings/runtime-mono.woff2",
+      "runtime-gothic.woff2": "resources/settings/runtime-gothic.woff2",
+      "runtime-gothic-bold.woff2": "resources/settings/runtime-gothic-bold.woff2",
       "cards": "resources/settings/cards",
       "watch": "resources/settings/watch",
       "readout-active.png": "resources/icons/readout-active.png",

@@ -1,12 +1,12 @@
 /**
  * The plugin pages' picture of a plugin readout: the slot as the open setup's desktop draws it, its label and
- * value set from the glyph sheets over the look's own screen, so the editor shows the pixels the wrist will.
+ * value set in the watch's fonts over the look's own screen, so the editor shows close to what the wrist will.
  */
 
 import { useMemo } from 'preact/hooks';
 import { useShell } from '../../../paf/plugins/settings/app/context.tsx';
 import type { PanelDef } from '../../../paf/ts/readings/plugin-panels';
-import { PaintedTile } from '../build/painted.tsx';
+import { SlotTile } from '../build/screen.tsx';
 import type { RuntimeAction, RuntimeState } from '../face';
 import type { RuntimeChange, RuntimeFace } from '../model/doc';
 import { firstFreeSlot } from '../model/apply';
@@ -58,7 +58,7 @@ export function PluginPreview({ panel, width, height }: { panel: PanelDef; width
 
   return (
     <span class="rp-preview" style={{ width: width + 'px', height: height + 'px' }}>
-      <PaintedTile class="rb-tile-shot" readout={PLUGIN_PICK_FIRST} name={panel.name} look={look} slot={slot} words={NO_PLUGINS} show={show} />
+      <SlotTile class="rb-tile-shot" readout={PLUGIN_PICK_FIRST} look={look} slot={slot} words={NO_PLUGINS} show={show} />
     </span>
   );
 }

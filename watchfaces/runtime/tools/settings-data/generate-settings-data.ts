@@ -19,10 +19,8 @@
  * still lands every shot in its place, and more than one folder can be passed, split by commas. A look
  * none of them shows stops the run. Without --shots the watch pictures on disk are kept as they are.
  *
- * Desktop 2000 draws its slots in the firmware's Gothic, which the face's build does not hold, so npm run
- * gen:glyphs cannot cut it. --firmware-fonts=<PebbleOS checkout> cuts each firmware font the slots use from the
- * checkout's resources into src/settings-app/data/system-glyphs.g.ts, through the glyph cut's own reader and
- * writer. The SDK's emulator carries these same fonts byte for byte. Without it that file is kept as it is.
+ * What Quiet Time changes in the status bar is placed against those same pictures, so the page draws only the
+ * pixels that change, already in place.
  *
  * Run it through npm run gen:settings-data after changing the desktop C, the previews, or the shots. A spec
  * makes everything again and checks the committed files match.
@@ -31,10 +29,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import sharp from 'sharp';
-import { CHARACTERS, sheetsText } from '../glyphs/cut-glyphs.ts';
-import { readPebbleFont } from '../glyphs/pebble-font.ts';
-import type { PebbleFont } from '../glyphs/pebble-font.ts';
-import { SHOT_COLOURS } from '../../paf/plugins/thumbnails/masks/shot-colours.ts';
+import { rgbFromHex } from '../../paf/plugins/thumbnails/masks/colours.ts';
+import type { Picture as Screen } from '../../paf/plugins/thumbnails/masks/scheme.ts';
+import { SHOT_COLOURS, rgbOfShot } from '../../paf/plugins/thumbnails/masks/shot-colours.ts';
 import { packPng, rgbaOf } from '../../paf/plugins/thumbnails/pack-thumbnails.ts';
 import { buildDesktopTable, enumKeys } from './desktops.ts';
 import type { DesktopTable, PrintedBattery, PrintedColours, PrintedLook, PrintedPixel, PrintedRect } from './desktops.ts';
@@ -46,7 +43,6 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 export const COLOURS_FILE = path.join(ROOT, 'src/settings-app/data/desktop-colours.g.ts');
 export const SLOTS_FILE = path.join(ROOT, 'src/settings-app/data/slots.g.ts');
 export const DATA_FILE = path.join(ROOT, 'src/settings-app/data/settings-data.g.ts');
-export const SYSTEM_GLYPHS_FILE = path.join(ROOT, 'src/settings-app/data/system-glyphs.g.ts');
 
 /** The card pictures and the Build watch pictures, from the face's root. */
 export const CARDS_DIR = 'resources/settings/cards';
@@ -88,12 +84,8 @@ export interface Generated {
   cards: Picture[];
   /** The Build watch pictures, only when shots were passed. */
   watch: Picture[] | null;
-  /** The firmware fonts' sheets, only when a PebbleOS checkout was passed. */
-  systemGlyphs: string | null;
   /** The looks in order, which the walk and the pictures follow. */
   looks: LookRef[][];
-  /** Every font a slot's value or label is set in, the face's own and the firmware's apart. */
-  fonts: { face: string[]; firmware: string[] };
 }
 
 /** The banner at the head of each generated file. */
@@ -216,8 +208,8 @@ function batteriesOf(table: DesktopTable, looks: LookRef[][]): PrintedBattery[] 
   });
 }
 
-/** What Quiet Time changes in a look's status bar pictures, as the page paints it. */
-interface QuietMarkText {
+/** What Quiet Time changes in a look's status bar pictures, as two grids over the box the change takes. */
+interface QuietGrids {
   x: number;
   y: number;
   palette: (number | null)[];
@@ -225,11 +217,19 @@ interface QuietMarkText {
   on: string[];
 }
 
+/** What the page draws for a look's Quiet Time mark: the pixels that change, in place on the empty screen. */
+interface QuietMarkText {
+  x: number;
+  y: number;
+  palette: (number | null)[];
+  on: string[];
+}
+
 /**
  * A look's Quiet Time mark as two grids over the box the change takes, one row a string: the pictures outside Quiet
  * Time and in it, each pixel a letter for its colour in the palette, or a full stop for one the pictures leave alone.
  */
-function quietMarkOf(mark: PrintedLook['quietMark']): QuietMarkText | null {
+function quietGridsOf(mark: PrintedLook['quietMark']): QuietGrids | null {
   if (!mark) {
     return null;
   }
@@ -269,9 +269,139 @@ function quietMarkOf(mark: PrintedLook['quietMark']): QuietMarkText | null {
   return { x, y, palette: palette.map(rgbOf), off: off.map((row) => row.join('')), on: on.map((row) => row.join('')) };
 }
 
+/** A 0xRRGGBB colour as 6 bit rgb, or -1 for see-through, which no screen pixel is. */
+function rgb6(colour: number | null): number {
+  return colour === null ? -1 : rgbFromHex('#' + colour.toString(16).padStart(6, '0'));
+}
+
+/** 6 bit rgb as 0xRRGGBB. */
+function rgb24(colour: number): number {
+  return (((colour >> 4) & 3) * 0x55 << 16) | (((colour >> 2) & 3) * 0x55 << 8) | ((colour & 3) * 0x55);
+}
+
+/** The colour most of some pixels show, or the fallback when there are none. */
+function mostOf(pixels: number[], fallback: number): number {
+  const counts = new Map<number, number>();
+
+  pixels.forEach((pixel) => counts.set(pixel, (counts.get(pixel) ?? 0) + 1));
+
+  return [...counts.entries()].reduce((most, each) => (each[1] > most[1] ? each : most), [fallback, 0])[0];
+}
+
+/**
+ * Where a Quiet Time mark's pictures sit on an empty screen: the shift along their row that puts every pixel of
+ * `off` on a pixel of its colour, and every pixel it leaves alone on some other colour, trying where the watch draws
+ * them first. A desktop with fixed pictures finds them there, and a taskbar tray, which packs its pictures beside the
+ * percentage, finds them further along. The pixels left alone keep a picture in one colour from matching a patch
+ * of that colour.
+ */
+function markShift(screen: Screen, grids: QuietGrids): number | null {
+  const palette = grids.palette.map(rgb6);
+  const cells: { x: number; y: number; colour: number | null }[] = [];
+
+  grids.off.forEach((row, y) => [...row].forEach((cell, x) => cells.push({ x, y, colour: cell === '.' ? null : palette[cell.charCodeAt(0) - 97] })));
+
+  const used = new Set(cells.map((cell) => cell.colour).filter((colour) => colour !== null));
+  const width = grids.off[0].length;
+  const fits = (shift: number) =>
+    grids.x + shift >= 0 &&
+    grids.x + shift + width <= screen.width &&
+    cells.every(({ x, y, colour }) => {
+      const pixel = screen.rgb[(grids.y + y) * screen.width + grids.x + shift + x];
+
+      return colour === null ? !used.has(pixel) : pixel === colour;
+    });
+
+  for (let step = 0; step <= screen.width; step++) {
+    if (fits(step)) {
+      return step;
+    }
+
+    if (step > 0 && fits(-step)) {
+      return -step;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * A look's Quiet Time mark placed on its empty screen, keeping only the pixels that change. A pixel the pictures
+ * give up goes back to the colour most of the box shows where neither picture draws, which joins the palette.
+ */
+function quietMarkOf(screen: Screen, grids: QuietGrids | null, stem: string): QuietMarkText | null {
+  if (!grids) {
+    return null;
+  }
+
+  const shift = markShift(screen, grids);
+
+  if (shift === null) {
+    throw new Error(`the Build watch picture for ${stem} shows its Quiet Time pictures nowhere along their row`);
+  }
+
+  const x = grids.x + shift;
+  const at = (cellX: number, cellY: number) => screen.rgb[(grids.y + cellY) * screen.width + x + cellX];
+  const bare: number[] = [];
+
+  grids.off.forEach((row, cellY) => [...row].forEach((cell, cellX) => cell === '.' && grids.on[cellY][cellX] === '.' && bare.push(at(cellX, cellY))));
+
+  const behind = rgb24(mostOf(bare, at(0, 0)));
+  const palette = [...grids.palette, behind];
+  const on = grids.on.map((row, cellY) => [...row].map((cell, cellX) => (cell === grids.off[cellY][cellX] ? '.' : cell === '.' ? String.fromCharCode(97 + palette.length - 1) : cell)).join(''));
+
+  return { x, y: grids.y, palette, on };
+}
+
 /** A Quiet Time mark as TypeScript, its palette written as 0xRRGGBB colours. */
 function markLiteral(mark: QuietMarkText | null): string {
-  return mark ? `{ x: ${mark.x}, y: ${mark.y}, palette: ${colourLiteral(mark.palette)}, off: ${JSON.stringify(mark.off)}, on: ${JSON.stringify(mark.on)} }` : 'null';
+  return mark ? `{ x: ${mark.x}, y: ${mark.y}, palette: ${colourLiteral(mark.palette)}, on: ${JSON.stringify(mark.on)} }` : 'null';
+}
+
+/**
+ * The colour behind a desktop's OFF, for the page to clear it with before it writes ON for Quiet Time: the one most
+ * of the word's box shows besides the OFF itself. Null on a desktop that names its status some other way.
+ */
+function quietGroundOf(screen: Screen, look: PrintedLook, colours: PrintedColours): number | null {
+  const word = look.quietWord;
+
+  if (!word || !word.font) {
+    return null;
+  }
+
+  const [x, y, w, h] = word.rect;
+  const off = rgb6(rgbOf(colours.statusOff));
+  const pixels: number[] = [];
+
+  for (let row = y; row < y + h; row++) {
+    for (let column = x; column < x + w; column++) {
+      const pixel = screen.rgb[row * screen.width + column];
+
+      if (pixel !== off) {
+        pixels.push(pixel);
+      }
+    }
+  }
+
+  return rgb24(mostOf(pixels, off));
+}
+
+/** A Build watch picture as 6 bit rgb a pixel. */
+async function screenOf(png: Buffer, stem: string): Promise<Screen> {
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const rgb = new Uint8Array(info.width * info.height);
+
+  for (let pixel = 0; pixel < rgb.length; pixel++) {
+    const colour = rgbOfShot((data[pixel * 3] << 16) | (data[pixel * 3 + 1] << 8) | data[pixel * 3 + 2]);
+
+    if (colour < 0) {
+      throw new Error(`the Build watch picture for ${stem} holds a colour no screenshot shows a Pebble colour as`);
+    }
+
+    rgb[pixel] = colour;
+  }
+
+  return { width: info.width, height: info.height, rgb };
 }
 
 /**
@@ -279,12 +409,15 @@ function markLiteral(mark: QuietMarkText | null): string {
  *
  * @param table What the printer read back.
  * @param looks Each desktop's looks.
+ * @param screens Each look's Build watch picture by its name, which the Quiet Time marks are placed on.
  * @return The TypeScript to write.
  */
-export async function coloursText(table: DesktopTable, looks: LookRef[][]): Promise<string> {
+export async function coloursText(table: DesktopTable, looks: LookRef[][], screens: Map<string, Screen>): Promise<string> {
   const colours = looks.map((refs) => refs.map((ref) => coloursOf(printed(table, ref).colours)));
   const batteries = batteriesOf(table, looks);
-  const marks = looks.map((refs) => refs.map((ref) => quietMarkOf(printed(table, ref).quietMark)));
+  const screen = (ref: LookRef) => screens.get(ref.stem) as Screen;
+  const marks = looks.map((refs) => refs.map((ref) => quietMarkOf(screen(ref), quietGridsOf(printed(table, ref).quietMark), ref.stem)));
+  const grounds = looks.map((refs) => refs.map((ref) => quietGroundOf(screen(ref), printed(table, ref), printed(table, ref).colours)));
 
   return format(
     [
@@ -317,7 +450,7 @@ export async function coloursText(table: DesktopTable, looks: LookRef[][]): Prom
       '/**',
       ' * Every look\'s colours, by desktop and then look: the VS Code theme for VS Code, the Desktop Theme for the',
       ' * rest. These are the watch\'s colours. An emulator shot shows each one a little off, as SHOT_COLOURS in the',
-      ' * thumbnails plugin gives, so a picture painted over a shot goes through that table.',
+      ' * thumbnails plugin gives, so anything the page draws over a shot goes through that table.',
       ' */',
       `export const DESKTOP_COLOURS: DesktopColours[][] = ${colourLiteral(colours)};`,
       '',
@@ -329,21 +462,25 @@ export async function coloursText(table: DesktopTable, looks: LookRef[][]): Prom
       '',
       '/**',
       ' * What Quiet Time changes in the status bar pictures each look draws, by desktop and then look, for the page to',
-      ' * paint over its empty screens, which are shot outside Quiet Time. `off` and `on` are the pictures outside Quiet',
-      ' * Time and in it over a box from x and y, one row a string, each pixel a letter for its colour in the palette or a',
-      ' * full stop for one they leave alone. The box sits where the watch puts it on a desktop with fixed pictures. A',
-      ' * taskbar tray packs its pictures beside the percentage, so the page finds `off` along its row. Null for a look',
-      ' * whose pictures do not change, such as one that names its status in words.',
+      ' * draw over its empty screens, which are shot outside Quiet Time. `on` covers a box from x and y, one row a',
+      ' * string, each pixel that changes a letter for its colour in the palette and each one that stays a full stop.',
+      ' * The box is where the empty screen shows the pictures, so a taskbar tray that packs them beside the percentage',
+      ' * has its box there. Null for a look whose pictures do not change, such as one that names its status in words.',
       ' */',
       'export interface QuietMark {',
       '  x: number;',
       '  y: number;',
       '  palette: Colour[];',
-      '  off: string[];',
       '  on: string[];',
       '}',
       '',
       `export const QUIET_MARKS: (QuietMark | null)[][] = [${marks.map((byLook) => '[' + byLook.map(markLiteral).join(', ') + ']').join(', ')}];`,
+      '',
+      '/**',
+      ' * The colour behind the OFF a desktop that names its status in words shows, by desktop and then look, which the',
+      ' * page clears it to before it writes ON for Quiet Time. Null on every other desktop.',
+      ' */',
+      `export const QUIET_GROUNDS: Colour[][] = ${colourLiteral(grounds)};`,
       '',
     ].join('\n')
   );
@@ -379,16 +516,15 @@ function inksOf(table: DesktopTable, looks: LookRef[][]): ('label' | 'value')[] 
 }
 
 /**
- * The slot table's text, and every font it names.
+ * The slot table's text.
  *
  * @param table What the printer read back.
  * @param looks Each desktop's looks.
  * @param forms The ReadoutForm enum's names.
- * @return The TypeScript to write, and the fonts.
+ * @return The TypeScript to write.
  */
-export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: string[]): Promise<{ text: string; fonts: string[] }> {
+export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: string[]): Promise<string> {
   const inks = inksOf(table, looks);
-  const fonts = new Set<string>();
 
   const desktops = looks.map((refs, desktop) => {
     const first = printed(table, refs[0]);
@@ -411,10 +547,6 @@ export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: 
       throw new Error(`desktop ${table.desktopKeys[desktop]} writes its Quiet Time word in a font slot the desktop leaves empty`);
     }
 
-    if (word && word.font) {
-      fonts.add(word.font);
-    }
-
     return {
       form: forms[first.form],
       defaults: first.defaults,
@@ -431,20 +563,14 @@ export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: 
             throw new Error(`desktop ${table.desktopKeys[desktop]}'s slot ${index + 1} has a tier in a font slot the desktop leaves empty`);
           }
 
-          fonts.add(tier.font);
-
           return { rect: rectOf(tier.rect), font: tier.font };
         });
 
-        if (slot.label.font) {
-          fonts.add(slot.label.font);
-        }
-
-        // the page sets one left aligned line cut with the trailing ellipsis. a value always is, since zone.c
-        // never sets its TextLayer's overflow and PebbleOS starts every one on the ellipsis. fill only differs
-        // from it at a newline, which no name holds
+        // the page sets each label and value as one left aligned line. a value always is, since zone.c never
+        // sets its TextLayer's overflow and PebbleOS starts every one on the ellipsis. fill only differs from it
+        // at a newline, which no name holds
         if (slot.align !== 'left' || slot.label.align !== 'left' || slot.label.overflow === 'wrap') {
-          throw new Error(`desktop ${table.desktopKeys[desktop]}'s slot ${index + 1} is not one left aligned line, which is all the page's text layout sets`);
+          throw new Error(`desktop ${table.desktopKeys[desktop]}'s slot ${index + 1} is not one left aligned line, which is all the page sets`);
         }
 
         return { tiers, label: { rect: rectOf(slot.label.rect), font: slot.label.font, ink: inks[desktop] } };
@@ -452,7 +578,7 @@ export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: 
     };
   });
 
-  const text = await format(
+  return format(
     [
       ...BANNER,
       '',
@@ -469,7 +595,7 @@ export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: 
       '  h: number;',
       '}',
       '',
-      '/** One size a value can be set in: its box and font. A font is a glyph sheet\'s name, which sheetFor takes. */',
+      '/** One size a value can be set in: its box and font, by the font\'s resource name. */',
       'export interface Tier {',
       '  rect: Rect;',
       '  font: string;',
@@ -529,8 +655,6 @@ export async function slotsText(table: DesktopTable, looks: LookRef[][], forms: 
       '',
     ].join('\n')
   );
-
-  return { text, fonts: [...fonts].sort() };
 }
 
 /** A card picture cut from its preview at full size, packed as a palette PNG when that keeps every pixel. */
@@ -629,30 +753,6 @@ export async function watchPictures(folders: string[], table: DesktopTable, look
   return Promise.all(refs.map(async (ref) => ({ file: `${WATCH_DIR}/${ref.stem}.png`, png: await packPng(found.get(ref.stem) as Buffer) })));
 }
 
-/**
- * The firmware fonts' sheets, cut from a PebbleOS checkout's resources by the glyph cut's reader and written
- * by its writer, with the characters it keeps.
- *
- * @param checkout The PebbleOS checkout.
- * @param fonts The firmware fonts, such as `GOTHIC_14`.
- * @return The text of system-glyphs.g.ts.
- */
-export function systemGlyphsText(checkout: string, fonts: string[]): string {
-  const read = new Map<string, PebbleFont>();
-
-  for (const font of fonts) {
-    const file = ['common', 'normal'].map((set) => path.join(checkout, 'resources', set, 'base', 'pbf', `${font}.pbf`)).find((candidate) => fs.existsSync(candidate));
-
-    if (!file) {
-      throw new Error(`${checkout} holds no ${font}.pbf under resources/common or resources/normal`);
-    }
-
-    read.set(font, readPebbleFont(new Uint8Array(fs.readFileSync(file))));
-  }
-
-  return sheetsText("// generated by tools/settings-data/generate-settings-data.ts --firmware-fonts from PebbleOS's own fonts, which the emulator carries byte for byte", read, CHARACTERS);
-}
-
 /** The value of a --name=value argument, or undefined. */
 function argument(args: string[], name: string): string | undefined {
   const found = args.find((arg) => arg.startsWith(`--${name}=`));
@@ -663,18 +763,20 @@ function argument(args: string[], name: string): string | undefined {
 /**
  * Makes every generated file and picture, writing nothing.
  *
- * @param options Shot folders for the Build watch pictures, and a PebbleOS checkout for the firmware fonts.
+ * @param options Shot folders for the Build watch pictures.
  * @return What to write.
  */
-export async function generate(options: { shots?: string[]; firmwareFonts?: string } = {}): Promise<Generated> {
+export async function generate(options: { shots?: string[] } = {}): Promise<Generated> {
   const table = buildDesktopTable();
   const looks = looksOf(table);
   const readoutH = fs.readFileSync(path.join(ROOT, 'src/c/readout/readout.h'), 'utf8');
   const forms = enumKeys(readoutH, 'ReadoutForm', 'READOUT_FORM_');
   const slots = await slotsText(table, looks, forms);
-  const faceFonts = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'pebble.appinfo.json'), 'utf8')).resources.media.map((entry: { name: string }) => entry.name));
-  const fonts = { face: slots.fonts.filter((font) => faceFonts.has(font)), firmware: slots.fonts.filter((font) => !faceFonts.has(font)) };
   const refs = looks.flat();
+  const watch = options.shots ? await watchPictures(options.shots, table, looks) : null;
+  // the Quiet Time marks go on the pictures this run writes, or on the ones on disk when it writes none
+  const pngs = watch ? watch.map((picture) => picture.png) : refs.map((ref) => fs.readFileSync(path.join(ROOT, WATCH_DIR, `${ref.stem}.png`)));
+  const screens = new Map(await Promise.all(refs.map(async (ref, index) => [ref.stem, await screenOf(pngs[index], ref.stem)] as const)));
   const cards = await Promise.all(refs.map(async (ref) => ({ file: `${CARDS_DIR}/${ref.stem}.png`, png: await cutCard(previewFile(ref, table.desktopKeys[ref.desktop])) })));
   const assets = { cards: CARDS_DIR, watch: WATCH_DIR };
   const data = await format(
@@ -690,14 +792,12 @@ export async function generate(options: { shots?: string[]; firmwareFonts?: stri
   );
 
   return {
-    colours: await coloursText(table, looks),
-    slots: slots.text,
+    colours: await coloursText(table, looks, screens),
+    slots,
     data,
     cards,
-    watch: options.shots ? await watchPictures(options.shots, table, looks) : null,
-    systemGlyphs: options.firmwareFonts ? systemGlyphsText(options.firmwareFonts, fonts.firmware) : null,
+    watch,
     looks,
-    fonts,
   };
 }
 
@@ -742,7 +842,7 @@ async function writePictures(dir: string, pictures: Picture[]): Promise<void> {
 /** Writes everything a run makes. */
 async function write(args: string[]): Promise<void> {
   const shots = argument(args, 'shots');
-  const generated = await generate({ shots: shots ? shots.split(',').map((folder) => path.resolve(folder)) : undefined, firmwareFonts: argument(args, 'firmware-fonts') });
+  const generated = await generate({ shots: shots ? shots.split(',').map((folder) => path.resolve(folder)) : undefined });
 
   fs.mkdirSync(path.dirname(COLOURS_FILE), { recursive: true });
   fs.writeFileSync(COLOURS_FILE, generated.colours);
@@ -754,11 +854,7 @@ async function write(args: string[]): Promise<void> {
     await writePictures(WATCH_DIR, generated.watch);
   }
 
-  if (generated.systemGlyphs) {
-    fs.writeFileSync(SYSTEM_GLYPHS_FILE, generated.systemGlyphs);
-  }
-
-  console.log(`Wrote the desktop colours, the slots, the settings data, and ${generated.cards.length} cards${generated.watch ? `, ${generated.watch.length} watch pictures` : ''}${generated.systemGlyphs ? ', and the firmware glyphs' : ''}`);
+  console.log(`Wrote the desktop colours, the slots, the settings data, and ${generated.cards.length} cards${generated.watch ? `, and ${generated.watch.length} watch pictures` : ''}`);
 }
 
 // every Node the face's engines allow has import.meta.main

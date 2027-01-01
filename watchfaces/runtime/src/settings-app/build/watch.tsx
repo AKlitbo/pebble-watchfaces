@@ -13,14 +13,14 @@ import type { RuntimeLook } from '../model/look';
 import type { PluginWords } from '../plugins/plugin-shows';
 import { useBuild } from './build.tsx';
 import { slotTitle, slotViews } from './slots';
-import { PaintedWatch } from './painted.tsx';
+import { WatchScreen } from './screen.tsx';
 import './build.scss';
 
 /** What the Watch section says over the watch. */
 export const WATCH_HINT = 'Tap a slot under Add Readouts to pick what it shows.';
 
 /**
- * What the Watch section says under the watch, which paints made up readings for Runtime's own readouts. A plugin
+ * What the Watch section says under the watch, which shows made up readings for Runtime's own readouts. A plugin
  * readout shows the phone's last copy of its reading.
  */
 export const WATCH_SAMPLE = "Your readings show on your watch. The picture keeps a standard sample of Runtime's own readouts.";
@@ -29,7 +29,7 @@ export const WATCH_SAMPLE = "Your readings show on your watch. The picture keeps
 export const EMPTY_SETUP = 'This setup is empty. Start it from a desktop or a copy in the Setups sheet.';
 
 /**
- * The watch in a look, at the screen's own shape, with the readout each slot shows painted in.
+ * The watch in a look, at the screen's own shape, with the readout each slot shows set in.
  *
  * @param props The look, the library and the phone's readings for a slot holding a plugin readout, and whether
  *   the look is the one the watch wears in Quiet Time.
@@ -38,7 +38,7 @@ export const EMPTY_SETUP = 'This setup is empty. Start it from a desktop or a co
 export function WatchPicture({ look, words, quiet = false }: { look: RuntimeLook; words: PluginWords; quiet?: boolean }) {
   const shown = slotViews(look, words.library).map((view) => view.shown);
 
-  return <PaintedWatch class="rb-watch-shot" look={look} shown={shown} words={words} quiet={quiet} />;
+  return <WatchScreen class="rb-watch-shot" look={look} shown={shown} words={words} quiet={quiet} />;
 }
 
 /**

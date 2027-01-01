@@ -1,6 +1,6 @@
 /**
  * What a slot holding a plugin readout or a complication shows on the page's watch: the panel's header as its
- * label, and its first reading as its value, set from the glyph sheets the same way Runtime's own readouts are.
+ * label, and its first reading as its value, set the same way as Runtime's own readouts.
  *
  * The page has the phone's last copy of each reading, so a slot shows that, or a dash with no reading yet.
  */
@@ -10,8 +10,7 @@ import type { LibraryPanel, ReadingChars } from '../../../paf/plugins/settings/a
 import { WIRE_CAPS } from '../../../paf/ts/pkjs/wire';
 import { charSet, fitReadingText } from '../../../paf/ts/plugin-sources/reading-text';
 import type { PanelCatalogue, PanelDef } from '../../../paf/ts/readings/plugin-panels';
-import { PLUGIN_WORDS } from '../build/paint-slots';
-import type { SlotShow } from '../build/paint-slots';
+import type { SlotShow } from '../build/screen-slots';
 import { PANELS } from '../model/plugins';
 
 /**
@@ -23,6 +22,9 @@ export const RUNTIME_CHARS: ReadingChars = { label: '[ -~]', digitGroup: '', upp
 
 /** The characters a Custom label keeps, as the phone fits the wearer's text into the first field's name. */
 const LABEL_CHARS = charSet(RUNTIME_CHARS.label);
+
+/** The words a label takes for a panel with nothing to name it by, which each desktop shapes as it does a header. */
+export const PLUGIN_WORDS = 'Plugin';
 
 /** What a slot shows with no reading. */
 export const NO_READING = '--';
@@ -38,12 +40,12 @@ export const NO_PLUGINS: PluginWords = { library: [], catalogue: { plugins: [], 
 
 /**
  * What a slot shows for a panel: the words its label is made from, and its first reading with the unit apart,
- * which the painter fits to the slot.
+ * which the slot fits to its box.
  *
  * @param panel The panel, saved or the editor's draft.
- * @param pick The slot's pick, which the painter only needs to tell the slot holds a plugin readout.
+ * @param pick The slot's pick, which only tells the slot holds a plugin readout.
  * @param catalogue The phone's readings.
- * @return The slot as the painter takes it.
+ * @return What the slot shows.
  */
 export function panelShow(panel: PanelDef, pick: number, catalogue: PanelCatalogue): SlotShow {
   const view = panelView(panel, catalogue, RUNTIME_CHARS);
@@ -58,7 +60,7 @@ export function panelShow(panel: PanelDef, pick: number, catalogue: PanelCatalog
   const ownText = /[A-Za-z0-9]/.test(fitted) ? fitted : '';
 
   // Auto is the field's own name, then the instance's name before the field has one, as plugin_text_words picks
-  // them, and the painter shapes either the desktop's way
+  // them, and the slot shapes either the desktop's way
   return { readout: pick, text: '', plugin: { label: ownText || (field && field.label) || view.named, value, unit, own: ownText !== '' } };
 }
 
@@ -68,7 +70,7 @@ export function panelShow(panel: PanelDef, pick: number, catalogue: PanelCatalog
  *
  * @param pick The slot's pick, one of the plugin picks.
  * @param words The library and the phone's readings.
- * @return The slot as the painter takes it.
+ * @return What the slot shows.
  */
 export function pluginShow(pick: number, words: PluginWords): SlotShow {
   const panel = PANELS.panelOf(words.library, pick);

@@ -4,10 +4,9 @@
  * The colour table, the slot table, the settings data, and the cards are all committed, so the stale checks
  * make them again and compare, which stops a change to the desktop C reaching the watch while the page still
  * draws the old colours or boxes. The cards are compared by their pixels, since the encoder can write the same
- * picture in different bytes on another machine. The Build watch shots and the firmware fonts come from
- * outside the repo, so their checks hold each file to the looks and fonts the C names, and the firmware fonts
- * are cut again only when FIRMWARE_FONTS names a PebbleOS checkout. Past those, what is worth pinning is how a
- * colour byte and the theme count are read.
+ * picture in different bytes on another machine. The Build watch shots come from outside the repo, so their
+ * checks hold each file to the looks the C names. Past those, what is worth pinning is how a colour byte and
+ * the theme count are read.
  *
  * The tables build the face's C with the computer's C compiler, with flags only the GNU linker takes, so the
  * stale checks run on Linux, in WSL and in CI, and skip elsewhere.
@@ -16,20 +15,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { rgbaOf } from '../../paf/plugins/thumbnails/pack-thumbnails.ts';
-import { FACE_FONTS } from '../glyphs/cut-glyphs.ts';
 import { themeCount } from './desktops.ts';
 import {
   CARDS_DIR,
   COLOURS_FILE,
   DATA_FILE,
   SLOTS_FILE,
-  SYSTEM_GLYPHS_FILE,
   WALK_FILE,
   WATCH_DIR,
   generate,
   rgbOf,
   samePicture,
-  systemGlyphsText,
 } from './generate-settings-data.ts';
 import type { Generated } from './generate-settings-data.ts';
 
@@ -123,29 +119,6 @@ describe.skipIf(process.platform !== 'linux')('stale check', () => {
     const result = generated.looks.flat().map((look) => [look.desktop, look.theme, look.desktopTheme]);
 
     expect(steps).toEqual(result);
-  });
-
-  /** A font a slot is set in that the glyph cut leaves out would have the page drawing a box for every letter. */
-  test('the glyph cut takes every face font a slot is set in and no other', () => {
-    const result = [...FACE_FONTS].sort();
-
-    expect(result).toEqual(generated.fonts.face);
-  });
-
-  /** A firmware font the slots take up without a sheet would leave Desktop 2000's words undrawn. */
-  test('system-glyphs.g.ts holds every firmware font a slot is set in and no other', () => {
-    const text = fs.readFileSync(SYSTEM_GLYPHS_FILE, 'utf8');
-
-    const result = [...text.matchAll(/^ {2}(\w+): \{$/gm)].map((match) => match[1]).sort();
-
-    expect(result).toEqual(generated.fonts.firmware);
-  });
-
-  /** PebbleOS redrawing a Gothic glyph would leave Desktop 2000's words a pixel off until the sheet is cut again. */
-  test.skipIf(!process.env.FIRMWARE_FONTS)('system-glyphs.g.ts matches the firmware fonts', () => {
-    const result = systemGlyphsText(process.env.FIRMWARE_FONTS as string, generated.fonts.firmware);
-
-    expect(result).toBe(fs.readFileSync(SYSTEM_GLYPHS_FILE, 'utf8'));
   });
 });
 

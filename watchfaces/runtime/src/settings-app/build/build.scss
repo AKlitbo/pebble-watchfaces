@@ -31,17 +31,69 @@
 }
 
 .rb-watch-shot {
-  display: block;
   width: 100%;
   max-width: 300px;
+}
 
-  canvas,
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-  }
+// a look's empty screen with the slots set over it. every size inside is in watch pixels times --px, which
+// the screen sets as its own width over the watch's, so the words scale with the picture
+.rb-screen {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.rb-crop {
+  position: absolute;
+}
+
+.rb-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+// one line clipped to its box. a unit with no room wraps to a row far below, out of sight, so the value
+// keeps the line to itself
+.rb-line {
+  display: flex;
+  position: absolute;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  row-gap: 100px;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.rb-line.is-label {
+  flex-wrap: nowrap;
+}
+
+.rb-value,
+.rb-unit {
+  flex: none;
+}
+
+.rb-words {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rb-glyph,
+.rb-ground {
+  position: absolute;
+}
+
+.rb-glyph {
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.rb-mark {
+  position: absolute;
 }
 
 .rb-slots {
@@ -108,11 +160,6 @@
   justify-content: center;
   gap: $space-3;
 
-  .rb-tile-stand-in {
-    flex: none;
-    width: 150px;
-  }
-
   .rb-tile-shot {
     flex: none;
   }
@@ -128,34 +175,8 @@
   font-size: $text-body;
 }
 
-// a readout's name on the slot's black, in white, while its screen could not be read back to paint over
-.rb-tile-stand-in {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  aspect-ratio: 78 / 24;
-  padding: 0 $space-2;
-  overflow: hidden;
-  background: #000000;
-  color: #ffffff;
-  font-family: $mono;
-  font-size: $text-small;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .rb-tile-shot {
-  display: block;
   width: 100%;
-
-  canvas,
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-  }
 }
 
 .rb-group {
@@ -188,10 +209,6 @@
   min-height: $target;
   padding: 6px $space-1;
   text-align: center;
-
-  .rb-tile-stand-in {
-    width: 100%;
-  }
 
   // a tile at its own size, centred, or as wide as the button where its own size will not fit
   .rb-tile-shot {

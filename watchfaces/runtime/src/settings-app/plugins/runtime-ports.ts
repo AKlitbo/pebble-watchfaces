@@ -9,7 +9,7 @@
 
 import { SETUP_NOUN, fullSetupName } from '../../../paf/plugins/settings/app/library/setups';
 import type { PluginPorts } from '../../../paf/plugins/settings/app/plugins/ports';
-import { slotBox } from '../build/paint';
+import { slotBox } from '../build/screen-slots';
 import { lookPlace } from '../data/looks';
 import type { PickAt } from '../face';
 import { MODEL } from '../face';
