@@ -190,18 +190,12 @@ More layouts and colour styles built from the panels below:
 
 ## Reel Styles
 
-- **Film:** A film strip with holes down its edge.
-- **Tape Measure:** A tape marked off between the minutes.
-- **Greenbar:** Striped printer paper with punched edges.
-- **Metro Line:** A transit line with a stop at each minute.
-- **Radio Tuner:** A radio dial with a needle across it.
-- **Neon Grid:** Circuit lines beside a lined screen.
-- **Arcade:** Scanlined numbers on an old cabinet screen.
-- **Blueprint:** Fine drafting lines on dotted paper.
-- **Pop Art:** Comic dots and a tilted bar.
-- **Sonar:** A gridded screen with a wave down its edge.
-- **Ticket Roll:** Raffle tickets with a torn line between them.
-- **Flight Tape:** A cockpit altitude scale, sky over ground.
+Each layout picks its own reel style on the **Look** page, shown here in the Vibrant theme.
+
+| | | | | | |
+|:--:|:--:|:--:|:--:|:--:|:--:|
+| **Film**<br>![](resources/emery/style/film-vibrant.png) | **Tape Measure**<br>![](resources/emery/style/tape-measure-vibrant.png) | **Greenbar**<br>![](resources/emery/style/greenbar-vibrant.png) | **Metro Line**<br>![](resources/emery/style/metro-line-vibrant.png) | **Radio Tuner**<br>![](resources/emery/style/radio-tuner-vibrant.png) | **Neon Grid**<br>![](resources/emery/style/neon-grid-vibrant.png) |
+| **Arcade**<br>![](resources/emery/style/arcade-vibrant.png) | **Blueprint**<br>![](resources/emery/style/blueprint-vibrant.png) | **Pop Art**<br>![](resources/emery/style/pop-art-vibrant.png) | **Sonar**<br>![](resources/emery/style/sonar-vibrant.png) | **Ticket Roll**<br>![](resources/emery/style/ticket-roll-vibrant.png) | **Flight Tape**<br>![](resources/emery/style/flight-tape-vibrant.png) |
 
 ## Themes
 
