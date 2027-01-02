@@ -3,8 +3,8 @@
  * @brief sidereel's settings schema.
  *
  * The panels take their colours from the theme, with the Look colours from the packed string
- * panel-kit/look/custom_colors.c owns laid over it in every theme. The day track follows the theme
- * through chrome.c. The four colours below paint the reel and the hour pointer on top of
+ * panel-kit/look/custom_colors.c owns laid over it in every theme. The day track follows the theme and
+ * the reel style through chrome.c. The four colours below paint the reel and the hour pointer on top of
  * whichever theme is running.
  *
  * @ingroup watchface-sidereel
@@ -12,6 +12,7 @@
 #include "settings_schema.h"
 #include "system/settings/settings_catalog.h"
 #include "system/settings/setting_values.h"
+#include "system/role/role_switch.h"
 #include "persist_keys.h"
 #include "screen/chrome.h"
 #include "panel-kit/draw/header_fonts.h"
@@ -83,8 +84,12 @@ typedef struct SidereelSettings
     bool    reduce_motion; ///< on, the reel jumps to each new minute rather than scrolling to it
     uint8_t wind_show; ///< a WindShow: an arrow either way round, or the compass letters
     bool    low_battery_rest; ///< on, the reel jumps at low battery off the charger
+    // the reel style of each layout the watch wears. the night and Quiet Time ones can hold REEL_STYLE_DAY
+    uint8_t reel_style;
+    uint8_t night_reel_style;
+    uint8_t quiet_reel_style;
 } SidereelSettings;
-_Static_assert(sizeof(SidereelSettings) == 149, "settings blob size is frozen; fields append only");
+_Static_assert(sizeof(SidereelSettings) == 152, "settings blob size is frozen; fields append only");
 
 static SidereelSettings s_settings;
 
@@ -172,6 +177,11 @@ static const SettingField s_fields[] = {
       .type = SETTING_BOOL, .offset = offsetof(SidereelSettings, reduce_motion), .default_num = 0 },
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_LOW_BATTERY_REST,
       .type = SETTING_BOOL, .offset = offsetof(SidereelSettings, low_battery_rest), .default_num = 1 },
+
+    // the page picks a style in its layout, like the theme. reel-styles.spec.ts checks the two lists and the marker
+    FACE_ENUM(reel_style,       APPEARANCE_REEL_STYLE,   REEL_STYLE_COUNT,   REEL_STYLE_FILM),
+    FACE_ENUM(night_reel_style, LAYOUT_NIGHT_REEL_STYLE, REEL_STYLE_DAY + 1, REEL_STYLE_DAY),
+    FACE_ENUM(quiet_reel_style, LAYOUT_QUIET_REEL_STYLE, REEL_STYLE_DAY + 1, REEL_STYLE_DAY),
 };
 
 // --- goal vibe (key 4) ---
@@ -240,6 +250,15 @@ bool sidereel_reduce_motion(void)
 bool sidereel_low_battery_rest(void)
 {
     return s_settings.low_battery_rest;
+}
+
+ReelStyle sidereel_reel_style(void)
+{
+    Role role = role_switch_role();
+    uint8_t style = role == ROLE_QUIET ? s_settings.quiet_reel_style : role == ROLE_NIGHT ? s_settings.night_reel_style : REEL_STYLE_DAY;
+
+    // a style past the ones this build has counts as the day's, the way panel_kit_theme reads a theme
+    return style < REEL_STYLE_COUNT ? style : s_settings.reel_style;
 }
 
 GColor sidereel_pointer_color(void)

@@ -19,7 +19,8 @@ A film-reel watchface for the Pebble Time 2 and Pebble Round 2 where minutes scr
 - **Health and Goals:** Heart rate, steps, distance, calories, sleep, and active minutes, with daily goals and goal-met vibrations. *(Heart rate panels are Pebble Time 2 only.)*
 - **Plugin Panels:** Build custom panels from any plugin on your phone or your Pebble app complications, in either size, with gauges and goals, and share them with others.
 - **System and Status:** Watch battery, phone battery, and next alarm, plus built-in Bluetooth and Quiet Time icons right on the hour pointer.
-- **Custom Styling:** 3 themes, custom pointer and reel colours, your own colours for each panel, header or border toggles, 8 header fonts, square or rounded corners, and a switch to turn the reel's animation off.
+- **Reel Styles:** Twelve looks for the reel and its hour pointer, such as a tape measure, an arcade cabinet, and a sonar screen.
+- **Custom Styling:** 4 themes, custom pointer and reel colours, your own colours for each panel, header or border toggles, 8 header fonts, square or rounded corners, and a switch to turn the reel's animation off.
 - **Alerts:** Optional vibrations on the hour and when your phone connects or disconnects.
 
 ## Installation
@@ -186,11 +187,27 @@ More layouts and colour styles built from the panels below:
 | **Activity**<br>![](resources/emery/vibrant/activity-2x2.png) | **Battery**<br>![](resources/emery/vibrant/battery-2x2.png) | **Next Alarm**<br>![](resources/emery/vibrant/alarm-2x2.png) | **Year Progress**<br>![](resources/emery/vibrant/year-progress-2x2.png) | **Day Progress**<br>![](resources/emery/vibrant/day-progress-2x2.png) | **Hour Progress**<br>![](resources/emery/vibrant/hour-progress-2x2.png) | **Week Progress**<br>![](resources/emery/vibrant/week-progress-2x2.png) |
 | **Phone Battery** \*<br>![](resources/emery/vibrant/phone-battery-2x2.png) | | | | | | |
 
+## Reel Styles
+
+- **Film:** A film strip with holes down its edge.
+- **Tape Measure:** A tape marked off between the minutes.
+- **Greenbar:** Striped printer paper with punched edges.
+- **Metro Line:** A transit line with a stop at each minute.
+- **Radio Tuner:** A radio dial with a needle across it.
+- **Neon Grid:** Circuit lines beside a lined screen.
+- **Arcade:** Scanlined numbers on an old cabinet screen.
+- **Blueprint:** Fine drafting lines on dotted paper.
+- **Pop Art:** Comic dots and a tilted bar.
+- **Sonar:** A gridded screen with a wave down its edge.
+- **Ticket Roll:** Raffle tickets with a torn line between them.
+- **Flight Tape:** A cockpit altitude scale, sky over ground.
+
 ## Themes
 
 - **Mono Dark:** High-contrast dark look.
 - **Mono Light:** Inverted light look.
 - **Vibrant:** Colour-codes each panel by category with a red hour pointer.
+- **Signature:** The reel style's own colours, on the panels too.
 
 ## Weather Sources
 

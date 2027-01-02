@@ -14,6 +14,7 @@
 #include "system/settings/settings.h"
 #include "panel-kit/layout/layout_switch.h" // the layout on screen and its theme, which the panels ask for along with the rest
 #include "panel-kit/readings/units.h"
+#include "screen/reel_style.h"
 
 /**
  * @addtogroup watchface-sidereel
@@ -47,6 +48,15 @@ bool sidereel_reduce_motion(void);
  * @return True unless the wearer turned Rest on Low Battery off.
  */
 bool sidereel_low_battery_rest(void);
+
+/**
+ * @brief The reel style of the layout on screen.
+ *
+ * The night and Quiet Time layouts each keep a style of their own, or follow the day's.
+ *
+ * @return The style.
+ */
+ReelStyle sidereel_reel_style(void);
 
 /**
  * @brief The hour pointer's fill.

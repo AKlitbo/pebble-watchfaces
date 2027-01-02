@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added eleven reel styles on the Look page beside Film, from Tape Measure to Flight Tape.
+- Added a Signature theme, which colours the reel, pointer, and panels to suit the reel style.
 - Added Rest on Low Battery, which pauses the reel's scroll at 20% battery or less.
 
 ### Changed

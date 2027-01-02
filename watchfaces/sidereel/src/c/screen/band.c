@@ -169,9 +169,11 @@ void band_draw(GContext *ctx, const Chrome *chrome)
     fill_rim(ctx, ROUND_MID - ROUND_RING, FILM_FROM, FILM_TO);
 #endif
 
-    // with no sun reading the honest answer is one flat colour, and dim is what the rest of the
-    // face already uses to say it has nothing. painting it all night would claim the sun never rose
-    graphics_context_set_fill_color(ctx, has_sun ? chrome->band_night : chrome->highlight);
+    // with no sun reading the honest answer is one flat grey. painting it all night would claim the sun never
+    // rose, so it is the other grey where the night has the light one
+    GColor unknown = gcolor_equal(chrome->band_night, GColorLightGray) ? GColorDarkGray : GColorLightGray;
+
+    graphics_context_set_fill_color(ctx, has_sun ? chrome->band_night : unknown);
     fill_span(ctx, 0, BAND_PERIMETER);
 
     if (has_sun)

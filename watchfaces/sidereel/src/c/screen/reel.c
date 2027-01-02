@@ -1,6 +1,6 @@
 /**
  * @file reel.c
- * @brief The minute reel: six rows drawn around a centre, and an app_timer scroll.
+ * @brief The minute reel: which minute is centred, and an app_timer scroll to the next.
  *
  * The invariant is that s_minute is always the destination and s_offset is how far the reel
  * still has to travel to get there. At a full row of offset the row visually centred is the
@@ -11,9 +11,8 @@
  */
 #include "reel.h"
 
-#include "screen/clock_text.h"
 #include "screen/layout.h"
-#include "screen/chrome.h"
+#include "screen/reel_style.h"
 #include "ui/engine/engine.h"
 
 /**
@@ -112,38 +111,7 @@ void reel_set_minute(int minute, bool animate)
 
 void reel_draw(GContext *ctx, GRect bounds, const void *data)
 {
-    const Chrome *chrome = theme_chrome();
-
-    graphics_context_set_fill_color(ctx, chrome->panel);
-    graphics_fill_rect(ctx, bounds, 0, GCornerNone);
-
-    // the highlight sits under the digits, and its frame is absolute so shift it into the
-    // panel's own coordinates
-    GRect highlight = HIGHLIGHT;
-    highlight.origin.x = 0;
-    graphics_context_set_fill_color(ctx, chrome->highlight);
-    graphics_fill_rect(ctx, highlight, 0, GCornerNone);
-
-    graphics_context_set_text_color(ctx, chrome->reel_ink);
-
-    for (int row = REEL_ROW_FIRST; row <= REEL_ROW_LAST; row++)
-    {
-        // the digits sit 2px above the row's true middle: Teko's descender space makes a
-        // dead-centred cap look low against the highlight band
-        int top = REEL_CENTRE_TOP + REEL_ROW_H * row + s_offset - 2;
-        if (top + REEL_ROW_H <= 0 || top >= bounds.size.h)
-        {
-            continue; // none of the row is on the strip
-        }
-
-        // s_minute is 0 to 59 and row bottoms out at -3, so one +60 is enough to stay positive.
-        // this is the only place on the face that knows 59 rolls to 00
-        int value = (s_minute + row + 60) % 60;
-
-        char digits[4];
-        snprintf(digits, sizeof(digits), "%02d", value);
-        side_draw_centred(ctx, digits, GRect(0, top, REEL_TEXT_W, REEL_ROW_H));
-    }
+    reel_style_draw(ctx, (ReelView){.minute = s_minute, .offset = s_offset});
 }
 
 /** @} */

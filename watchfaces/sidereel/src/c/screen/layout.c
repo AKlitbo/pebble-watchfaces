@@ -2,7 +2,7 @@
  * @file layout.c
  * @brief The face's chrome, its pennant, and the slot list it hands the engine.
  *
- * Nothing here is baked: the field, the stipple, the panel and the pointer are all drawn, so a
+ * Nothing here is baked: the field, the strip, the reel and the pointer are all drawn, so a
  * colour change is a repaint rather than a resource swap.
  *
  * @ingroup watchface-sidereel
@@ -12,7 +12,6 @@
 #include "screen/band.h"
 #include "dev/dev.h"
 #include "contract/fonts.h"
-#include "screen/sprockets.h"
 #include "screen/clock_text.h"
 #include "panel-kit/draw/header_fonts.h"
 #include "contract/contract.h"
@@ -21,6 +20,7 @@
 #include "io/stores/time_store.h"
 #include "ui/icon_cache.h"
 #include "screen/reel.h"
+#include "screen/reel_style.h"
 #include "settings_schema.h"
 #include "system/settings/settings.h"
 #include "screen/chrome.h"
@@ -30,24 +30,6 @@
  * @addtogroup watchface-sidereel
  * @{
  */
-
-// the pennant outline in the layer's own coordinates: a rectangular body with a triangular tip
-// whose apex sits on the layer's mid-line, which is CENTRE_Y once the layer is placed. the body
-// runs to PENNANT_SHOULDER, where the taper starts
-//
-// the left edge is named one pixel out because gpath_draw_filled insets its edges by a pixel, so
-// PENNANT_X - 1 is what actually paints from PENNANT_X. the perforation column starts on PENNANT_X to match,
-// since filling it from a pixel further out leaves its rows standing proud of the rest of the edge
-static const GPathInfo PENNANT_PATH = {
-    .num_points = 5,
-    .points = (GPoint[]){{PENNANT_X - 1, 0},
-                         {PENNANT_SHOULDER, 0},
-                         {REEL_X + 5, PENNANT_H / 2},
-                         {PENNANT_SHOULDER, PENNANT_H - 1},
-                         {PENNANT_X - 1, PENNANT_H - 1}},
-};
-
-static GPath *s_pennant;
 
 // resolved once per build so each slot's data pointer has somewhere stable to point
 static PanelSlot s_cells[PANEL_SLOTS_MAX];
@@ -76,10 +58,7 @@ static void load_fonts(void)
 }
 
 /**
- * @brief The static chrome: the left field and the perforated strip.
- *
- * The reel paints its own panel and highlight, because those sit under the digits in the same
- * layer and would otherwise be a repaint behind them.
+ * @brief The static chrome, which is the left field. The reel paints its own half.
  *
  * @param ctx The graphics context.
  * @param bounds The slot bounds (the full window).
@@ -87,14 +66,8 @@ static void load_fonts(void)
  */
 static void draw_chrome(GContext *ctx, GRect bounds, const void *data)
 {
-    const Chrome *chrome = theme_chrome();
-
-    graphics_context_set_fill_color(ctx, chrome->background);
+    graphics_context_set_fill_color(ctx, theme_chrome()->background);
     graphics_fill_rect(ctx, LEFT_FIELD, 0, GCornerNone);
-
-    // the strip carries the panel colour, so the reel reads as running on past the field rather
-    // than as a second thing sat beside it
-    sprockets_draw(ctx, SPROCKET_STRIP, chrome->panel, chrome->background);
 }
 
 /**
@@ -132,7 +105,7 @@ static void draw_pennant_icon(GContext *ctx, uint32_t res, GRect at, GColor tint
 }
 
 /**
- * @brief The hour pointer: a filled pennant with the hour in it, tip on the centred minute.
+ * @brief The hour pointer: the running style's pointer with the hour in it, tip on the centred minute.
  *
  * @param ctx The graphics context.
  * @param bounds The slot bounds (the pennant frame).
@@ -142,17 +115,7 @@ static void draw_pennant(GContext *ctx, GRect bounds, const void *data)
 {
     const Chrome *chrome = theme_chrome();
 
-    if (s_pennant)
-    {
-        graphics_context_set_fill_color(ctx, chrome->pointer);
-        gpath_draw_filled(ctx, s_pennant);
-
-        // the tail is screened with the panels' own dither and perforated like the strip beside
-        // the reel, so the pointer reads as a length of film rather than a plain wedge. both sit
-        // inside the straight part of the body, well left of where the taper starts
-        panel_checker(ctx, PENNANT_TAIL, chrome->background);
-        sprockets_draw(ctx, PENNANT_PERF, chrome->pointer, chrome->background);
-    }
+    reel_style_draw_pointer(ctx);
 
     // the hour on its own, cut off the front of the clock the panels write
     char hour[8];
@@ -194,8 +157,6 @@ void sidereel_setup(void)
     load_fonts();
 
     engine_set_background(theme_chrome()->background);
-
-    s_pennant = gpath_create(&PENNANT_PATH);
 }
 
 /** @brief Works out where a placed block is drawn. */
@@ -226,7 +187,7 @@ uint8_t sidereel_build(EngineSlot *out, uint8_t max, GRect bounds)
     out[index++] = (EngineSlot){.frame = bounds, .draw = draw_chrome,
                                 .tags = TAG_CHROME};
 
-    out[index++] = (EngineSlot){.frame = REEL_PANEL, .draw = reel_draw,
+    out[index++] = (EngineSlot){.frame = REEL_FRAME, .draw = reel_draw,
                                 .tags = TAG_REEL | FEATURE_TIME};
 
     // the pennant after the reel, so its tip covers the digits it points at
@@ -280,12 +241,6 @@ void sidereel_teardown(void)
 {
     panel_engine_cleanup();
     modules_cleanup();
-
-    if (s_pennant)
-    {
-        gpath_destroy(s_pennant);
-        s_pennant = NULL;
-    }
 
     fonts_unload_all();
 }

@@ -47,7 +47,8 @@
 #define LEFT_FIELD     GRect(0, 0, FIELD_W, SCREEN_H)
 /// from half a hole above the screen, so the holes either side of the middle line up with the pointer's own
 #define SPROCKET_STRIP GRect(SPROCKET_X, -HOLE_PITCH / 2, SPROCKET_W, SCREEN_H + HOLE_PITCH)
-#define REEL_PANEL     GRect(REEL_X, 0, REEL_W, SCREEN_H)
+/// the strip and the minutes together, since most strips scroll along with the minutes
+#define REEL_FRAME     GRect(SPROCKET_X, 0, SPROCKET_W + REEL_W, SCREEN_H)
 #define HOLE_PITCH     20
 
 // --- Reel rows ---
@@ -116,7 +117,8 @@
 
 #define LEFT_FIELD     GRect(0, 0, FIELD_W, SCREEN_H)
 #define SPROCKET_STRIP GRect(SPROCKET_X, 0, SPROCKET_W, SCREEN_H)
-#define REEL_PANEL     GRect(REEL_X, 0, REEL_W, SCREEN_H)
+/// the strip and the minutes together, since most strips scroll along with the minutes
+#define REEL_FRAME     GRect(SPROCKET_X, 0, SPROCKET_W + REEL_W, SCREEN_H)
 
 #define REEL_TEXT_W REEL_W ///< the digits centre in the whole of it
 #define HOLE_PITCH  (SCREEN_H / 12) ///< 19. twelve holes fill the screen exactly, so none is cut short at either end

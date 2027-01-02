@@ -30,7 +30,8 @@
     "PLUGIN_WEATHER": 1,
     "PLUGIN_PHONE": 1,
     "PLUGIN_READINGS": 1,
-    "ICON_CACHE_MAX": 12
+    "ICON_CACHE_MAX": 12,
+    "PANEL_KIT_SIGNATURE": 1
   },
   "providers": {
     "weather": ["plugin", "openmeteo"]
@@ -105,7 +106,10 @@
     "READINGS_PANELS",
     "READINGS_PANELS_KEPT",
     "READINGS_PANEL_LIBRARY",
-    "APPEARANCE_LOW_BATTERY_REST"
+    "APPEARANCE_LOW_BATTERY_REST",
+    "APPEARANCE_REEL_STYLE",
+    "LAYOUT_NIGHT_REEL_STYLE",
+    "LAYOUT_QUIET_REEL_STYLE"
   ],
   "resources": {
     "media": [

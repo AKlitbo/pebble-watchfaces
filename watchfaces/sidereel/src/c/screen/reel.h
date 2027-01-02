@@ -33,10 +33,10 @@ void reel_set_minute(int minute, bool animate);
 void reel_cancel(void);
 
 /**
- * @brief Paint the reel rows. Matches the engine's draw-slot signature.
+ * @brief Paint the reel and the strip beside it. Matches the engine's draw-slot signature.
  *
  * @param ctx The graphics context.
- * @param bounds The slot bounds (the reel panel).
+ * @param bounds The slot bounds (REEL_FRAME).
  * @param data Unused.
  */
 void reel_draw(GContext *ctx, GRect bounds, const void *data);
