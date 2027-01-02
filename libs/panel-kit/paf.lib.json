@@ -1,7 +1,10 @@
 {
-  "framework": "v9.0.0",
-  "commit": "1f21163918208a5a9e9b44bab8dd8af540e66437",
-  "faces": ["../../watchfaces/gridlock", "../../watchfaces/sidereel"],
+  "framework": "v9.1.0",
+  "commit": "ec46261e0a9c516c558894f16f5a951634bb332c",
+  "faces": [
+    "../../watchfaces/gridlock",
+    "../../watchfaces/sidereel"
+  ],
   "plugins": {
     "icons": {
       "sources": "../../vendor",
