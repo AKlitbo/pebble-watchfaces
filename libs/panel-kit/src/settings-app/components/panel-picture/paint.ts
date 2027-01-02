@@ -7,18 +7,19 @@
  * table, so a painted panel matches the face's plain shots and round strips beside it.
  */
 
-import { BORDER_MARK, SLOT_COUNT, baseLook, paintMask, type Look, type SlotColours } from '../../../tools/masks/roles.ts';
+import { BORDER_MARK, SLOT_COUNT, paintMask, type Look, type SlotColours } from '../../../tools/masks/roles.ts';
 import { SHOT_COLOURS } from '../../../../paf/plugins/thumbnails/masks/shot-colours.ts';
 import { argbOfCss } from '../../../../paf/plugins/settings/app/colour/pebble64';
 import { ROUND_WATCH, ringReach } from '../../models/round-grid';
-import type { PanelCss } from '../../models/panel-colours';
+import { groundOf } from '../../models/panel-colours';
+import type { PanelCss, PanelTheme } from '../../models/panel-colours';
 import { paintIndexed } from '../../../../paf/plugins/settings/app/pictures/indexed';
 import type { Indexed } from '../../../../paf/plugins/settings/app/pictures/indexed';
 
 /** What a built-in panel's picture paints with. */
 export interface PanelPaint {
   /** The layout's theme, which picks the base colours. */
-  theme: number;
+  theme: PanelTheme;
   /**
    * The panel's five channels, then each part it draws inside it, in the order innerOf lists them. The panel's
    * own background fills the whole picture, parts included, as a part drawn inside a panel sits on it on the
@@ -91,7 +92,7 @@ export function maskLook(paint: PanelPaint): MaskLook {
     background: sixBit(paint.slots[0].background),
     slots: Array.from({ length: SLOT_COUNT }, (_unused, index) => slot(paint.slots[index] || paint.slots[0])),
     border: paint.border,
-    ground: baseLook(paint.theme).background,
+    ground: sixBit(groundOf(paint.theme)),
   };
 }
 

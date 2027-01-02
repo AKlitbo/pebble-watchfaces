@@ -194,6 +194,20 @@ describe('the theme of a layout from Custom', () => {
   });
 });
 
+describe('the style', () => {
+  /** Each layout keeps its own style, so a pick on one must leave the rest as they were. */
+  test('changes the one layout and keeps its theme', () => {
+    const doc = docWith('2,0,0,2,1');
+
+    doc.layouts[0] = { ...doc.layouts[0], theme: 3 };
+
+    const result = applyChange(sidereel, doc, { type: 'style', layout: 0, style: 8 }).doc.layouts;
+
+    expect(result.map((layout) => layout.style)).toEqual([8, 0, 0, 0, 0]);
+    expect(result[0].theme).toBe(3);
+  });
+});
+
 describe('jobs', () => {
   /** The watch always draws a day layout, so the day job can move but never come off. */
   test('refuses to take the day job off', () => {

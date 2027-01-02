@@ -10,7 +10,8 @@
  */
 
 import { EMPTY_LAYOUT } from '../codec/layout-wire';
-import { THEME_COUNT } from '../../models/panel-colours';
+import { THEME_COUNT, THEME_SIGNATURE } from '../../models/panel-colours';
+import type { FaceSetup } from '../../models/face.models';
 import { ROLE_NONE, cleanName as cleanEntryName, readRoles } from '../../../../paf/plugins/settings/app/library/role-library';
 import type { Noun, Role } from '../../../../paf/plugins/settings/app/library/role-library';
 
@@ -34,6 +35,9 @@ export const THEME_UNKNOWN = -1;
  */
 export const THEME_DAY = 31;
 
+/** The same for a style, which the watch keeps as the day's. It knows the number as REEL_STYLE_DAY in reel_style.h. */
+export const STYLE_DAY = 31;
+
 /**
  * The themes in the order the picker shows them. The values line up with theme.h on the watch. The old Custom
  * theme is left out, since the watch draws it as Mono Dark.
@@ -43,6 +47,19 @@ export const THEMES = [
   { value: 3, name: 'Mono Light' },
   { value: 1, name: 'Vibrant' },
 ];
+
+/** The theme a face with styles adds, in the colours of whichever style the layout has. */
+export const SIGNATURE = { value: THEME_SIGNATURE, name: 'Signature' };
+
+/**
+ * The themes the picker offers. Only a face with styles has Signature.
+ *
+ * @param face The face, for its styles.
+ * @return The themes, in order.
+ */
+export function themesFor(face: Pick<FaceSetup, 'styles'>): { value: number; name: string }[] {
+  return face.styles ? [...THEMES, SIGNATURE] : THEMES;
+}
 
 /** A job a layout can be assigned to. Day always has one. The others can be left unassigned. */
 export type LayoutRole = Role;
@@ -55,6 +72,11 @@ export interface LayoutLibrary {
   names: string[];
   /** The theme each one is drawn in, or THEME_UNKNOWN. */
   themes: number[];
+  /**
+   * The style each one is drawn in. Left out while every layout is in the face's first style, and always for a
+   * face with no styles.
+   */
+  styles?: number[];
   /** Which layout the watch shows by day. */
   day: number;
   /** And after dark, or ROLE_NONE to stay on the day one all night. */
@@ -63,12 +85,25 @@ export interface LayoutLibrary {
   quiet: number;
 }
 
-/** A theme the watch has, or the fallback. A fractional number is not one, since the watch reads digits alone. */
-function themeOr(value: unknown, fallback: number): number {
-  const theme = typeof value === 'number' ? value : parseInt(String(value), 10);
+/** A saved number the watch has, or the fallback. A fractional one is not, since the watch reads digits alone. */
+function numberOr(value: unknown, count: number, fallback: number): number {
+  const number = typeof value === 'number' ? value : parseInt(String(value), 10);
 
-  return Number.isInteger(theme) && theme >= 0 && theme < THEME_COUNT ? theme : fallback;
+  return Number.isInteger(number) && number >= 0 && number < count ? number : fallback;
 }
+
+/** A theme the face's watch has, or the fallback. Only a face with styles has Signature, the number after the rest. */
+function themeOr(face: Styled, value: unknown, fallback: number): number {
+  return numberOr(value, face.styles ? THEME_SIGNATURE + 1 : THEME_COUNT, fallback);
+}
+
+/** A style the face has, or its first. */
+function styleOr(face: Styled, value: unknown, fallback = 0): number {
+  return numberOr(value, face.styles ? face.styles.list.length : 1, fallback);
+}
+
+/** The part of a face its library reads by. */
+type Styled = Pick<FaceSetup, 'styles'>;
 
 /**
  * A typed name as the library keeps it, with no space at either end and cut to the limit.
@@ -87,10 +122,11 @@ export function cleanName(name: string): string {
  * throws and always returns something with LAYOUT_COUNT entries. Only the fields here are read, so
  * anything else the store holds is left out of the next save.
  *
+ * @param face The face, for its styles and whether it has Signature.
  * @param text The store's value, or an empty string for none.
  * @return The library, with blank layouts and the default jobs where nothing usable was saved.
  */
-export function parseLibrary(text: string): LayoutLibrary {
+export function parseLibrary(face: Styled, text: string): LayoutLibrary {
   let raw: Partial<LayoutLibrary>;
 
   try {
@@ -102,6 +138,7 @@ export function parseLibrary(text: string): LayoutLibrary {
   const layouts: string[] = [];
   const names: string[] = [];
   const themes: number[] = [];
+  const styles: number[] = [];
 
   for (let i = 0; i < LAYOUT_COUNT; i++) {
     const value = raw.layouts && raw.layouts[i];
@@ -109,15 +146,22 @@ export function parseLibrary(text: string): LayoutLibrary {
 
     layouts.push(typeof value === 'string' && value ? value : EMPTY_LAYOUT);
     names.push(typeof name === 'string' ? cleanName(name) : '');
-    themes.push(themeOr(raw.themes && raw.themes[i], THEME_UNKNOWN));
+    themes.push(themeOr(face, raw.themes && raw.themes[i], THEME_UNKNOWN));
+    styles.push(styleOr(face, raw.styles && raw.styles[i]));
   }
 
   return {
     layouts: layouts,
     names: names,
     themes: themes,
+    ...stylesPart(styles),
     ...readRoles(raw, LAYOUT_COUNT),
   };
+}
+
+/** The styles as the library keeps them, which is not at all while every layout is in the first one. */
+function stylesPart(styles: number[]): Pick<LayoutLibrary, 'styles'> {
+  return styles.some((style) => style !== 0) ? { styles } : {};
 }
 
 /** What the watch wears, as the page's stores held it when the page opened. */
@@ -128,6 +172,10 @@ export interface WatchLayouts {
   dayTheme: unknown;
   nightTheme: unknown;
   quietTheme: unknown;
+  /** The same three jobs' styles, for a face with styles. */
+  dayStyle?: unknown;
+  nightStyle?: unknown;
+  quietStyle?: unknown;
 }
 
 /**
@@ -140,12 +188,15 @@ export interface WatchLayouts {
  *
  * A watch can hold a night or Quiet Time layout beside an empty day one. The day place then stays blank.
  *
+ * @param face The face, for its styles and whether it has Signature.
  * @param library The library as it was read. It is not changed.
  * @param watch What the watch wears.
  * @return The library to show.
  */
-export function seedLibrary(library: LayoutLibrary, watch: WatchLayouts): LayoutLibrary {
-  const dayTheme = themeOr(watch.dayTheme, 0);
+export function seedLibrary(face: Styled, library: LayoutLibrary, watch: WatchLayouts): LayoutLibrary {
+  const dayTheme = themeOr(face, watch.dayTheme, 0);
+  const dayStyle = styleOr(face, watch.dayStyle);
+  const styles = library.layouts.map((_, index) => library.styles?.[index] ?? 0);
   const seeded: LayoutLibrary = {
     layouts: library.layouts.slice(),
     names: library.names.slice(),
@@ -162,45 +213,47 @@ export function seedLibrary(library: LayoutLibrary, watch: WatchLayouts): Layout
   if (untouched && (isLayout(watch.day) || isLayout(watch.night) || isLayout(watch.quiet))) {
     let next = 0;
 
-    const add = function (layout: string, theme: number): number {
+    const add = function (layout: string, theme: number, style: number): number {
       seeded.layouts[next] = layout;
       seeded.themes[next] = theme;
+      styles[next] = style;
 
       return next++;
     };
 
-    seeded.day = add(isLayout(watch.day) ? watch.day : EMPTY_LAYOUT, dayTheme);
+    seeded.day = add(isLayout(watch.day) ? watch.day : EMPTY_LAYOUT, dayTheme, dayStyle);
 
     if (isLayout(watch.night)) {
-      seeded.night = add(watch.night, themeOr(watch.nightTheme, dayTheme));
+      seeded.night = add(watch.night, themeOr(face, watch.nightTheme, dayTheme), styleOr(face, watch.nightStyle, dayStyle));
     }
 
     if (isLayout(watch.quiet)) {
-      seeded.quiet = add(watch.quiet, themeOr(watch.quietTheme, dayTheme));
+      seeded.quiet = add(watch.quiet, themeOr(face, watch.quietTheme, dayTheme), styleOr(face, watch.quietStyle, dayStyle));
     }
   }
 
-  seeded.themes = seeded.themes.map(function (theme) {
-    return theme === THEME_UNKNOWN ? dayTheme : theme;
-  });
+  seeded.themes = seeded.themes.map((theme) => (theme === THEME_UNKNOWN ? dayTheme : theme));
 
-  return seeded;
+  return { ...seeded, ...stylesPart(styles) };
 }
 
 /**
  * What the watch is sent for its three jobs: each job's layout, the empty layout for a job with none, and
- * each job's theme, THEME_DAY for a job with none so the watch keeps the day's. The day's theme is sent as the
- * theme the watch wears.
+ * each job's theme and style, THEME_DAY and STYLE_DAY for a job with none so the watch keeps the day's. The day's
+ * theme is sent as the theme the watch wears.
  *
  * @param library The library.
- * @return The six values, as the stores hold them.
+ * @return The nine values, as the stores hold them. A face with no styles has no store for the last three.
  */
-export function watchValues(library: LayoutLibrary): WatchLayouts & { dayTheme: string; nightTheme: string; quietTheme: string } {
+export function watchValues(library: LayoutLibrary): Record<keyof WatchLayouts, string> {
   const assigned = function (index: number): string {
     return index === ROLE_NONE ? EMPTY_LAYOUT : library.layouts[index] || EMPTY_LAYOUT;
   };
   const themeFor = function (index: number): string {
     return String(index === ROLE_NONE ? THEME_DAY : library.themes[index]);
+  };
+  const styleFor = function (index: number): string {
+    return String(index === ROLE_NONE ? STYLE_DAY : (library.styles?.[index] ?? 0));
   };
 
   return {
@@ -210,6 +263,9 @@ export function watchValues(library: LayoutLibrary): WatchLayouts & { dayTheme: 
     dayTheme: String(library.themes[library.day]),
     nightTheme: themeFor(library.night),
     quietTheme: themeFor(library.quiet),
+    dayStyle: styleFor(library.day),
+    nightStyle: styleFor(library.night),
+    quietStyle: styleFor(library.quiet),
   };
 }
 

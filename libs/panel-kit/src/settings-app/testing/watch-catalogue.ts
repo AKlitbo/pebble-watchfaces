@@ -26,6 +26,8 @@ export interface WatchPanel {
   alias: number;
   /** The ids it draws inside it in their own colours, sorted, from its grid_ctx_use_colors_of calls. */
   inner: number[];
+  /** What it reads, as its FEATURE_ names, such as TIME and SYSTEM. */
+  features: string[];
 }
 
 /** A face's C as the helpers read it. */
@@ -66,6 +68,11 @@ function cFiles(dir: string): string[] {
 /** An SZ_ mask as the page's size names, such as SZ_1x2 | SZ_2x2 as 1x2 and 2x2. */
 function sizesOf(mask: string): string[] {
   return [...mask.matchAll(/SZ_(\dx\d)/g)].map((match) => match[1]).sort();
+}
+
+/** A features expression as the names in it, such as FEATURE_TIME | FEATURE_SYSTEM as TIME and SYSTEM. */
+function featuresOf(expression: string | undefined): string[] {
+  return [...(expression || '').matchAll(/FEATURE_(\w+)/g)].map((match) => match[1]);
 }
 
 /** A theme_alias value as the id it names, or 0 for a panel wearing its own colours. */
@@ -169,7 +176,7 @@ export function readWatchCatalogue(faceDir: string): WatchCatalogue {
       const sizes = fieldOf(match[2], 'sizes');
 
       if (sizes) {
-        panels.set(match[1], { sizes: sizesOf(sizes), alias: aliasId(fieldOf(match[2], 'theme_alias'), ids), inner });
+        panels.set(match[1], { sizes: sizesOf(sizes), alias: aliasId(fieldOf(match[2], 'theme_alias'), ids), inner, features: featuresOf(fieldOf(match[2], 'features')) });
       }
     }
 
@@ -180,7 +187,7 @@ export function readWatchCatalogue(faceDir: string): WatchCatalogue {
         const args = match[2].split(',').map((arg) => arg.trim());
         const sizes = macroField(macro, args, 'sizes') || '';
 
-        panels.set(`mod_${args[0]}_def`, { sizes: sizesOf(sizes), alias: aliasId(macroField(macro, args, 'theme_alias'), ids), inner });
+        panels.set(`mod_${args[0]}_def`, { sizes: sizesOf(sizes), alias: aliasId(macroField(macro, args, 'theme_alias'), ids), inner, features: featuresOf(macroField(macro, args, 'features')) });
       }
     }
   }

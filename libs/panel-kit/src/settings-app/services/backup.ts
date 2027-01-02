@@ -31,7 +31,8 @@ const LOOK_KEY = 'APPEARANCE_CUSTOM_COLORS';
 
 /**
  * The keys no backup carries, whatever a row says: the pin and the readings handout. The watch's own layout and
- * theme values are left out too, since the save works them out of the layout library again.
+ * theme values are left out too, since the save works them out of the layout library again. So are the styles, for a
+ * face with them.
  */
 export const LOCAL_KEYS = ['LAYOUT_PIN', PANELS_KEY, KEPT_KEY, 'LAYOUT', 'LAYOUT_NIGHT', 'LAYOUT_QUIET', 'APPEARANCE_THEME', 'LAYOUT_NIGHT_THEME', 'LAYOUT_QUIET_THEME'];
 
@@ -58,10 +59,10 @@ function layoutsError(layouts: Record<string, SettingValue>): string | null {
 }
 
 /** The Layouts group's line: what it replaces, and how much the backup holds. */
-function layoutsLine(read: PanelKitFace): string {
+function layoutsLine(face: FaceSetup, read: PanelKitFace): string {
   const used = read.layouts.filter((layout) => layout.blocks.length > 0).length;
 
-  return 'Replaces all five layouts with their Day, Night, and Quiet Time jobs and their themes, and the plugin panel library. ' + shell.backupHas(LAYOUT_NOUN, used, read.library);
+  return 'Replaces all five layouts with their Day, Night, and Quiet Time jobs and their themes' + (face.styles ? ' and styles' : '') + ', and the plugin panel library. ' + shell.backupHas(LAYOUT_NOUN, used, read.library);
 }
 
 /** The Look group's line. */
@@ -118,7 +119,7 @@ export function panelKitBackup(face: FaceSetup): BackupModel<PanelKitFace> {
         keys: [LAYOUTS_KEY],
         sections: [LAYOUT_SECTION],
         library: { looks: LAYOUTS_KEY },
-        line: layoutsLine,
+        line: (read) => layoutsLine(face, read),
         take: (part, read) => ({ ...part, layouts: read.layouts, day: read.day, night: read.night, quiet: read.quiet, library: read.library }),
       },
       {
@@ -130,7 +131,7 @@ export function panelKitBackup(face: FaceSetup): BackupModel<PanelKitFace> {
         take: (part, read) => ({ ...part, colors: read.colors, headerless: read.headerless, borderless: read.borderless }),
       },
     ],
-    local: LOCAL_KEYS,
+    local: [...LOCAL_KEYS, ...(face.styles ? Object.values(face.styles.keys) : [])],
     holds: 'every layout, colour, and setting',
     noun: LAYOUT_NOUN,
     refuse: (group, values) => (group === 'layouts' ? layoutsError(values) : null),

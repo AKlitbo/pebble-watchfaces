@@ -1,4 +1,5 @@
 import moduleMeta, { thumbnailSizes } from './module-meta';
+import { REEL_STYLE_KEYS } from './reel-style-keys';
 import vibrantByType from './vibrant.g';
 import layoutPresets from '../data/layout-presets.json';
 import type { ClayConfigItem } from '../../../../libs/panel-kit/paf/ts/clay/types';
@@ -30,7 +31,7 @@ function color(messageKey: string, label: string, description: string, def: numb
 // the sections come in the family's order: build the layout, give it a look, set the clock, then make each kind
 // of panel work
 const config = [
-  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS }),
+  layoutSection({ startLayout: layoutPresets.default, panels: MODULE_OPTIONS, styleKeys: REEL_STYLE_KEYS }),
   // --- Appearance ---
   {
     type: 'section',
@@ -46,7 +47,7 @@ const config = [
       { ...color('APPEARANCE_POINTER_INK', 'Pointer Text Colour',
         'The hour and the status icons on the pointer.', 0xFFFFFF), visibleWhen: FACE_COLORS_ON },
       { ...color('APPEARANCE_REEL_COLOR', 'Reel Colour',
-        'The background of the minutes and the film holes beside them.', 0xFFFFFF), visibleWhen: FACE_COLORS_ON },
+        'The background of the minutes and the strip beside them.', 0xFFFFFF), visibleWhen: FACE_COLORS_ON },
       { ...color('APPEARANCE_REEL_INK', 'Reel Text Colour',
         'The minutes on the reel.', 0x000000), visibleWhen: FACE_COLORS_ON },
       {

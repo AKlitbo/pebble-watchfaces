@@ -96,13 +96,15 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
   const get = (key: string): SettingValue | undefined => keptValue(page, kept, key);
   const text = (key: string): string => keptText(page, kept, key);
 
-  const library = seedLibrary(parseLibrary(text('LAYOUT_SLOTS')), {
+  const styleKeys = face.styles?.keys;
+  const library = seedLibrary(face, parseLibrary(face, text('LAYOUT_SLOTS')), {
     day: text('LAYOUT'),
     night: text('LAYOUT_NIGHT'),
     quiet: text('LAYOUT_QUIET'),
     dayTheme: get('APPEARANCE_THEME'),
     nightTheme: get('LAYOUT_NIGHT_THEME'),
     quietTheme: get('LAYOUT_QUIET_THEME'),
+    ...(styleKeys ? { dayStyle: get(styleKeys.day), nightStyle: get(styleKeys.night), quietStyle: get(styleKeys.quiet) } : {}),
   });
 
   // a library panel saved without an id gets one, since a layout's blocks find their panel by it
@@ -136,6 +138,7 @@ export function openDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
       layouts: library.layouts.map((layout, index) => ({
         blocks: blocksOf(face, face.parse(layout), panels),
         name: library.names[index],
+        style: library.styles?.[index] ?? 0,
         ...(library.themes[index] === THEME_CUSTOM ? { theme: THEME_MONO, fromCustom: true } : { theme: library.themes[index] }),
       })),
       day: library.day,
@@ -248,10 +251,13 @@ export function writeFace(face: FaceSetup, doc: PanelKitFace, last: SlotAssignme
   // the Look string goes with the layouts or not at all, since the move off the Custom theme works its colours
   // out for the layouts the page shows, and the watch would paint them over the layouts it still wears
   if (!refused) {
+    const styles = doc.layouts.map((layout) => layout.style);
     const library = {
       layouts: doc.layouts.map((layout) => serializeLayout(layout.blocks.map((block) => wireBlock(block, firstId, numbers)))),
       names: doc.layouts.map((layout) => layout.name),
       themes: doc.layouts.map((layout) => (layout.fromCustom ? THEME_CUSTOM : layout.theme)),
+      // left out while every layout is in the first style, so such a library reads the same on a face with none
+      ...(styles.some((style) => style !== 0) ? { styles } : {}),
       day: doc.day,
       night: doc.night,
       quiet: doc.quiet,
@@ -265,6 +271,13 @@ export function writeFace(face: FaceSetup, doc: PanelKitFace, last: SlotAssignme
     values.APPEARANCE_THEME = sent.dayTheme;
     values.LAYOUT_NIGHT_THEME = sent.nightTheme;
     values.LAYOUT_QUIET_THEME = sent.quietTheme;
+
+    if (face.styles) {
+      values[face.styles.keys.day] = sent.dayStyle;
+      values[face.styles.keys.night] = sent.nightStyle;
+      values[face.styles.keys.quiet] = sent.quietStyle;
+    }
+
     values[COLOURS_KEY] = writeLook(face, doc);
   }
 

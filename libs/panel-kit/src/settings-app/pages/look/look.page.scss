@@ -8,6 +8,11 @@
   gap: 6px;
   // the same room above as the palette's sizes have in their card
   margin-top: $space-2;
+
+  // a face with Signature has four themes, which go two by two on a phone
+  &.is-four {
+    grid-template-columns: repeat(auto-fit, minmax(max(76px, 22%), 1fr));
+  }
 }
 
 // a theme's chip carries the open layout drawn in it, with the name under the picture

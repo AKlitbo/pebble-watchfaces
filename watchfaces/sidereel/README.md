@@ -58,6 +58,7 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 
 | Setting | What It Does |
 | :-- | :-- |
+| Reel Style | How the reel and its hour pointer are drawn on the open layout (see [Reel Styles](#reel-styles)). Each layout keeps its own, starting on Film. |
 | Theme | Theme for the open layout (see [Themes](#themes)), with each button showing the layout in its theme. Each layout keeps its own, starting on Mono Dark. |
 | Header Font | Choose from 8 header fonts (default: Share Tech Mono). The **Style** card shows a sample panel in your font and corners. |
 | Panel Style | Square (default) or Rounded corners. *Pebble Time 2 only, since Round 2 panels follow the circular bezel.* |

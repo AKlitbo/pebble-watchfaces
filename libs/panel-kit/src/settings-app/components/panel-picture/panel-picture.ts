@@ -9,15 +9,15 @@ import { GRID_COLS, GRID_ROWS, sizeKey } from '../../models/grid';
 import { ROUND_WATCH, pictureAt, ringReach, roundHeaderBelow, roundRect } from '../../models/round-grid';
 import type { RoundGrid } from '../../models/round-grid';
 import type { PanelCatalogue, PanelColours, PanelDef } from '../../../../paf/ts/readings/plugin-panels';
-import { THEME_MONO_INVERSE, THEME_MONO, panelSlots } from '../../models/panel-colours';
-import { cssByName } from '../../../../paf/plugins/settings/app/colour/pebble64';
+import { THEME_MONO_INVERSE, THEME_MONO, groundOf, panelSlots, panelTheme, signatureColours } from '../../models/panel-colours';
+import type { PanelTheme } from '../../models/panel-colours';
+import { argbOfCss, cssByName } from '../../../../paf/plugins/settings/app/colour/pebble64';
 import { moduleOf, pictureOf } from '../../models/catalogue';
 import { SIZE_PX } from '../../models/grid-spots';
 import { flagOn } from '../../services/codec/look-codec';
 import { maskLook } from './paint.ts';
 import type { MaskLook, PanelPaint, RingClip } from './paint.ts';
 import type { IndexedArea } from '../../../../paf/plugins/settings/app/pictures/indexed';
-import { baseLook } from '../../../tools/masks/roles.ts';
 import { panelView } from '../../../../paf/plugins/settings/app/plugins/plugin-view';
 import type { BoxColours } from '../../../../paf/plugins/settings/app/plugins/ports';
 import { FAMILY_READING_CHARS } from '../../../pkjs/plugins/reading-chars';
@@ -358,7 +358,7 @@ const PLUGIN_VIBRANT = 'Malachite';
  * A Vibrant shot toned to the theme: grey under mono, and turned over to black on white under the inverted
  * mono. The page only tones a shot when the face has no Mono shot of that panel.
  */
-function filterFor(theme: number): string {
+function filterFor(theme: PanelTheme): string {
   if (theme === THEME_MONO) {
     return 'grayscale(1) brightness(1.2)';
   }
@@ -371,7 +371,7 @@ function filterFor(theme: number): string {
 }
 
 /** The folder of Mono shots for a theme, or null for a theme drawn in colour. */
-function monoSetFor(theme: number): MonoSet | null {
+function monoSetFor(theme: PanelTheme): MonoSet | null {
   if (theme === THEME_MONO) {
     return 'mono-white';
   }
@@ -392,7 +392,7 @@ function monoSetFor(theme: number): MonoSet | null {
  * @param mono The Mono shots the face still shows from that folder.
  * @return The picture's address and filter.
  */
-export function themedShot(folder: string, file: string, theme: number, mono: MonoFiles): { src: string; filter: string } {
+export function themedShot(folder: string, file: string, theme: PanelTheme, mono: MonoFiles): { src: string; filter: string } {
   const set = monoSetFor(theme);
 
   if (set && mono[set].includes(file)) {
@@ -404,25 +404,26 @@ export function themedShot(folder: string, file: string, theme: number, mono: Mo
 
 /**
  * A Plugin panel's five channels for a theme. A channel the panel picked shows in every theme, as the watch
- * draws it, and one left on the theme takes the theme's ink, or Malachite under Vibrant. A background left on
+ * draws it, and one left on the theme takes the theme's ink, Malachite under Vibrant, or the style's ink under Signature. A background left on
  * the theme takes the theme's background.
  *
  * @param colours The panel's colours, each `theme` or a css hex.
  * @param theme The layout's theme.
  * @return Each channel's css colour.
  */
-export function boxColours(colours: PanelColours, theme: number): BoxColours {
+export function boxColours(colours: PanelColours, theme: PanelTheme): BoxColours {
+  const signature = typeof theme === 'number' ? null : signatureColours(theme, 'status');
   const mono = theme === THEME_MONO || theme === THEME_MONO_INVERSE;
   const ink = theme === THEME_MONO_INVERSE ? '#000000' : '#ffffff';
-  const fallback = mono ? ink : cssByName(PLUGIN_VIBRANT) || ink;
+  const fallback = signature ? signature.accent : mono ? ink : cssByName(PLUGIN_VIBRANT) || ink;
   const pick = (channel: string, plain: string) => (channel === 'theme' ? plain : channel);
 
   return {
     accent: pick(colours.accent, fallback),
     value: pick(colours.value, mono ? ink : fallback),
     icon: pick(colours.icon, mono ? ink : fallback),
-    sub: pick(colours.sub, ink),
-    background: pick(colours.background, theme === THEME_MONO_INVERSE ? '#ffffff' : '#000000'),
+    sub: pick(colours.sub, signature ? signature.subtitle : ink),
+    background: pick(colours.background, signature ? signature.background : theme === THEME_MONO_INVERSE ? '#ffffff' : '#000000'),
   };
 }
 
@@ -495,7 +496,7 @@ export function stripPicture(data: SettingsData, file: string, label: string, pa
   const name = 'mask/' + file;
 
   if (masks.files[name]) {
-    const look = { ...maskLook(paint), ring: { ...watch, background: baseLook(paint.theme).background } };
+    const look = { ...maskLook(paint), ring: { ...watch, background: argbOfCss(groundOf(paint.theme)) & 63 } };
 
     return { kind: 'mask', src: ROUND_FOLDER + '-' + name, formulas: masks.files[name].map((at) => masks.formulas[at]), look, label, area: spot };
   }
@@ -523,22 +524,36 @@ function modulePicture(data: SettingsData, module: number, size: SizeKey, paint:
  * @param size The size.
  * @return The paint.
  */
-export function defaultPaint(data: SettingsData, doc: Pick<PanelKitFace, 'colors' | 'headerless' | 'borderless'>, theme: number, module: number, size: string): PanelPaint {
+export function defaultPaint(data: SettingsData, doc: Pick<PanelKitFace, 'colors' | 'headerless' | 'borderless'>, theme: PanelTheme, module: number, size: string): PanelPaint {
   return { theme, slots: panelSlots(data, doc, theme, module), border: !flagOn(doc.borderless, module, size), header: !flagOn(doc.headerless, module, size) };
+}
+
+/**
+ * What a layout's panels take their colours from, by its theme and its style.
+ *
+ * @param face The face, for its styles.
+ * @param doc The Doc.
+ * @param layout The layout.
+ * @return The theme, or the style's Signature.
+ */
+export function layoutTheme(face: Pick<FaceSetup, 'styles'>, doc: Pick<PanelKitFace, 'layouts'>, layout: number): PanelTheme {
+  const { theme, style } = doc.layouts[layout];
+
+  return panelTheme(face, theme, style);
 }
 
 /**
  * What a placed panel paints with on its layout: its Look colours and its parts' in the layout's theme, and its
  * border and header at the size it sits at.
  *
- * @param data The face's data.
+ * @param face The face, for its data and its styles.
  * @param doc The Doc.
  * @param layout The layout the panel sits on.
  * @param block The placed panel.
  * @return The paint.
  */
-export function placedPaint(data: SettingsData, doc: PanelKitFace, layout: number, block: Placed): PanelPaint {
-  return defaultPaint(data, doc, doc.layouts[layout].theme, block.module, sizeKey(block.w, block.h));
+export function placedPaint(face: Pick<FaceSetup, 'data' | 'styles'>, doc: PanelKitFace, layout: number, block: Placed): PanelPaint {
+  return defaultPaint(face.data, doc, layoutTheme(face, doc, layout), block.module, sizeKey(block.w, block.h));
 }
 
 /**
@@ -582,11 +597,10 @@ export function roundPicture(data: SettingsData, grid: RoundGrid, block: Placed,
  */
 export function placedPicture(store: Pick<Store, 'face' | 'doc' | 'catalogue' | 'shape'>, block: Placed, layout: number, bar: number): Picture {
   const { face, doc, catalogue, shape } = store;
-  const theme = doc.layouts[layout].theme;
   const panel = block.plugin ? doc.library.find((each) => each.id === block.plugin) : undefined;
 
   if (panel) {
-    const picture = pluginPicture(panel, catalogue, theme, shape.round !== null);
+    const picture = pluginPicture(panel, catalogue, layoutTheme(face, doc, layout), shape.round !== null);
 
     if (!shape.round || picture.kind !== 'box') {
       return picture;
@@ -598,10 +612,10 @@ export function placedPicture(store: Pick<Store, 'face' | 'doc' | 'catalogue' | 
   }
 
   if (shape.round) {
-    return roundPicture(face.data, shape.round, block, placedPaint(face.data, doc, layout, block));
+    return roundPicture(face.data, shape.round, block, placedPaint(face, doc, layout, block));
   }
 
-  return modulePicture(face.data, block.module, sizeKey(block.w, block.h), placedPaint(face.data, doc, layout, block));
+  return modulePicture(face.data, block.module, sizeKey(block.w, block.h), placedPaint(face, doc, layout, block));
 }
 
 // the box's border on both sides, in page pixels
@@ -822,13 +836,13 @@ export function headerFit(picture: Extract<Picture, { kind: 'box' }>, width: num
  * @param round Whether the watch is round, which leaves a goal's word off its caption lines.
  * @return The picture.
  */
-export function pluginPicture(panel: PanelDef, catalogue: PanelCatalogue, theme: number, round = false): Picture {
+export function pluginPicture(panel: PanelDef, catalogue: PanelCatalogue, theme: PanelTheme, round = false): Picture {
   return {
     kind: 'box',
     view: panelView(panel, catalogue, FAMILY_READING_CHARS),
     colours: boxColours(panel.colours, theme),
     // the theme's own background, which an unbordered box shows where its border would go
-    ground: theme === THEME_MONO_INVERSE ? '#ffffff' : '#000000',
+    ground: groundOf(theme).toLowerCase(),
     border: panel.border !== false,
     size: panel.size,
     tall: panel.size === '2x2' || panel.size === '2x4',

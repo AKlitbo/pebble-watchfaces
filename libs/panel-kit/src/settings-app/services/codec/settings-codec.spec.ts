@@ -188,6 +188,31 @@ describe('readDoc and writeValues', () => {
   });
 });
 
+describe('the styles', () => {
+  const sidereelPage = readPage(sidereelConfig as ClayConfigItem[], 'emery', KEPT_TYPES);
+  const styled = { LAYOUT_SLOTS: JSON.stringify({ layouts: ['2,0,0,2,1', '3,0,0,2,2', '0', '0', '0'], names: [], themes: [4, 1, 1, 1, 1], styles: [6, 9, 0, 0, 0], day: 0, night: 1, quiet: -1 }) };
+
+  /** The page keeps the styles in its library and the watch reads three keys, so a save has to write both the same. */
+  test('sends the watch each job\'s style and keeps them in the library', () => {
+    const doc = readDoc(sidereel, sidereelPage, styled);
+
+    const result = writeValues(sidereel, doc).values;
+
+    expect([result.APPEARANCE_THEME, result.APPEARANCE_REEL_STYLE, result.LAYOUT_NIGHT_REEL_STYLE, result.LAYOUT_QUIET_REEL_STYLE]).toEqual(['4', '6', '9', '31']);
+    expect(JSON.parse(String(result.LAYOUT_SLOTS)).styles).toEqual([6, 9, 0, 0, 0]);
+  });
+
+  /** Gridlock's watch has no style key, and one in its save would reach it as a number it cannot place. */
+  test('writes no style for a face with none', () => {
+    const doc = readDoc(face, page, SAVED);
+
+    const result = writeValues(face, doc).values;
+
+    expect(Object.keys(result).filter((key) => key.includes('STYLE') && key.includes('REEL'))).toEqual([]);
+    expect('styles' in JSON.parse(String(result.LAYOUT_SLOTS))).toBe(false);
+  });
+});
+
 describe('the slot handout', () => {
   /**
    * Each save handed the slots out afresh, so taking the first panel off moved the next one's reading to

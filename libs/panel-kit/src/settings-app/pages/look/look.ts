@@ -8,7 +8,7 @@
  */
 
 import { useMemo, useState } from 'preact/hooks';
-import { THEMES } from '../../services/library/layout-library';
+import { themesFor } from '../../services/library/layout-library';
 import { flagOn } from '../../services/codec/look-codec';
 import { captionAt, lookPanels } from './look-cards';
 import type { LookPanel } from './look-cards';
@@ -19,6 +19,7 @@ import { SIZE_PX } from '../../models/grid-spots';
 import { sizeLabel, sizeText } from '../../../../paf/plugins/settings/app/plugins/model';
 import { fitBox } from '../../../../paf/plugins/settings/app/plugins/fit-box';
 import { panelColours } from '../../models/panel-colours';
+import type { PanelTheme } from '../../models/panel-colours';
 import { byteCss, entryByCss } from '../../../../paf/plugins/settings/app/colour/pebble64';
 import { isPluginModule, layoutName } from '../../services/store/doc';
 import { joinNames } from '../../../../paf/plugins/settings/app/words';
@@ -29,7 +30,7 @@ import { useStore } from '../../services/store/store.context';
 import type { PanelKitFace, Placed } from '../../services/store/doc';
 import type { FaceSetup } from '../../models/face.models';
 import { UNSET } from '../../../../paf/plugins/settings/app/colour/colour-picker/colour-picker.ts';
-import { defaultPaint, squarePicture } from '../../components/panel-picture/panel-picture.ts';
+import { defaultPaint, layoutTheme, squarePicture } from '../../components/panel-picture/panel-picture.ts';
 import type { Picture } from '../../components/panel-picture/panel-picture.ts';
 import type { PanelPaint } from '../../components/panel-picture/paint.ts';
 
@@ -202,7 +203,7 @@ export function lookPicture(data: SettingsData, module: ModuleData, size: string
  * @param staged The picker's staged values, each a css hex or UNSET.
  * @return The mask picture, or null for a size with no mask, and the paint the stand-in takes its colours from.
  */
-export function pickerExample(data: SettingsData, doc: Pick<PanelKitFace, 'colors' | 'headerless' | 'borderless'>, theme: number, module: ModuleData, size: string, staged: Record<ChannelKey, string>): { picture: Picture | null; paint: PanelPaint } {
+export function pickerExample(data: SettingsData, doc: Pick<PanelKitFace, 'colors' | 'headerless' | 'borderless'>, theme: PanelTheme, module: ModuleData, size: string, staged: Record<ChannelKey, string>): { picture: Picture | null; paint: PanelPaint } {
   const colors = { ...doc.colors, [module.value]: colourRecordOf(staged) };
   const paint = defaultPaint(data, { ...doc, colors }, theme, module.value, size);
   const picture = lookPicture(data, module, size, paint);
@@ -295,7 +296,8 @@ export function useAppearance() {
   const [picking, setPicking] = useState<{ module: ModuleData; size: string } | null>(null);
   const layout = state.open;
   const blocks = doc.layouts[layout].blocks;
-  const theme = doc.layouts[layout].theme;
+  const { theme, style } = doc.layouts[layout];
+  const colours = layoutTheme(face, doc, layout);
   const ordered = orderedModules(face, modules, blocks);
   const header = (module: number, size: string) => !flagOn(doc.headerless, module, size);
   const border = (module: number, size: string) => !flagOn(doc.borderless, module, size);
@@ -308,12 +310,14 @@ export function useAppearance() {
   };
 
   return {
-    defaultsShown: (module: number) => panelColours(face.data, doc, theme, module),
+    defaultsShown: (module: number) => panelColours(face.data, doc, colours, module),
 
     openPlugins: () => dispatch({ type: 'page', page: 'plugins' }),
     layout: name,
     theme,
-    themes: THEMES,
+    themes: themesFor(face),
+    style,
+    styles: face.styles,
     // the panels on the open layout, then the rest when every panel shows
     shown: ordered.onLayout,
     rest: all ? ordered.rest : [],
@@ -323,6 +327,7 @@ export function useAppearance() {
     setAll,
     setPicking,
     pickTheme: (value: number) => change({ type: 'theme', layout, theme: value }),
+    pickStyle: (value: number) => change({ type: 'style', layout, style: value }),
     colour: (module: number, channel: ChannelKey) => channelCss(doc.colors, module, channel),
     cardLine,
     insideLine: (module: ModuleData) => insideLine(offered, module),
@@ -330,7 +335,7 @@ export function useAppearance() {
     tabsOf: (module: LookPanel, placed: number[]) => sizeTabs(face, module, placed),
     // a size's picture at the page's one scale, in the panel's Look colours, border, and header in the theme.
     // a size with no picture keeps its box with nothing in it
-    sizePicture: (module: ModuleData, size: string) => ({ picture: lookPicture(face.data, module, size, defaultPaint(face.data, doc, theme, module.value, size)), ...sizeBox(size) }),
+    sizePicture: (module: ModuleData, size: string) => ({ picture: lookPicture(face.data, module, size, defaultPaint(face.data, doc, colours, module.value, size)), ...sizeBox(size) }),
     header,
     border,
     setFlag: (module: number, size: string, flag: 'header' | 'border', on: boolean) => change({ type: 'flag', module, size, flag, on }),

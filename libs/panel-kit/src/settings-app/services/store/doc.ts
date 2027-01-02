@@ -42,6 +42,8 @@ export interface LayoutDoc {
   /** What the wearer called it, or empty for its number. */
   name: string;
   theme: number;
+  /** Which of the face's styles it is drawn in, or 0 for a face with none. */
+  style: number;
   /**
    * A layout read with the old Custom theme, held here as Mono Dark. The save writes it back as
    * Custom until the wearer picks a theme, since the watch only shows an old Look string's colours under Custom
@@ -88,6 +90,7 @@ export type Change =
   | { type: 'clearAll'; layout: number }
   | { type: 'rename'; layout: number; name: string }
   | { type: 'theme'; layout: number; theme: number }
+  | { type: 'style'; layout: number; style: number }
   | { type: 'role'; role: LayoutRole; layout: number }
   | { type: 'colours'; module: number; record: ColorRecord }
   | { type: 'appearance'; colors: ColorMap; headerless: FlagMap; borderless: FlagMap }
@@ -643,6 +646,9 @@ export function applyChange(face: FaceSetup, doc: PanelKitFace, change: Change):
 
       return { doc: withLayout(doc, change.layout, { theme: change.theme, fromCustom: undefined }) };
     }
+
+    case 'style':
+      return { doc: withLayout(doc, change.layout, { style: change.style }) };
 
     case 'role': {
       // the day always has a layout, so it can be moved but never taken off

@@ -22,9 +22,12 @@ function store(messageKey: string, defaultValue: string): ClayConfigItem {
  *
  * @param options.startLayout The layout a new watch starts on.
  * @param options.panels The face's panels, from moduleOptions.
+ * @param options.styleKeys The keys of the day, night, and Quiet Time layouts' styles, for a face that comes in styles.
  * @return The Layout section.
  */
-export function layoutSection(options: { startLayout: string; panels: object[] }): ClayConfigItem {
+export function layoutSection(options: { startLayout: string; panels: object[]; styleKeys?: { day: string; night: string; quiet: string } }): ClayConfigItem {
+  const styleKeys = options.styleKeys;
+
   return {
     type: 'section',
     items: [
@@ -44,6 +47,8 @@ export function layoutSection(options: { startLayout: string; panels: object[] }
       store('APPEARANCE_THEME', '0'),
       store('LAYOUT_NIGHT_THEME', '31'),
       store('LAYOUT_QUIET_THEME', '31'),
+      // and the style of each, where 31 is the day's as well, which layout-library.ts sends as STYLE_DAY
+      ...(styleKeys ? [store(styleKeys.day, '0'), store(styleKeys.night, '31'), store(styleKeys.quiet, '31')] : []),
       {
         type: 'layoutBuilder',
         messageKey: 'LAYOUT',

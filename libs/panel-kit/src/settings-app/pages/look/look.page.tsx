@@ -17,6 +17,7 @@ import { ColourPicker } from '../../../../paf/plugins/settings/app/colour/colour
 import { ExamplePanel } from './components/example-panel/example-panel.component.tsx';
 import { titleOn } from '../../models/panel-colours';
 import { PanelPicture } from '../../components/panel-picture/panel-picture.component.tsx';
+import { layoutTheme } from '../../components/panel-picture/panel-picture.ts';
 import { Section } from '../../../../paf/plugins/settings/app/components/section/section.component.tsx';
 import { SettingsRows } from '../../../../paf/plugins/settings/app/rows/settings-rows/settings-rows.component.tsx';
 import { LookCard } from './components/look-card/look-card.component.tsx';
@@ -61,12 +62,26 @@ export const Appearance = memo(function AppearanceView({ section }: Props) {
     <div class="appearance">
       {/* the theme is the open layout's own, so the header says which layout is being styled. the picked chip
           already says which theme, and each chip shows the open layout drawn in its theme, or the Default
-          starter while the layout is empty */}
+          starter while the layout is empty. the styles above it work the same way, on a face that has them */}
+      {look.styles && (
+        <Section id="look-face-style" title={look.styles.title} status={'On ' + look.layout}>
+          <div class="appearance-chips" role="group" aria-label={look.styles.title}>
+            {look.styles.list.map((style) => (
+              <button key={style.value} type="button" class="appearance-chip" aria-pressed={look.style === style.value} onClick={() => look.pickStyle(style.value)}>
+                <ThemeShot theme={look.theme} style={style.value} />
+                <span>{style.name}</span>
+              </button>
+            ))}
+          </div>
+          <p class="appearance-help">Each layout keeps its own style.</p>
+        </Section>
+      )}
+
       <Section id="look-theme" title="Theme" status={'On ' + look.layout}>
-        <div class="appearance-chips" role="group" aria-label="Theme">
+        <div class={'appearance-chips' + (look.themes.length > 3 ? ' is-four' : '')} role="group" aria-label="Theme">
           {look.themes.map((theme) => (
             <button key={theme.value} type="button" class="appearance-chip" aria-pressed={look.theme === theme.value} onClick={() => look.pickTheme(theme.value)}>
-              <ThemeShot theme={theme.value} />
+              <ThemeShot theme={theme.value} style={look.style} />
               <span>{theme.name}</span>
             </button>
           ))}
@@ -168,7 +183,7 @@ interface ModulePickerProps {
  */
 export function ModuleColourPicker({ title, module, size, onClose }: ModulePickerProps) {
   const { face, doc, state, change } = useStore();
-  const theme = doc.layouts[state.open].theme;
+  const theme = layoutTheme(face, doc, state.open);
   const box = sheetBox(size);
   const example = (staged: Record<ChannelKey, string>) => {
     const { picture, paint } = pickerExample(face.data, doc, theme, module, size, staged);

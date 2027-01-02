@@ -22,7 +22,7 @@ import { useStore } from '../../../../services/store/store.context';
 import { isOnLayout, noRoomText, showsComplication } from '../../../../services/store/doc';
 import type { Tile } from '../../../../services/store/doc';
 import type { Store } from '../../../../services/store/store.context';
-import { defaultPaint, squarePicture } from '../../../../components/panel-picture/panel-picture.ts';
+import { defaultPaint, layoutTheme, squarePicture } from '../../../../components/panel-picture/panel-picture.ts';
 import type { Picture } from '../../../../components/panel-picture/panel-picture.ts';
 import type { ModuleData } from '../../../../models/settings-data.models';
 
@@ -116,7 +116,8 @@ function ownPanelsAt(library: PanelDef[], size: SizeKey): PanelDef[] {
  */
 export function tilesFor(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalogue' | 'written'>, size: SizeKey, chip: string, layout: number): PaletteTile[] {
   const { face, doc, catalogue } = store;
-  const { blocks, theme } = doc.layouts[layout];
+  const { blocks } = doc.layouts[layout];
+  const theme = layoutTheme(face, doc, layout);
   const builtIn = chip === COMPLICATIONS_CHIP || chip === PLUGIN_GROUP ? [] : modulesFor(store.offered, size, chip);
   const pictureAt = (module: ModuleData) => {
     const file = pictureOf(face.data, module, size);

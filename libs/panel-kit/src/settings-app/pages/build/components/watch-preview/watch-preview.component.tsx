@@ -10,11 +10,11 @@ import type { Placed } from '../../../../services/store/doc';
 import { pinned as withPin } from '../../../../services/store/store';
 import type { DragSource, DragState } from '../../drag';
 import { scaled } from '../../../../models/watch-shape';
-import { THEME_MONO_INVERSE } from '../../../../models/panel-colours';
+import { isLight } from '../../../../models/panel-colours';
 import { useStore } from '../../../../services/store/store.context';
 import { usePicture } from '../../../../../../paf/plugins/settings/app/pictures/source';
 import { PanelPicture } from '../../../../components/panel-picture/panel-picture.component.tsx';
-import { headerBar, placedPicture, roundInset } from '../../../../components/panel-picture/panel-picture.ts';
+import { headerBar, layoutTheme, placedPicture, roundInset } from '../../../../components/panel-picture/panel-picture.ts';
 import { spotTarget } from '../../../../../../paf/plugins/settings/app/target';
 import { barePicture, cellsOf, openSpots } from './watch-preview.ts';
 import './watch-preview.component.scss';
@@ -51,7 +51,7 @@ export function WatchPreview({ watchRef, scale, pinned, drag, onPress, onActivat
   const store = useStore();
   const { face, doc, state, shape, change } = store;
   const layout = doc.layouts[state.open];
-  const bare = usePicture(barePicture(face, shape));
+  const bare = usePicture(barePicture(face, shape, layout.theme, layout.style));
   const target = drag && drag.moved ? drag.target : null;
   const moving = drag && drag.moved && drag.source.type === 'move' ? drag.source.block.id : null;
   // the open spots step aside while something is dragged, so the drop target shows clear
@@ -81,7 +81,7 @@ export function WatchPreview({ watchRef, scale, pinned, drag, onPress, onActivat
         </div>
       )}
       <div
-        class={'watch-preview-screen' + (layout.theme === THEME_MONO_INVERSE ? ' is-light' : '') + (shape.round ? ' is-round' : '')}
+        class={'watch-preview-screen' + (isLight(layoutTheme(face, doc, state.open)) ? ' is-light' : '') + (shape.round ? ' is-round' : '')}
         ref={watchRef}
         style={{ width: shape.width * scale, height: shape.height * scale, backgroundImage: bare ? `url(${bare})` : undefined, '--watch-scale': scale }}
         role="group"

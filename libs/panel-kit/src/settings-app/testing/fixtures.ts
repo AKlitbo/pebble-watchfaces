@@ -33,7 +33,7 @@ export function readDoc(face: FaceSetup, page: Page, kept: Record<string, unknow
  */
 export function emptyDoc(): PanelKitFace {
   return {
-    layouts: Array.from({ length: LAYOUT_COUNT }, () => ({ blocks: [], name: '', theme: 1 })),
+    layouts: Array.from({ length: LAYOUT_COUNT }, () => ({ blocks: [], name: '', theme: 1, style: 0 })),
     day: 0,
     night: ROLE_NONE,
     quiet: ROLE_NONE,

@@ -47,7 +47,7 @@ function coloured(doc: PanelKitFace, module: number, record: ColorRecord): Panel
 
 /** A row of pixels, one formula each, painted for a placed panel. */
 function paintRow(doc: PanelKitFace, block: Placed, formulas: string[]): number[] | null {
-  const look = maskLook(placedPaint(face.data, doc, 0, block));
+  const look = maskLook(placedPaint(face, doc, 0, block));
   const pixels = { width: formulas.length, height: 1, indices: Uint8Array.from(formulas, (_formula, index) => index) };
   const painted = paintPanel(pixels, formulas, look);
 
@@ -186,7 +186,7 @@ describe('cropMask', () => {
   test('paints a round panel from its own spot of the strip', async () => {
     const doc = coloured(roundBatteryDoc('1,2'), 2, RED_RECORD);
     const block = doc.layouts[0].blocks[0];
-    const picture = roundPicture(face.data, roundGrid(face.round.ring), block, placedPaint(face.data, doc, 0, block));
+    const picture = roundPicture(face.data, roundGrid(face.round.ring), block, placedPaint(face, doc, 0, block));
     const strip = await batteryStrip();
     const spot = picture.kind === 'mask' && picture.area ? cropMask(strip, picture.area) : null;
     const painted = spot && picture.kind === 'mask' ? paintPanel(spot, picture.formulas, picture.look) : null;
@@ -200,7 +200,7 @@ describe('cropMask', () => {
   test('crops a panel in the bottom row to its whole spot', async () => {
     const doc = roundBatteryDoc('4,0');
     const block = doc.layouts[0].blocks[0];
-    const picture = roundPicture(face.data, roundGrid(face.round.ring), block, placedPaint(face.data, doc, 0, block));
+    const picture = roundPicture(face.data, roundGrid(face.round.ring), block, placedPaint(face, doc, 0, block));
     const strip = await batteryStrip();
 
     const result = picture.kind === 'mask' && picture.area ? cropMask(strip, picture.area) : null;

@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Changed the reel to hold still during Quiet Time, as the watch asks.
 
+### Fixed
+
+- Fixed the settings page showing a red pointer and white reel in the Mono themes. Only the panels had turned mono.
+
 ## [3.1.0] - 2026-12-31
 
 ### Added

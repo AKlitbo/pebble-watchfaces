@@ -12,12 +12,13 @@ import { COMPLICATIONS_SECTION, IN_SPOT, ON_LAYOUT, PLUGINS_SECTION, panelPickRo
 import type { PickList } from '../../../../paf/plugins/settings/app/plugins/ports';
 import { spotFor } from '../../models/grid-spots';
 import { PALETTE_GROUPS } from '../../models/palette-groups';
+import type { PanelTheme } from '../../models/panel-colours';
 import type { Store } from '../../services/store/store.context';
 import type { PickAt } from '../../services/store/store';
 import { isOnLayout, layoutIds, showsComplication } from '../../services/store/doc';
 import type { Change, Placed, Tile } from '../../services/store/doc';
 import { writeFace } from '../../services/codec/settings-codec';
-import { headerBar, placedPicture, pluginPicture, roundInset } from '../../components/panel-picture/panel-picture.ts';
+import { headerBar, layoutTheme, placedPicture, pluginPicture, roundInset } from '../../components/panel-picture/panel-picture.ts';
 import type { Picture } from '../../components/panel-picture/panel-picture.ts';
 import { budgetOf } from '../../../../paf/plugins/settings/app/plugins/budget';
 
@@ -40,7 +41,7 @@ export interface PickRow {
 }
 
 /** A Plugin panel's drawn picture, cut to the glass on the round watch. */
-function boxPicture(store: Pick<Store, 'catalogue' | 'shape'>, panel: PanelDef, spot: { row: number; col: number }, size: SizeKey, theme: number, bar: number): Picture {
+function boxPicture(store: Pick<Store, 'catalogue' | 'shape'>, panel: PanelDef, spot: { row: number; col: number }, size: SizeKey, theme: PanelTheme, bar: number): Picture {
   const picture = pluginPicture(panel, store.catalogue, theme, store.shape.round !== null);
   const span = spanOf(size);
 
@@ -62,7 +63,7 @@ function boxPicture(store: Pick<Store, 'catalogue' | 'shape'>, panel: PanelDef, 
 export function pickList(store: Pick<Store, 'face' | 'offered' | 'doc' | 'catalogue' | 'written' | 'shape'>, layout: number, at: PickAt): PickList<PickRow> {
   const { face, offered, doc, catalogue } = store;
   const all = doc.layouts[layout].blocks;
-  const theme = doc.layouts[layout].theme;
+  const theme = layoutTheme(face, doc, layout);
   const old = at.swap ? all.find((block) => block.id === at.swap) : undefined;
 
   if (at.swap && !old) {

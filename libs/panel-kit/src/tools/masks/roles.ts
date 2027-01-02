@@ -73,7 +73,13 @@ export const THEME_VIBRANT = 1;
 export const THEME_CUSTOM = 2;
 export const THEME_MONO_INVERSE = 3;
 
-/** How many theme numbers the watch knows, THEME_COUNT in theme.h. Custom counts, so a saved 3 reads as itself. */
+/** The face's own colours, which only a face defining PANEL_KIT_SIGNATURE has. The masks never shoot in it. */
+export const THEME_SIGNATURE = 4;
+
+/**
+ * How many theme numbers every face's watch knows, THEME_COUNT in theme.h without Signature. Custom counts, so a
+ * saved 3 reads as itself.
+ */
 export const THEME_COUNT = 4;
 
 export const PICKS: Pick[] = ['accent', 'value', 'icon', 'sub'];

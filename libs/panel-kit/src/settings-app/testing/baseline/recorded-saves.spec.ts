@@ -25,15 +25,23 @@ import type { FaceName, SceneRecord } from './harness';
 const SAVES = path.join(import.meta.dirname, 'saves');
 const RECORDING = process.env.RECORD_BASELINE === '1';
 
-/** The keys each face's page adds to main's, with the value a save that never touches them sends. */
-const ADDED_KEYS: Record<FaceName, Record<string, unknown>> = {
-  gridlock: {},
-  sidereel: { APPEARANCE_LOW_BATTERY_REST: true },
+/**
+ * The keys each face's page adds to main's, with the value a save that never touches them sends. A job with no
+ * layout of its own sends 31 as its style, and one with a layout sends the style that layout is in, which is 0.
+ */
+const ADDED_KEYS: Record<FaceName, (stored: Record<string, unknown>) => Record<string, unknown>> = {
+  gridlock: () => ({}),
+  sidereel: (stored) => ({
+    APPEARANCE_LOW_BATTERY_REST: true,
+    APPEARANCE_REEL_STYLE: '0',
+    LAYOUT_NIGHT_REEL_STYLE: stored.LAYOUT_NIGHT === '0' ? '31' : '0',
+    LAYOUT_QUIET_REEL_STYLE: stored.LAYOUT_QUIET === '0' ? '31' : '0',
+  }),
 };
 
 /** A save or the kept settings with a face's added keys taken out, which is what main's page would have held. */
 function withoutAdded<Value>(face: FaceName, values: Record<string, Value>): Record<string, Value> {
-  return Object.fromEntries(Object.entries(values).filter(([key]) => !(key in ADDED_KEYS[face])));
+  return Object.fromEntries(Object.entries(values).filter(([key]) => !(key in ADDED_KEYS[face]({}))));
 }
 
 /** A record with a face's added keys taken out of every save and of what the browser keeps. */
@@ -81,7 +89,7 @@ describe('recorded saves', () => {
 
       expect(result).toEqual(JSON.parse(fs.readFileSync(file, 'utf8')));
       // an added setting nobody has touched goes out on its default
-      expect(record.stored).toMatchObject(ADDED_KEYS[scene.face]);
+      expect(record.stored).toMatchObject(ADDED_KEYS[scene.face](record.stored));
     }, 60000);
   }
 });

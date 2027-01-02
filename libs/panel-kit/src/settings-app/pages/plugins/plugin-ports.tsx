@@ -17,7 +17,7 @@ import { spanOf } from '../../../../paf/plugins/settings/app/plugins/model';
 import { PluginsProvider, pluginStoreOf } from '../../../../paf/plugins/settings/app/plugins/ports';
 import type { PickRow as ShownRow, PluginPorts } from '../../../../paf/plugins/settings/app/plugins/ports';
 import { PanelPicture } from '../../components/panel-picture/panel-picture.component.tsx';
-import { boxCaption, boxColours, pluginPicture } from '../../components/panel-picture/panel-picture.ts';
+import { boxCaption, boxColours, layoutTheme, pluginPicture } from '../../components/panel-picture/panel-picture.ts';
 import { writeFace } from '../../services/codec/settings-codec';
 import { useStore } from '../../services/store/store.context';
 import { applyChange, layoutName, noRoomText, sizeNote } from '../../services/store/doc';
@@ -45,8 +45,8 @@ const PICTURE_MOST = 1.25;
  * @return The picture.
  */
 function PanelKitPreview({ panel, width, height }: { panel: PanelDef; width: number; height: number }) {
-  const { doc, state, catalogue, shape } = useStore();
-  const theme = doc.layouts[state.open].theme;
+  const { face, doc, state, catalogue, shape } = useStore();
+  const theme = layoutTheme(face, doc, state.open);
 
   return <PanelPicture picture={pluginPicture(panel, catalogue, theme, shape.round !== null)} width={width} height={height} />;
 }
@@ -84,7 +84,7 @@ export function panelKitPorts(face: FaceSetup, shape: WatchShape, offered: Modul
     },
     // Rows gives every field its own line, so only Big Value is held to its caption lines
     captionRoom: (view, panel) => (panel.style === 'rows' ? Math.max(0, view.fields.length - 1) : boxCaption(view, panel.size, shape.round !== null).room),
-    boxColours: (doc, layout, colours) => boxColours(colours, doc.layouts[layout].theme),
+    boxColours: (doc, layout, colours) => boxColours(colours, layoutTheme(face, doc, layout)),
     Preview: PanelKitPreview,
     pickList: (doc, layout, at, catalogue, written) => pickList({ face, offered, doc, catalogue, written, shape }, layout, at),
     pickSpot: (doc, layout, at, size) => newHereSpot({ face, doc }, layout, at, size),

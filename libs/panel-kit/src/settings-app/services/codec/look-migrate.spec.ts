@@ -40,7 +40,7 @@ function layoutsDoc(layouts: Array<[string, boolean]>, colors: ColorMap, more: P
   const doc = emptyDoc();
 
   layouts.forEach(([text, custom], index) => {
-    doc.layouts[index] = { blocks: placedFrom(face.parse(text)), name: '', theme: custom ? 0 : 1, ...(custom ? { fromCustom: true } : {}) };
+    doc.layouts[index] = { blocks: placedFrom(face.parse(text)), name: '', theme: custom ? 0 : 1, style: 0, ...(custom ? { fromCustom: true } : {}) };
   });
 
   return { settings: {}, face: { ...doc, colors, ...more } };

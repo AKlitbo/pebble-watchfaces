@@ -10,7 +10,7 @@ import { SIZE_PX } from '../../../../models/grid-spots';
 import { sizeText, spanOf } from '../../../../../../paf/plugins/settings/app/plugins/model';
 import { useStore } from '../../../../services/store/store.context';
 import { PanelPicture } from '../../../../components/panel-picture/panel-picture.component.tsx';
-import { pluginPicture } from '../../../../components/panel-picture/panel-picture.ts';
+import { layoutTheme, pluginPicture } from '../../../../components/panel-picture/panel-picture.ts';
 import { tileTap, usePalette } from './palette.ts';
 import type { PaletteTile } from './palette.ts';
 import { TilePalette } from '../../../../../../paf/plugins/settings/app/components/tile-palette/tile-palette.component.tsx';
@@ -40,8 +40,8 @@ function panelCount(count: number): string {
  */
 export function Palette({ onPress, onActivate }: Props) {
   const palette = usePalette();
-  const { doc, state, catalogue, dispatch, shape } = useStore();
-  const theme = doc.layouts[state.open].theme;
+  const { face, doc, state, catalogue, dispatch, shape } = useStore();
+  const theme = layoutTheme(face, doc, state.open);
   const wide = spanOf(palette.size).w === 4;
   const px = SIZE_PX[palette.size];
 

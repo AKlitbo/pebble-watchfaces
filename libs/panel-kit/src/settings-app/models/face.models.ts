@@ -7,6 +7,7 @@ import type { Block, SizeKey } from '../../pkjs/types';
 import type { RoundRing } from './round-grid';
 import type { SettingsData } from './settings-data.models';
 import type { Field } from './grid-spots';
+import type { SignatureLook } from './panel-colours';
 
 /** One size the palette offers, in the order its tabs show. */
 export interface BlockSize {
@@ -14,6 +15,27 @@ export interface BlockSize {
   h: number;
   label: string;
   key: SizeKey;
+}
+
+/** One style of what the face draws beside its panels, such as Sidereel's Arcade reel. */
+export interface FaceStyle {
+  /** The number the watch knows it by. */
+  value: number;
+  name: string;
+  /** What its pictures' file names carry, such as `arcade`. */
+  id: string;
+  /** The colours it gives the panels under Signature. */
+  signature: SignatureLook;
+}
+
+/** The styles a face offers, and the keys its watch reads the worn ones from. Each layout keeps its own. */
+export interface FaceStyles {
+  /** What the face calls them, as the Look page's card is titled, such as Reel Style. */
+  title: string;
+  /** Every style, in the order the picker shows them. */
+  list: FaceStyle[];
+  /** The message keys of the day, night, and Quiet Time layouts' styles. */
+  keys: { day: string; night: string; quiet: string };
 }
 
 export interface FaceSetup {
@@ -44,6 +66,12 @@ export interface FaceSetup {
   field?: Field;
   /** The bare face drawn under the panels, as a picture file, for a face that draws more than its panels. */
   picture?: string;
+  /**
+   * The styles the face comes in. A face with them has the Signature theme, and a picture of itself under its
+   * panels for each style in each theme, in place of the one in picture. Left out, it has one look and the three
+   * themes.
+   */
+  styles?: FaceStyles;
   /**
    * The title of the Look page's card for the face's own look rows, the ones the Style card's sample does not
    * show, such as its dial. Left out, the card takes the Appearance section's title.

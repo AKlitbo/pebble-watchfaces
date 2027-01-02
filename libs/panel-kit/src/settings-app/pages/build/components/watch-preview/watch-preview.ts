@@ -6,6 +6,7 @@
 
 import type { Block } from '../../../../../pkjs/types';
 import { GRID_ROWS } from '../../../../models/grid';
+import { THEME_CUSTOM, THEME_MONO, THEME_MONO_INVERSE, THEME_SIGNATURE, THEME_VIBRANT } from '../../../../models/panel-colours';
 import type { FaceSetup } from '../../../../models/face.models';
 import type { Box, WatchShape } from '../../../../models/watch-shape';
 
@@ -85,15 +86,27 @@ export function cellsOf(face: FaceSetup, shape: WatchShape): Cell[] {
   return cells;
 }
 
+/** What each theme is called in a style's picture name. The old Custom draws as Mono Dark. */
+const THEME_FILES: Record<number, string> = { [THEME_MONO]: 'mono-dark', [THEME_CUSTOM]: 'mono-dark', [THEME_MONO_INVERSE]: 'mono-light', [THEME_VIBRANT]: 'vibrant', [THEME_SIGNATURE]: 'signature' };
+
 /**
  * The bare face under the panels on the watch the page draws, as a picture file, or undefined for a face
- * that draws nothing but its panels.
+ * that draws nothing but its panels. A face with styles has one for each style in each theme, such as
+ * `emery-style/arcade-signature.png`.
  *
  * @param face The face.
  * @param shape The watch it is drawn on.
+ * @param theme The layout's theme.
+ * @param style The layout's style.
  * @return The file.
  */
-export function barePicture(face: FaceSetup, shape: WatchShape): string | undefined {
+export function barePicture(face: FaceSetup, shape: WatchShape, theme: number, style: number): string | undefined {
+  const worn = face.styles?.list.find((each) => each.value === style);
+
+  if (worn) {
+    return (shape.round ? 'gabbro' : 'emery') + '-style/' + worn.id + '-' + THEME_FILES[theme] + '.png';
+  }
+
   if (shape.round) {
     return face.data.round.face ?? undefined;
   }

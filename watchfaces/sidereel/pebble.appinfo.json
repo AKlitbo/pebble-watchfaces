@@ -10,14 +10,14 @@
       "emery-mask": "resources/emery/mask",
       "emery-mask-bare": "resources/emery/mask-bare",
       "gabbro-mask": "resources/gabbro/mask",
-      "gabbro-face.png": "resources/gabbro/face.png",
+      "emery-style": "resources/emery/style",
+      "gabbro-style": "resources/gabbro/style",
       "gabbro-battery-battery-1x2.png": "resources/gabbro/vibrant/battery-battery-1x2.png",
       "gabbro-mono-white-battery-battery-1x2.png": "resources/gabbro/mono-white/battery-battery-1x2.png",
       "gabbro-mono-black-battery-battery-1x2.png": "resources/gabbro/mono-black/battery-battery-1x2.png",
       "gabbro-hilo-1x2.png": "resources/gabbro/vibrant/hilo-1x2.png",
       "gabbro-mono-white-hilo-1x2.png": "resources/gabbro/mono-white/hilo-1x2.png",
-      "gabbro-mono-black-hilo-1x2.png": "resources/gabbro/mono-black/hilo-1x2.png",
-      "emery-face.png": "resources/emery/face.png"
+      "gabbro-mono-black-hilo-1x2.png": "resources/gabbro/mono-black/hilo-1x2.png"
     },
     "tsconfig": "../../libs/panel-kit/paf/plugins/settings/tsconfig.settings.json"
   },
