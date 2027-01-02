@@ -855,6 +855,12 @@ static Palette module_palette(uint8_t own, uint8_t group)
     {
         lay_colors(&pal, &MODULE_VIBRANT[module_row((ModuleType)group)]);
     }
+#if defined(PANEL_KIT_SIGNATURE)
+    if (s_theme == THEME_SIGNATURE)
+    {
+        pal = panel_kit_signature_palette(module_def((ModuleType)group)->features);
+    }
+#endif
 
     if (s_theme == THEME_CUSTOM || panel_kit_custom_everywhere())
     {

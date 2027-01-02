@@ -169,7 +169,7 @@ describe('the themes', () => {
   function watchThemes(): string[] {
     const list = source('look/theme.h').match(/typedef enum\s*\{([\s\S]*?)THEME_COUNT/);
 
-    const body = (list ? list[1] : '').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    const body = (list ? list[1] : '').replace(/^#if[\s\S]*?^#endif/gm, '').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 
     return body.match(/\bTHEME_\w+/g) ?? [];
   }

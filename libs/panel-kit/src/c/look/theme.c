@@ -8,6 +8,13 @@
 
 Palette palette_for_theme(uint8_t theme)
 {
+#if defined(PANEL_KIT_SIGNATURE)
+    if (theme == THEME_SIGNATURE)
+    {
+        return panel_kit_signature_palette(0);
+    }
+#endif
+
     if (theme == THEME_MONO_INVERSE)
     {
         // the flip side. black on white with a darker grey for the dim caption line
@@ -31,5 +38,12 @@ Palette palette_for_theme(uint8_t theme)
 
 GColor theme_background(uint8_t theme)
 {
+#if defined(PANEL_KIT_SIGNATURE)
+    if (theme == THEME_SIGNATURE)
+    {
+        return panel_kit_signature_background();
+    }
+#endif
+
     return theme == THEME_MONO_INVERSE ? GColorWhite : GColorBlack;
 }
