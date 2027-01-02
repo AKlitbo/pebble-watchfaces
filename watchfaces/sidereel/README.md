@@ -190,12 +190,12 @@ More layouts and colour styles built from the panels below:
 
 ## Reel Styles
 
-Each layout picks its own reel style on the **Look** page, shown here in the Vibrant theme.
+Each layout picks its own reel style on the **Look** page, shown here in each style's Signature theme.
 
 | | | | | | |
 |:--:|:--:|:--:|:--:|:--:|:--:|
-| **Film**<br>![](resources/emery/style/film-vibrant.png) | **Tape Measure**<br>![](resources/emery/style/tape-measure-vibrant.png) | **Greenbar**<br>![](resources/emery/style/greenbar-vibrant.png) | **Metro Line**<br>![](resources/emery/style/metro-line-vibrant.png) | **Radio Tuner**<br>![](resources/emery/style/radio-tuner-vibrant.png) | **Neon Grid**<br>![](resources/emery/style/neon-grid-vibrant.png) |
-| **Arcade**<br>![](resources/emery/style/arcade-vibrant.png) | **Blueprint**<br>![](resources/emery/style/blueprint-vibrant.png) | **Pop Art**<br>![](resources/emery/style/pop-art-vibrant.png) | **Sonar**<br>![](resources/emery/style/sonar-vibrant.png) | **Ticket Roll**<br>![](resources/emery/style/ticket-roll-vibrant.png) | **Flight Tape**<br>![](resources/emery/style/flight-tape-vibrant.png) |
+| **Film**<br>![](resources/emery/style/film-signature.png) | **Tape Measure**<br>![](resources/emery/style/tape-measure-signature.png) | **Greenbar**<br>![](resources/emery/style/greenbar-signature.png) | **Metro Line**<br>![](resources/emery/style/metro-line-signature.png) | **Radio Tuner**<br>![](resources/emery/style/radio-tuner-signature.png) | **Neon Grid**<br>![](resources/emery/style/neon-grid-signature.png) |
+| **Arcade**<br>![](resources/emery/style/arcade-signature.png) | **Blueprint**<br>![](resources/emery/style/blueprint-signature.png) | **Pop Art**<br>![](resources/emery/style/pop-art-signature.png) | **Sonar**<br>![](resources/emery/style/sonar-signature.png) | **Ticket Roll**<br>![](resources/emery/style/ticket-roll-signature.png) | **Flight Tape**<br>![](resources/emery/style/flight-tape-signature.png) |
 
 ## Themes
 
