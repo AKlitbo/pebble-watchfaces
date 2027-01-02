@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Added Rest on Low Battery, which pauses the reel's scroll at 20% battery or less.
+
+### Changed
+
+- Changed the reel to hold still during Quiet Time, as the watch asks.
+
 ## [3.1.0] - 2026-12-31
 
 ### Added

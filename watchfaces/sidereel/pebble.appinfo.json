@@ -104,7 +104,8 @@
     "LAYOUT_PIN",
     "READINGS_PANELS",
     "READINGS_PANELS_KEPT",
-    "READINGS_PANEL_LIBRARY"
+    "READINGS_PANEL_LIBRARY",
+    "APPEARANCE_LOW_BATTERY_REST"
   ],
   "resources": {
     "media": [

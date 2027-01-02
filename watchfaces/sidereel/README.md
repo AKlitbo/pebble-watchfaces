@@ -114,7 +114,8 @@ Open Sidereel's settings in the Pebble app. **Build** opens first, and the bar a
 
 | Setting | What It Does |
 | :-- | :-- |
-| Animations | Scrolls the reel to each new minute. Turned off, the reel jumps straight there (default: On). |
+| Animations | Scrolls the reel to each new minute. Turned off, the reel jumps straight there. Paused during Quiet Time (default: On). |
+| Rest on Low Battery | Pauses the animation at 20% battery or less, unless the watch is charging (default: On). |
 
 #### Bluetooth
 

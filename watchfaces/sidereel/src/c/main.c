@@ -29,6 +29,7 @@
 #include "settings_schema.h"
 #include "system/settings/settings.h"
 #include "system/vibe/vibe.h"
+#include "system/wake/wake.h"
 #include "ui/engine/engine.h"
 
 // the health store's heart rate records, which a watch with no sensor has nothing to put in
@@ -78,8 +79,9 @@ static void on_settings_changed(bool time_or_date_changed)
 static void on_time_tick(void)
 {
     // the reel marks its own tag
-    // a plain one-minute step scrolls, unless the wearer turned Reduce Motion on
-    reel_set_minute(time_store_tm()->tm_min, !sidereel_reduce_motion());
+    // a plain one-minute step scrolls, unless the wearer turned Animations off or the watch wants the face
+    // still, which is Quiet Time and, while the wearer leaves the switch on, a low battery
+    reel_set_minute(time_store_tm()->tm_min, !sidereel_reduce_motion() && !wake_resting(sidereel_low_battery_rest()));
 
     engine_mark_dirty_tags(FEATURE_TIME | (plugin_panels_show_a_moment() ? FEATURE_READINGS : 0));
 

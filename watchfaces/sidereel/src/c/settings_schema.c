@@ -82,8 +82,9 @@ typedef struct SidereelSettings
     GColor  reel_ink;
     bool    reduce_motion; ///< on, the reel jumps to each new minute rather than scrolling to it
     uint8_t wind_show; ///< a WindShow: an arrow either way round, or the compass letters
+    bool    low_battery_rest; ///< on, the reel jumps at low battery off the charger
 } SidereelSettings;
-_Static_assert(sizeof(SidereelSettings) == 148, "settings blob size is frozen; fields append only");
+_Static_assert(sizeof(SidereelSettings) == 149, "settings blob size is frozen; fields append only");
 
 static SidereelSettings s_settings;
 
@@ -169,6 +170,8 @@ static const SettingField s_fields[] = {
 
     { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_REDUCE_MOTION,
       .type = SETTING_BOOL, .offset = offsetof(SidereelSettings, reduce_motion), .default_num = 0 },
+    { .id = SETTING_COUNT, .message_key = &MESSAGE_KEY_APPEARANCE_LOW_BATTERY_REST,
+      .type = SETTING_BOOL, .offset = offsetof(SidereelSettings, low_battery_rest), .default_num = 1 },
 };
 
 // --- goal vibe (key 4) ---
@@ -232,6 +235,11 @@ bool sidereel_face_colors(void)
 bool sidereel_reduce_motion(void)
 {
     return s_settings.reduce_motion;
+}
+
+bool sidereel_low_battery_rest(void)
+{
+    return s_settings.low_battery_rest;
 }
 
 GColor sidereel_pointer_color(void)

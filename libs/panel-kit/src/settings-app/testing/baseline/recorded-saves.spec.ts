@@ -20,9 +20,29 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { NOW, runScene } from './harness';
 import { scenes } from './scenes';
+import type { FaceName, SceneRecord } from './harness';
 
 const SAVES = path.join(import.meta.dirname, 'saves');
 const RECORDING = process.env.RECORD_BASELINE === '1';
+
+/** The keys each face's page adds to main's, with the value a save that never touches them sends. */
+const ADDED_KEYS: Record<FaceName, Record<string, unknown>> = {
+  gridlock: {},
+  sidereel: { APPEARANCE_LOW_BATTERY_REST: true },
+};
+
+/** A save or the kept settings with a face's added keys taken out, which is what main's page would have held. */
+function withoutAdded<Value>(face: FaceName, values: Record<string, Value>): Record<string, Value> {
+  return Object.fromEntries(Object.entries(values).filter(([key]) => !(key in ADDED_KEYS[face])));
+}
+
+/** A record with a face's added keys taken out of every save and of what the browser keeps. */
+function withoutAddedKeys(face: FaceName, record: SceneRecord): SceneRecord {
+  return {
+    steps: record.steps.map((step) => ({ ...step, sent: step.sent.map((values) => withoutAdded(face, values)) })),
+    stored: withoutAdded(face, record.stored),
+  };
+}
 
 /** Writes a recording in the unit's Prettier style, so paf format leaves it as it is. */
 async function write(file: string, value: unknown): Promise<void> {
@@ -52,13 +72,16 @@ describe('recorded saves', () => {
     test(`${name} saves what main saved`, async () => {
       const file = path.join(SAVES, name + '.json');
 
-      const result = await runScene(scene);
+      const record = await runScene(scene);
+      const result = withoutAddedKeys(scene.face, record);
 
       if (RECORDING) {
         await write(file, result);
       }
 
       expect(result).toEqual(JSON.parse(fs.readFileSync(file, 'utf8')));
+      // an added setting nobody has touched goes out on its default
+      expect(record.stored).toMatchObject(ADDED_KEYS[scene.face]);
     }, 60000);
   }
 });

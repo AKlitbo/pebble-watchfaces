@@ -76,8 +76,14 @@ const config = [
       // the settings app shows this switch the other way round, so it reads on while Reduce Motion is off
       {
         ...toggle('APPEARANCE_REDUCE_MOTION', 'Animations',
-          'Scrolls the reel to each new minute. Turned off, the reel jumps straight there.', false),
+          'Scrolls the reel to each new minute. Turned off, the reel jumps straight there. Paused during Quiet Time.', false),
         inverted: true,
+      },
+      // worded as the other Null Syntax faces word it, so their settings read the same
+      {
+        ...toggle('APPEARANCE_LOW_BATTERY_REST', 'Rest on Low Battery',
+          'Pauses the animation at 20% battery or less, unless the watch is charging.', true),
+        visibleWhen: { key: 'APPEARANCE_REDUCE_MOTION', in: [false] },
       },
     ],
   },

@@ -42,6 +42,13 @@ bool sidereel_face_colors(void);
 bool sidereel_reduce_motion(void);
 
 /**
+ * @brief Whether the reel also jumps at low battery while the watch is off the charger.
+ *
+ * @return True unless the wearer turned Rest on Low Battery off.
+ */
+bool sidereel_low_battery_rest(void);
+
+/**
  * @brief The hour pointer's fill.
  *
  * @return The picked colour.
