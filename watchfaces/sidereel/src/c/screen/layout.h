@@ -81,8 +81,9 @@
 #define PENNANT_TAIL GRect(PENNANT_X + 17, 1, PENNANT_NOSE_X - (PENNANT_X + 17), PENNANT_H - 2)
 
 // the two status glyphs stack down the pointer, on the screened band and clear of the perforations
+// the speaker's weight is on its left, so its box sits a pixel right to look centred under Bluetooth
 #define PENNANT_BT    GRect(28, 3, 14, 14)
-#define PENNANT_QUIET GRect(28, PENNANT_H - 16, 14, 14)
+#define PENNANT_QUIET GRect(29, PENNANT_H - 16, 14, 14)
 
 // --- Panel cells ---
 // the rows come from panel-kit/engine/round_rows.h, and the pointer runs across the middle one
@@ -171,10 +172,10 @@
     GRect(CELL_X + SPROCKET_W, 1, PENNANT_NOSE_X - (CELL_X + SPROCKET_W), PENNANT_H - 2)
 
 // the two status glyphs stack down the pointer, on the screened band and clear of the
-// perforations. the lower one sits further in because the pennant's bottom edge is where the
-// taper starts to bite
+// perforations. the speaker's weight is on its left, so its box sits a pixel right to look centred
+// under Bluetooth
 #define PENNANT_BT    GRect(27, 4, 14, 14)
-#define PENNANT_QUIET GRect(27, PENNANT_H - 16, 14, 14)
+#define PENNANT_QUIET GRect(28, PENNANT_H - 16, 14, 14)
 
 // --- Panel cells ---
 // exactly gridlock's footprints, so the shared panel bodies need no retuning: its COL_W is 94,
